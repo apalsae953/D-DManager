@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -8,67 +9,435 @@
   html {
     color-scheme: dark;
   }
-  body {
-    @apply bg-[#2a2a2a] text-stone-200 font-sans antialiased;
-    background-image: url('https://www.transparenttextures.com/patterns/dark-leather.png');
-    background-color: #111111; /* Fallback fallback */
-  }
-  
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-cinzel tracking-wider text-[#f6d9db];
-  }
 
   /* Flechas/spinners para subir y bajar números con separación adecuada */
-  input[type=number]::-webkit-inner-spin-button, 
-  input[type=number]::-webkit-outer-spin-button { 
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
     opacity: 0.75;
     cursor: pointer;
     margin-left: 2px;
   }
-  input[type=number]::-webkit-inner-spin-button:hover {
+  input[type='number']::-webkit-inner-spin-button:hover {
     opacity: 1;
   }
-  input[type=number] {
+  input[type='number'] {
     -moz-appearance: number-input;
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* D&D MODE                                                               */
+  /* El aspecto original queda acotado a su sistema para que Jujutsu Mode    */
+  /* pueda imponer el suyo sin tocar ninguna regla existente.                */
+  /* ---------------------------------------------------------------------- */
+
+  [data-sistema='dnd'] body {
+    @apply bg-[#2a2a2a] text-stone-200 font-sans antialiased;
+    background-image: url('https://www.transparenttextures.com/patterns/dark-leather.png');
+    background-color: #111111;
+  }
+
+  [data-sistema='dnd'] h1,
+  [data-sistema='dnd'] h2,
+  [data-sistema='dnd'] h3,
+  [data-sistema='dnd'] h4,
+  [data-sistema='dnd'] h5,
+  [data-sistema='dnd'] h6 {
+    @apply font-cinzel tracking-wider text-[#f6d9db];
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* JUJUTSU MODE                                                           */
+  /* ---------------------------------------------------------------------- */
+
+  [data-sistema='jujutsu'] {
+    /* Base */
+    --jj-vacio: #08080b;
+    --jj-carbon: #0d0d12;
+    --jj-humo: #16161d;
+    --jj-superficie: rgba(22, 22, 29, 0.72);
+    --jj-borde: rgba(255, 255, 255, 0.07);
+    --jj-borde-fuerte: rgba(255, 255, 255, 0.14);
+
+    /* Tinta */
+    --jj-tinta: #e9e7f0;
+    --jj-tinta-media: #a5a1b8;
+    --jj-tinta-tenue: #6e6a80;
+
+    /* Acentos */
+    --jj-maldito: #8b4ff0;
+    --jj-maldito-suave: #a678f7;
+    --jj-maldito-profundo: #431a80;
+    --jj-maldicion: #e5323d;
+    --jj-maldicion-profundo: #730b12;
+    --jj-inversa: #41d3a5;
+    --jj-sello: #d4b247;
+
+    /* Movimiento */
+    --jj-transicion: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-sistema='jujutsu'] body {
+    @apply text-[color:var(--jj-tinta)] font-gotica antialiased;
+    background-color: var(--jj-vacio);
+  }
+
+  /* Atmósfera del modo: halo de energía violeta, brasa roja lejana y grano.
+     Va en una única capa fija para que el navegador la componga una sola vez
+     en lugar de repintar un fondo anclado en cada scroll. */
+  [data-sistema='jujutsu'] body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--jj-vacio);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23r)' opacity='0.05'/%3E%3C/svg%3E"),
+      radial-gradient(120% 80% at 12% -10%, rgba(139, 79, 240, 0.16) 0%, transparent 55%),
+      radial-gradient(90% 70% at 92% 8%, rgba(229, 50, 61, 0.1) 0%, transparent 60%),
+      radial-gradient(140% 120% at 50% 120%, rgba(67, 26, 128, 0.14) 0%, transparent 62%);
+  }
+
+  [data-sistema='jujutsu'] h1,
+  [data-sistema='jujutsu'] h2,
+  [data-sistema='jujutsu'] h3 {
+    @apply font-mincho tracking-[0.02em] text-[color:var(--jj-tinta)];
+  }
+
+  [data-sistema='jujutsu'] h4,
+  [data-sistema='jujutsu'] h5,
+  [data-sistema='jujutsu'] h6 {
+    @apply font-gotica font-semibold tracking-wide text-[color:var(--jj-tinta)];
+  }
+
+  [data-sistema='jujutsu'] ::selection {
+    background: rgba(139, 79, 240, 0.35);
+  }
+
+  /* Foco visible y coherente en todo Jujutsu Mode. */
+  [data-sistema='jujutsu'] :focus-visible {
+    outline: 2px solid var(--jj-maldito-suave);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 }
 
 @layer components {
+  /* --- Componentes de D&D Mode (sin cambios) ------------------------------ */
+
   .glass-panel {
     @apply bg-[#1a1a1a]/40 backdrop-blur-md border border-white/5 shadow-glass rounded-xl;
   }
-  
+
   .glass-panel-light {
     @apply bg-white/5 backdrop-blur-sm border border-white/10 shadow-glass rounded-xl;
   }
-  
+
   .btn-primary {
     @apply relative overflow-hidden bg-[#651a1e] hover:bg-[#7a1f24] text-white font-cinzel font-semibold rounded-lg px-6 py-2 transition-all duration-300 shadow-md hover:shadow-neon transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#c12b33] focus:ring-opacity-50;
   }
-  
+
   .btn-secondary {
     @apply relative overflow-hidden bg-[#151515] hover:bg-[#222222] text-stone-300 font-sans font-medium border border-white/10 rounded-lg px-6 py-2 transition-all duration-300 hover:border-white/20 hover:text-white transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:ring-opacity-50;
   }
-  
+
   .input-dnd {
     @apply w-full bg-[#111111]/80 border border-white/20 rounded-lg px-3 py-2 text-stone-100 focus:outline-none focus:border-sangre-500 focus:ring-1 focus:ring-sangre-500 transition-all placeholder-stone-500 font-sans shadow-inner;
   }
-  
+
   .input-dnd:disabled {
     @apply bg-dndoscuro-400/30 text-stone-300 border-white/5 cursor-not-allowed opacity-80;
   }
-  
+
   select.input-dnd option {
     @apply bg-dndoscuro-400 text-stone-100;
   }
+
+  /* --- Componentes de Jujutsu Mode --------------------------------------- */
+
+  /* Placa: la superficie base de Jujutsu, como una lámina de archivo sellada.
+     Deliberadamente sin `backdrop-filter`: una vista puede tener decenas de
+     placas y desenfocar el fondo en cada una hunde el rendimiento en móvil.
+     El desenfoque se reserva para la cabecera y los modales, que son uno. */
+  .jj-placa {
+    @apply relative rounded-lg border bg-[color:var(--jj-superficie)] shadow-placa;
+    border-color: var(--jj-borde);
+  }
+
+  .jj-placa-solida {
+    @apply relative rounded-lg border shadow-placa;
+    background-color: var(--jj-carbon);
+    border-color: var(--jj-borde);
+  }
+
+  /* Placa con una vena de energía maldita en el borde superior. */
+  .jj-placa-energia::after {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 h-px;
+    background: linear-gradient(90deg, transparent, var(--jj-maldito), transparent);
+    opacity: 0.7;
+  }
+
+  .jj-titulo {
+    @apply font-mincho font-bold tracking-[0.02em] text-[color:var(--jj-tinta)];
+  }
+
+  .jj-etiqueta {
+    @apply font-gotica text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--jj-tinta-tenue)];
+  }
+
+  .jj-kanji {
+    @apply pointer-events-none select-none font-mincho leading-none;
+  }
+
+  .jj-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2 font-gotica text-sm font-semibold tracking-wide transition-all;
+    border-color: var(--jj-borde-fuerte);
+    color: var(--jj-tinta-media);
+    background-color: rgba(255, 255, 255, 0.02);
+    transition-duration: 240ms;
+  }
+  .jj-btn:hover:not(:disabled) {
+    color: var(--jj-tinta);
+    border-color: rgba(139, 79, 240, 0.5);
+    background-color: rgba(139, 79, 240, 0.1);
+  }
+  .jj-btn:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .jj-btn-primario {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border px-5 py-2 font-gotica text-sm font-bold tracking-wide text-white transition-all;
+    border-color: rgba(139, 79, 240, 0.45);
+    background: linear-gradient(135deg, var(--jj-maldito-profundo), var(--jj-maldito));
+    box-shadow: 0 0 0 0 rgba(139, 79, 240, 0);
+  }
+  .jj-btn-primario:hover:not(:disabled) {
+    box-shadow: 0 0 22px -4px rgba(139, 79, 240, 0.75);
+    transform: translateY(-1px);
+  }
+  .jj-btn-primario:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .jj-btn-peligro {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border px-5 py-2 font-gotica text-sm font-bold tracking-wide text-white transition-all;
+    border-color: rgba(229, 50, 61, 0.5);
+    background: linear-gradient(135deg, var(--jj-maldicion-profundo), var(--jj-maldicion));
+  }
+  .jj-btn-peligro:hover:not(:disabled) {
+    box-shadow: 0 0 22px -4px rgba(229, 50, 61, 0.7);
+    transform: translateY(-1px);
+  }
+  .jj-btn-peligro:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .jj-input {
+    @apply w-full rounded-md border px-3 py-2 font-gotica text-sm transition-all placeholder:text-[color:var(--jj-tinta-tenue)];
+    background-color: rgba(8, 8, 11, 0.6);
+    border-color: var(--jj-borde-fuerte);
+    color: var(--jj-tinta);
+  }
+  .jj-input:focus {
+    @apply outline-none;
+    border-color: rgba(139, 79, 240, 0.65);
+    box-shadow: 0 0 0 1px rgba(139, 79, 240, 0.35);
+  }
+  .jj-input:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  select.jj-input option {
+    background-color: #16161d;
+    color: var(--jj-tinta);
+  }
+
+  /* Distintivo/etiqueta corta: grado, estado, clasificación. */
+  .jj-chip {
+    @apply inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-gotica text-[10px] font-bold uppercase tracking-[0.16em];
+    border-color: var(--jj-borde-fuerte);
+    color: var(--jj-tinta-media);
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+
+  /* Barra de recurso genérica (energía maldita, PV, dominio, reserva TMI). */
+  .jj-barra {
+    @apply relative h-2.5 w-full overflow-hidden rounded-full;
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+  .jj-barra-relleno {
+    @apply absolute inset-y-0 left-0 rounded-full;
+    transition: width 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Barra segmentada estilo "sellos", para lecturas rápidas de energía. */
+  .jj-segmentos {
+    @apply flex gap-[3px];
+  }
+  .jj-segmento {
+    @apply h-3 flex-1 rounded-[2px];
+    background-color: rgba(255, 255, 255, 0.07);
+    transition: background-color 260ms ease, box-shadow 260ms ease;
+  }
+
+  /* Barra de desplazamiento discreta dentro de paneles de Jujutsu. */
+  .jj-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 79, 240, 0.4) transparent;
+  }
+  .jj-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .jj-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(139, 79, 240, 0.35);
+    border-radius: 999px;
+  }
+  .jj-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
-/* Animations */
+@layer utilities {
+  /* Texto con degradado de energía maldita, para cifras y titulares clave. */
+  .jj-texto-energia {
+    background-image: linear-gradient(120deg, #c4aaff, #8b4ff0 45%, #e5323d 110%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Trama japonesa (asanoha simplificada) muy tenue como textura de fondo. */
+  .jj-trama {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%238b4ff0' stroke-opacity='0.16' stroke-width='1'%3E%3Cpath d='M24 0v48M0 24h48M0 0l48 48M48 0L0 48'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Trama de olas (seigaiha) para cabeceras ceremoniales. */
+  .jj-trama-olas {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20' viewBox='0 0 60 20'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.05'%3E%3Cpath d='M0 20a15 15 0 0130 0 15 15 0 0130 0'/%3E%3Cpath d='M0 14a15 15 0 0130 0 15 15 0 0130 0'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Animaciones                                                                */
+/* -------------------------------------------------------------------------- */
+
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-in {
   animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* --- Transición entre sistemas (D&D <-> Jujutsu) --------------------------- */
+
+@keyframes jj-velo-entrada {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px) saturate(1);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(10px) saturate(0.4);
+  }
+}
+
+@keyframes jj-velo-salida {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes jj-sello-expandir {
+  0% {
+    transform: scale(0.25) rotate(-25deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes jj-glifo {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+  40% {
+    opacity: 1;
+    letter-spacing: 0.12em;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
+    letter-spacing: 0.02em;
+  }
+}
+
+@keyframes jj-onda-choque {
+  0% {
+    transform: scale(0.1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes jj-chispa {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes jj-barrido {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+/* Reducción de movimiento: se conservan opacidades, se eliminan los recorridos. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .jj-transicion-velo {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }

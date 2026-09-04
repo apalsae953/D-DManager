@@ -1,0 +1,159 @@
+import { useEffect, useState } from 'react';
+import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, Library, Flag, LogOut, Menu, X } from 'lucide-react';
+import { LogoSistema } from '../../components/comunes/LogoSistema.jsx';
+
+export const VISTAS_JUJUTSU = [
+  { clave: 'inicio', etiqueta: 'Inicio', kanji: '本部', Icono: Home },
+  { clave: 'hechiceros', etiqueta: 'Hechiceros', kanji: '呪術師', Icono: Users },
+  { clave: 'misiones', etiqueta: 'Misiones', kanji: '任務', Icono: Flag },
+  { clave: 'maldiciones', etiqueta: 'Maldiciones', kanji: '呪霊', Icono: Skull },
+  { clave: 'tecnicas', etiqueta: 'Técnicas', kanji: '術式', Icono: Sparkles },
+  { clave: 'herramientas', etiqueta: 'Herramientas', kanji: '呪具', Icono: Swords },
+  { clave: 'grados', etiqueta: 'Grados', kanji: '等級', Icono: ScrollText },
+  { clave: 'reglas', etiqueta: 'Compendio', kanji: '理論', Icono: BookOpen },
+  { clave: 'manuales', etiqueta: 'Manuales', kanji: '書庫', Icono: Library },
+];
+
+// Las vistas de ficha y creación no aparecen en el menú, pero sí deben marcar
+// "Hechiceros" como sección activa.
+const SECCION_DE_VISTA = { ficha: 'hechiceros', creador: 'hechiceros' };
+
+// Barra de navegación de Jujutsu Mode. En escritorio es una fila de secciones
+// con kanji; en móvil se pliega en un cajón lateral.
+export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesion }) {
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const seccionActiva = SECCION_DE_VISTA[vista] || vista;
+
+  // El cajón se cierra al navegar y con Escape.
+  useEffect(() => {
+    if (!menuAbierto) return undefined;
+    const alPulsar = (e) => e.key === 'Escape' && setMenuAbierto(false);
+    document.addEventListener('keydown', alPulsar);
+    return () => document.removeEventListener('keydown', alPulsar);
+  }, [menuAbierto]);
+
+  const navegar = (clave) => {
+    onNavegar(clave);
+    setMenuAbierto(false);
+  };
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-vacio-500/85 backdrop-blur-xl">
+        {/* Vena de energía maldita bajo la cabecera */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
+          style={{ background: 'linear-gradient(90deg, transparent, rgba(139,79,240,0.7), rgba(229,50,61,0.4), transparent)' }}
+        />
+
+        {/* Mismo alto y mismo ancho completo que la barra de D&D: las secciones
+            se reparten en varias líneas si hacen falta, nunca se desplazan. */}
+        <div className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+          <LogoSistema />
+
+          <nav className="hidden flex-1 flex-wrap items-center gap-1 lg:flex" aria-label="Navegación principal">
+            {VISTAS_JUJUTSU.map(({ clave, etiqueta, Icono }) => (
+              <button
+                key={clave}
+                type="button"
+                onClick={() => navegar(clave)}
+                aria-current={seccionActiva === clave ? 'page' : undefined}
+                className={`group flex items-center gap-2 rounded-lg border px-3 py-2 font-gotica text-sm font-bold tracking-wide transition-all ${
+                  seccionActiva === clave
+                    ? 'border-maldito-500/45 bg-maldito-500/10 text-maldito-100 shadow-[0_0_18px_-6px_rgba(139,79,240,0.7)]'
+                    : 'border-transparent text-[color:var(--jj-tinta-tenue)] hover:bg-white/[0.05] hover:text-[color:var(--jj-tinta)]'
+                }`}
+              >
+                <Icono className="h-4 w-4 shrink-0" />
+                {etiqueta}
+              </button>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            {modoLocal ? (
+              <span className="jj-chip border-sello-500/40 bg-sello-500/10 text-sello-300">Modo local</span>
+            ) : (
+              <>
+                <span className="hidden max-w-[160px] truncate text-sm text-[color:var(--jj-tinta-tenue)] sm:inline">
+                  {usuario}
+                </span>
+                <button
+                  type="button"
+                  onClick={onCerrarSesion}
+                  aria-label="Cerrar sesión"
+                  title="Cerrar sesión"
+                  className="rounded-md p-2 text-[color:var(--jj-tinta-tenue)] transition-colors hover:bg-white/5 hover:text-maldicion-400"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuAbierto(true)}
+              aria-label="Abrir menú"
+              aria-expanded={menuAbierto}
+              className="rounded-md border border-white/[0.08] p-2 text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-white lg:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* --- Cajón móvil -------------------------------------------------------- */}
+      {menuAbierto && (
+        <div className="fixed inset-0 z-[100] lg:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMenuAbierto(false)} />
+          <div className="animate-jj-aparecer absolute inset-y-0 right-0 flex w-[82%] max-w-xs flex-col border-l border-white/[0.07] bg-vacio-500 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
+              <span className="jj-etiqueta">Navegación</span>
+              <button
+                type="button"
+                onClick={() => setMenuAbierto(false)}
+                aria-label="Cerrar menú"
+                className="rounded p-1.5 text-[color:var(--jj-tinta-tenue)] hover:bg-white/5 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <nav className="jj-scroll flex-1 overflow-y-auto p-3">
+              {VISTAS_JUJUTSU.map(({ clave, etiqueta, kanji, Icono }) => (
+                <button
+                  key={clave}
+                  type="button"
+                  onClick={() => navegar(clave)}
+                  aria-current={seccionActiva === clave ? 'page' : undefined}
+                  className={`mb-1 flex w-full items-center gap-3 rounded-md border px-3 py-3 text-left font-gotica text-sm font-bold transition-all ${
+                    seccionActiva === clave
+                      ? 'border-maldito-500/45 bg-maldito-500/10 text-maldito-200'
+                      : 'border-transparent text-[color:var(--jj-tinta-media)] hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <Icono className="h-4 w-4 shrink-0" />
+                  <span className="flex-1">{etiqueta}</span>
+                  <span aria-hidden="true" className="jj-kanji text-sm opacity-40">
+                    {kanji}
+                  </span>
+                </button>
+              ))}
+            </nav>
+
+            {!modoLocal && (
+              <div className="border-t border-white/[0.06] p-3">
+                <p className="mb-2 truncate px-1 text-xs text-[color:var(--jj-tinta-tenue)]">{usuario}</p>
+                <button type="button" onClick={onCerrarSesion} className="jj-btn w-full">
+                  <LogOut className="h-4 w-4" /> Cerrar sesión
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

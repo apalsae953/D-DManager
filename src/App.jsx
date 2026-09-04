@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { supabase } from './supabaseClient.js';
 import { Login } from './components/auth/Login.jsx';
 import { FichaPersonaje } from './components/ficha-personaje/FichaPersonaje.jsx';
@@ -8,11 +8,45 @@ import { CreadorPersonaje } from './components/creador-personaje/CreadorPersonaj
 import { PARTIDA_DEMO, PERSONAJES_DEMO } from './datos/datosDemo.js';
 
 import { crearPersonajePorDefecto } from './hooks/useFichaPersonaje.js';
-import { LogOut, Skull, Swords, Users, Shield } from 'lucide-react';
+import { LogOut, Skull, Users, Shield } from 'lucide-react';
 import { Bestiario } from './components/bestiario/Bestiario.jsx';
 import { useBestiario } from './hooks/useBestiario.js';
+import { useSistema } from './contexto/ContextoSistema.jsx';
+import { LogoSistema } from './components/comunes/LogoSistema.jsx';
+import { TransicionSistema } from './components/comunes/TransicionSistema.jsx';
+import { SISTEMA_DND, SISTEMA_JUJUTSU, esFichaDe, sistemaDeFicha } from './dominio/sistemas.js';
+import { crearHechiceroPorDefecto, normalizarHechicero, sincronizarEspejo } from './jujutsu/hooks/useFichaHechicero.js';
+
+// Jujutsu Mode se carga bajo demanda: sus compendios pesan bastante y quien
+// solo usa D&D no debería descargarlos.
+const AppJujutsu = lazy(() =>
+  import('./jujutsu/AppJujutsu.jsx').then((modulo) => ({ default: modulo.AppJujutsu }))
+);
+
+// Una ficha guardada se rehidrata contra la plantilla de su propio sistema:
+// las de D&D contra `crearPersonajePorDefecto` y las de Jujutsu contra
+// `normalizarHechicero`. Así ninguno de los dos hereda campos del otro.
+function rehidratarFicha(datosFicha, extra = {}) {
+  if (sistemaDeFicha(datosFicha) === SISTEMA_JUJUTSU) {
+    return { ...normalizarHechicero(datosFicha), ...extra };
+  }
+  return { ...crearPersonajePorDefecto(), ...(datosFicha || {}), ...extra };
+}
+
+// Pantalla puente mientras se descarga el módulo de Jujutsu.
+function CargandoJujutsu() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+      <span aria-hidden="true" className="jj-kanji animate-jj-pulso text-6xl font-bold text-maldito-500">
+        呪
+      </span>
+      <span className="jj-etiqueta">Abriendo el archivo…</span>
+    </div>
+  );
+}
 
 export default function App() {
+  const { esJujutsu } = useSistema();
   const [session, setSession] = useState(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [modoLocal, setModoLocal] = useState(false);
@@ -42,8 +76,11 @@ export default function App() {
       if (!saved) return PERSONAJES_DEMO;
       const parsed = JSON.parse(saved);
       return parsed.map(p => {
+        // Las fichas de Jujutsu tienen su propia normalización.
+        if (sistemaDeFicha(p) === SISTEMA_JUJUTSU) return normalizarHechicero(p);
+
         const def = crearPersonajePorDefecto();
-        
+
         let nuevasCaracteristicas = def.caracteristicas;
         if (p.caracteristicas) {
           nuevasCaracteristicas = { ...def.caracteristicas };
@@ -169,15 +206,12 @@ export default function App() {
           .eq('usuario_id', session.user.id);
         
         if (data && !error) {
-          const loaded = data.map(dbChar => {
-            const def = crearPersonajePorDefecto();
-            return {
-              ...def,
-              ...(dbChar.datos_ficha || {}),
+          const loaded = data.map(dbChar =>
+            rehidratarFicha(dbChar.datos_ficha, {
               partida_id: dbChar.partida_id || dbChar.datos_ficha?.partida_id || null,
               id: dbChar.id // Usamos el UUID real de la base de datos
-            };
-          });
+            })
+          );
           setPersonajes(loaded.length > 0 ? loaded : []);
         }
       };
@@ -194,13 +228,10 @@ export default function App() {
           const newData = payload.new;
           setPersonajes(prev => prev.map(p => {
             if (p.id === newData.id) {
-              const def = crearPersonajePorDefecto();
-              return { 
-                ...def, 
-                ...(newData.datos_ficha || {}), 
+              return rehidratarFicha(newData.datos_ficha, {
                 partida_id: newData.partida_id || newData.datos_ficha?.partida_id || null,
-                id: newData.id 
-              };
+                id: newData.id
+              });
             }
             return p;
           }));
@@ -213,9 +244,11 @@ export default function App() {
     }
   }, [session]);
 
-  // Cargar personajes de la partida para el DM
+  // Cargar las fichas de la partida activa para quien la dirige. Se cargan las
+  // de los dos sistemas y cada modo filtra las suyas, porque tanto el Panel del
+  // Master de D&D como el de Misiones de Jujutsu consumen esta misma lista.
   useEffect(() => {
-    if (session && vista === 'master' && partida) {
+    if (session && partida) {
       const fetchPersonajesPartida = async () => {
         const { data, error } = await supabase
           .from('personajes')
@@ -223,15 +256,12 @@ export default function App() {
           .eq('partida_id', partida.id);
         
         if (data && !error) {
-          const loaded = data.map(dbChar => {
-            const def = crearPersonajePorDefecto();
-            return { 
-              ...def, 
-              ...(dbChar.datos_ficha || {}), 
+          const loaded = data.map(dbChar =>
+            rehidratarFicha(dbChar.datos_ficha, {
               partida_id: dbChar.partida_id || dbChar.datos_ficha?.partida_id || null,
-              id: dbChar.id 
-            };
-          });
+              id: dbChar.id
+            })
+          );
           setPersonajesPartida(loaded);
         }
       };
@@ -340,6 +370,42 @@ export default function App() {
     }
     
     setVista('listaPersonajes');
+  }, [session]);
+
+  // Alta de un hechicero de Jujutsu. Comparte tabla con los personajes de D&D
+  // (misma infraestructura y mismas políticas de acceso) y se distingue por el
+  // campo `sistema` dentro de `datos_ficha`; las columnas de texto obligatorias
+  // se rellenan con los campos espejo de la ficha.
+  const manejarCreacionHechicero = useCallback(async (nuevoHechicero) => {
+    const hechiceroCompleto = sincronizarEspejo({
+      ...crearHechiceroPorDefecto(),
+      ...nuevoHechicero,
+    });
+
+    if (!session) {
+      setPersonajes(prev => [...prev, { ...hechiceroCompleto, id: crypto.randomUUID() }]);
+      return;
+    }
+
+    delete hechiceroCompleto.id;
+    const { data, error } = await supabase.from('personajes').insert({
+      usuario_id: session.user.id,
+      partida_id: hechiceroCompleto.partida_id || null,
+      nombre: hechiceroCompleto.nombre || 'Sin nombre',
+      raza: hechiceroCompleto.raza,
+      clase: hechiceroCompleto.clase,
+      nivel: hechiceroCompleto.nivel || 1,
+      datos_ficha: hechiceroCompleto
+    }).select().single();
+
+    if (data && !error) {
+      const conId = { ...hechiceroCompleto, id: data.id };
+      await supabase.from('personajes').update({ datos_ficha: conId }).eq('id', data.id);
+      setPersonajes(prev => [...prev, conId]);
+    } else if (error) {
+      console.error("Error al registrar hechicero:", error);
+      alert("Error al registrar el hechicero: " + error.message);
+    }
   }, [session]);
 
   const manejarEliminarPersonaje = useCallback(async (id) => {
@@ -503,24 +569,76 @@ export default function App() {
     }
   };
 
+  // Fichas separadas por sistema: cada modo solo ve las suyas.
+  const personajesDnd = personajes.filter(esFichaDe(SISTEMA_DND));
+  const hechiceros = personajes.filter(esFichaDe(SISTEMA_JUJUTSU));
+  const personajesPartidaDnd = personajesPartida.filter(esFichaDe(SISTEMA_DND));
+  const hechicerosPartida = personajesPartida.filter(esFichaDe(SISTEMA_JUJUTSU));
+  const nombreUsuario =
+    session?.user?.user_metadata?.display_name ||
+    session?.user?.user_metadata?.full_name ||
+    session?.user?.user_metadata?.name ||
+    session?.user?.email?.replace('@dndmanager.com', '');
+
   if (loadingAuth) {
-    return <div className="min-h-screen text-stone-200 flex items-center justify-center">Cargando...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center text-stone-200">
+        <TransicionSistema />
+        Cargando...
+      </div>
+    );
   }
 
   if (!session && !modoLocal) {
-    return <Login onModoLocal={() => setModoLocal(true)} />;
+    return (
+      <>
+        <TransicionSistema />
+        <Login onModoLocal={() => setModoLocal(true)} />
+      </>
+    );
+  }
+
+  if (esJujutsu) {
+    return (
+      <>
+        <TransicionSistema />
+        <Suspense fallback={<CargandoJujutsu />}>
+        <AppJujutsu
+          session={session}
+          modoLocal={modoLocal}
+          usuario={nombreUsuario}
+          hechiceros={hechiceros}
+          campanas={misPartidasJugador}
+          campanasDirigidas={misPartidasMaster}
+          campanaActiva={partida}
+          hechicerosCampana={hechicerosPartida}
+          onCrearHechicero={manejarCreacionHechicero}
+          onGuardarHechicero={manejarGuardarPersonaje}
+          onEliminarHechicero={manejarEliminarPersonaje}
+          onAsignarCampana={manejarAsignacionPartida}
+          onUnirseCampana={manejarUnirsePartida}
+          onSalirCampana={manejarSalirDePartidaJugador}
+          onCrearCampana={manejarCrearPartida}
+          onEliminarCampana={manejarEliminarPartida}
+          onSeleccionarCampana={setPartida}
+          onGuardarNotasCampana={manejarGuardarNotasPartida}
+          onCerrarSesion={() => supabase.auth.signOut()}
+        />
+        </Suspense>
+      </>
+    );
   }
 
   return (
     <div className="min-h-screen text-stone-200">
+      <TransicionSistema />
       {/* Navegación Principal */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-dndoscuro-900/80 p-4 shadow-xl backdrop-blur-md sticky top-0 z-50">
         <div className="flex flex-wrap items-center gap-2 sm:gap-6">
           <div className="flex items-center gap-2 sm:mr-4">
-            <Swords className="h-6 w-6 text-sangre-500" />
-            <span className="font-cinzel text-xl font-bold tracking-wider text-stone-100 hidden sm:inline-block">D&D Manager</span>
+            <LogoSistema />
           </div>
-          
+
           <div className="flex flex-wrap items-center gap-1 sm:gap-2">
             <button
               onClick={() => {
@@ -567,12 +685,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="text-sm text-stone-400 mr-4">
-              {session?.user?.user_metadata?.display_name || 
-               session?.user?.user_metadata?.full_name || 
-               session?.user?.user_metadata?.name || 
-               session?.user?.email?.replace('@dndmanager.com', '')}
-            </div>
+            <div className="text-sm text-stone-400 mr-4">{nombreUsuario}</div>
             <button
               onClick={() => supabase.auth.signOut()}
               className="p-2 text-stone-400 hover:text-red-400 transition-colors"
@@ -586,7 +699,7 @@ export default function App() {
 
       {vista === 'listaPersonajes' && (
         <ListaPersonajes
-          personajes={personajes}
+          personajes={personajesDnd}
           partida={partida}
           misPartidasJugador={misPartidasJugador}
           misPartidasMaster={misPartidasMaster}
@@ -636,7 +749,7 @@ export default function App() {
             }
             setPartida({ ...p, bitacora: b || { sesiones: [], combates: [] } });
           }}
-          personajes={personajesPartida}
+          personajes={personajesPartidaDnd}
           onCrearPartida={manejarCrearPartida}
           onUnirsePartida={manejarUnirsePartida}
           onActualizarPersonaje={manejarGuardarPersonaje}
