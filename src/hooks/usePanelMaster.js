@@ -21,41 +21,54 @@ function resumenPersonaje(personaje) {
   };
 }
 
-export function usePanelMaster(personajes = []) {
-  const resumenesPersonajes = useMemo(() => personajes.map(resumenPersonaje), [personajes]);
+export function usePanelMaster(personajes = [], opciones = {}) {
+  // `resumir` traduce una ficha al resumen que necesita la mesa del director y
+  // `prefijo` separa el combate de cada sistema en el almacenamiento local.
+  const { resumir = resumenPersonaje, prefijo = 'dnd' } = opciones;
+  const claves = useMemo(
+    () => ({
+      participantes: `${prefijo}_combate_participantes`,
+      ronda: `${prefijo}_combate_ronda`,
+      turno: `${prefijo}_combate_turno`,
+      iniciado: `${prefijo}_combate_iniciado`,
+    }),
+    [prefijo]
+  );
+
+  const resumenesPersonajes = useMemo(() => personajes.map(resumir), [personajes, resumir]);
 
   const [participantes, setParticipantes] = useState(() => {
     try {
-      const saved = localStorage.getItem('dnd_combate_participantes');
+      const saved = localStorage.getItem(`${prefijo}_combate_participantes`);
       return saved ? JSON.parse(saved) : [];
     } catch { return []; }
   });
   const [ronda, setRonda] = useState(() => {
     try {
-      const saved = localStorage.getItem('dnd_combate_ronda');
+      const saved = localStorage.getItem(`${prefijo}_combate_ronda`);
       return saved ? Number(saved) : 1;
     } catch { return 1; }
   });
   const [turnoActivoId, setTurnoActivoId] = useState(() => {
     try {
-      const saved = localStorage.getItem('dnd_combate_turno');
+      const saved = localStorage.getItem(`${prefijo}_combate_turno`);
       return saved ? saved : null;
     } catch { return null; }
   });
   const [combateIniciado, setCombateIniciado] = useState(() => {
     try {
-      const saved = localStorage.getItem('dnd_combate_iniciado');
+      const saved = localStorage.getItem(`${prefijo}_combate_iniciado`);
       return saved === 'true';
     } catch { return false; }
   });
 
   useEffect(() => {
-    localStorage.setItem('dnd_combate_participantes', JSON.stringify(participantes));
-    localStorage.setItem('dnd_combate_ronda', ronda.toString());
-    if (turnoActivoId) localStorage.setItem('dnd_combate_turno', turnoActivoId);
-    else localStorage.removeItem('dnd_combate_turno');
-    localStorage.setItem('dnd_combate_iniciado', combateIniciado.toString());
-  }, [participantes, ronda, turnoActivoId, combateIniciado]);
+    localStorage.setItem(claves.participantes, JSON.stringify(participantes));
+    localStorage.setItem(claves.ronda, ronda.toString());
+    if (turnoActivoId) localStorage.setItem(claves.turno, turnoActivoId);
+    else localStorage.removeItem(claves.turno);
+    localStorage.setItem(claves.iniciado, combateIniciado.toString());
+  }, [claves, participantes, ronda, turnoActivoId, combateIniciado]);
 
   const participantesOrdenados = useMemo(
     () => [...participantes].sort((a, b) => b.iniciativa - a.iniciativa),

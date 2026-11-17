@@ -37,6 +37,7 @@ export function AppJujutsu({
   onEliminarCampana,
   onSeleccionarCampana,
   onGuardarNotasCampana,
+  onGuardarBitacoraCampana,
   onCerrarSesion,
 }) {
   const [vista, setVista] = useState(() => {
@@ -148,6 +149,7 @@ export function AppJujutsu({
             onEliminarCampana={onEliminarCampana}
             onSeleccionarCampana={onSeleccionarCampana}
             onGuardarNotas={onGuardarNotasCampana}
+            onGuardarBitacora={onGuardarBitacoraCampana}
             onExpulsarHechicero={(id) => onAsignarCampana(id, null)}
             onGuardarHechicero={onGuardarHechicero}
           />

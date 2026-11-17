@@ -43,7 +43,7 @@ export function CompendioReglas() {
             type="button"
             onClick={() => setSeccion(clave)}
             aria-current={seccion === clave ? 'page' : undefined}
-            className={`flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 font-gotica text-xs font-bold transition-all ${
+            className={`flex shrink-0 items-center gap-2 rounded-md border px-3 py-2.5 font-gotica text-xs font-bold transition-all sm:py-2 ${
               seccion === clave
                 ? 'border-maldito-500/50 bg-maldito-500/10 text-maldito-200'
                 : 'border-white/[0.06] text-[color:var(--jj-tinta-tenue)] hover:text-[color:var(--jj-tinta)]'

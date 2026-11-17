@@ -121,7 +121,7 @@ export function SelectorCaracteristicas({ personaje, actualizarCampo, soloLectur
 
             {soloLectura && (
               <div className="mt-1 flex items-center justify-center">
-                <span className="text-3xl font-cinzel font-bold text-sangre-400">{valoresActuales[clave]}</span>
+                <span className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-400">{valoresActuales[clave]}</span>
               </div>
             )}
           </div>

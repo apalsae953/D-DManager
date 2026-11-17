@@ -47,6 +47,7 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
     busqueda, 
     setBusqueda, 
     crearMonstruo,
+    actualizarMonstruo,
     eliminarMonstruo,
     toggleVisibilidad,
     userId 
@@ -143,6 +144,7 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
                 busqueda={busqueda}
                 setBusqueda={setBusqueda}
                 onCrearMonstruo={crearMonstruo}
+                onActualizarMonstruo={actualizarMonstruo}
                 onAgregarAIniciativa={agregarMonstruoAIniciativa}
                 onEliminarMonstruo={eliminarMonstruo}
                 toggleVisibilidad={toggleVisibilidad}

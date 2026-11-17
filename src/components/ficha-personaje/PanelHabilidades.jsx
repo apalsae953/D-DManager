@@ -46,14 +46,18 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
     <div className="space-y-8 animate-fade-in">
       {/* Puntuaciones de Característica */}
       <div>
-        <h2 className="text-2xl font-cinzel text-sangre-100 border-b-2 border-sangre-800/50 pb-2 mb-4">Puntuaciones de Característica</h2>
+        <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 border-b-2 border-sangre-800/50 pb-2 mb-4">Puntuaciones de Característica</h2>
         
         <div className="bg-dndoscuro-400/50 rounded-lg overflow-hidden border border-white/5">
-          <div className="grid grid-cols-[1fr_3fr_1.5fr_1.5fr] gap-1 p-2 border-b border-white/10 text-[10px] sm:text-xs font-bold text-stone-400 uppercase text-center tracking-wider bg-dndoscuro-300">
+          <div className="grid grid-cols-[2.6rem_1fr_2.6rem_3rem] items-center gap-1 border-b border-white/10 bg-dndoscuro-300 p-2 text-center text-[10px] font-bold uppercase leading-tight tracking-wider text-stone-400 sm:grid-cols-[1fr_3fr_1.5fr_1.5fr] sm:text-xs">
             <div>Valor</div>
-            <div className="text-left pl-2">Característica (✔ Salvación)</div>
+            <div className="pl-2 text-left">
+              Característica<span className="hidden sm:inline"> (✔ Salvación)</span>
+            </div>
             <div>Mod</div>
-            <div>Salvación</div>
+            <div>
+              Salv<span className="hidden sm:inline">ación</span>
+            </div>
           </div>
           
           <div className="divide-y divide-white/5">
@@ -65,10 +69,10 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
               const esCompetenteSalvacion = (personaje.competencias_salvacion || []).includes(car);
 
               return (
-                <div key={car} className="grid grid-cols-[1fr_3fr_1.5fr_1.5fr] gap-1 p-2 items-center text-sm hover:bg-white/5 transition-colors group">
+                <div key={car} className="group grid grid-cols-[2.6rem_1fr_2.6rem_3rem] items-center gap-1 p-2 text-sm transition-colors hover:bg-white/5 sm:grid-cols-[1fr_3fr_1.5fr_1.5fr]">
                   <div className="text-center font-bold text-stone-200 bg-white/5 py-1 rounded">{valor}</div>
                   
-                  <label className="text-left pl-2 font-bold text-stone-300 flex items-center gap-2 cursor-pointer select-none">
+                  <label className="flex min-w-0 cursor-pointer select-none items-center gap-2 pl-2 text-left font-bold text-stone-300">
                     <input 
                       type="checkbox" 
                       title="Competencia en Tirada de Salvación"
@@ -76,7 +80,7 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
                       onChange={() => alternarSalvacion(car)} 
                       className="accent-sangre-600 w-4 h-4 cursor-pointer rounded" 
                     />
-                    <span>{NOMBRE_CARACTERISTICA[car]}</span>
+                    <span className="truncate">{NOMBRE_CARACTERISTICA[car]}</span>
                   </label>
                   
                   <div className="text-center text-stone-400 font-mono">{formatoBono(mod)}</div>
@@ -92,7 +96,7 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
 
       {/* Habilidades */}
       <div>
-        <h2 className="text-2xl font-cinzel text-sangre-100 border-b-2 border-sangre-800/50 pb-2 mb-4">Habilidades</h2>
+        <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 border-b-2 border-sangre-800/50 pb-2 mb-4">Habilidades</h2>
         
         <div className="bg-dndoscuro-400/50 rounded-lg overflow-hidden border border-white/5">
           <div className="grid grid-cols-[1.5fr_4fr] gap-1 p-2 border-b border-white/10 text-[10px] sm:text-xs font-bold text-stone-400 uppercase text-center tracking-wider bg-dndoscuro-300">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Shield, Heart, Wind, Swords, Sparkles, Plus, Trash2, Eye } from 'lucide-react';
 import { TAMANOS_CRIATURA, TIPOS_CRIATURA, NIVELES_DESAFIO } from '../../datos/datosCreacion.js';
@@ -37,9 +37,21 @@ function monstruoVacio() {
   };
 }
 
-export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear }) {
+// Sirve para crear y para editar: si recibe `monstruoInicial`, el formulario
+// arranca con sus datos y al guardar se actualiza esa criatura en vez de
+// crear una nueva.
+export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInicial = null }) {
   const [monstruo, setMonstruo] = useState(monstruoVacio);
   const [seccionActiva, setSeccionActiva] = useState('basico'); // 'basico' | 'acciones'
+  const esEdicion = Boolean(monstruoInicial);
+
+  // Al abrirlo se carga la criatura que toque: la recibida para editar, o una
+  // en blanco para crear. Así no se arrastran los datos de la vez anterior.
+  useEffect(() => {
+    if (!abierto) return;
+    setMonstruo(monstruoInicial ? { ...monstruoVacio(), ...monstruoInicial } : monstruoVacio());
+    setSeccionActiva('basico');
+  }, [abierto, monstruoInicial]);
 
   if (!abierto) return null;
 
@@ -84,7 +96,11 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear }) {
       alert('Por favor introduce un nombre para el monstruo.');
       return;
     }
-    onCrear({ ...monstruo, id: `monstruo-${Date.now()}-${Math.random()}` });
+    if (esEdicion) {
+      onCrear({ ...monstruo, id: monstruoInicial.id });
+    } else {
+      onCrear({ ...monstruo, id: `monstruo-${Date.now()}-${Math.random()}` });
+    }
     setMonstruo(monstruoVacio());
     alCerrar();
   };
@@ -102,9 +118,13 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear }) {
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4 bg-dndoscuro-950/80 shrink-0">
           <div>
             <h2 className="text-xl sm:text-2xl font-cinzel font-bold text-sangre-100 drop-shadow-md">
-              Creador de Criaturas
+              {esEdicion ? 'Editar Criatura' : 'Creador de Criaturas'}
             </h2>
-            <p className="text-xs text-stone-400">Diseña una criatura o monstruo personalizado para tu aventura.</p>
+            <p className="text-xs text-stone-400">
+              {esEdicion
+                ? `Estás modificando a ${monstruoInicial.nombre || 'esta criatura'}.`
+                : 'Diseña una criatura o monstruo personalizado para tu aventura.'}
+            </p>
           </div>
           <button 
             onClick={alCerrar} 
@@ -505,7 +525,7 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear }) {
               onClick={confirmar} 
               className="btn-primary px-6 py-2 text-sm"
             >
-              Guardar Monstruo
+              {esEdicion ? 'Guardar Cambios' : 'Guardar Monstruo'}
             </button>
           </div>
         </div>

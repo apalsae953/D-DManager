@@ -42,3 +42,34 @@ export function sistemaDeFicha(ficha) {
 export function esFichaDe(sistema) {
   return (ficha) => sistemaDeFicha(ficha) === sistema;
 }
+
+// -----------------------------------------------------------------------------
+// Campañas
+//
+// La tabla `partidas` es común a los dos sistemas, pero una campaña pertenece a
+// uno solo: las creadas en Jujutsu no deben aparecer en D&D ni al revés. El
+// discriminador viaja dentro de `configuracion` (jsonb ya existente), así que no
+// hace falta ninguna migración. Igual que con las fichas, la ausencia del campo
+// significa "D&D", de modo que las campañas anteriores se quedan donde estaban.
+
+// Valores por defecto que declara el esquema para `configuracion`. Se escriben
+// enteros al crear para no perderlos al añadir el sistema.
+export const CONFIGURACION_PARTIDA_POR_DEFECTO = {
+  modo_subida_vida: 'fijo',
+  variante_descanso: 'estandar',
+  multiclase_habilitada: true,
+  metodo_caracteristicas: 'compra_puntos',
+};
+
+export function sistemaDeCampana(campana) {
+  return campana?.configuracion?.sistema === SISTEMA_JUJUTSU ? SISTEMA_JUJUTSU : SISTEMA_DND;
+}
+
+export function esCampanaDe(sistema) {
+  return (campana) => sistemaDeCampana(campana) === sistema;
+}
+
+// Configuración con la que se crea una campaña nueva en el sistema indicado.
+export function configuracionParaSistema(sistema) {
+  return { ...CONFIGURACION_PARTIDA_POR_DEFECTO, sistema };
+}

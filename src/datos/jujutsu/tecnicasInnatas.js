@@ -114,7 +114,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "black-bird-manipulation",
     "nombre": "Black Bird Manipulation",
-    "descripcion": "",
+    "descripcion": "Naciste con una capacidad sencilla que muchos llamaron débil: controlar a los cuervos y ver a través de ellos.",
     "dominio": {
       "nombre": "Black Mahakala",
       "nivel": 18,
@@ -165,7 +165,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "black-box",
     "nombre": "Black Box",
-    "descripcion": "",
+    "descripcion": "Puedes crear barreras cúbicas negras increíblemente resistentes.",
     "dominio": {
       "nombre": "Primordial Gap",
       "nivel": 18,
@@ -216,7 +216,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "blazing-courage",
     "nombre": "Blazing Courage",
-    "descripcion": "",
+    "descripcion": "Gracias a tus convicciones, prendes a la vez tu arma y tu corazón con un valor ardiente.",
     "dominio": {
       "nombre": "Fire of the Heart",
       "nivel": 18,
@@ -258,7 +258,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "blood-manipulation",
     "nombre": "Blood Manipulation",
-    "descripcion": "",
+    "descripcion": "Naciste con una habilidad compleja que la familia Kamo conserva y practica: puedes controlar tu sangre.",
     "dominio": {
       "nombre": "Bloodbath",
       "nivel": 18,
@@ -336,7 +336,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "boogie-woogie",
     "nombre": "Boogie Woogie",
-    "descripcion": "",
+    "descripcion": "Naciste con una capacidad sencilla pero tramposa: intercambiar tu posición con la de tus rivales dando una palmada.",
     "dominio": {
       "nombre": "Standing Ovation",
       "nivel": 18,
@@ -396,7 +396,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "body-manipulation",
     "nombre": "Body Manipulation",
-    "descripcion": "",
+    "descripcion": "Naciste con la espeluznante pero útil capacidad de intercambiar cuerpos y quedarte con las habilidades de ese cuerpo.",
     "dominio": null,
     "rasgos": [
       {
@@ -587,7 +587,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "construction",
     "nombre": "Construction",
-    "descripcion": "",
+    "descripcion": "Construcción, como su nombre indica, permite a quien la usa crear objetos de la nada.",
     "dominio": {
       "nombre": "Threefold Affliction",
       "nivel": 18,
@@ -638,7 +638,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "contractual-recreation",
     "nombre": "Contractual Recreation",
-    "descripcion": "",
+    "descripcion": "Puedes recrear aquello de lo que hable un contrato que encuentres, como un recibo.",
     "dominio": {
       "nombre": "Black Friday",
       "nivel": 18,
@@ -698,7 +698,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "cursed-cannon",
     "nombre": "Cursed Cannon",
-    "descripcion": "",
+    "descripcion": "Cañón Maldito, tal y como suena, te permite desatar descargas de energía maldita. Por simple que sea, su potencia es innegable.",
     "dominio": {
       "nombre": "Il Gran Dolce",
       "nivel": 18,
@@ -749,7 +749,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "cursed-circuitry",
     "nombre": "Cursed Circuitry",
-    "descripcion": "",
+    "descripcion": "Puedes aplicar un circuito que permite un uso extremadamente eficiente de la energía maldita.",
     "dominio": {
       "nombre": "Deus ex Machina",
       "nivel": 18,
@@ -809,7 +809,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "cursed-corpse-creation",
     "nombre": "Cursed Corpse Creation",
-    "descripcion": "",
+    "descripcion": "Creas cadáveres malditos avanzados capaces de funcionar por su cuenta.",
     "dominio": {
       "nombre": "Echo Chamber",
       "nivel": 18,
@@ -977,7 +977,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "cursed-spirit-manipulation",
     "nombre": "Cursed Spirit Manipulation",
-    "descripcion": "",
+    "descripcion": "Estás bendecido con una técnica asombrosa para controlar Espíritus Malditos.",
     "dominio": {
       "nombre": "Womb Profusion",
       "nivel": 18,
@@ -1028,7 +1028,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "cursed-transmutation",
     "nombre": "Cursed Transmutation",
-    "descripcion": "",
+    "descripcion": "Puedes cambiar la forma, la naturaleza y la sustancia de las cosas mediante tu técnica.",
     "dominio": {
       "nombre": "Mandala of Dependant Origination",
       "nivel": 18,
@@ -1088,7 +1088,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "dark-claw",
     "nombre": "Dark Claw",
-    "descripcion": "",
+    "descripcion": "Posees unas garras poderosas capaces de hacer cualquier cosa.",
     "dominio": {
       "nombre": "Hall of the Five Clawed Dragon",
       "nivel": 18,
@@ -1244,7 +1244,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "disaster-flames",
     "nombre": "Disaster Flames",
-    "descripcion": "",
+    "descripcion": "Naciste con un gran poder de posibilidades casi infinitas, la manipulación del fuego, que te permite calcinar todo lo que se interponga en tu camino.",
     "dominio": {
       "nombre": "Coffin of the Iron Mountain",
       "nivel": 18,
@@ -1295,7 +1295,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "disaster-storms",
     "nombre": "Disaster Storms",
-    "descripcion": "",
+    "descripcion": "Naciste con un poder asombroso y lleno de posibilidades, la creación de tormentas, para cabalgar la brisa.",
     "dominio": {
       "nombre": "Heavenly Throne of the Raging Tempest",
       "nivel": 18,
@@ -1400,7 +1400,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "disaster-verdure",
     "nombre": "Disaster Verdure",
-    "descripcion": "",
+    "descripcion": "Naciste con un poder asombroso y lleno de posibilidades, la manipulación de las plantas, que te permite proteger a quienes te importan.",
     "dominio": {
       "nombre": "Ceremonial Sea of Light",
       "nivel": 18,
@@ -1451,7 +1451,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "disaster-vermin",
     "nombre": "Disaster Vermin",
-    "descripcion": "",
+    "descripcion": "Naciste con un poder repugnante, de posibilidades igual de repugnantes.",
     "dominio": {
       "nombre": "Brood Cathedral of the Crawling God",
       "nivel": 18,
@@ -1502,7 +1502,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "dragon-vein",
     "nombre": "Dragon Vein",
-    "descripcion": "",
+    "descripcion": "Tu técnica forma un vínculo irrompible entre tú y la tierra mientras tus pies tocan el suelo.",
     "dominio": {
       "nombre": "Of Primordial World",
       "nivel": 18,
@@ -1553,7 +1553,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "divergent-fist",
     "nombre": "Divergent Fist",
-    "descripcion": "",
+    "descripcion": "Una técnica aprendida mediante la manipulación de la energía maldita, creada por accidente a causa de una energía maldita lenta, que resulta ser muy eficaz.",
     "dominio": null,
     "rasgos": [
       {
@@ -1658,7 +1658,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "eight-heads",
     "nombre": "Eight Heads",
-    "descripcion": "",
+    "descripcion": "Uno de tus antepasados devoró a Yamata no Orochi, la serpiente de ocho cabezas, y creó así una técnica hereditaria con su poder.",
     "dominio": {
       "nombre": "Ama ga Fuchi",
       "nivel": 18,
@@ -1772,7 +1772,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "explosive-flesh",
     "nombre": "Explosive Flesh",
-    "descripcion": "",
+    "descripcion": "Puedes convertir tu cuerpo en una bomba mortal.",
     "dominio": {
       "nombre": "True Art",
       "nivel": 18,
@@ -1859,7 +1859,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "fa-jin",
     "nombre": "Fa Jin",
-    "descripcion": "",
+    "descripcion": "Puedes almacenar y liberar energía cinética mediante tu técnica maldita.",
     "dominio": {
       "nombre": "Hall of Divine Bagua",
       "nivel": 18,
@@ -2159,7 +2159,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "golden-hour",
     "nombre": "Golden Hour",
-    "descripcion": "",
+    "descripcion": "Tienes la capacidad única de manipular el tiempo cuando adoptas una pose.",
     "dominio": {
       "nombre": "The World",
       "nivel": 18,
@@ -2306,7 +2306,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "ice-formation",
     "nombre": "Ice Formation",
-    "descripcion": "",
+    "descripcion": "Tu técnica es hermosa por su sencillez: la capacidad de crear y controlar el hielo.",
     "dominio": {
       "nombre": "White Abyss",
       "nivel": 18,
@@ -2534,7 +2534,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "inverse",
     "nombre": "Inverse",
-    "descripcion": "",
+    "descripcion": "Inviertes el daño recibido a partir de un umbral concreto.",
     "dominio": {
       "nombre": "Synesthesia",
       "nivel": 18,
@@ -2585,7 +2585,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "laplaces-demon",
     "nombre": "Laplace’s Demon",
-    "descripcion": "",
+    "descripcion": "Un experimento mental que propone un intelecto tan vasto que conoce la posición y el momento de cada partícula, lo que le permite predecir el futuro y reconstruir el pasado.",
     "dominio": {
       "nombre": "Laplace Threshold",
       "nivel": 18,
@@ -2687,7 +2687,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "love-rendezvous",
     "nombre": "Love Rendezvous",
-    "descripcion": "",
+    "descripcion": "Cita de Amor es una técnica basada en la Cruz del Sur. Marca criaturas u objetos con energía maldita y obliga a la estrella más baja a pasar por las demás antes de poder moverse.",
     "dominio": {
       "nombre": "Star Crossed Lovers",
       "nivel": 18,
@@ -2747,7 +2747,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "miracle",
     "nombre": "Miracle",
-    "descripcion": "",
+    "descripcion": "Tu técnica borra tu recuerdo de los pequeños milagros cotidianos para guardarlos y usarlos cuando hagan falta.",
     "dominio": {
       "nombre": "Luck of the Draw",
       "nivel": 18,
@@ -2897,7 +2897,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "moon-dregs",
     "nombre": "Moon Dregs",
-    "descripcion": "",
+    "descripcion": "Tu técnica genera un veneno único tuyo y viene acompañada de tu propio shikigami, que ayuda a manifestarlo.",
     "dominio": {
       "nombre": "Liberation Rite of Water and Land",
       "nivel": 18,
@@ -2948,7 +2948,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "mythical-beast-amber",
     "nombre": "Mythical Beast Amber",
-    "descripcion": "",
+    "descripcion": "Posees una técnica que transforma la esencia misma de tu energía en electricidad. Su verdadero poder, sin embargo, ni siquiera tú lo conoces.",
     "dominio": {
       "nombre": "Lightning God’s Realm",
       "nivel": 18,
@@ -3044,7 +3044,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "new-shadow-style",
     "nombre": "New Shadow Style",
-    "descripcion": "",
+    "descripcion": "Naciste sin técnica innata, pero para compensarlo aprendes un secreto especial. Un dominio para los débiles.",
     "dominio": null,
     "rasgos": [
       {
@@ -3098,7 +3098,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "pachinko-fever",
     "nombre": "Pachinko Fever",
-    "descripcion": "",
+    "descripcion": "¿Sabías que la mayoría de los jugadores lo dejan justo antes de su gran premio? Esperemos que tú no, porque fallar puede significar la muerte, pero la suerte te acompaña.",
     "dominio": {
       "nombre": "Idle Death Gamble",
       "nivel": 3,
@@ -3167,7 +3167,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "pain-killer",
     "nombre": "Pain Killer",
-    "descripcion": "",
+    "descripcion": "Aunque no puedes curar, sí puedes evitar que las heridas vayan a peor.",
     "dominio": {
       "nombre": "Medical Clinic",
       "nivel": 18,
@@ -3386,7 +3386,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "projection-sorcery",
     "nombre": "Projection Sorcery",
-    "descripcion": "",
+    "descripcion": "Naciste con una de las técnicas más alabadas del clan Zenin, la que convierte la animación en realidad.",
     "dominio": {
       "nombre": "Lunar Palace Womb of Time",
       "nivel": 18,
@@ -3437,7 +3437,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "puppet-manipulation",
     "nombre": "Puppet Manipulation",
-    "descripcion": "",
+    "descripcion": "Obtienes la capacidad de controlar marionetas con tu energía maldita.",
     "dominio": {
       "nombre": "Puppet Show",
       "nivel": 18,
@@ -3524,7 +3524,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "ratio",
     "nombre": "Ratio",
-    "descripcion": "",
+    "descripcion": "Naciste con una técnica poderosa que crea un punto débil siguiendo una proporción de 7:3.",
     "dominio": {
       "nombre": "Golden Ratio",
       "nivel": 18,
@@ -3575,7 +3575,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "regalia",
     "nombre": "Regalia",
-    "descripcion": "",
+    "descripcion": "Tu propia alma se ha convertido en una herramienta maldita sellada en tu interior. Puedes manifestarla usando energía maldita.",
     "dominio": {
       "nombre": "Cursed Soul Armory",
       "nivel": 18,
@@ -3677,7 +3677,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "rockstar",
     "nombre": "Rockstar",
-    "descripcion": "",
+    "descripcion": "Puedes amplificar el sonido y lanzarlo como una descarga de energía.",
     "dominio": {
       "nombre": "Hall of Fame",
       "nivel": 18,
@@ -3788,7 +3788,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "schrift-x",
     "nombre": "Schrift X",
-    "descripcion": "",
+    "descripcion": "Puedes crear sellos malditos que permiten la permeación y, por culpa de esta técnica, tus ojos también están malditos con un sello.",
     "dominio": {
       "nombre": "Divine Sight",
       "nivel": 18,
@@ -3830,7 +3830,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "seance",
     "nombre": "Seance",
-    "descripcion": "",
+    "descripcion": "Invocas a los muertos dentro de ti o de un recipiente voluntario.",
     "dominio": {
       "nombre": "Seance Parlor",
       "nivel": 18,
@@ -3863,7 +3863,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "shadow-killer",
     "nombre": "Shadow Killer",
-    "descripcion": "",
+    "descripcion": "Posees la inquietante capacidad de matar sin llegar a tocar.",
     "dominio": {
       "nombre": "Zero Hour",
       "nivel": 18,
@@ -4115,7 +4115,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "star-rage",
     "nombre": "Star Rage",
-    "descripcion": "",
+    "descripcion": "Tu técnica manipula la masa virtual: puedes aumentar la de tu propio cuerpo o la de aquello que tocas y convertir ese peso en fuerza de impacto.",
     "dominio": {
       "nombre": "Event Horizon",
       "nivel": 18,
@@ -4166,7 +4166,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "starlight-symphony",
     "nombre": "Starlight Symphony",
-    "descripcion": "",
+    "descripcion": "Puedes crear y moldear una niebla maldita reluciente.",
     "dominio": {
       "nombre": "Heaven and Earth",
       "nivel": 18,
@@ -4217,7 +4217,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "straw-doll-technique",
     "nombre": "Straw Doll Technique",
-    "descripcion": "",
+    "descripcion": "Tu técnica trabaja con martillo, clavos y un muñeco de paja: clavas los clavos como proyectiles y, con un fragmento del cuerpo del enemigo mezclado en el muñeco, haces resonar en él el daño a distancia.",
     "dominio": {
       "nombre": "Wara Ningyo",
       "nivel": 18,
@@ -4304,7 +4304,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "technique-extermination",
     "nombre": "Technique Extermination",
-    "descripcion": "",
+    "descripcion": "Tu técnica concede a quien la usa el don del poder angélico, capaz de fulminar villanos y entorpecer las técnicas malditas del enemigo.",
     "dominio": {
       "nombre": "Garden of Eden",
       "nivel": 18,
@@ -4355,7 +4355,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "teleportation",
     "nombre": "Teleportation",
-    "descripcion": "",
+    "descripcion": "Puedes teletransportarte a ti y a otros a lugares marcados siempre que nadie te esté observando.",
     "dominio": {
       "nombre": "Crossroads of Instance",
       "nivel": 18,
@@ -4406,7 +4406,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "ten-shadows",
     "nombre": "Ten Shadows",
-    "descripcion": "",
+    "descripcion": "Posees la alabada técnica del clan Zenin, de la que se dice que rivaliza con los Seis Ojos.",
     "dominio": {
       "nombre": "Chimera Shadow Garden",
       "nivel": 18,
@@ -4484,7 +4484,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "tool-manipulation",
     "nombre": "Tool Manipulation",
-    "descripcion": "",
+    "descripcion": "Puedes controlar las herramientas que impregnas con energía maldita.",
     "dominio": {
       "nombre": "Tsukumogami Spirit World",
       "nivel": 18,
@@ -4616,7 +4616,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "vengeful-spirit-manipulation",
     "nombre": "Vengeful Spirit Manipulation",
-    "descripcion": "",
+    "descripcion": "La técnica del Espíritu Maldito Vengativo se sirve del espíritu de alguien a quien quieres.",
     "dominio": {
       "nombre": "True Mutual Love",
       "nivel": 18,
@@ -4676,7 +4676,7 @@ export const TECNICAS_INNATAS = [
   {
     "clave": "voracity",
     "nombre": "Voracity",
-    "descripcion": "",
+    "descripcion": "Te haces más fuerte comiendo.",
     "dominio": {
       "nombre": "Tomb of the Devoured",
       "nivel": 18,

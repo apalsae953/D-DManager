@@ -28,7 +28,7 @@ export function ModalVincularPartida({
         </button>
 
         <div>
-          <h2 className="text-2xl font-cinzel text-sangre-100 mb-1">Vincular a Campaña</h2>
+          <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-1">Vincular a Campaña</h2>
           <p className="text-stone-400 text-sm">
             Gestiona la campaña a la que pertenece <strong className="text-stone-200">{personaje.nombre}</strong>.
           </p>

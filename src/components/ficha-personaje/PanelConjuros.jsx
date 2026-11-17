@@ -163,7 +163,7 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
         {/* Cabecera */}
         <div>
           <div className="flex flex-wrap items-center justify-between border-b-2 border-sangre-800/50 pb-2 mb-4 gap-2">
-            <h2 className="text-2xl font-cinzel text-sangre-100">Conjuros de {personaje.clase || 'Clase'}</h2>
+            <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100">Conjuros de {personaje.clase || 'Clase'}</h2>
             <div className="flex gap-2">
               <button
                 onClick={() => { setConjuroEditando(null); setCreadorAbierto(true); }}
@@ -192,17 +192,17 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
 
           {/* Estadísticas mágicas */}
           <div className="grid grid-cols-3 gap-2 mb-4">
-            <div className="flex flex-col bg-dndoscuro-400/30 rounded-md border border-white/5">
-              <div className="text-[10px] text-center uppercase tracking-wider text-stone-400 bg-dndoscuro-400/50 p-1 border-b border-white/5">Atributo Mágico</div>
-              <div className="flex-1 flex items-center justify-center p-2 text-xl font-bold text-stone-200 bg-white/5">{nombreAtributo}</div>
+            <div className="flex flex-col overflow-hidden rounded-md border border-white/5 bg-dndoscuro-400/30">
+              <div className="flex min-h-[2.4rem] items-center justify-center border-b border-white/5 bg-dndoscuro-400/50 px-1.5 py-1 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-stone-400 sm:min-h-[1.9rem]">Atributo Mágico</div>
+              <div className="flex flex-1 items-center justify-center break-words bg-white/5 p-2 text-center text-base font-bold leading-tight text-stone-200 sm:text-xl">{nombreAtributo}</div>
             </div>
-            <div className="flex flex-col bg-dndoscuro-400/30 rounded-md border border-white/5">
-              <div className="text-[10px] text-center uppercase tracking-wider text-stone-400 bg-dndoscuro-400/50 p-1 border-b border-white/5">CD Salvación</div>
-              <div className="flex-1 flex items-center justify-center p-2 text-xl font-bold text-stone-200 bg-white/5">{cdSalvacion}</div>
+            <div className="flex flex-col overflow-hidden rounded-md border border-white/5 bg-dndoscuro-400/30">
+              <div className="flex min-h-[2.4rem] items-center justify-center border-b border-white/5 bg-dndoscuro-400/50 px-1.5 py-1 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-stone-400 sm:min-h-[1.9rem]">CD Salvación</div>
+              <div className="flex flex-1 items-center justify-center break-words bg-white/5 p-2 text-center text-base font-bold leading-tight text-stone-200 sm:text-xl">{cdSalvacion}</div>
             </div>
-            <div className="flex flex-col bg-dndoscuro-400/30 rounded-md border border-white/5">
-              <div className="text-[10px] text-center uppercase tracking-wider text-stone-400 bg-dndoscuro-400/50 p-1 border-b border-white/5">Bono Ataque</div>
-              <div className="flex-1 flex items-center justify-center p-2 text-xl font-bold text-stone-200 bg-white/5">{bonoAtaque >= 0 ? `+${bonoAtaque}` : bonoAtaque}</div>
+            <div className="flex flex-col overflow-hidden rounded-md border border-white/5 bg-dndoscuro-400/30">
+              <div className="flex min-h-[2.4rem] items-center justify-center border-b border-white/5 bg-dndoscuro-400/50 px-1.5 py-1 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-stone-400 sm:min-h-[1.9rem]">Bono Ataque</div>
+              <div className="flex flex-1 items-center justify-center break-words bg-white/5 p-2 text-center text-base font-bold leading-tight text-stone-200 sm:text-xl">{bonoAtaque >= 0 ? `+${bonoAtaque}` : bonoAtaque}</div>
             </div>
           </div>
 
@@ -494,8 +494,8 @@ function HechizoItem({ h, accion, esBuscador, onActualizar }) {
         <div className="mt-1.5 ml-2 mr-3 flex-shrink-0 w-5 h-5"></div>
       )}
 
-      <div className="flex-1 cursor-pointer pr-2 pt-0.5" onClick={() => !esBuscador && setExpandido(!expandido)}>
-        <h4 className={`font-bold text-stone-200 ${esBuscador ? 'text-sm' : ''}`}>
+      <div className="min-w-0 flex-1 cursor-pointer pr-2 pt-0.5" onClick={() => !esBuscador && setExpandido(!expandido)}>
+        <h4 className={`break-words font-bold leading-tight text-stone-200 ${esBuscador ? 'text-sm' : ''}`}>
           {h.nombre} 
           {esBuscador && (
             <span className="text-[10px] font-normal text-indigo-400 ml-2 uppercase tracking-wider">

@@ -66,7 +66,7 @@ export function PanelCombate({ personaje, derivado, actualizarCampo }) {
       
       {/* HEALTH */}
       <div>
-        <h2 className="text-2xl font-cinzel text-sangre-100 border-b-2 border-sangre-800/50 pb-2 mb-3">Salud</h2>
+        <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 border-b-2 border-sangre-800/50 pb-2 mb-3">Salud</h2>
         <div className="space-y-4">
           <div>
             <div className="flex justify-between items-end mb-1">
@@ -94,7 +94,7 @@ export function PanelCombate({ personaje, derivado, actualizarCampo }) {
       {/* CONDITIONS */}
       <div>
         <div className="flex justify-between items-center border-b-2 border-sangre-800/50 pb-2 mb-3">
-          <h2 className="text-2xl font-cinzel text-sangre-100">Condiciones</h2>
+          <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100">Condiciones</h2>
           <div className="flex items-center gap-4">
             <Droplet className="w-5 h-5 text-sangre-600" />
             <button className="text-stone-400 hover:text-sangre-400"><Plus className="w-5 h-5" /></button>
@@ -106,11 +106,11 @@ export function PanelCombate({ personaje, derivado, actualizarCampo }) {
       {/* STATISTICS */}
       <div>
         <div className="flex justify-between items-center border-b-2 border-sangre-800/50 pb-2 mb-3">
-          <h2 className="text-2xl font-cinzel text-sangre-100">Estadísticas</h2>
+          <h2 className="font-cinzel text-xl text-sangre-100 sm:text-2xl">Estadísticas</h2>
           <button className="text-stone-400 hover:text-sangre-400"><Plus className="w-5 h-5" /></button>
         </div>
         
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <CajaStat titulo="Clase de Armadura" valor={claseArmadura.valor} />
           <CajaStat titulo="Iniciativa" valor={modificadorIniciativa >= 0 ? `+${modificadorIniciativa}` : modificadorIniciativa} />
           <CajaStat titulo="Velocidad" valor={`${velocidad} pies`} />
@@ -123,7 +123,7 @@ export function PanelCombate({ personaje, derivado, actualizarCampo }) {
       {/* ATTACKS */}
       <div>
         <div className="flex justify-between items-center border-b-2 border-sangre-800/50 pb-2 mb-3">
-          <h2 className="text-2xl font-cinzel text-sangre-100">Ataques</h2>
+          <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100">Ataques</h2>
           <button className="text-stone-400 hover:text-sangre-400"><Plus className="w-5 h-5" /></button>
         </div>
         
@@ -182,11 +182,11 @@ export function PanelCombate({ personaje, derivado, actualizarCampo }) {
 
 function CajaStat({ titulo, valor }) {
   return (
-    <div className="flex flex-col border border-white/10 bg-dndoscuro-400/30 rounded-md">
-      <div className="text-[9px] sm:text-[10px] text-center uppercase tracking-wider text-stone-400 bg-dndoscuro-400/50 p-1 border-b border-white/5 truncate px-1">
+    <div className="flex flex-col overflow-hidden rounded-md border border-white/10 bg-dndoscuro-400/30">
+      <div className="flex min-h-[2.4rem] items-center justify-center border-b border-white/5 bg-dndoscuro-400/50 px-1.5 py-1 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-stone-400 sm:min-h-[1.9rem] sm:tracking-wider">
         {titulo}
       </div>
-      <div className="flex-1 flex items-center justify-center p-2 text-xl font-bold text-stone-200 bg-white/5">
+      <div className="flex flex-1 items-center justify-center bg-white/5 p-2 text-lg font-bold text-stone-200 sm:text-xl">
         {valor}
       </div>
     </div>

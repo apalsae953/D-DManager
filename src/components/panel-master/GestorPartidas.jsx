@@ -20,7 +20,7 @@ export function GestorPartidas({ partidaActual, misPartidasMaster = [], onSelecc
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 glass-panel p-4">
         <div>
-          <h2 className="text-2xl font-cinzel text-stone-200">{partidaActual.nombre}</h2>
+          <h2 className="text-xl sm:text-2xl font-cinzel text-stone-200">{partidaActual.nombre}</h2>
           <p className="text-sm text-stone-400">Código de invitación</p>
         </div>
         <div className="flex items-center gap-4">

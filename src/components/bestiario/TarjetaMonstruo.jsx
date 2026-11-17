@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Shield, Plus, Eye, EyeOff, Trash2, Info } from 'lucide-react';
+import { Heart, Shield, Plus, Eye, EyeOff, Trash2, Info, Pencil } from 'lucide-react';
 import { ModalDetalleMonstruo } from './ModalDetalleMonstruo.jsx';
 
 function formatoNivelDesafio(nd) {
@@ -9,7 +9,7 @@ function formatoNivelDesafio(nd) {
   return String(nd);
 }
 
-export function TarjetaMonstruo({ monstruo, onAgregar, onEliminar, onToggleVisibilidad, currentUserId }) {
+export function TarjetaMonstruo({ monstruo, onAgregar, onEditar, onEliminar, onToggleVisibilidad, currentUserId }) {
   const [modalDetalleAbierto, setModalDetalleAbierto] = useState(false);
   const isPropietario = currentUserId && monstruo.propietario_id === currentUserId;
 
@@ -72,6 +72,16 @@ export function TarjetaMonstruo({ monstruo, onAgregar, onEliminar, onToggleVisib
             Ficha
           </button>
           
+          {onEditar && isPropietario && (
+            <button
+              onClick={() => onEditar(monstruo)}
+              className="flex items-center justify-center rounded-lg border border-white/10 bg-dndoscuro-300 px-2.5 py-1.5 text-stone-400 transition-colors hover:bg-white/10 hover:text-white"
+              title="Editar esta criatura"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+
           {onToggleVisibilidad && isPropietario && (
             <button
               onClick={() => onToggleVisibilidad(monstruo.id, monstruo.visible)}

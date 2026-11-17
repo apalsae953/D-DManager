@@ -141,7 +141,7 @@ function TarjetaCapitulo({ capitulo, onNavegar }) {
             type="button"
             onClick={() => setAbierto((v) => !v)}
             aria-expanded={abierto}
-            className="flex items-center gap-1.5 rounded-md border border-white/[0.08] px-2.5 py-1.5 font-gotica text-xs font-bold text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-maldito-200"
+            className="flex items-center gap-1.5 rounded-md border border-white/[0.08] px-3 py-2.5 font-gotica text-xs font-bold text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-maldito-200 sm:px-2.5 sm:py-1.5"
           >
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${abierto ? 'rotate-180' : ''}`} />
             {abierto ? 'Ocultar detalle' : 'Ver detalle'}
@@ -152,7 +152,7 @@ function TarjetaCapitulo({ capitulo, onNavegar }) {
           <button
             type="button"
             onClick={() => onNavegar(capitulo.enlace.vista)}
-            className="flex items-center gap-1.5 rounded-md border border-maldito-500/35 bg-maldito-500/[0.08] px-2.5 py-1.5 font-gotica text-xs font-bold text-maldito-200 transition-colors hover:bg-maldito-500/[0.16]"
+            className="flex items-center gap-1.5 rounded-md border border-maldito-500/35 bg-maldito-500/[0.08] px-3 py-2.5 font-gotica text-xs font-bold text-maldito-200 transition-colors hover:bg-maldito-500/[0.16] sm:px-2.5 sm:py-1.5"
           >
             {capitulo.enlace.etiqueta}
             <ArrowRight className="h-3.5 w-3.5" />

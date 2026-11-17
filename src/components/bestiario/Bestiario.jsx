@@ -3,8 +3,10 @@ import { Search, Plus } from 'lucide-react';
 import { TarjetaMonstruo } from './TarjetaMonstruo.jsx';
 import { ModalCreadorMonstruo } from './ModalCreadorMonstruo.jsx';
 
-export function Bestiario({ monstruos, busqueda, setBusqueda, onCrearMonstruo, onAgregarAIniciativa, onEliminarMonstruo, toggleVisibilidad, currentUserId, modoGlobal = false }) {
+export function Bestiario({ monstruos, busqueda, setBusqueda, onCrearMonstruo, onActualizarMonstruo, onAgregarAIniciativa, onEliminarMonstruo, toggleVisibilidad, currentUserId, modoGlobal = false }) {
   const [modalAbierto, setModalAbierto] = useState(false);
+  // Criatura que se está editando. Null significa que el modal crea una nueva.
+  const [monstruoEditando, setMonstruoEditando] = useState(null);
   const [paginaActiva, setPaginaActiva] = useState(1);
   const [filtroTipo, setFiltroTipo] = useState('todos');
   const elementosPorPagina = 12;
@@ -76,7 +78,11 @@ export function Bestiario({ monstruos, busqueda, setBusqueda, onCrearMonstruo, o
           </div>
           {onCrearMonstruo && (
             <button
-              onClick={() => setModalAbierto(true)}
+              onClick={() => {
+                // Se limpia por si antes se estuvo editando: este botón siempre crea.
+                setMonstruoEditando(null);
+                setModalAbierto(true);
+              }}
               className="flex items-center justify-center gap-2 rounded-md bg-sangre-700 px-4 py-1.5 text-sm font-bold text-white transition-all hover:bg-sangre-600 hover:shadow-neon shrink-0"
             >
               <Plus className="h-4 w-4" /> Crear Monstruo
@@ -95,6 +101,14 @@ export function Bestiario({ monstruos, busqueda, setBusqueda, onCrearMonstruo, o
                 key={m.id || m.nombre} 
                 monstruo={m} 
                 onAgregar={modoGlobal ? undefined : onAgregarAIniciativa}
+                onEditar={
+                  onActualizarMonstruo
+                    ? (criatura) => {
+                        setMonstruoEditando(criatura);
+                        setModalAbierto(true);
+                      }
+                    : undefined
+                }
                 onEliminar={onEliminarMonstruo}
                 onToggleVisibilidad={toggleVisibilidad}
                 currentUserId={currentUserId}
@@ -126,7 +140,17 @@ export function Bestiario({ monstruos, busqueda, setBusqueda, onCrearMonstruo, o
         </>
       )}
 
-      <ModalCreadorMonstruo abierto={modalAbierto} alCerrar={() => setModalAbierto(false)} onCrear={onCrearMonstruo} />
+      <ModalCreadorMonstruo
+        abierto={modalAbierto}
+        monstruoInicial={monstruoEditando}
+        alCerrar={() => {
+          setModalAbierto(false);
+          setMonstruoEditando(null);
+        }}
+        onCrear={(criatura) =>
+          monstruoEditando ? onActualizarMonstruo(criatura.id, criatura) : onCrearMonstruo(criatura)
+        }
+      />
     </div>
   );
 }

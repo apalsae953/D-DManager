@@ -83,13 +83,13 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
   };
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-6 animate-fade-in h-full flex flex-col">
+    <div className="animate-fade-in mx-auto flex h-full max-w-5xl flex-col p-3 sm:p-6">
       {/* Permitimos clics en la cabecera para poder volver y cambiar pestañas */}
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 animate-fade-in px-2">
-        <div className="flex items-center gap-4">
+      <header className="mb-4 animate-fade-in sm:mb-6">
+        <div className="flex items-start gap-3 sm:items-center sm:gap-4">
           <button 
             onClick={onVolver}
-            className="flex items-center justify-center p-2 rounded-full bg-dndoscuro-400 hover:bg-white/10 text-stone-400 hover:text-white transition-colors"
+            className="flex shrink-0 items-center justify-center rounded-full bg-dndoscuro-400 p-2 text-stone-400 transition-colors hover:bg-white/10 hover:text-white"
             title="Volver"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -98,7 +98,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
           {/* Avatar con clic para abrir modal ampliado */}
           <div 
             onClick={() => setModalFotoAbierto(true)}
-            className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-sangre-600 shadow-neon group cursor-pointer hover:scale-105 transition-transform"
+            className="group relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-sangre-600 shadow-neon transition-transform hover:scale-105 sm:h-16 sm:w-16"
             title="Ver o editar retrato"
           >
             {personaje.avatar ? (
@@ -106,63 +106,61 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
             ) : (
               <div className="w-full h-full bg-dndoscuro-300 flex items-center justify-center"><User className="text-stone-500" /></div>
             )}
-            <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="sin-tactil absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
               <span className="text-[10px] text-white font-bold">Ver</span>
             </div>
           </div>
 
-          <div>
-            <h1 className="text-3xl font-cinzel font-bold text-sangre-100 drop-shadow-md flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-cinzel text-xl font-bold leading-tight text-sangre-100 drop-shadow-md sm:text-3xl">
               {personaje.nombre || 'Héroe Anónimo'}
               {modoLectura && <span className="text-xs bg-indigo-900/50 text-indigo-300 px-2 py-1 rounded font-sans uppercase tracking-widest border border-indigo-500/30">Modo DM</span>}
             </h1>
-            <p className="text-sm font-serif text-stone-300">
+            <p className="mt-0.5 font-serif text-xs text-stone-300 sm:text-sm">
               Nivel {personaje.nivel} · {personaje.raza || 'Raza'} · {personaje.clase || 'Clase'}
             </p>
           </div>
         </div>
         {!modoLectura && (
-          <div className="flex gap-3 items-center">
-            <div className={`flex items-center gap-1 text-xs font-bold transition-opacity ${estadoGuardado === 'guardando' ? 'text-stone-400' : 'text-emerald-500'}`}>
+          <div className="mt-3 flex flex-col gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setModalDadosAbierto(true)}
+                className="flex items-center gap-2 rounded-lg border border-white/10 bg-dndoscuro-400/50 px-3.5 py-2.5 font-cinzel text-sm font-bold text-stone-200 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <Dices className="h-5 w-5" />
+                Dados
+              </button>
+
               {estadoGuardado === 'guardando' ? (
-                <span className="flex items-center gap-2 text-sangre-400">
-                  <RefreshCw className="h-4 w-4 animate-spin" /> Guardando...
+                <span className="flex items-center gap-1.5 text-xs font-bold text-sangre-400">
+                  <RefreshCw className="h-4 w-4 animate-spin" /> Guardando…
                 </span>
               ) : (
-                <span className="flex items-center gap-2 text-emerald-500">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-500">
                   <CheckCircle2 className="h-4 w-4" /> Guardado
                 </span>
               )}
-              
-              <div className="flex flex-col items-end">
-                <button
-                  onClick={() => setModalDadosAbierto(true)}
-                  className="flex items-center gap-2 rounded-lg border border-white/10 bg-dndoscuro-400/50 px-4 py-2 font-cinzel text-sm font-bold text-stone-200 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <Dices className="h-5 w-5" />
-                  Dados
-                </button>
-                
-                <MiniBarraXP 
-                  personaje={personaje} 
-                  actualizarCampo={handleActualizarCampo} 
-                  subirNivel={handleSubirNivel} 
-                  modoSubida={modoSubida}
-                  setEntradaNivel={setEntradaNivel}
-                  soloLectura={modoLectura} 
-                />
-              </div>
             </div>
+
+            <MiniBarraXP
+              personaje={personaje}
+              actualizarCampo={handleActualizarCampo}
+              subirNivel={handleSubirNivel}
+              modoSubida={modoSubida}
+              setEntradaNivel={setEntradaNivel}
+              soloLectura={modoLectura}
+            />
           </div>
         )}
       </header>
 
-      <nav className="mb-6 flex gap-2 overflow-x-auto glass-panel p-2">
+      <nav className="glass-panel mb-4 grid grid-cols-3 gap-1.5 p-2 sm:mb-6 sm:flex sm:flex-wrap sm:gap-2">
         {pestaniasVisibles.map(({ clave, etiqueta, Icono }) => (
           <button
             key={clave}
             onClick={() => setPestaniaActiva(clave)}
-            className={`flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-cinzel font-semibold transition-all ${
+            className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 font-cinzel text-xs font-semibold transition-all sm:justify-start sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
               pestaniaActiva === clave ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
             }`}
           >
@@ -171,7 +169,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
         ))}
       </nav>
 
-      <main className={`glass-panel p-6 shadow-inner relative overflow-hidden flex-1 flex flex-col min-h-[500px] ${modoLectura ? 'pointer-events-none' : ''}`}>
+      <main className={`glass-panel relative flex min-h-[500px] flex-1 flex-col overflow-hidden p-3 shadow-inner sm:p-6 ${modoLectura ? 'pointer-events-none' : ''}`}>
         {pestaniaActiva === 'combate' && (
           <div className="animate-fade-in relative z-10 flex flex-col gap-6">
             <PanelDatosGenerales personaje={personaje} actualizarCampo={handleActualizarCampo} soloLectura={modoLectura} />

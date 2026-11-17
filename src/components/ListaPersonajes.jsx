@@ -28,7 +28,7 @@ export function ListaPersonajes({
     <div className="mx-auto max-w-4xl p-4 sm:p-6 animate-fade-in text-stone-200">
       <header className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-cinzel font-bold text-sangre-100 drop-shadow-md">Mis Personajes</h1>
+          <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-100 drop-shadow-md">Mis Personajes</h1>
           <p className="text-stone-400 mt-1">Selecciona un héroe para continuar tu aventura o forja uno nuevo.</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
@@ -38,7 +38,7 @@ export function ListaPersonajes({
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {personajes.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center p-12 glass-panel text-center">
             <Shield className="w-16 h-16 text-stone-600 mb-4 opacity-50" />
@@ -57,17 +57,17 @@ export function ListaPersonajes({
                 onClick={() => alSeleccionar(p)}
                 className="glass-panel group cursor-pointer hover:border-sangre-600/50 transition-all duration-300 overflow-hidden flex flex-col"
               >
-                <div className="h-40 bg-dndoscuro-400 relative overflow-hidden">
+                <div className="relative h-36 overflow-hidden bg-dndoscuro-400 sm:h-40">
                   {p.avatar ? (
                     <img src={p.avatar} alt={p.nombre} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-dndoscuro-300">
-                      <User className="w-16 h-16 text-stone-600" />
+                      <User className="mb-10 h-14 w-14 text-stone-600 sm:mb-8 sm:h-16 sm:w-16" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-dndoscuro-900 via-dndoscuro-900/40 to-transparent"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-dndoscuro-900 via-dndoscuro-900/85 to-transparent"></div>
                   <div className="absolute bottom-3 left-4 right-4">
-                    <h2 className="text-xl font-cinzel font-bold text-white drop-shadow-md">{p.nombre || 'Sin nombre'}</h2>
+                    <h2 className="font-cinzel text-lg font-bold leading-tight text-white drop-shadow-md sm:text-xl">{p.nombre || 'Sin nombre'}</h2>
                     <p className="text-sm text-stone-300">{p.raza} {p.clase} - Nivel {p.nivel || 1}</p>
                     
                     {partidaDelPersonaje ? (

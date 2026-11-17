@@ -116,7 +116,7 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
     <div className="mx-auto max-w-5xl p-4 sm:p-6 animate-fade-in flex flex-col h-[calc(100vh-2rem)]">
       <header className="mb-6">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-3xl font-cinzel font-bold text-sangre-100">Forja tu Leyenda</h1>
+          <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-100">Forja tu Leyenda</h1>
           <button onClick={alCancelar} className="text-stone-400 hover:text-white transition-colors">Cancelar</button>
         </div>
         
@@ -194,7 +194,7 @@ function PasoIdentidad({ datos, setDatos, misPartidasJugador = [] }) {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <h2 className="text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">¿Quién es tu héroe?</h2>
+      <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">¿Quién es tu héroe?</h2>
       
       <div className="flex flex-col md:flex-row gap-8 items-start">
         <div className="flex-1 space-y-6 w-full">
@@ -281,7 +281,7 @@ function PasoRaza({ datos, setDatos, razas, crearRaza, editarRaza, eliminarRaza,
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <h2 className="text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Elige tu Linaje</h2>
+      <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Elige tu Linaje</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {razas.map(raza => (
           <div key={raza.clave} className="group relative">
@@ -401,7 +401,7 @@ function PasoClase({ datos, setDatos, clases, crearClase, editarClase, eliminarC
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <h2 className="text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Vocación y Clase</h2>
+      <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Vocación y Clase</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {clases.map(clase => (
           <div key={clase.clave} className="group relative">
@@ -495,7 +495,7 @@ function PasoCaracteristicas({ datos, setDatos }) {
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-white/10 pb-4 mb-6 gap-4">
-        <h2 className="text-2xl font-cinzel text-sangre-100">Atributos Base</h2>
+        <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100">Atributos Base</h2>
         <div className="flex gap-3">
           <button onClick={tirarDados} className="flex items-center gap-2 px-3 py-1.5 rounded bg-dndoscuro-400 border border-white/10 hover:bg-dndoscuro-300 text-sm text-stone-200 transition-colors">
             <DicesIcon className="w-4 h-4" /> Tirar Dados
@@ -539,7 +539,7 @@ function PasoTrasfondo({ datos, setDatos, trasfondos, esTrasfondoPersonalizado, 
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <h2 className="text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Historia y Trasfondo</h2>
+      <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Historia y Trasfondo</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {trasfondos.map(t => {
           const personalizado = esTrasfondoPersonalizado(t);
@@ -595,7 +595,7 @@ function PasoEquipo({ datos, clases, equipoSeleccionado, setEquipoSeleccionado }
   if (!equipoClase) {
     return (
       <div className="space-y-6 animate-fade-in">
-        <h2 className="text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Equipo Inicial</h2>
+        <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Equipo Inicial</h2>
         <p className="text-stone-400">No hay opciones de equipo definidas para esta clase.</p>
       </div>
     );
@@ -603,7 +603,7 @@ function PasoEquipo({ datos, clases, equipoSeleccionado, setEquipoSeleccionado }
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <h2 className="text-2xl font-cinzel text-sangre-100 mb-2 border-b border-white/10 pb-2">Equipo Inicial de {equipoClase.nombre}</h2>
+      <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-2 border-b border-white/10 pb-2">Equipo Inicial de {equipoClase.nombre}</h2>
       <p className="text-sm text-stone-400 -mt-4">Elige tu equipamiento de partida. Cada grupo ofrece varias opciones; selecciona la que prefieras.</p>
 
       {/* Elecciones */}
@@ -663,7 +663,7 @@ function PasoResumen({ datos, clases, equipoSeleccionado }) {
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <h2 className="text-2xl font-cinzel text-sangre-100 mb-4 border-b border-white/10 pb-2">El Héroe está Listo</h2>
+      <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-4 border-b border-white/10 pb-2">El Héroe está Listo</h2>
       
       <div className="flex flex-col md:flex-row gap-8">
         <div className="w-full md:w-1/3 flex flex-col items-center">
@@ -674,7 +674,7 @@ function PasoResumen({ datos, clases, equipoSeleccionado }) {
               <div className="w-full h-full flex items-center justify-center text-stone-500"><User className="w-16 h-16" /></div>
             )}
           </div>
-          <h3 className="text-2xl font-cinzel font-bold text-white text-center">{datos.nombre || 'Héroe Anónimo'}</h3>
+          <h3 className="text-xl sm:text-2xl font-cinzel font-bold text-white text-center">{datos.nombre || 'Héroe Anónimo'}</h3>
           <p className="text-sangre-400 font-serif italic text-center">{datos.alineamiento}</p>
         </div>
         

@@ -96,7 +96,7 @@ export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesio
               onClick={() => setMenuAbierto(true)}
               aria-label="Abrir menú"
               aria-expanded={menuAbierto}
-              className="rounded-md border border-white/[0.08] p-2 text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-white lg:hidden"
+              className="rounded-md border border-white/[0.08] p-2.5 text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-white lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>

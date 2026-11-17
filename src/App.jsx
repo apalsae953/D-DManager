@@ -8,14 +8,24 @@ import { CreadorPersonaje } from './components/creador-personaje/CreadorPersonaj
 import { PARTIDA_DEMO, PERSONAJES_DEMO } from './datos/datosDemo.js';
 
 import { crearPersonajePorDefecto } from './hooks/useFichaPersonaje.js';
-import { LogOut, Skull, Users, Shield } from 'lucide-react';
 import { Bestiario } from './components/bestiario/Bestiario.jsx';
 import { useBestiario } from './hooks/useBestiario.js';
 import { useSistema } from './contexto/ContextoSistema.jsx';
-import { LogoSistema } from './components/comunes/LogoSistema.jsx';
+import { NavDnd } from './components/comunes/NavDnd.jsx';
 import { TransicionSistema } from './components/comunes/TransicionSistema.jsx';
-import { SISTEMA_DND, SISTEMA_JUJUTSU, esFichaDe, sistemaDeFicha } from './dominio/sistemas.js';
+import {
+  SISTEMA_DND,
+  SISTEMA_JUJUTSU,
+  esFichaDe,
+  sistemaDeFicha,
+  esCampanaDe,
+  sistemaDeCampana,
+  configuracionParaSistema,
+} from './dominio/sistemas.js';
 import { crearHechiceroPorDefecto, normalizarHechicero, sincronizarEspejo } from './jujutsu/hooks/useFichaHechicero.js';
+
+// Campañas creadas sin sesión: viven solo en este navegador.
+const CLAVE_PARTIDAS_LOCALES = 'dnd_partidas_locales';
 
 // Jujutsu Mode se carga bajo demanda: sus compendios pesan bastante y quien
 // solo usa D&D no debería descargarlos.
@@ -46,7 +56,7 @@ function CargandoJujutsu() {
 }
 
 export default function App() {
-  const { esJujutsu } = useSistema();
+  const { esJujutsu, sistema } = useSistema();
   const [session, setSession] = useState(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [modoLocal, setModoLocal] = useState(false);
@@ -55,6 +65,7 @@ export default function App() {
     busqueda: busquedaBestiario, 
     setBusqueda: setBusquedaBestiario,
     crearMonstruo: crearMonstruoGlobal,
+    actualizarMonstruo: actualizarMonstruoGlobal,
     eliminarMonstruo: eliminarMonstruoGlobal,
     toggleVisibilidad: toggleVisibilidadGlobal,
     userId: currentUserId
@@ -191,8 +202,17 @@ export default function App() {
       };
       fetchPartidas();
     } else {
-      setMisPartidasMaster([]);
-      setMisPartidasJugador([]);
+      // Sin sesión las campañas viven en el navegador, pero se listan igual que
+      // las de Supabase para que el modo local no sea una versión mutilada.
+      let locales = [];
+      try {
+        const guardadas = localStorage.getItem(CLAVE_PARTIDAS_LOCALES);
+        if (guardadas) locales = JSON.parse(guardadas).filter((p) => p && p.id && p.nombre);
+      } catch {
+        locales = [];
+      }
+      setMisPartidasMaster(locales);
+      setMisPartidasJugador(locales);
     }
   }, [session]);
 
@@ -289,6 +309,16 @@ export default function App() {
     if (partida) localStorage.setItem('dnd_partida', JSON.stringify(partida));
     else localStorage.removeItem('dnd_partida');
   }, [partida]);
+
+  // Las campañas locales se persisten aparte de las de Supabase.
+  useEffect(() => {
+    if (session) return;
+    try {
+      localStorage.setItem(CLAVE_PARTIDAS_LOCALES, JSON.stringify(misPartidasMaster));
+    } catch {
+      /* almacenamiento no disponible */
+    }
+  }, [session, misPartidasMaster]);
 
   const manejarGuardarPersonaje = useCallback((personajeEditado) => {
     // Actualización local inmediata (Optimistic UI)
@@ -450,13 +480,28 @@ export default function App() {
   }, [session, personajes]);
 
   const manejarCrearPartida = async (nombre) => {
+    // La campaña nace marcada con el sistema desde el que se crea, para que
+    // solo aparezca en ese modo.
+    const configuracion = configuracionParaSistema(sistema);
     if (!session) {
-      setPartida({ ...PARTIDA_DEMO, nombre });
+      const local = {
+        ...PARTIDA_DEMO,
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        nombre,
+        descripcion: '',
+        codigo_invitacion: 'SOLO LOCAL',
+        configuracion,
+        bitacora: { sesiones: [], combates: [] },
+      };
+      setMisPartidasMaster((prev) => [...prev, local]);
+      setMisPartidasJugador((prev) => [...prev, local]);
+      setPartida(local);
       return;
     }
     const { data, error } = await supabase.from('partidas').insert({
       nombre,
-      master_id: session.user.id
+      master_id: session.user.id,
+      configuracion,
     }).select().single();
     
     if (data && !error) {
@@ -537,6 +582,12 @@ export default function App() {
       .single();
     
     if (pData && !pError) {
+      // Una campaña de Jujutsu no puede jugarse desde D&D ni al revés.
+      if (sistemaDeCampana(pData) !== sistema) {
+        const donde = sistemaDeCampana(pData) === SISTEMA_JUJUTSU ? 'Jujutsu Mode' : 'D&D Manager';
+        alert(`Esa campaña es de ${donde}. Cambia de modo con el logotipo para unirte a ella.`);
+        return;
+      }
       if (pData.master_id !== session.user.id) {
         const { error: joinError } = await supabase.from('miembros_partida').insert({
           partida_id: pData.id,
@@ -574,6 +625,13 @@ export default function App() {
   const hechiceros = personajes.filter(esFichaDe(SISTEMA_JUJUTSU));
   const personajesPartidaDnd = personajesPartida.filter(esFichaDe(SISTEMA_DND));
   const hechicerosPartida = personajesPartida.filter(esFichaDe(SISTEMA_JUJUTSU));
+
+  // Las campañas tampoco se mezclan: una creada en Jujutsu no aparece en D&D.
+  const campanasDirigidas = misPartidasMaster.filter(esCampanaDe(sistema));
+  const campanasJugador = misPartidasJugador.filter(esCampanaDe(sistema));
+  // La campaña activa se guarda una sola vez, así que al cambiar de modo se
+  // ignora la del sistema contrario en lugar de arrastrarla.
+  const partidaDelSistema = partida && sistemaDeCampana(partida) === sistema ? partida : null;
   const nombreUsuario =
     session?.user?.user_metadata?.display_name ||
     session?.user?.user_metadata?.full_name ||
@@ -608,9 +666,9 @@ export default function App() {
           modoLocal={modoLocal}
           usuario={nombreUsuario}
           hechiceros={hechiceros}
-          campanas={misPartidasJugador}
-          campanasDirigidas={misPartidasMaster}
-          campanaActiva={partida}
+          campanas={campanasJugador}
+          campanasDirigidas={campanasDirigidas}
+          campanaActiva={partidaDelSistema}
           hechicerosCampana={hechicerosPartida}
           onCrearHechicero={manejarCreacionHechicero}
           onGuardarHechicero={manejarGuardarPersonaje}
@@ -622,6 +680,7 @@ export default function App() {
           onEliminarCampana={manejarEliminarPartida}
           onSeleccionarCampana={setPartida}
           onGuardarNotasCampana={manejarGuardarNotasPartida}
+          onGuardarBitacoraCampana={manejarGuardarBitacora}
           onCerrarSesion={() => supabase.auth.signOut()}
         />
         </Suspense>
@@ -633,76 +692,25 @@ export default function App() {
     <div className="min-h-screen text-stone-200">
       <TransicionSistema />
       {/* Navegación Principal */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-dndoscuro-900/80 p-4 shadow-xl backdrop-blur-md sticky top-0 z-50">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-6">
-          <div className="flex items-center gap-2 sm:mr-4">
-            <LogoSistema />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-            <button
-              onClick={() => {
-                setVista('listaPersonajes');
-                setPersonajeActivo(null);
-                setPartida(null); // Limpiar la partida al salir del DM
-              }}
-              className={`flex items-center gap-1 sm:gap-2 rounded-lg px-2 sm:px-4 py-1.5 sm:py-2 font-cinzel text-[10px] sm:text-sm font-semibold transition-all ${
-                vista === 'listaPersonajes' || vista === 'ficha' || vista === 'creadorPersonaje' ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
-              }`}
-            >
-              <Users className="h-3 w-3 sm:h-4 sm:w-4" /> Mis Personajes
-            </button>
-            <button
-              onClick={() => {
-                setVista('master');
-                setPersonajeActivo(null);
-                // No limpiamos partida aquí para que el DM recuerde en cuál estaba
-              }}
-              className={`flex items-center gap-1 sm:gap-2 rounded-lg px-2 sm:px-4 py-1.5 sm:py-2 font-cinzel text-[10px] sm:text-sm font-semibold transition-all ${
-                vista === 'master' ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
-              }`}
-            >
-              <Shield className="h-3 w-3 sm:h-4 sm:w-4" /> Dungeon Master
-            </button>
-            <button
-              onClick={() => {
-                setVista('bestiario');
-                setPersonajeActivo(null);
-                setPartida(null);
-              }}
-              className={`flex items-center gap-1 sm:gap-2 rounded-lg px-2 sm:px-4 py-1.5 sm:py-2 font-cinzel text-[10px] sm:text-sm font-semibold transition-all ${
-                vista === 'bestiario' ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
-              }`}
-            >
-              <Skull className="h-3 w-3 sm:h-4 sm:w-4" /> Bestiario
-            </button>
-          </div>
-        </div>
-        <div className="flex-1" />
-        {modoLocal ? (
-          <div className="text-sm font-semibold text-amber-500 mr-4 border border-amber-500/30 bg-amber-500/10 px-3 py-1 rounded">
-            Modo Local Activo
-          </div>
-        ) : (
-          <>
-            <div className="text-sm text-stone-400 mr-4">{nombreUsuario}</div>
-            <button
-              onClick={() => supabase.auth.signOut()}
-              className="p-2 text-stone-400 hover:text-red-400 transition-colors"
-              title="Cerrar Sesión"
-            >
-              <LogOut className="w-5 h-5" />
-            </button>
-          </>
-        )}
-      </div>
+      <NavDnd
+        vista={vista}
+        modoLocal={modoLocal}
+        nombreUsuario={nombreUsuario}
+        onCerrarSesion={() => supabase.auth.signOut()}
+        onNavegar={(clave) => {
+          setVista(clave);
+          setPersonajeActivo(null);
+          // El DM conserva su partida al volver a su panel; el resto la suelta.
+          if (clave !== 'master') setPartida(null);
+        }}
+      />
 
       {vista === 'listaPersonajes' && (
         <ListaPersonajes
           personajes={personajesDnd}
-          partida={partida}
-          misPartidasJugador={misPartidasJugador}
-          misPartidasMaster={misPartidasMaster}
+          partida={partidaDelSistema}
+          misPartidasJugador={campanasJugador}
+          misPartidasMaster={campanasDirigidas}
           session={session}
           alSeleccionar={(p) => { setPersonajeActivo(p); setVista('ficha'); }}
           alCrear={() => setVista('creadorPersonaje')}
@@ -715,8 +723,8 @@ export default function App() {
       
       {vista === 'creadorPersonaje' && (
         <CreadorPersonaje 
-          misPartidasJugador={misPartidasJugador}
-          partidaActual={partida}
+          misPartidasJugador={campanasJugador}
+          partidaActual={partidaDelSistema}
           alGuardar={manejarCreacionPersonaje} 
           alCancelar={() => setVista('listaPersonajes')} 
         />
@@ -733,8 +741,8 @@ export default function App() {
       {vista === 'master' && (
         <PanelMaster 
           session={session}
-          partida={partida}
-          misPartidasMaster={misPartidasMaster}
+          partida={partidaDelSistema}
+          misPartidasMaster={campanasDirigidas}
           onSeleccionarPartida={(p) => {
             if (!p) {
               setPartida(null);
@@ -771,6 +779,7 @@ export default function App() {
             setBusqueda={setBusquedaBestiario} 
             modoGlobal={true}
             onCrearMonstruo={crearMonstruoGlobal}
+            onActualizarMonstruo={actualizarMonstruoGlobal}
             toggleVisibilidad={toggleVisibilidadGlobal}
             onEliminarMonstruo={eliminarMonstruoGlobal}
             currentUserId={currentUserId}

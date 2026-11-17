@@ -60,13 +60,16 @@ export function PanelEstadisticas({
     <div className="space-y-5">
       {/* --- Energía Maldita -------------------------------------------------- */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <BarraEnergiaMaldita
-          energiaMaldita={em}
-          onGastar={gastarEM}
-          onRecuperar={recuperarEM}
-          onRestaurar={restaurarEM}
-          soloLectura={soloLectura}
-        />
+        {/* En móvil ya está la barra de la cabecera, visible en todas las pestañas. */}
+        <div className="hidden lg:block">
+          <BarraEnergiaMaldita
+            energiaMaldita={em}
+            onGastar={gastarEM}
+            onRecuperar={recuperarEM}
+            onRestaurar={restaurarEM}
+            soloLectura={soloLectura}
+          />
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           {em.disponible ? (

@@ -35,7 +35,7 @@ export function ModalFotoPersonaje({ abierto, alCerrar, avatar, nombrePersonaje,
 
         {/* Título de Cabecera */}
         <div className="text-center mb-5 pr-6 pl-6">
-          <h2 className="text-2xl font-cinzel font-bold text-sangre-100 drop-shadow-md">
+          <h2 className="text-xl sm:text-2xl font-cinzel font-bold text-sangre-100 drop-shadow-md">
             {nombrePersonaje || 'Retrato del Personaje'}
           </h2>
           {(clasePersonaje || nivelPersonaje) && (
