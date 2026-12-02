@@ -21,6 +21,7 @@ const CLAVE_VISTA = 'jujutsu_vista';
 export function AppJujutsu({
   session,
   modoLocal,
+  onSalirModoLocal,
   usuario,
   hechiceros,
   campanas,
@@ -89,6 +90,7 @@ export function AppJujutsu({
         usuario={usuario}
         modoLocal={modoLocal}
         onCerrarSesion={onCerrarSesion}
+        onSalirModoLocal={onSalirModoLocal}
       />
 
       <main className="relative z-10">

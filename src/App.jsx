@@ -664,6 +664,7 @@ export default function App() {
         <AppJujutsu
           session={session}
           modoLocal={modoLocal}
+          onSalirModoLocal={() => setModoLocal(false)}
           usuario={nombreUsuario}
           hechiceros={hechiceros}
           campanas={campanasJugador}
@@ -695,6 +696,7 @@ export default function App() {
       <NavDnd
         vista={vista}
         modoLocal={modoLocal}
+        onSalirModoLocal={() => setModoLocal(false)}
         nombreUsuario={nombreUsuario}
         onCerrarSesion={() => supabase.auth.signOut()}
         onNavegar={(clave) => {

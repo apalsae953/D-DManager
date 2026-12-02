@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Users, Shield, Skull, LogOut, Menu, X } from 'lucide-react';
+import { Users, Shield, Skull, LogOut, LogIn, Menu, X } from 'lucide-react';
 import { LogoSistema } from './LogoSistema.jsx';
 
 export const SECCIONES_DND = [
@@ -13,7 +13,7 @@ const SECCION_DE_VISTA = { ficha: 'listaPersonajes', creadorPersonaje: 'listaPer
 
 // Barra superior de D&D. En escritorio es una fila de secciones; en móvil se
 // reduce a una sola línea con un cajón lateral, para no comerse la pantalla.
-export function NavDnd({ vista, onNavegar, modoLocal, nombreUsuario, onCerrarSesion }) {
+export function NavDnd({ vista, onNavegar, modoLocal, nombreUsuario, onCerrarSesion, onSalirModoLocal }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const seccionActiva = SECCION_DE_VISTA[vista] || vista;
 
@@ -60,9 +60,20 @@ export function NavDnd({ vista, onNavegar, modoLocal, nombreUsuario, onCerrarSes
 
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             {modoLocal ? (
-              <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-500 sm:text-xs">
-                Modo local
-              </span>
+              <>
+                <span className="hidden rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-500 sm:inline-block sm:text-xs">
+                  Modo local
+                </span>
+                <button
+                  type="button"
+                  onClick={onSalirModoLocal}
+                  title="Salir del modo local e iniciar sesión. Lo guardado en este navegador no se borra."
+                  className="flex items-center gap-2 rounded-lg border border-white/10 px-2.5 py-2 font-cinzel text-xs font-semibold text-stone-300 transition-colors hover:border-sangre-600/60 hover:bg-white/10 hover:text-white sm:text-sm"
+                >
+                  <LogIn className="h-4 w-4 shrink-0" />
+                  Iniciar sesión
+                </button>
+              </>
             ) : (
               <>
                 <span className="hidden max-w-[160px] truncate text-sm text-stone-400 sm:inline">{nombreUsuario}</span>
@@ -127,7 +138,23 @@ export function NavDnd({ vista, onNavegar, modoLocal, nombreUsuario, onCerrarSes
               ))}
             </nav>
 
-            {!modoLocal && (
+            {modoLocal ? (
+              <div className="border-t border-white/10 p-3">
+                <p className="mb-2 px-1 text-xs text-amber-500/80">
+                  Modo local: los datos se guardan solo en este navegador.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuAbierto(false);
+                    onSalirModoLocal?.();
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2.5 text-sm font-semibold text-stone-300 transition-colors hover:border-sangre-600/60 hover:text-white"
+                >
+                  <LogIn className="h-4 w-4" /> Iniciar sesión
+                </button>
+              </div>
+            ) : (
               <div className="border-t border-white/10 p-3">
                 <p className="mb-2 truncate px-1 text-xs text-stone-500">{nombreUsuario}</p>
                 <button

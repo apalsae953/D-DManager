@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, Library, Flag, LogOut, Menu, X } from 'lucide-react';
+import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, Library, Flag, LogOut, LogIn, Menu, X } from 'lucide-react';
 import { LogoSistema } from '../../components/comunes/LogoSistema.jsx';
 
 export const VISTAS_JUJUTSU = [
@@ -20,7 +20,7 @@ const SECCION_DE_VISTA = { ficha: 'hechiceros', creador: 'hechiceros' };
 
 // Barra de navegación de Jujutsu Mode. En escritorio es una fila de secciones
 // con kanji; en móvil se pliega en un cajón lateral.
-export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesion }) {
+export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesion, onSalirModoLocal }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const seccionActiva = SECCION_DE_VISTA[vista] || vista;
 
@@ -73,7 +73,20 @@ export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesio
 
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
             {modoLocal ? (
-              <span className="jj-chip border-sello-500/40 bg-sello-500/10 text-sello-300">Modo local</span>
+              <>
+                <span className="jj-chip hidden border-sello-500/40 bg-sello-500/10 text-sello-300 sm:inline-flex">
+                  Modo local
+                </span>
+                <button
+                  type="button"
+                  onClick={onSalirModoLocal}
+                  title="Salir del modo local e iniciar sesión. Lo guardado en este navegador no se borra."
+                  className="jj-btn px-2.5 py-2 text-xs sm:text-sm"
+                >
+                  <LogIn className="h-4 w-4 shrink-0" />
+                  Iniciar sesión
+                </button>
+              </>
             ) : (
               <>
                 <span className="hidden max-w-[160px] truncate text-sm text-[color:var(--jj-tinta-tenue)] sm:inline">
@@ -143,7 +156,23 @@ export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesio
               ))}
             </nav>
 
-            {!modoLocal && (
+            {modoLocal ? (
+              <div className="border-t border-white/[0.06] p-3">
+                <p className="mb-2 px-1 text-xs leading-relaxed text-sello-300/90">
+                  Modo local: los datos se guardan solo en este navegador.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuAbierto(false);
+                    onSalirModoLocal?.();
+                  }}
+                  className="jj-btn w-full"
+                >
+                  <LogIn className="h-4 w-4" /> Iniciar sesión
+                </button>
+              </div>
+            ) : (
               <div className="border-t border-white/[0.06] p-3">
                 <p className="mb-2 truncate px-1 text-xs text-[color:var(--jj-tinta-tenue)]">{usuario}</p>
                 <button type="button" onClick={onCerrarSesion} className="jj-btn w-full">
