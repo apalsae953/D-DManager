@@ -9,6 +9,9 @@ Contact: https://github.com/apalsae953/D-DManager/security/advisories/new
 # renovarla una vez al año.
 Expires: 2027-12-01T00:00:00.000Z
 
+# Dirección donde vive este fichero, para detectar copias.
+Canonical: https://dndmanager131.vercel.app/.well-known/security.txt
+
 Preferred-Languages: es, en
 
 # Este es un proyecto personal sin programa de recompensas. Se agradece
