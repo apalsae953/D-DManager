@@ -1,0 +1,15 @@
+# Cómo informar de un fallo de seguridad en este proyecto.
+# Formato definido en el RFC 9116 (https://www.rfc-editor.org/rfc/rfc9116).
+
+# Los avisos de GitHub llegan en privado: no abras una incidencia pública
+# para un fallo de seguridad.
+Contact: https://github.com/apalsae953/D-DManager/security/advisories/new
+
+# Fecha a partir de la cual este fichero deja de ser fiable. Conviene
+# renovarla una vez al año.
+Expires: 2027-12-01T00:00:00.000Z
+
+Preferred-Languages: es, en
+
+# Este es un proyecto personal sin programa de recompensas. Se agradece
+# cualquier aviso y se responde en cuanto se puede, sin plazo garantizado.

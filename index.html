@@ -4,19 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gestor D&amp;D</title>
-    <script>
-      // El sistema activo se aplica antes de pintar para evitar un parpadeo
-      // con el tema de D&D cuando el usuario había dejado Jujutsu Mode abierto.
-      try {
-        var sistemaGuardado = localStorage.getItem('app_sistema_activo');
-        if (sistemaGuardado === 'jujutsu') {
-          document.documentElement.dataset.sistema = 'jujutsu';
-          document.title = 'Jujutsu Archive';
-        }
-      } catch (e) {
-        /* almacenamiento no disponible: se mantiene D&D por defecto */
-      }
-    </script>
+    <meta
+      name="description"
+      content="Gestor de campañas, fichas de personaje y bestiario para D&amp;D 5e, con un segundo modo completo para Jujutsu Kaisen 5e."
+    />
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <!-- Vista previa al compartir el enlace (OpenGraph y Twitter Card) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gestor D&amp;D" />
+    <meta property="og:title" content="Gestor D&amp;D" />
+    <meta
+      property="og:description"
+      content="Gestor de campañas, fichas de personaje y bestiario para D&amp;D 5e, con un segundo modo completo para Jujutsu Kaisen 5e."
+    />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="420" />
+    <meta property="og:image:alt" content="Gestor D&amp;D · dos sistemas, un archivo" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gestor D&amp;D" />
+    <meta
+      name="twitter:description"
+      content="Gestor de campañas, fichas de personaje y bestiario para D&amp;D 5e, con un segundo modo completo para Jujutsu Kaisen 5e."
+    />
+    <meta name="twitter:image" content="/og.jpg" />
+
+    <!-- Debe ejecutarse antes de pintar: sin defer ni async. -->
+    <script src="/tema.js"></script>
   </head>
   <body>
     <div id="root"></div>
