@@ -6,6 +6,7 @@ import { EQUIPO } from '../../datos/equipo.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
 import { ModalCreadorPersonalizado } from './ModalCreadorPersonalizado.jsx';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { reducirImagen } from '../../servicios/imagenes.js';
 
 const PASOS = [
   { id: 'identidad', titulo: 'Identidad', Icono: User },
@@ -184,12 +185,16 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
 }
 
 function PasoIdentidad({ datos, setDatos, misPartidasJugador = [] }) {
-  const handlePhoto = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => setDatos({ ...datos, avatar: ev.target.result });
-      reader.readAsDataURL(file);
+  const { avisar } = useAvisos();
+  const handlePhoto = async ({ target }) => {
+    const archivo = target.files[0];
+    target.value = '';
+    if (!archivo) return;
+    try {
+      const avatar = await reducirImagen(archivo);
+      setDatos((anteriores) => ({ ...anteriores, avatar }));
+    } catch (error) {
+      avisar.error(error.message, { titulo: 'No se ha podido usar esa foto' });
     }
   };
 

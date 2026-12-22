@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PERSONAJES } from './personajes.js';
+import { guardarLocal } from '../../servicios/almacen.js';
+import { reducirImagen } from '../../servicios/imagenes.js';
 
 // Qué escena abre Jujutsu Mode. Se guarda solo en este navegador, igual que la
 // imagen propia: nunca se sube a ningún sitio.
@@ -70,19 +72,8 @@ export function guardarEntrada(mostrar) {
 
 // La foto se reduce antes de guardarla: localStorage tiene unos 5 MB en total.
 export async function guardarImagenPropia(archivo) {
-  if (!archivo?.type.startsWith('image/')) throw new Error('Ese archivo no es una imagen.');
-  const mapa = await createImageBitmap(archivo).catch(() => {
-    throw new Error('No se ha podido leer la imagen. Prueba con un JPG o un PNG.');
-  });
-  const escala = Math.min(1, LADO_MAXIMO / Math.max(mapa.width, mapa.height));
-  const lienzo = document.createElement('canvas');
-  lienzo.width = Math.round(mapa.width * escala);
-  lienzo.height = Math.round(mapa.height * escala);
-  lienzo.getContext('2d').drawImage(mapa, 0, 0, lienzo.width, lienzo.height);
-  mapa.close();
-  try {
-    localStorage.setItem(CLAVE_IMAGEN, lienzo.toDataURL('image/jpeg', 0.82));
-  } catch {
+  const imagen = await reducirImagen(archivo, { lado: LADO_MAXIMO });
+  if (!guardarLocal(CLAVE_IMAGEN, imagen)) {
     throw new Error('No queda espacio en este navegador para guardarla. Prueba con una más pequeña.');
   }
   guardarEscena('imagen');

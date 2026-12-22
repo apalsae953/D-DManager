@@ -1,19 +1,20 @@
 import { createPortal } from 'react-dom';
 import { X, Upload, Trash2, User } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { reducirImagen } from '../../servicios/imagenes.js';
 
 export function ModalFotoPersonaje({ abierto, alCerrar, avatar, nombrePersonaje, clasePersonaje, nivelPersonaje, onCambiarFoto, onQuitarFoto, modoLectura = false }) {
-  const { confirmar } = useAvisos();
+  const { avisar, confirmar } = useAvisos();
   if (!abierto) return null;
 
-  const handleSeleccionarArchivo = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        onCambiarFoto(ev.target.result);
-      };
-      reader.readAsDataURL(file);
+  const handleSeleccionarArchivo = async ({ target }) => {
+    const archivo = target.files[0];
+    target.value = '';
+    if (!archivo) return;
+    try {
+      onCambiarFoto(await reducirImagen(archivo));
+    } catch (error) {
+      avisar.error(error.message, { titulo: 'No se ha podido usar esa foto' });
     }
   };
 

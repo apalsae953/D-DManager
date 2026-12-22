@@ -409,3 +409,11 @@ header:has(button) > .figura-cabecera { right: 15rem; width: 20rem; -webkit-mask
 .flash-negro p { position: relative; padding: 0 1rem; text-align: center; font-family: 'Shippori Mincho B1', serif; font-size: clamp(3rem, 12vw, 8.5rem); font-weight: 800; line-height: 1; color: #fff1c9; text-shadow: 0 0 34px #040306, 0 0 12px #040306, 0 0 4px #040306; animation: flash-negro-texto 1500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes flash-negro { 0% { opacity: 0; } 9%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes flash-negro-texto { 0%, 12% { opacity: 0; transform: scale(1.35); } 32% { opacity: 1; transform: none; } }
+
+/* Pantalla de error general: sustituye a la página cuando algo se rompe */
+.pantalla-fallo { display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem 1.25rem; text-align: center; color: #e7e0d6; }
+.pantalla-fallo h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; }
+.pantalla-fallo p { max-width: 32rem; line-height: 1.6; color: #b9b0a6; }
+.pantalla-fallo button { min-height: 2.9rem; padding: 0 1.4rem; font-weight: 700; color: #fff; border-radius: 0.5rem; background: var(--pz-acento, #9f1d1d); }
+.pantalla-fallo details { max-width: min(32rem, 100%); font-size: 0.8rem; color: #8d857c; }
+.pantalla-fallo code { display: block; margin-top: 0.5rem; overflow-wrap: anywhere; }

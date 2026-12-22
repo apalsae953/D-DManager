@@ -4,6 +4,8 @@ import { analizarNotacion, combinarModos, tirarD20, tirarNotacion } from '../src
 import {
   aplicarDanio, cdConcentracion, curar, descansoCorto, descansoLargo, espaciosMaximos, ganarTemporales, resolverSalvacionMuerte,
 } from '../src/motor/estadoCombate.js';
+import { guardarLocal } from '../src/servicios/almacen.js';
+import { retratoPesado } from '../src/servicios/imagenes.js';
 
 // Azar que devuelve en orden las caras pedidas: [cara, carasDelDado].
 const trucado = (...pares) => { let i = 0; return () => { const [cara, de] = pares[i++]; return (cara - 1) / de; }; };
@@ -210,4 +212,24 @@ test('del dado físico al resultado: el d10 y el d100', () => {
   assert.deepEqual(resultadosDe(100, [9, 0]), [90]);
   assert.equal(dadosPara(100).length, 2);
   assert.equal(dadosPara(6, 3).length, 3);
+});
+
+test('quedarse sin espacio en el navegador no lanza ningún error', () => {
+  const lleno = () => { throw new DOMException('exceeded the quota', 'QuotaExceededError'); };
+  globalThis.localStorage = { setItem: lleno, removeItem: lleno };
+  assert.equal(guardarLocal('ficha', { nombre: 'Lía' }), false);
+  const guardado = {};
+  globalThis.localStorage = { setItem: (c, v) => { guardado[c] = String(v); }, removeItem: (c) => { delete guardado[c]; } };
+  assert.equal(guardarLocal('ficha', { nombre: 'Lía' }), true);
+  assert.deepEqual(JSON.parse(guardado.ficha), { nombre: 'Lía' });
+  assert.equal(guardarLocal('ficha', null), true);
+  assert.equal('ficha' in guardado, false);
+  delete globalThis.localStorage;
+});
+
+test('solo se consideran pesadas las fotos incrustadas enormes', () => {
+  assert.equal(retratoPesado(`data:image/png;base64,${'A'.repeat(5_000_000)}`), true);
+  assert.equal(retratoPesado(`data:image/webp;base64,${'A'.repeat(90_000)}`), false);
+  assert.equal(retratoPesado('https://ejemplo.es/retrato.png'), false);
+  assert.equal(retratoPesado(null), false);
 });

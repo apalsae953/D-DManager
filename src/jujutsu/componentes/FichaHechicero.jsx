@@ -15,6 +15,8 @@ import {
 import { useFichaHechicero } from '../hooks/useFichaHechicero.js';
 import { useGuardadoAutomatico } from '../../hooks/useGuardadoAutomatico.js';
 import { conAjustes } from '../../dominio/vidaFicha.js';
+import { reducirImagen } from '../../servicios/imagenes.js';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { Placa, Chip, InsigniaGrado, ModalJujutsu } from './ui.jsx';
 import { PanelEstadisticas } from './paneles/PanelEstadisticas.jsx';
 import { PanelTecnicas } from './paneles/PanelTecnicas.jsx';
@@ -271,21 +273,23 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
 }
 
 function ModalRetrato({ abierto, alCerrar, avatar, nombre, soloLectura, onCambiar }) {
+  const { avisar } = useAvisos();
   const [url, setUrl] = useState(avatar || '');
 
   useEffect(() => {
     if (abierto) setUrl(avatar || '');
   }, [abierto, avatar]);
 
-  const cargarArchivo = (evento) => {
-    const archivo = evento.target.files?.[0];
+  const cargarArchivo = async ({ target }) => {
+    const archivo = target.files?.[0];
+    target.value = '';
     if (!archivo) return;
-    const lector = new FileReader();
-    lector.onload = () => {
-      onCambiar(lector.result);
+    try {
+      onCambiar(await reducirImagen(archivo));
       alCerrar();
-    };
-    lector.readAsDataURL(archivo);
+    } catch (error) {
+      avisar.error(error.message, { titulo: 'No se ha podido usar esa foto' });
+    }
   };
 
   return (

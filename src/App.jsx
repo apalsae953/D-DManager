@@ -33,6 +33,8 @@ import { useDados } from './contexto/ContextoDados.jsx';
 import { ajustesPendientes } from './dominio/ajustesMesa.js';
 import { conAjustes } from './dominio/vidaFicha.js';
 import { avisarMesa } from './servicios/canalMesa.js';
+import { guardarLocal } from './servicios/almacen.js';
+import { reducirImagen, retratoPesado } from './servicios/imagenes.js';
 
 // Campañas creadas sin sesión: viven solo en este navegador.
 const CLAVE_PARTIDAS_LOCALES = 'dnd_partidas_locales';
@@ -49,6 +51,20 @@ function rehidratarFicha(datosFicha, extra = {}) {
     return { ...normalizarHechicero(datosFicha), ...extra };
   }
   return { ...crearPersonajePorDefecto(), ...(datosFicha || {}), ...extra };
+}
+
+// Las fotos antiguas se guardaban a tamaño original. Se reducen al entrar y se
+// deja la ficha arreglada, salvo que alguien la haya cambiado mientras tanto.
+async function aligerarRetrato(fila) {
+  if (!retratoPesado(fila.datos_ficha?.avatar)) return fila;
+  try {
+    const datos_ficha = { ...fila.datos_ficha, avatar: await reducirImagen(fila.datos_ficha.avatar) };
+    const { error } = await supabase.from('personajes').update({ datos_ficha }).eq('id', fila.id).eq('actualizado_en', fila.actualizado_en);
+    if (error) console.warn('No se ha podido guardar el retrato reducido:', error.message);
+    return { ...fila, datos_ficha };
+  } catch {
+    return fila;
+  }
 }
 
 // Pantalla puente mientras se descarga el módulo de Jujutsu.
@@ -242,7 +258,8 @@ export default function App() {
         .eq('usuario_id', session.user.id);
 
       if (data && !error) {
-        setPersonajes(data.map(dbChar =>
+        const filas = await Promise.all(data.map(aligerarRetrato));
+        setPersonajes(filas.map(dbChar =>
           rehidratarFicha(dbChar.datos_ficha, {
             partida_id: dbChar.partida_id || dbChar.datos_ficha?.partida_id || null,
             id: dbChar.id // Usamos el UUID real de la base de datos
@@ -291,14 +308,24 @@ export default function App() {
     rehidratar: rehidratarFicha,
   });
 
-  // Guardar en localStorage como backup/modo local
+  // Copia en el navegador: respaldo con sesión y único sitio en modo local.
+  const sinEspacio = useRef(false);
   useEffect(() => {
-    localStorage.setItem('dnd_personajes', JSON.stringify(personajes));
-  }, [personajes]);
+    if (guardarLocal('dnd_personajes', personajes)) {
+      sinEspacio.current = false;
+      return;
+    }
+    if (session) {
+      // Las fichas ya están en la cuenta: el respaldo puede ir sin fotos.
+      guardarLocal('dnd_personajes', personajes.map((p) => (p.avatar?.startsWith('data:') ? { ...p, avatar: null } : p)));
+    } else if (!sinEspacio.current) {
+      sinEspacio.current = true;
+      avisar.error('Quita alguna foto o borra una ficha que no uses. Hasta entonces, los cambios se perderán al cerrar.', { titulo: 'No queda espacio en este navegador' });
+    }
+  }, [personajes, session, avisar]);
 
   useEffect(() => {
-    if (partida) localStorage.setItem('dnd_partida', JSON.stringify(partida));
-    else localStorage.removeItem('dnd_partida');
+    guardarLocal('dnd_partida', partida);
   }, [partida]);
 
   // Las campañas locales se persisten aparte de las de Supabase.

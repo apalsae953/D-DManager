@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RAZAS, CLASES, TRASFONDOS } from '../datos/datosCreacion.js';
+import { guardarLocal } from '../servicios/almacen.js';
 
 const CLAVE_STORAGE = 'dnd_datos_personalizados';
 
@@ -30,7 +31,7 @@ export function useDatosPersonalizados() {
   const [personalizados, setPersonalizados] = useState(cargarInicial);
 
   useEffect(() => {
-    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(personalizados));
+    guardarLocal(CLAVE_STORAGE, personalizados);
   }, [personalizados]);
 
   const razas = useMemo(() => {

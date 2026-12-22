@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
 import { aplicarDanio, curar, recalcularPersonaje } from '../motor/index.js';
+import { guardarLocal } from '../servicios/almacen.js';
 
 // Reduce un personaje completo (mismo shape que usa la Ficha) al resumen que
 // necesita la pantalla del master: vida actual/maxima, CA, percepcion pasiva
@@ -65,11 +66,10 @@ export function usePanelMaster(personajes = [], opciones = {}) {
   });
 
   useEffect(() => {
-    localStorage.setItem(claves.participantes, JSON.stringify(participantes));
-    localStorage.setItem(claves.ronda, ronda.toString());
-    if (turnoActivoId) localStorage.setItem(claves.turno, turnoActivoId);
-    else localStorage.removeItem(claves.turno);
-    localStorage.setItem(claves.iniciado, combateIniciado.toString());
+    guardarLocal(claves.participantes, participantes);
+    guardarLocal(claves.ronda, ronda);
+    guardarLocal(claves.turno, turnoActivoId || null);
+    guardarLocal(claves.iniciado, combateIniciado);
   }, [claves, participantes, ronda, turnoActivoId, combateIniciado]);
 
   // La vida de un personaje vive en su ficha: la iniciativa solo la enseña. Así

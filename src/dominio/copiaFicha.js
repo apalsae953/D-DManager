@@ -1,9 +1,11 @@
 import { SISTEMA_JUJUTSU, sistemaDeFicha } from './sistemas.js';
+import { reducirImagen, retratoPesado } from '../servicios/imagenes.js';
 
 // Copias de seguridad de fichas en un archivo JSON, para guardarlas aparte o
 // pasárselas a otra persona.
 const FORMATO = 'dnd-manager-ficha';
-const TAMANO_MAXIMO = 4 * 1024 * 1024;
+// Con margen para las copias antiguas, que llevan la foto a tamaño original.
+const TAMANO_MAXIMO = 20 * 1024 * 1024;
 // Lo que ata la ficha a una cuenta o campaña no viaja en el archivo.
 const CAMPOS_PRIVADOS = ['id', 'usuario_id', 'partida_id'];
 
@@ -53,5 +55,7 @@ export function leerCopia(texto, sistema) {
 
 export async function importarFicha(archivo, sistema) {
   if (archivo.size > TAMANO_MAXIMO) throw new Error('El archivo es demasiado grande para ser una ficha.');
-  return leerCopia(await archivo.text(), sistema);
+  const ficha = leerCopia(await archivo.text(), sistema);
+  if (retratoPesado(ficha.avatar)) ficha.avatar = await reducirImagen(ficha.avatar).catch(() => null);
+  return ficha;
 }
