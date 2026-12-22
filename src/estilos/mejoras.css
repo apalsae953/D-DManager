@@ -217,6 +217,7 @@
 /* --- Estado de combate ----------------------------------------------------- */
 
 .ec { display: grid; gap: 1.35rem; color: var(--pz-tinta); }
+.ec > * { min-width: 0; }
 .ec button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border-radius: var(--pz-radio); padding: 0.5rem 0.85rem; font-size: 0.86rem; font-weight: 600; background: var(--pz-fondo-2); border: 1px solid var(--pz-borde); transition: background-color 140ms, transform 120ms; }
 .ec button:active:not(:disabled), .ec-dialogo button:active:not(:disabled) { transform: scale(0.97); }
 .ec button:disabled, .ec-dialogo button:disabled { opacity: 0.42; cursor: not-allowed; }
@@ -236,9 +237,9 @@
 .ec-barra span.es-baja { background: #d99a2b; }
 .ec-barra span.es-critica { background: #d3313c; }
 
-.ec-acciones { display: grid; grid-template-columns: 5rem repeat(3, 1fr); gap: 0.5rem; margin-top: 0.8rem; }
+.ec-acciones { display: grid; grid-template-columns: 5rem repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.8rem; }
 .ec-acciones input { min-width: 0; text-align: center; font-size: 1.1rem; font-weight: 700; border-radius: var(--pz-radio); color: var(--pz-tinta); background: var(--pz-fondo-2); border: 1px solid var(--pz-borde); }
-@media (max-width: 480px) { .ec-acciones { grid-template-columns: repeat(3, 1fr); } .ec-acciones input { grid-column: 1 / -1; min-height: 2.75rem; } }
+@media (max-width: 480px) { .ec-acciones { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ec .ec-acciones button { padding-inline: 0.3rem; } .ec-acciones input { grid-column: 1 / -1; min-height: 2.75rem; } }
 
 .ec-muerte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border-radius: var(--pz-radio); background: #2a0c10; border: 1px solid #7a1f24; color: #f8d7d9; }
 .ec-marca.ec-marca { height: 1.5rem; width: 1.5rem; padding: 0; border-radius: 999px; background: transparent; border: 2px solid #5fc79f; }
@@ -364,7 +365,7 @@
 @media (max-width: 640px) { .portada-jj { min-height: 26rem; } .portada-jj::after { background: linear-gradient(0deg, rgba(6, 5, 11, 0.97) 14%, rgba(6, 5, 11, 0.86) 34%, rgba(6, 5, 11, 0) 60%); } }
 .portada-jj-texto { position: relative; z-index: 1; max-width: 27rem; padding: 1.5rem 1.4rem; }
 @media (min-width: 640px) { .portada-jj-texto { padding: 2.2rem 2.4rem; } }
-.portada-jj h1 { font-family: 'Shippori Mincho B1', serif; font-size: clamp(1.9rem, 4.4vw, 3.1rem); font-weight: 800; line-height: 1.1; color: #f6ead0; overflow-wrap: anywhere; }
+.portada-jj h1 { font-family: 'Shippori Mincho B1', serif; font-size: clamp(1.9rem, 4.4vw, 2.7rem); font-weight: 800; line-height: 1.1; color: #f6ead0; overflow-wrap: anywhere; }
 .portada-jj p { margin-top: 0.6rem; color: #cfc6d8; }
 .portada-jj-boton { position: absolute; z-index: 1; right: 0.8rem; top: 0.8rem; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.75rem; font-size: 0.8rem; color: #f6ead0; border-radius: 0.4rem; background: rgba(6, 5, 11, 0.66); }
 .portada-jj-boton:hover { background: rgba(6, 5, 11, 0.92); }
@@ -380,19 +381,23 @@
 
 /* --- Personajes en las secciones ------------------------------------------- */
 
-.figura-cabecera { position: absolute; inset: 0 0 0 auto; width: min(26rem, 68%); background-repeat: no-repeat; pointer-events: none; opacity: 0.5; -webkit-mask-image: linear-gradient(90deg, transparent, #000 62%); mask-image: linear-gradient(90deg, transparent, #000 62%); }
+/* Mientras el texto y los botones necesitan el ancho, el personaje es un fondo
+   tenue; a todo color solo cuando tiene un hueco para él. */
+.figura-cabecera { position: absolute; inset: 0 0 0 auto; width: min(26rem, 58%); background-repeat: no-repeat; pointer-events: none; opacity: 0.28; -webkit-mask-image: linear-gradient(90deg, transparent, #000 62%); mask-image: linear-gradient(90deg, transparent, #000 62%); }
 .figura-cabecera.figura-gojo { background-size: 100% auto; background-position: 0 46%; }
 .figura-cabecera.figura-nanami { background-size: 100% auto; background-position: 0 14%; }
 .figura-cabecera.figura-higuruma { background-size: 100% auto; background-position: 0 33%; }
-header:has(button) > .figura-cabecera { right: 15rem; width: 20rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent); }
-@media (min-width: 640px) { .figura-cabecera { opacity: 0.85; } }
-@media (max-width: 639px) { header:has(button) > .figura-cabecera, .figura-cabecera { right: 0; width: 58%; opacity: 0.3; } }
+@media (min-width: 1024px) { header:not(:has(button)) > .figura-cabecera { opacity: 0.85; } }
+@media (min-width: 1180px) {
+  header:has(button) > .figura-cabecera { right: 14rem; width: 20rem; opacity: 0.85; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent); }
+  header:has(button ~ button) > .figura-cabecera { right: 20.5rem; width: 19rem; }
+}
 
 /* Al borde solo hay sitio cuando sobran unos 11rem a cada lado del contenido. */
 .figura-lateral { display: none; }
 @media (min-width: 1500px) {
   .figura-cabecera { display: none; }
-  .figura-lateral { --hueco: calc((100vw - 72rem) / 2); position: fixed; z-index: 1; bottom: 0; display: block; width: calc(var(--hueco) + 3rem); height: min(82vh, 52rem); overflow: hidden; pointer-events: none; animation: figura-asoma 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .figura-lateral { --hueco: calc((100vw - 72rem) / 2); position: fixed; z-index: 1; bottom: 0; display: block; width: calc(var(--hueco) + 3rem); height: min(82dvh, 52rem); overflow: hidden; pointer-events: none; animation: figura-asoma 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
   .figura-lateral img { position: absolute; bottom: 0; height: 100%; max-width: none; }
   .figura-lateral.al-derecha { right: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(0deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(0deg, transparent, #000 22%); -webkit-mask-composite: source-in; mask-composite: intersect; }
   .figura-lateral.al-izquierda { left: 0; -webkit-mask-image: linear-gradient(270deg, transparent, #000 34%), linear-gradient(0deg, transparent, #000 22%); mask-image: linear-gradient(270deg, transparent, #000 34%), linear-gradient(0deg, transparent, #000 22%); -webkit-mask-composite: source-in; mask-composite: intersect; }
@@ -417,3 +422,73 @@ header:has(button) > .figura-cabecera { right: 15rem; width: 20rem; -webkit-mask
 .pantalla-fallo button { min-height: 2.9rem; padding: 0 1.4rem; font-weight: 700; color: #fff; border-radius: 0.5rem; background: var(--pz-acento, #9f1d1d); }
 .pantalla-fallo details { max-width: min(32rem, 100%); font-size: 0.8rem; color: #8d857c; }
 .pantalla-fallo code { display: block; margin-top: 0.5rem; overflow-wrap: anywhere; }
+
+/* --- Encaje en pantallas pequeñas ----------------------------------------- */
+
+/* Tabla que en el móvil se convierte en fichas, cada dato con su etiqueta. */
+@media (max-width: 767px) {
+  .tabla-apilable, .tabla-apilable tbody, .tabla-apilable tr { display: block; }
+  .tabla-apilable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabla-apilable tr { padding: 0.75rem 0; }
+  .tabla-apilable td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.2rem 0; }
+  .tabla-apilable td::before { content: attr(data-etiqueta); font-weight: 600; color: var(--pz-tinta-2); }
+}
+
+/* En el buscador, el detalle baja a su propia línea y el nombre se lee entero. */
+@media (max-width: 640px) {
+  .buscador-fila { flex-wrap: wrap; row-gap: 0.1rem; }
+  .buscador-fila-sub { order: 3; flex-basis: 100%; max-width: none; padding-left: 1.95rem; white-space: normal; }
+  .buscador-intro { display: none; }
+}
+.buscador-cerrar { padding: 0.5rem; margin: -0.5rem; }
+.tirada-cerrar { padding: 0.4rem; min-width: 2.25rem; display: grid; place-items: center; }
+
+/* Móvil en horizontal: la bandeja se abre al lado del botón y ocupa el alto. */
+@media (max-height: 700px) {
+  .bandeja { overflow-y: auto; overscroll-behavior: contain; }
+  .bandeja > * { flex-shrink: 0; }
+  .bandeja-historial { overflow: visible; }
+}
+@media (max-height: 560px) {
+  .bandeja { bottom: calc(0.75rem + env(safe-area-inset-bottom)); right: calc(5.5rem + env(safe-area-inset-right)); max-height: calc(100dvh - 1.5rem); }
+}
+
+/* Botones de un diálogo: a la derecha en grande, a lo ancho en el móvil. */
+.pie-dialogo { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; }
+@media (max-width: 640px) { .pie-dialogo > button { flex: 1 1 auto; } }
+
+/* Al llegar al final de la página, el botón del dado no tapa lo último. */
+.hueco-dado { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+
+/* El creador llena la ventana solo si hay sitio; si no, se baja con la página. */
+@media (min-width: 768px) and (min-height: 700px) { .creador-alto { height: calc(100dvh - 5.5rem); } .hueco-dado:has(.creador-alto) { padding-bottom: 0; } }
+
+/* Un icono suelto se pulsa con el dedo: necesita ancho, además de alto. */
+@media (max-width: 640px), (pointer: coarse) {
+  button:has(> svg:only-child):not(.sin-minimo-tactil, .ec-marca) { min-width: 2.25rem; }
+  button > svg:only-child { display: inline-block; }
+}
+
+/* Título que se escribe en su sitio y ocupa las líneas que haga falta. */
+.titulo-editable { display: grid; }
+.titulo-editable::after { content: attr(data-valor) ' '; visibility: hidden; white-space: pre-wrap; }
+.titulo-editable::after, .titulo-editable > textarea { grid-area: 1 / 1; min-width: 0; padding: 0.1rem 0; font: inherit; line-height: 1.2; overflow-wrap: anywhere; border-bottom: 1px solid transparent; }
+.titulo-editable > textarea { display: block; width: 100%; height: 100%; overflow: hidden; resize: none; color: inherit; background: transparent; outline: none; }
+.titulo-editable > textarea:hover { border-bottom-color: var(--pz-borde); }
+.titulo-editable > textarea:focus { border-bottom-color: var(--pz-acento); }
+
+/* Fila de iniciativa: el nombre llena la primera línea del móvil y los datos van debajo. */
+.fila-nombre { flex: 1 1 calc(100% - 7.25rem); min-width: 0; }
+@media (min-width: 640px) { .fila-nombre { flex-basis: 0; min-width: 8rem; } }
+.buscador-campo input:focus-visible { outline: none; box-shadow: none; }
+
+/* Un icono no se encoge para hacer sitio al texto. */
+.lucide { flex-shrink: 0; }
+
+@media (max-width: 359px) { .ec .ec-acciones button { gap: 0.2rem; font-size: 0.78rem; } }
+@media (max-width: 359px) { .jj-etiqueta { letter-spacing: 0.08em; } }
+@media (min-width: 1024px) { .portada-jj-texto { max-width: 34rem; } .portada-jj-texto p { max-width: 24rem; } }
+
+/* En monitores muy anchos crece todo a la vez: si no, la página se queda pequeña en el centro. */
+@media (min-width: 2200px) { html { font-size: 19px; } }
+@media (min-width: 3000px) { html { font-size: 24px; } }

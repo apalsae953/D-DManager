@@ -59,7 +59,7 @@ export function ResumenDocumentos({ onNavegar }) {
                 >
                   {doc.titulo}
                 </h2>
-                <p className="mt-0.5 truncate text-xs italic text-[color:var(--jj-tinta-tenue)]">
+                <p className="mt-0.5 texto-entero text-xs italic text-[color:var(--jj-tinta-tenue)]">
                   {doc.original} · {doc.version}
                 </p>
               </div>
@@ -118,7 +118,7 @@ function TarjetaCapitulo({ capitulo, onNavegar }) {
           {capitulo.numero}
         </span>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40">
           <h5 className="font-gotica text-base font-bold leading-tight text-[color:var(--jj-tinta)]">
             {capitulo.titulo}
           </h5>

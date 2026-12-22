@@ -192,7 +192,7 @@ export function PanelDominio({ hechicero, derivado, actualizarCampo, activarDomi
         </div>
 
         {/* Marcas de los hitos de la tabla de refinamiento */}
-        <div className="mt-1.5 flex justify-between text-[9px] text-[color:var(--jj-tinta-tenue)]">
+        <div className="mt-1.5 flex justify-between text-[10px] text-[color:var(--jj-tinta-tenue)]">
           {[0, 200, 400, 600, 800, 1000].map((hito) => (
             <span key={hito}>{hito}</span>
           ))}

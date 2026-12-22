@@ -49,20 +49,20 @@ export function MiniBarraXP({ personaje, actualizarCampo, subirNivel, modoSubida
         <button
           onClick={bajarNivel}
           aria-label="Bajar de nivel"
-          className="rounded-full p-1.5 text-stone-500 transition-colors hover:bg-white/10 hover:text-white sm:p-0.5"
+          className="rounded-full p-1.5 text-stone-500 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <Minus className="h-4 w-4 sm:h-3 sm:w-3" />
+          <Minus className="h-4 w-4" />
         </button>
         <span className="whitespace-nowrap text-sm font-bold text-stone-200 sm:text-xs">Nvl {personaje.nivel}</span>
         <button
           onClick={solicitarSubidaNivel}
           aria-label="Subir de nivel"
-          className="rounded-full p-1.5 text-stone-500 transition-colors hover:bg-white/10 hover:text-white sm:p-0.5"
+          className="rounded-full p-1.5 text-stone-500 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <Plus className="h-4 w-4 sm:h-3 sm:w-3" />
+          <Plus className="h-4 w-4" />
         </button>
         <div className="ml-1 flex flex-1 flex-col">
-          <div className="mb-[1px] flex justify-between text-[10px] font-semibold text-stone-500 sm:text-[9px]">
+          <div className="mb-[1px] flex justify-between text-[10px] font-semibold text-stone-400">
             <span>{xpActual}</span>
             <span>{personaje.nivel < 20 ? xpSiguienteNivel : 'MAX'}</span>
           </div>
@@ -79,11 +79,11 @@ export function MiniBarraXP({ personaje, actualizarCampo, subirNivel, modoSubida
             onChange={(e) => setSumarXP(e.target.value)}
             placeholder="+XP"
             aria-label="Experiencia a sumar"
-            className="w-full min-w-0 rounded border border-white/5 bg-dndoscuro-400/50 px-2 py-1.5 text-sm text-stone-300 outline-none focus:border-sangre-600 sm:w-14 sm:px-1 sm:py-0.5 sm:text-[10px]"
+            className="w-full min-w-0 rounded border border-white/5 bg-dndoscuro-400/50 px-2 py-1.5 text-sm text-stone-300 outline-none focus:border-sangre-600 sm:w-20 sm:px-2 sm:py-1 sm:text-xs"
           />
           <button
             onClick={manejarAñadirXP}
-            className="shrink-0 rounded bg-sangre-700/80 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-sangre-600 sm:px-1.5 sm:py-0.5 sm:text-[9px]"
+            className="shrink-0 rounded bg-sangre-700/80 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-sangre-600 sm:px-2.5 sm:py-1 sm:text-[11px]"
           >
             Añadir
           </button>

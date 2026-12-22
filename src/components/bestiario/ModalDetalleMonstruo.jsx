@@ -25,7 +25,7 @@ export function ModalDetalleMonstruo({ monstruo, alCerrar, onAgregarAIniciativa 
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in" onClick={alCerrar}>
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-sangre-800/60 bg-dndoscuro-600 shadow-2xl p-4 sm:p-6 text-stone-300 animate-scale-in" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-xl border border-sangre-800/60 bg-dndoscuro-600 shadow-2xl p-4 sm:p-6 text-stone-300 animate-scale-in" onClick={(e) => e.stopPropagation()}>
         
         {/* Botón cerrar */}
         <button

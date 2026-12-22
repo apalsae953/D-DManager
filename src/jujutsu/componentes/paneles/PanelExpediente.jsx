@@ -161,7 +161,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
               value={hechicero.afiliacion || ''}
               onChange={(e) => actualizarCampo('afiliacion', e.target.value)}
               disabled={soloLectura}
-              placeholder="Escuela Técnica de Jujutsu de Tokio…"
+              placeholder="Escuela de Jujutsu de Tokio"
               className="jj-input"
             />
           </Campo>
@@ -327,7 +327,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
               <div key={rasgo.id} className="group rounded border border-white/[0.06] px-3 py-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="block truncate font-gotica text-sm font-bold">{rasgo.nombre}</span>
+                    <span className="block texto-entero font-gotica text-sm font-bold">{rasgo.nombre}</span>
                     {rasgo.origen && <Chip className="mt-1">{rasgo.origen}</Chip>}
                   </div>
                   {!soloLectura && (

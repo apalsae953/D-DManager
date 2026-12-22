@@ -52,16 +52,16 @@ export function ListaPersonajes({
   }, [misPartidasMaster, misPartidasJugador]);
 
   return (
-    <div className="mx-auto max-w-4xl p-4 sm:p-6 animate-fade-in text-stone-200">
-      <header className="mb-8 flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+    <div className="mx-auto max-w-6xl p-4 sm:p-6 animate-fade-in text-stone-200">
+      <header className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-100 drop-shadow-md">Mis Personajes</h1>
           <p className="text-stone-400 mt-1">Selecciona un héroe para continuar tu aventura o forja uno nuevo.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <BotonImportar sistema={SISTEMA_DND} comprobar={comprobarFicha} onImportar={onImportar} className="btn-secondary flex items-center gap-2" />
-          <button onClick={alCrear} className="btn-primary flex items-center gap-2">
-            <Plus className="w-5 h-5" /> Nuevo Personaje
+        <div className="grid shrink-0 grid-cols-[auto_1fr] gap-3 md:flex">
+          <BotonImportar sistema={SISTEMA_DND} comprobar={comprobarFicha} onImportar={onImportar} className="btn-secondary flex items-center justify-center gap-2 whitespace-nowrap px-3 sm:px-5" />
+          <button onClick={alCrear} className="btn-primary flex items-center justify-center gap-2 px-3 sm:whitespace-nowrap sm:px-5">
+            <Plus className="w-5 h-5 shrink-0" /> Nuevo Personaje
           </button>
         </div>
       </header>
@@ -72,7 +72,7 @@ export function ListaPersonajes({
           <input
             value={filtro}
             onChange={(e) => setFiltro(e.target.value)}
-            placeholder="Buscar por nombre, raza o clase"
+            placeholder="Nombre, raza o clase…"
             aria-label="Buscar personaje"
             className="input-dnd pl-9"
           />
@@ -100,24 +100,24 @@ export function ListaPersonajes({
                 onClick={() => alSeleccionar(p)}
                 className="glass-panel group cursor-pointer hover:border-sangre-600/50 transition-all duration-300 overflow-hidden flex flex-col"
               >
-                <div className="relative h-36 overflow-hidden bg-dndoscuro-400 sm:h-40">
+                <div className="relative flex min-h-36 flex-col justify-end overflow-hidden bg-dndoscuro-400 sm:min-h-40">
                   {p.avatar ? (
-                    <img src={p.avatar} alt={p.nombre} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                    <img src={p.avatar} alt={p.nombre} className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
                   ) : (
-                    <EmblemaClase clase={p.clase} posicion="items-start justify-end p-4 pr-14" tamano="h-16 w-16" />
+                    <div className="absolute inset-0"><EmblemaClase clase={p.clase} posicion="items-start justify-end p-4 pr-14" tamano="h-16 w-16" tinta="text-white/45" /></div>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-dndoscuro-900 via-dndoscuro-900/60 to-transparent"></div>
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <h2 className="font-cinzel text-lg font-bold leading-tight text-white drop-shadow-md sm:text-xl">{p.nombre || 'Sin nombre'}</h2>
+                  <div className="relative px-4 pb-3 pt-4">
+                    <h2 className="texto-entero pr-9 font-cinzel text-lg font-bold leading-tight text-white drop-shadow-md sm:text-xl">{p.nombre || 'Sin nombre'}</h2>
                     <p className="text-sm text-stone-300">
                       {[nombreRaza(p.raza), nombreClase(p.clase)].filter(Boolean).join(' ')}, nivel {p.nivel || 1}
                     </p>
                     
                     {partidaDelPersonaje ? (
                       <div className="flex items-center justify-between mt-1.5" onClick={e => e.stopPropagation()}>
-                        <p className="text-xs text-emerald-400 font-semibold flex items-center gap-1 drop-shadow-md truncate">
+                        <p className="text-xs text-emerald-400 font-semibold flex items-center gap-1 drop-shadow-md texto-entero">
                           <Shield className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span className="truncate">{partidaDelPersonaje.nombre}</span>
+                          <span className="texto-entero">{partidaDelPersonaje.nombre}</span>
                         </p>
                         <button
                           type="button"
@@ -132,7 +132,7 @@ export function ListaPersonajes({
                               onAsignarPartida(p.id, null);
                             }
                           }}
-                          className="text-[10px] text-stone-400 hover:text-red-400 font-bold underline ml-2 transition-colors cursor-pointer flex-shrink-0"
+                          className="text-xs text-stone-300 hover:text-red-400 font-bold underline ml-2 px-1 py-1.5 transition-colors cursor-pointer flex-shrink-0"
                           title="Desvincular personaje de esta campaña"
                         >
                           Desvincular

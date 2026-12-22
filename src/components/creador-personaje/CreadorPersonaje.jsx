@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { ChevronRight, ChevronLeft, Check, Shield, User, Scroll, Swords, Sparkles, Package, Image as ImageIcon, Plus, Pencil, Trash2 } from 'lucide-react';
 import { ALINEAMIENTOS } from '../../datos/datosCreacion.js';
 import { EQUIPO_INICIAL } from '../../datos/equipoInicial.js';
@@ -20,7 +20,7 @@ const PASOS = [
 
 function DicesIcon(props) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinelinejoin="round" {...props}>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
       <rect width="12" height="12" x="2" y="10" rx="2" ry="2"/>
       <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/>
       <path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>
@@ -63,6 +63,13 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
     const hp = claseDef.dadoGolpe + modCon;
     setDatos(d => ({ ...d, pgMax: hp > 0 ? hp : 1, pg: hp > 0 ? hp : 1, ca: 10 + modDes, dadoGolpe: claseDef.dadoGolpe }));
   }, [datos.clase, datos.caracteristicas, clases]);
+
+  // Cada paso empieza por arriba: en el móvil la página se queda al final del anterior.
+  const contenido = useRef(null);
+  useEffect(() => {
+    contenido.current?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }, [pasoActual]);
 
   const irSiguiente = () => setPasoActual(p => Math.min(PASOS.length - 1, p + 1));
   const irAnterior = () => setPasoActual(p => Math.max(0, p - 1));
@@ -115,7 +122,7 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
   };
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-6 animate-fade-in flex flex-col h-[calc(100vh-2rem)]">
+    <div className="mx-auto max-w-5xl p-4 sm:p-6 animate-fade-in creador-alto flex flex-col">
       <header className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-100">Forja tu Leyenda</h1>
@@ -143,7 +150,7 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto glass-panel p-6 sm:p-8 relative">
+      <main ref={contenido} className="flex-1 overflow-y-auto glass-panel p-4 sm:p-8 relative">
         {pasoActual === 0 && <PasoIdentidad datos={datos} setDatos={setDatos} misPartidasJugador={misPartidasJugador} />}
         {pasoActual === 1 && (
           <PasoRaza
@@ -166,17 +173,17 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
         {pasoActual === 6 && <PasoResumen datos={datos} clases={clases} equipoSeleccionado={equipoSeleccionado} />}
       </main>
 
-      <footer className="mt-6 flex justify-between items-center bg-dndoscuro-200/50 p-4 rounded-xl border border-white/5">
-        <button onClick={irAnterior} disabled={pasoActual === 0} className={`btn-secondary flex items-center gap-2 ${pasoActual === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}>
-          <ChevronLeft className="w-4 h-4" /> Anterior
+      <footer className="mt-4 sm:mt-6 flex justify-between items-center gap-3 bg-dndoscuro-200/50 p-3 sm:p-4 rounded-xl border border-white/5">
+        <button onClick={irAnterior} disabled={pasoActual === 0} className={`btn-secondary flex items-center gap-2 px-3 sm:px-5 ${pasoActual === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}>
+          <ChevronLeft className="hidden w-4 h-4 min-[360px]:block" /> Anterior
         </button>
         {pasoActual === PASOS.length - 1 ? (
-          <button onClick={finalizar} className="btn-primary flex items-center gap-2">
-            <Check className="w-4 h-4" /> Finalizar y Crear
+          <button onClick={finalizar} className="btn-primary flex items-center gap-2 px-3 sm:px-5">
+            <Check className="w-4 h-4" /> Finalizar
           </button>
         ) : (
-          <button onClick={irSiguiente} className="btn-primary flex items-center gap-2">
-            Siguiente <ChevronRight className="w-4 h-4" />
+          <button onClick={irSiguiente} className="btn-primary flex items-center gap-2 px-3 sm:px-5">
+            Siguiente <ChevronRight className="hidden w-4 h-4 min-[360px]:block" />
           </button>
         )}
       </footer>
@@ -289,14 +296,14 @@ function PasoRaza({ datos, setDatos, razas, crearRaza, editarRaza, eliminarRaza,
   return (
     <div className="space-y-6 animate-fade-in">
       <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Elige tu Linaje</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
         {razas.map(raza => (
           <div key={raza.clave} className="group relative">
             <button
               onClick={() => seleccionarRaza(raza)}
-              className={`w-full h-full p-4 rounded-xl border text-left transition-all duration-300 ${datos.raza === raza.nombre ? 'bg-sangre-800/40 border-sangre-500 shadow-neon' : 'bg-dndoscuro-400/30 border-white/5 hover:border-white/20'}`}
+              className={`w-full h-full p-3 sm:p-4 rounded-xl border text-left transition-all duration-300 ${datos.raza === raza.nombre ? 'bg-sangre-800/40 border-sangre-500 shadow-neon' : 'bg-dndoscuro-400/30 border-white/5 hover:border-white/20'}`}
             >
-              <h3 className="font-cinzel text-lg font-bold text-stone-200 pr-10">{raza.nombre}</h3>
+              <h3 className={`font-cinzel text-sm font-bold text-stone-200 min-[360px]:text-base sm:text-lg ${raza.personalizada ? 'pr-10' : ''}`}>{raza.nombre}</h3>
             </button>
             {raza.personalizada && (
               <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -410,14 +417,14 @@ function PasoClase({ datos, setDatos, clases, crearClase, editarClase, eliminarC
   return (
     <div className="space-y-6 animate-fade-in">
       <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Vocación y Clase</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
         {clases.map(clase => (
           <div key={clase.clave} className="group relative">
             <button
               onClick={() => setDatos({ ...datos, clase: clase.nombre })}
-              className={`w-full h-full p-4 rounded-xl border text-left transition-all duration-300 ${datos.clase === clase.nombre ? 'bg-sangre-800/40 border-sangre-500 shadow-neon' : 'bg-dndoscuro-400/30 border-white/5 hover:border-white/20'}`}
+              className={`w-full h-full p-3 sm:p-4 rounded-xl border text-left transition-all duration-300 ${datos.clase === clase.nombre ? 'bg-sangre-800/40 border-sangre-500 shadow-neon' : 'bg-dndoscuro-400/30 border-white/5 hover:border-white/20'}`}
             >
-              <h3 className="font-cinzel text-lg font-bold text-stone-200 pr-10">{clase.nombre}</h3>
+              <h3 className={`font-cinzel text-sm font-bold text-stone-200 min-[360px]:text-base sm:text-lg ${clase.personalizada ? 'pr-10' : ''}`}>{clase.nombre}</h3>
               <p className="text-xs text-stone-500 mt-1">Dado de Golpe: d{clase.dadoGolpe}</p>
             </button>
             {clase.personalizada && (
@@ -549,7 +556,7 @@ function PasoTrasfondo({ datos, setDatos, trasfondos, esTrasfondoPersonalizado, 
   return (
     <div className="space-y-6 animate-fade-in">
       <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 mb-6 border-b border-white/10 pb-2">Historia y Trasfondo</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
         {trasfondos.map(t => {
           const personalizado = esTrasfondoPersonalizado(t);
           return (

@@ -183,7 +183,7 @@ function TarjetaHerramienta({ herramienta, soloLectura, onEditar, onEliminar, on
     <Placa className={`group px-4 py-3.5 transition-all ${herramienta.equipada ? 'border-maldito-500/40' : ''}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="truncate font-mincho text-base font-bold">{herramienta.nombre}</h4>
+          <h4 className="texto-entero font-mincho text-base font-bold">{herramienta.nombre}</h4>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             <InsigniaGrado grado={herramienta.grado} tamano="sm" />
             {herramienta.categoria && <Chip>{herramienta.categoria}</Chip>}
@@ -235,7 +235,7 @@ function TarjetaShikigami({ shikigami, soloLectura, onEditar, onEliminar, onAlte
     <Placa className={`group px-4 py-3.5 transition-all ${shikigami.activo ? 'border-maldito-500/40' : ''}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="truncate font-mincho text-base font-bold">{shikigami.nombre}</h4>
+          <h4 className="texto-entero font-mincho text-base font-bold">{shikigami.nombre}</h4>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {shikigami.costeCE !== '' && shikigami.costeCE != null && <Chip tono="maldito">{shikigami.costeCE} EM</Chip>}
             {shikigami.puntosGolpe && <Chip>{shikigami.puntosGolpe} PG</Chip>}
@@ -270,7 +270,7 @@ function TarjetaEquipo({ objeto, soloLectura, onEditar, onEliminar, onAlternarEq
     <Placa className={`group px-4 py-3 transition-all ${objeto.equipado ? 'border-maldito-500/40' : ''}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="truncate font-gotica text-sm font-bold">
+          <h4 className="texto-entero font-gotica text-sm font-bold">
             {objeto.nombre}
             {objeto.cantidad > 1 && (
               <span className="ml-1.5 text-xs font-normal text-[color:var(--jj-tinta-tenue)]">×{objeto.cantidad}</span>
@@ -573,11 +573,11 @@ function CompendioHerramientasModal({ abierto, alCerrar, onAnadir, soloLectura }
           <div key={herramienta.clave} className="rounded border border-white/[0.06] px-3 py-2.5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <span className="block truncate font-gotica text-sm font-bold">
+                <span className="block texto-entero font-gotica text-sm font-bold">
                   {herramienta.etiqueta || herramienta.nombre}
                 </span>
                 {herramienta.etiqueta && herramienta.etiqueta !== herramienta.nombre && (
-                  <span className="block truncate text-[10px] italic text-[color:var(--jj-tinta-tenue)]">
+                  <span className="block texto-entero text-[10px] italic text-[color:var(--jj-tinta-tenue)]">
                     {herramienta.nombre}
                   </span>
                 )}

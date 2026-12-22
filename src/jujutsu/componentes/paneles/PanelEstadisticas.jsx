@@ -236,13 +236,13 @@ export function PanelEstadisticas({
                   onClick={() => prueba(NOMBRES_HABILIDAD[clave], derivado.habilidades[clave])}
                   className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 text-left text-sm"
                 >
-                <span className="min-w-0 flex-1 truncate text-[color:var(--jj-tinta-media)]">
+                <span className="min-w-0 flex-1 texto-entero text-[color:var(--jj-tinta-media)]">
                   {NOMBRES_HABILIDAD[clave]}
                 </span>
                 <span className="shrink-0 font-mono text-xs text-[color:var(--jj-tinta)]">
                   {conSigno(derivado.habilidades[clave])}
                 </span>
-                <span className="w-8 shrink-0 text-right text-[9px] uppercase text-[color:var(--jj-tinta-tenue)]">
+                <span className="w-8 shrink-0 text-right text-[10px] uppercase text-[color:var(--jj-tinta-tenue)]">
                   {SRD.HABILIDAD_POR_CARACTERISTICA[clave]}
                 </span>
                 </button>
@@ -374,7 +374,7 @@ function BloqueCaracteristica({ caracteristica, entrada, salvacion, competente, 
           disabled={soloLectura}
           onClick={onAlternarSalvacion}
           aria-label={`Salvación de ${caracteristica.nombre}: ${competente ? 'competente' : 'sin competencia'}. Cambiar`}
-          className="grid h-7 w-6 place-items-center"
+          className="grid h-9 w-8 shrink-0 place-items-center"
         >
           <span aria-hidden="true" className={`h-2 w-2 rounded-full ${competente ? 'bg-maldito-400' : 'bg-white/20'}`} />
         </button>
@@ -421,7 +421,7 @@ function BloqueEnergiaMaldita({ hechicero, derivado, soloLectura, onCambiar, onC
           value={vinculo}
           onChange={(e) => onCambiarVinculo(e.target.value)}
           aria-label="Característica vinculada a la Energía Maldita"
-          className="jj-input mt-1.5 px-1 py-0.5 text-center text-[10px]"
+          className="jj-input mt-1.5 appearance-none px-1 py-0.5 text-center text-[10px]"
         >
           <option value="propia">Propia</option>
           <option value="sab">SAB</option>

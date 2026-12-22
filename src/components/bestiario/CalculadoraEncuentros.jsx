@@ -120,9 +120,9 @@ export function CalculadoraEncuentros({ monstruosDisponibles = [] }) {
             <select
               value={monstruoIdParaAgregar}
               onChange={(evento) => setMonstruoIdParaAgregar(evento.target.value)}
-              className="flex-1 input-dnd text-sm"
+              className="min-w-0 flex-1 input-dnd px-2 text-sm sm:px-3"
             >
-              <option value="" className="bg-dndoscuro-400">-- Elegir del bestiario --</option>
+              <option value="" className="bg-dndoscuro-400">Elegir del bestiario</option>
               {monstruosDisponibles.map((m) => (
                 <option key={m.id} value={m.id} className="bg-dndoscuro-400">
                   {m.nombre} ({m.px} PX)
@@ -133,19 +133,19 @@ export function CalculadoraEncuentros({ monstruosDisponibles = [] }) {
               <Plus className="h-5 w-5" />
             </button>
           </div>
-          <div className="mb-4 flex gap-2">
+          <div className="mb-4 flex flex-wrap gap-2">
             <input
               value={nombreManual}
               onChange={(evento) => setNombreManual(evento.target.value)}
-              placeholder="O escribir nombre manual..."
-              className="flex-1 input-dnd text-sm"
+              placeholder="O escribe un nombre"
+              className="min-w-0 flex-1 basis-48 input-dnd px-3 text-sm"
             />
             <input
               type="number"
               value={pxManual || ''}
               onChange={(evento) => setPxManual(Number(evento.target.value))}
               placeholder="PX"
-              className="w-24 input-dnd text-sm text-center"
+              className="w-20 flex-1 input-dnd px-2 text-sm text-center"
             />
             <button onClick={agregarManual} className="rounded-lg border border-white/10 bg-dndoscuro-300 p-2 text-stone-300 hover:bg-sangre-700 hover:text-white transition-colors" title="Añadir manual">
               <Plus className="h-5 w-5" />

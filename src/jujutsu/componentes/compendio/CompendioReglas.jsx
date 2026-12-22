@@ -38,14 +38,14 @@ export function CompendioReglas() {
         descripcion="Los entresijos de la hechicería: energía maldita, avances, dominios, votos y sus consecuencias."
       />
 
-      <nav className="mb-5 flex flex-wrap gap-1.5" aria-label="Secciones del compendio">
+      <nav className="mb-5 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap" aria-label="Secciones del compendio">
         {SECCIONES.map(({ clave, etiqueta, kanji, Icono }) => (
           <button
             key={clave}
             type="button"
             onClick={() => setSeccion(clave)}
             aria-current={seccion === clave ? 'page' : undefined}
-            className={`flex shrink-0 items-center gap-2 rounded-md border px-3 py-2.5 font-gotica text-xs font-bold transition-all sm:py-2 ${
+            className={`flex items-center gap-2 rounded-md border px-2.5 py-2.5 text-left font-gotica sm:px-3 text-xs font-bold transition-all sm:py-2 ${
               seccion === clave
                 ? 'border-maldito-500/50 bg-maldito-500/10 text-maldito-200'
                 : 'border-white/[0.06] text-[color:var(--jj-tinta-tenue)] hover:text-[color:var(--jj-tinta)]'
@@ -53,7 +53,7 @@ export function CompendioReglas() {
           >
             <Icono className="h-3.5 w-3.5" />
             {etiqueta}
-            <span aria-hidden="true" className="jj-kanji opacity-40">
+            <span aria-hidden="true" className="jj-kanji hidden opacity-40 sm:inline">
               {kanji}
             </span>
           </button>
@@ -273,30 +273,15 @@ function SeccionDominio() {
         <p className="mb-2 text-xs text-[color:var(--jj-tinta-media)]">
           Rondas necesarias para destruir el dominio rival según la ventaja en puntos de refinamiento.
         </p>
-        <div className="jj-scroll overflow-x-auto">
-          <table className="w-full min-w-[420px] text-xs">
-            <thead>
-              <tr className="border-b border-white/[0.08] text-left">
-                <th className="jj-etiqueta py-1.5">Ventaja</th>
-                {CHOQUE_DOMINIOS.map((c) => (
-                  <th key={c.ventaja} className="py-1.5 text-center font-mono text-[color:var(--jj-tinta-media)]">
-                    {c.ventaja === 100 ? '100+' : c.ventaja}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="jj-etiqueta py-1.5">Rondas</td>
-                {CHOQUE_DOMINIOS.map((c) => (
-                  <td key={c.ventaja} className="py-1.5 text-center font-mono font-bold text-maldito-300">
-                    {c.rondas}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <dl className="grid grid-cols-5 gap-1.5 text-center font-mono sm:grid-cols-10">
+          {CHOQUE_DOMINIOS.map((c) => (
+            <div key={c.ventaja} className="rounded border border-white/[0.06] py-1.5">
+              <dt className="text-xs text-[color:var(--jj-tinta-media)]">{c.ventaja === 100 ? '100+' : c.ventaja}</dt>
+              <dd className="text-base font-bold text-maldito-300">{c.rondas}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-2 text-xs text-[color:var(--jj-tinta-tenue)]">Arriba, la ventaja; debajo, las rondas.</p>
       </Bloque>
     </>
   );
@@ -305,7 +290,7 @@ function SeccionDominio() {
 function DatoDominio({ etiqueta, valor }) {
   return (
     <div className="rounded border border-white/[0.06] px-2.5 py-2 text-center">
-      <span className="jj-etiqueta block truncate">{etiqueta}</span>
+      <span className="jj-etiqueta block texto-entero">{etiqueta}</span>
       <span className="mt-0.5 block font-mincho text-sm font-bold">{valor}</span>
     </div>
   );
@@ -408,8 +393,8 @@ function SeccionMiembros() {
   return (
     <Bloque titulo="Tabla de Daño de Miembros" kanji="四肢損傷">
       <p className="mb-4 text-xs italic text-[color:var(--jj-tinta-tenue)]">{DANO_MIEMBROS.nota}</p>
-      <div className="jj-scroll overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-xs">
+      <div className="relative">
+        <table className="tabla-apilable w-full text-left text-xs">
           <thead>
             <tr className="border-b border-white/[0.08]">
               <th className="jj-etiqueta py-2 pr-3">Tirada</th>
@@ -422,11 +407,11 @@ function SeccionMiembros() {
           <tbody>
             {DANO_MIEMBROS.tabla.map((fila) => (
               <tr key={fila.tirada} className="border-b border-white/[0.05] last:border-0">
-                <td className="py-2 pr-3 font-mono font-bold text-maldicion-400">{fila.tirada}</td>
-                <td className="py-2 pr-3 font-gotica font-bold">{fila.parte}</td>
-                <td className="py-2 pr-3 font-mono text-[color:var(--jj-tinta-media)]">{fila.danoRequerido}</td>
-                <td className="py-2 pr-3 text-[color:var(--jj-tinta-media)]">{fila.roto}</td>
-                <td className="py-2 text-[color:var(--jj-tinta-media)]">{fila.perdido}</td>
+                <td data-etiqueta="Tirada" className="py-2 pr-3 font-mono font-bold text-maldicion-400">{fila.tirada}</td>
+                <td data-etiqueta="Parte" className="py-2 pr-3 font-gotica font-bold">{fila.parte}</td>
+                <td data-etiqueta="Daño requerido" className="py-2 pr-3 font-mono text-[color:var(--jj-tinta-media)]">{fila.danoRequerido}</td>
+                <td data-etiqueta="Roto" className="py-2 pr-3 text-[color:var(--jj-tinta-media)]">{fila.roto}</td>
+                <td data-etiqueta="Perdido" className="py-2 text-[color:var(--jj-tinta-media)]">{fila.perdido}</td>
               </tr>
             ))}
           </tbody>

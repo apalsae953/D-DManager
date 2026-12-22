@@ -200,11 +200,11 @@ function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <h3 className="truncate font-mincho text-base font-bold">{maldicion.etiqueta || maldicion.nombre}</h3>
+            <h3 className="texto-entero font-mincho text-base font-bold">{maldicion.etiqueta || maldicion.nombre}</h3>
             {maldicion.etiqueta && maldicion.etiqueta !== maldicion.nombre && (
-              <p className="truncate text-[11px] italic text-[color:var(--jj-tinta-tenue)]">{maldicion.nombre}</p>
+              <p className="texto-entero text-[11px] italic text-[color:var(--jj-tinta-tenue)]">{maldicion.nombre}</p>
             )}
-            <p className="mt-0.5 truncate text-[11px] uppercase tracking-widest" style={{ color }}>
+            <p className="mt-0.5 texto-entero text-[11px] uppercase tracking-widest" style={{ color }}>
               {clasificacion?.etiqueta || maldicion.clasificacionEtiqueta || 'Sin clasificar'}
             </p>
           </div>
@@ -333,7 +333,7 @@ function DetalleMaldicion({ maldicion, alCerrar }) {
 function ValorFicha({ etiqueta, valor }) {
   return (
     <div className="rounded border border-white/[0.06] px-2.5 py-2 text-center">
-      <span className="jj-etiqueta block truncate">{etiqueta}</span>
+      <span className="jj-etiqueta block texto-entero">{etiqueta}</span>
       <span className="mt-0.5 block font-mincho text-lg font-bold">{valor}</span>
     </div>
   );
@@ -377,7 +377,7 @@ function EditorMaldicion({ editando, setEditando, onGuardar }) {
             </Campo>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="Clasificación">
               <select
                 value={editando.clasificacion}
@@ -415,7 +415,7 @@ function EditorMaldicion({ editando, setEditando, onGuardar }) {
             </Campo>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Campo etiqueta="Puntos de vida">
               <input
                 value={editando.puntosGolpe}

@@ -74,7 +74,7 @@ export function BuscadorDnd({ abierto, onCerrar, personajes, monstruos, onNavega
 
   return (
     <>
-      <Buscador abierto={abierto} onCerrar={onCerrar} elementos={elementos} iniciales={iniciales} ejemplo="Bola de fuego, dragón, cegado…" />
+      <Buscador abierto={abierto} onCerrar={onCerrar} elementos={elementos} iniciales={iniciales} ejemplo="Conjuro, monstruo…" />
       {monstruo && <ModalDetalleMonstruo monstruo={monstruo} alCerrar={() => setMonstruo(null)} />}
     </>
   );

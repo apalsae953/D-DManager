@@ -63,7 +63,7 @@ export function PanelDatosGenerales({ personaje, actualizarCampo, soloLectura = 
               disabled={true}
               className="input-dnd appearance-none"
             >
-              <option value="" className="bg-dndoscuro-400">-- Selecciona --</option>
+              <option value="" className="bg-dndoscuro-400">Selecciona</option>
               {razaSeleccionada?.subrazas.map((s) => (
                 <option key={s} value={s} className="bg-dndoscuro-400">
                   {s}
@@ -118,7 +118,7 @@ export function PanelDatosGenerales({ personaje, actualizarCampo, soloLectura = 
               disabled={soloLectura}
               className="input-dnd appearance-none"
             >
-              <option value="" className="bg-dndoscuro-400">-- Selecciona tu camino --</option>
+              <option value="" className="bg-dndoscuro-400">Selecciona tu camino</option>
               {claseSeleccionada?.subclases?.map((sub) => {
                 const subKey = sub.toLowerCase();
                 const esOriginal = personaje.subclase_original === subKey;
@@ -155,7 +155,7 @@ export function PanelDatosGenerales({ personaje, actualizarCampo, soloLectura = 
             disabled={soloLectura}
             className="input-dnd appearance-none"
           >
-            <option value="" className="bg-dndoscuro-400">-- Selecciona --</option>
+            <option value="" className="bg-dndoscuro-400">Selecciona</option>
             {ALINEAMIENTOS.map((a) => (
               <option key={a} value={a} className="bg-dndoscuro-400">
                 {a}

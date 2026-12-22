@@ -125,7 +125,7 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
           className="jj-input w-16 px-2 py-1 text-center font-mono font-bold text-maldito-200"
         />
 
-        <span className={`min-w-[7rem] flex-1 truncate font-mincho font-bold${caido ? ' line-through opacity-50' : ''}`}>{nombre}</span>
+        <span className={`fila-nombre texto-entero font-mincho font-bold${caido ? ' line-through opacity-50' : ''}`}>{nombre}</span>
 
         <div className="flex items-center gap-1 text-sm">
           <CampoVida nombre={nombre} valor={participante.pv_actual} onFijar={(n) => onAjustarVida('fijar', n)} className="jj-input w-16 px-2 py-1 text-center font-mono font-bold" />
@@ -158,6 +158,7 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
           </label>
         )}
 
+        <div className="ml-auto flex items-center">
         <button
           type="button"
           onClick={() => onActualizar({ visible_para_jugadores: !participante.visible_para_jugadores })}
@@ -179,6 +180,7 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
         >
           <Trash2 className="h-4 w-4" />
         </button>
+        </div>
       </div>
 
       <VidaRapida nombre={nombre} actual={participante.pv_actual} maximo={participante.pv_maximo} onAjustar={onAjustarVida} />

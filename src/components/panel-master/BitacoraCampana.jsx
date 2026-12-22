@@ -207,11 +207,11 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
   return (
     <div className="space-y-6 animate-fade-in text-stone-200">
       {/* Cabecera y Selector de Subpestaña */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div className="flex bg-dndoscuro-400/50 rounded-xl p-1 border border-white/5 w-full sm:w-auto">
           <button
             onClick={() => setSubPestania('sesiones')}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-cinzel text-xs sm:text-sm font-bold transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-lg font-cinzel text-xs sm:text-sm font-bold transition-all ${
               subPestania === 'sesiones'
                 ? 'bg-sangre-700 text-white shadow-neon'
                 : 'text-stone-400 hover:text-stone-200'
@@ -221,7 +221,7 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
           </button>
           <button
             onClick={() => setSubPestania('combates')}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-cinzel text-xs sm:text-sm font-bold transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-lg font-cinzel text-xs sm:text-sm font-bold transition-all ${
               subPestania === 'combates'
                 ? 'bg-sangre-700 text-white shadow-neon'
                 : 'text-stone-400 hover:text-stone-200'
@@ -235,14 +235,14 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
           {subPestania === 'sesiones' ? (
             <button
               onClick={abrirCrearSesion}
-              className="btn-primary flex items-center justify-center gap-2 text-xs sm:text-sm py-2 px-4 w-full sm:w-auto"
+              className="btn-primary flex items-center justify-center gap-2 text-xs sm:text-sm py-2 px-4 w-full lg:w-auto lg:whitespace-nowrap"
             >
               <Plus className="w-4 h-4" /> Nueva Entrada de Sesión
             </button>
           ) : (
             <button
               onClick={abrirCrearCombate}
-              className="btn-primary flex items-center justify-center gap-2 text-xs sm:text-sm py-2 px-4 w-full sm:w-auto"
+              className="btn-primary flex items-center justify-center gap-2 text-xs sm:text-sm py-2 px-4 w-full lg:w-auto lg:whitespace-nowrap"
             >
               <Plus className="w-4 h-4" /> Registrar Combate
             </button>
@@ -418,7 +418,7 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
           onClick={() => setModalSesionAbierto(false)}
         >
           <div 
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 p-6 shadow-2xl space-y-4 animate-scale-in"
+            className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 p-6 shadow-2xl space-y-4 animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
@@ -502,7 +502,7 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-white/10">
+              <div className="pie-dialogo pt-3 border-t border-white/10">
                 <button 
                   type="button" 
                   onClick={() => setModalSesionAbierto(false)} 
@@ -530,7 +530,7 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
           onClick={() => setModalCombateAbierto(false)}
         >
           <div 
-            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 p-6 shadow-2xl space-y-4 animate-scale-in"
+            className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 p-6 shadow-2xl space-y-4 animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
@@ -552,15 +552,15 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
                 <input
                   value={formCombate.nombreEncuentro}
                   onChange={(e) => setFormCombate({ ...formCombate, nombreEncuentro: e.target.value })}
-                  placeholder="Ej. Batalla contra el Líder Trasgo"
+                  placeholder="Ej. Emboscada trasgo"
                   className="w-full input-dnd py-2"
                   required
                   autoFocus
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="col-span-2 sm:col-span-1">
                   <label className="block text-xs font-bold uppercase text-stone-400 mb-1">Fecha</label>
                   <input
                     type="date"
@@ -644,7 +644,7 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-white/10">
+              <div className="pie-dialogo pt-3 border-t border-white/10">
                 <button 
                   type="button" 
                   onClick={() => setModalCombateAbierto(false)} 

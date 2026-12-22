@@ -22,11 +22,11 @@ const buscarNombre = (lista, clave) => lista.find((x) => x.clave === String(clav
 export const nombreClase = (clave) => buscarNombre(CLASES, clave);
 export const nombreRaza = (clave) => buscarNombre(RAZAS, clave);
 
-export function EmblemaClase({ clase, posicion = 'items-center justify-center', tamano = 'h-20 w-20' }) {
+export function EmblemaClase({ clase, posicion = 'items-center justify-center', tamano = 'h-20 w-20', tinta = 'text-white/80' }) {
   const [Icono, color] = EMBLEMAS[String(clase || '').toLowerCase()] || [User, '#57534e'];
   return (
     <div className={`flex h-full w-full ${posicion}`} style={{ background: `radial-gradient(circle at 72% 30%, ${color}, color-mix(in srgb, ${color} 22%, #0c0b0a) 78%)` }}>
-      <Icono className={`${tamano} text-white/80`} strokeWidth={1.25} />
+      <Icono className={`${tamano} ${tinta}`} strokeWidth={1.25} />
     </div>
   );
 }

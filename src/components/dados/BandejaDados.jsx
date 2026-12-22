@@ -172,7 +172,7 @@ export function BandejaDados() {
               lista.map((t) => (
                 <div key={t.id} className={`bandeja-fila ${t.critico ? 'es-critico' : t.pifia ? 'es-pifia' : ''}`}>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate">
+                    <p className="texto-entero">
                       {deLaMesa && <b className="bandeja-quien">{t.quien}</b>} {t.titulo}
                     </p>
                     <p className="bandeja-fila-detalle">

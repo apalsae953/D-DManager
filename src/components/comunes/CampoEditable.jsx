@@ -46,7 +46,7 @@ export function CampoEditable({ etiqueta, Icono, valorCalculado, anulacion, onCa
         </div>
       )}
 
-      {descripcion && <p className="mt-1 truncate text-[11px] text-stone-400" title={descripcion}>{descripcion}</p>}
+      {descripcion && <p className="mt-1 texto-entero text-[11px] text-stone-400" title={descripcion}>{descripcion}</p>}
     </div>
   );
 }

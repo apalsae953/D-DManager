@@ -113,7 +113,7 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
       onClick={alCerrar}
     >
       <div 
-        className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 shadow-2xl text-stone-200 overflow-hidden animate-scale-in"
+        className="relative w-full max-w-3xl max-h-[90dvh] flex flex-col rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 shadow-2xl text-stone-200 overflow-hidden animate-scale-in"
         onClick={(evento) => evento.stopPropagation()}
       >
         {/* Cabecera Fija */}
@@ -278,11 +278,11 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
                 <h3 className="text-xs font-bold font-cinzel uppercase tracking-widest text-sangre-400 mb-3 flex items-center gap-2">
                   <Sparkles className="w-4 h-4" /> Puntuaciones de Característica
                 </h3>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-2 min-[380px]:grid-cols-3 md:grid-cols-6 gap-2">
                   {CARACTERISTICAS_ORDEN.map((c) => {
                     const mod = modificadorCaracteristica(monstruo.caracteristicas[c] || 10);
                     return (
-                      <div key={c} className="rounded-xl border border-white/10 bg-dndoscuro-950/70 p-2.5 text-center">
+                      <div key={c} className="rounded-xl border border-white/10 bg-dndoscuro-950/70 p-2 text-center">
                         <p className="text-[10px] font-bold uppercase text-stone-400">{CARACTERISTICAS_NOMBRES[c]}</p>
                         <input
                           type="number"
@@ -495,12 +495,12 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
         </div>
 
         {/* Pie de Acciones Fijo */}
-        <div className="border-t border-white/10 px-6 py-4 bg-dndoscuro-950/90 flex items-center justify-between gap-4 shrink-0">
+        <div className="border-t border-white/10 px-4 py-3 sm:px-6 sm:py-4 bg-dndoscuro-950/90 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shrink-0">
           {seccionActiva === 'basico' ? (
             <button
               type="button"
               onClick={() => setSeccionActiva('acciones')}
-              className="text-xs font-bold text-sangre-400 hover:text-sangre-300 underline"
+              className="hidden text-xs font-bold text-sangre-400 hover:text-sangre-300 underline sm:block"
             >
               Siguiente: Rasgos y Acciones &rarr;
             </button>
@@ -508,24 +508,24 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
             <button
               type="button"
               onClick={() => setSeccionActiva('basico')}
-              className="text-xs font-bold text-stone-400 hover:text-stone-200 underline"
+              className="hidden text-xs font-bold text-stone-400 hover:text-stone-200 underline sm:block"
             >
               &larr; Volver a Estadísticas
             </button>
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="pie-dialogo">
             <button 
               type="button" 
               onClick={alCerrar} 
-              className="btn-secondary px-5 py-2 text-sm"
+              className="btn-secondary px-3 py-2 text-sm sm:px-5"
             >
               Cancelar
             </button>
             <button 
               type="button" 
               onClick={confirmar} 
-              className="btn-primary px-6 py-2 text-sm"
+              className="btn-primary px-3 py-2 text-sm sm:px-6"
             >
               {esEdicion ? 'Guardar Cambios' : 'Guardar Monstruo'}
             </button>

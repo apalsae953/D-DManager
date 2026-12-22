@@ -177,7 +177,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
               </div>
             ) : (
               <div className="border-t border-white/[0.06] p-3">
-                <p className="mb-2 truncate px-1 text-xs text-[color:var(--jj-tinta-tenue)]">{usuario}</p>
+                <p className="mb-2 texto-entero px-1 text-xs text-[color:var(--jj-tinta-tenue)]">{usuario}</p>
                 <button type="button" onClick={onCerrarSesion} className="jj-btn w-full">
                   <LogOut className="h-4 w-4" /> Cerrar sesión
                 </button>

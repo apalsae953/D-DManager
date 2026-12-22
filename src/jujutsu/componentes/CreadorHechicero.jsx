@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Check, Search, Dices, User, Sparkles, Gauge, ScrollText } from 'lucide-react';
 import { CabeceraSeccion, Placa, Campo, Chip, InsigniaGrado } from './ui.jsx';
 import { crearHechiceroPorDefecto, sincronizarEspejo } from '../hooks/useFichaHechicero.js';
@@ -43,6 +43,9 @@ function tirar4d6QuitarMenor() {
 // de las estadísticas derivadas (PV, CA, energía maldita y CD).
 export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campanaActual }) {
   const [paso, setPaso] = useState(0);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [paso]);
   const [borrador, setBorrador] = useState(() => ({
     ...crearHechiceroPorDefecto(),
     partida_id: campanaActual?.id || null,
@@ -172,7 +175,7 @@ function PasoIdentidad({ borrador, actualizar }) {
           <input
             value={borrador.afiliacion || ''}
             onChange={(e) => actualizar({ afiliacion: e.target.value })}
-            placeholder="Escuela Técnica de Jujutsu de Tokio…"
+            placeholder="Escuela de Jujutsu de Tokio"
             className="jj-input"
           />
         </Campo>
@@ -495,16 +498,16 @@ function PasoTecnica({ borrador, actualizar }) {
                 : 'border-white/[0.07] hover:border-maldito-500/40 hover:bg-maldito-500/[0.06]'
             }`}
           >
-            <span className="block truncate font-gotica text-sm font-bold">
+            <span className="block texto-entero font-gotica text-sm font-bold">
               {tecnica.etiqueta || tecnica.nombre}
             </span>
             {tecnica.etiqueta && tecnica.etiqueta !== tecnica.nombre && (
-              <span className="block truncate text-[10px] italic text-[color:var(--jj-tinta-tenue)]">
+              <span className="block texto-entero text-[10px] italic text-[color:var(--jj-tinta-tenue)]">
                 {tecnica.nombre}
               </span>
             )}
             {tecnica.dominio && (
-              <span className="mt-1 block truncate text-[10px] uppercase tracking-widest text-maldito-400">
+              <span className="mt-1 block texto-entero text-[10px] uppercase tracking-widest text-maldito-400">
                 {tecnica.dominio.etiqueta || tecnica.dominio.nombre}
               </span>
             )}
@@ -572,8 +575,8 @@ function VistaPrevia({ borrador, derivado, campanas, actualizar }) {
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate font-mincho text-lg font-bold">{borrador.nombre || 'Sin nombre'}</p>
-            <p className="truncate text-xs text-[color:var(--jj-tinta-media)]">
+            <p className="texto-entero font-mincho text-lg font-bold">{borrador.nombre || 'Sin nombre'}</p>
+            <p className="texto-entero text-xs text-[color:var(--jj-tinta-media)]">
               Nivel {borrador.nivel} · {borrador.raza} · {borrador.clase}
             </p>
           </div>
@@ -597,11 +600,11 @@ function VistaPrevia({ borrador, derivado, campanas, actualizar }) {
         {borrador.tecnica_innata && (
           <div className="relative mt-4 rounded border border-maldito-500/25 bg-maldito-500/[0.07] px-3 py-2">
             <span className="jj-etiqueta text-maldito-400">Técnica innata</span>
-            <p className="mt-0.5 truncate font-gotica text-sm font-bold">
+            <p className="mt-0.5 texto-entero font-gotica text-sm font-bold">
               {borrador.tecnica_innata.etiqueta || borrador.tecnica_innata.nombre}
             </p>
             {borrador.tecnica_innata.dominio && (
-              <p className="mt-0.5 truncate text-[11px] text-[color:var(--jj-tinta-tenue)]">
+              <p className="mt-0.5 texto-entero text-[11px] text-[color:var(--jj-tinta-tenue)]">
                 Dominio: {borrador.tecnica_innata.dominio.etiqueta || borrador.tecnica_innata.dominio.nombre}
               </p>
             )}
@@ -632,7 +635,7 @@ function VistaPrevia({ borrador, derivado, campanas, actualizar }) {
 function ResumenValor({ etiqueta, valor, tono = 'neutro' }) {
   return (
     <div className="rounded border border-white/[0.06] px-2.5 py-2">
-      <dt className="jj-etiqueta truncate">{etiqueta}</dt>
+      <dt className="jj-etiqueta texto-entero">{etiqueta}</dt>
       <dd className={`mt-0.5 font-mincho text-xl font-bold ${tono === 'maldito' ? 'jj-texto-energia' : ''}`}>{valor}</dd>
     </div>
   );

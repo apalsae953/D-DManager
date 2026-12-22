@@ -114,7 +114,7 @@ function Panel({ elementos, iniciales = [], ejemplo, onCerrar }) {
                         className="buscador-fila"
                       >
                         {Icono && <Icono className="h-4 w-4 shrink-0" />}
-                        <span className="min-w-0 flex-1 truncate">{elemento.titulo}</span>
+                        <span className="min-w-0 flex-1 texto-entero">{elemento.titulo}</span>
                         {elemento.subtitulo && <span className="buscador-fila-sub">{elemento.subtitulo}</span>}
                         <CornerDownLeft className="buscador-intro h-3.5 w-3.5 shrink-0" />
                       </button>

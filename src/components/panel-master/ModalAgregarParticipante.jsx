@@ -154,7 +154,7 @@ export function ModalAgregarParticipante({
                     onChange={(evento) => setPersonajeSeleccionadoId(evento.target.value)}
                     className="w-full input-dnd py-2"
                   >
-                    <option value="" className="bg-dndoscuro-400">-- Selecciona un jugador --</option>
+                    <option value="" className="bg-dndoscuro-400">Selecciona un jugador</option>
                     {disponibles.map((p) => (
                       <option key={p.id} value={p.id} className="bg-dndoscuro-400">
                         {p.nombre || 'Sin nombre'} (Nv{p.nivel} {p.clase})
@@ -201,7 +201,7 @@ export function ModalAgregarParticipante({
                 onChange={(e) => handleSeleccionarMonstruoBestiario(e.target.value)}
                 className="w-full input-dnd py-2 text-sm"
               >
-                <option value="" className="bg-dndoscuro-400">-- Elegir criatura del Bestiario --</option>
+                <option value="" className="bg-dndoscuro-400">Elegir criatura del Bestiario</option>
                 {monstruosDisponibles.map((m) => (
                   <option key={m.id} value={m.id} className="bg-dndoscuro-400">
                     {m.nombre} ({m.tamano} {m.tipo}, ND {m.nivel_desafio})

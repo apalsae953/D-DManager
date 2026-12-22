@@ -103,5 +103,5 @@ export function BuscadorJujutsu({ abierto, onCerrar, hechiceros, maldiciones, on
     [hechiceros, onNavegar, onAbrirHechicero]
   );
   const elementos = useMemo(() => [...iniciales, ...maldiciones.map(deMaldicion), ...FIJOS], [iniciales, maldiciones]);
-  return <Buscador abierto={abierto} onCerrar={onCerrar} elementos={elementos} iniciales={iniciales} ejemplo="Una técnica, una maldición, una herramienta…" />;
+  return <Buscador abierto={abierto} onCerrar={onCerrar} elementos={elementos} iniciales={iniciales} ejemplo="Técnica, maldición, regla…" />;
 }

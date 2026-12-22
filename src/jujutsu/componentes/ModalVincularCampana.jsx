@@ -32,7 +32,7 @@ export function ModalVincularCampana({ hechicero, campanas = [], session, onCerr
         <div className="mt-4 flex items-center justify-between gap-3 rounded border border-inversa-500/35 bg-inversa-500/[0.08] px-3 py-2.5">
           <div className="min-w-0">
             <span className="jj-etiqueta block">Asignado actualmente a</span>
-            <span className="mt-0.5 block truncate font-mincho text-sm font-bold text-inversa-300">
+            <span className="mt-0.5 block texto-entero font-mincho text-sm font-bold text-inversa-300">
               {campanaActual.nombre}
             </span>
           </div>
@@ -73,7 +73,7 @@ export function ModalVincularCampana({ hechicero, campanas = [], session, onCerr
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-gotica text-sm font-bold">{campana.nombre}</span>
+                      <span className="block texto-entero font-gotica text-sm font-bold">{campana.nombre}</span>
                       {esPropia && (
                         <span className="mt-0.5 block text-[10px] uppercase tracking-widest text-sello-400">
                           Diriges esta campaña

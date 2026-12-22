@@ -100,16 +100,16 @@ export function GestorPartidas({ partidaActual, misPartidasMaster = [], onSelecc
           <p className="text-sm text-stone-400 mt-1">Como Dungeon Master, crea una sala para invitar a tus jugadores.</p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             value={nombre}
             onChange={(evento) => setNombre(evento.target.value)}
-            placeholder="Nombre de la campaña..."
-            className="flex-1 input-dnd py-2"
+            placeholder="Nombre de la campaña"
+            className="min-w-0 flex-1 basis-52 input-dnd px-3 py-2"
           />
           <button
             onClick={() => nombre.trim() && onCrearPartida(nombre.trim())}
-            className="btn-primary px-6"
+            className="btn-primary shrink-0 grow px-4 sm:grow-0 sm:px-6"
           >
             Crear
           </button>

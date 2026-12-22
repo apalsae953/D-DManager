@@ -21,7 +21,7 @@ export function ModalVincularPartida({
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-fade-in" onClick={onClose}>
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-sangre-600/40 bg-dndoscuro-900 p-6 shadow-2xl relative text-stone-200 animate-scale-in space-y-5" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-sangre-600/40 bg-dndoscuro-900 p-6 shadow-2xl relative text-stone-200 animate-scale-in space-y-5" onClick={(e) => e.stopPropagation()}>
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-white hover:bg-white/10 transition-colors"
@@ -41,7 +41,7 @@ export function ModalVincularPartida({
           <div className="p-3.5 bg-sangre-950/40 border border-sangre-500/40 rounded-xl flex items-center justify-between gap-3 animate-fade-in">
             <div className="min-w-0 flex-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Vinculado actualmente a:</span>
-              <span className="text-sm font-cinzel font-bold text-emerald-400 truncate block">
+              <span className="text-sm font-cinzel font-bold text-emerald-400 texto-entero block">
                 {partidaActualVinculada?.nombre || 'Campaña activa'}
               </span>
             </div>
@@ -86,7 +86,7 @@ export function ModalVincularPartida({
                         }`}
                       >
                         <div className="min-w-0 flex-1">
-                          <span className="font-cinzel font-bold text-sm block truncate">{partida.nombre}</span>
+                          <span className="font-cinzel font-bold text-sm block texto-entero">{partida.nombre}</span>
                           {esMasterDePartida && (
                             <span className="text-[10px] text-amber-400/90 font-mono font-bold">Tu campaña como DM</span>
                           )}

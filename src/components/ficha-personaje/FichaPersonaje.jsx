@@ -143,16 +143,16 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
         )}
       </header>
 
-      <nav className="glass-panel mb-4 grid grid-cols-3 gap-1.5 p-2 sm:mb-6 sm:flex sm:flex-wrap sm:gap-2">
+      <nav className="glass-panel mb-4 grid grid-cols-3 gap-1.5 p-2 sm:mb-6 md:grid-cols-6 lg:flex lg:flex-wrap lg:gap-2">
         {pestaniasVisibles.map(({ clave, etiqueta, Icono }) => (
           <button
             key={clave}
             onClick={() => setPestaniaActiva(clave)}
-            className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 font-cinzel text-xs font-semibold transition-all sm:justify-start sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+            className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 font-cinzel text-xs font-semibold transition-all lg:justify-start lg:gap-2 lg:px-4 lg:py-2 lg:text-sm ${
               pestaniaActiva === clave ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
             }`}
           >
-            <Icono className="h-4 w-4" /> {etiqueta}
+            <Icono className="hidden h-4 w-4 min-[360px]:block" /> {etiqueta}
           </button>
         ))}
       </nav>
@@ -201,7 +201,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
                 }
               }}
               placeholder="Apunta aquí tus misiones, pistas, nombres de PNJs y todo lo que necesites recordar..."
-              className="w-full bg-dndoscuro-400/50 text-stone-200 border border-white/10 rounded-lg p-4 resize-none focus:outline-none focus:border-sangre-500/50 transition-colors overflow-hidden min-h-[400px] break-all"
+              className="w-full bg-dndoscuro-400/50 text-stone-200 border border-white/10 rounded-lg p-4 resize-none focus:outline-none focus:border-sangre-500/50 transition-colors overflow-hidden min-h-[400px] break-words"
             />
           </div>
         )}

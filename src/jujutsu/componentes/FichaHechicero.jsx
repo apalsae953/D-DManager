@@ -70,7 +70,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
         </span>
 
         <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start">
-          <div className="flex items-start gap-3 sm:gap-4">
+          <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
             <button
               type="button"
               onClick={onVolver}
@@ -98,7 +98,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
               </span>
             </button>
 
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <InsigniaGrado grado={hechicero.grado} />
                 {soloLectura && <Chip tono="sello">Modo DM</Chip>}
@@ -109,15 +109,19 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
                 )}
               </div>
               {soloLectura ? (
-                <h1 className="jj-titulo mt-1.5 truncate text-2xl sm:text-3xl">{hechicero.nombre || 'Hechicero anónimo'}</h1>
+                <h1 className="jj-titulo mt-1.5 texto-entero text-xl min-[380px]:text-2xl sm:text-3xl">{hechicero.nombre || 'Hechicero anónimo'}</h1>
               ) : (
-                <input
-                  value={hechicero.nombre}
-                  onChange={(e) => ficha.actualizarCampo('nombre', e.target.value)}
-                  placeholder="Hechicero anónimo"
-                  aria-label="Nombre del hechicero"
-                  className="jj-input mt-1.5 border-transparent bg-transparent px-0 font-mincho text-2xl font-bold focus:border-maldito-500/40 focus:px-3 sm:text-3xl"
-                />
+                <div className="titulo-editable mt-1.5 font-mincho text-xl font-bold min-[380px]:text-2xl sm:text-3xl" data-valor={hechicero.nombre || 'Hechicero anónimo'}>
+                  <textarea
+                    rows={1}
+                    value={hechicero.nombre}
+                    onChange={(e) => ficha.actualizarCampo('nombre', e.target.value.replace(/\n/g, ' '))}
+                    onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.currentTarget.blur())}
+                    placeholder="Hechicero anónimo"
+                    aria-label="Nombre del hechicero"
+                    className="text-xl min-[380px]:text-2xl sm:text-3xl"
+                  />
+                </div>
               )}
               <p className="mt-0.5 text-sm text-[color:var(--jj-tinta-media)]">
                 Nivel {hechicero.nivel} · {hechicero.raza} · {derivado.clase?.etiqueta || hechicero.clase}
@@ -125,7 +129,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
             </div>
           </div>
 
-          <div className="flex-1 lg:max-w-md lg:pl-4">
+          <div className="lg:w-[23rem] lg:shrink-0 lg:pl-4 xl:w-[27rem]">
             <BarraEnergiaMaldita
               energiaMaldita={derivado.energiaMaldita}
               onGastar={ficha.gastarEM}
@@ -154,7 +158,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
 
       {/* --- Pestañas ---------------------------------------------------------- */}
       <nav
-        className="mb-4 grid grid-cols-4 gap-1.5 sm:mb-5 sm:flex sm:flex-wrap"
+        className="mb-4 grid grid-cols-4 gap-1.5 sm:mb-5 md:grid-cols-7 xl:flex xl:flex-wrap"
         aria-label="Secciones de la ficha"
       >
         {pestaniasVisibles.map(({ clave, etiqueta, kanji, Icono }) => (
@@ -171,7 +175,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
           >
             <Icono className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
             {etiqueta}
-            <span aria-hidden="true" className="jj-kanji ml-0.5 hidden text-[10px] opacity-40 sm:inline">
+            <span aria-hidden="true" className="jj-kanji ml-0.5 hidden text-[10px] opacity-40 xl:inline">
               {kanji}
             </span>
           </button>

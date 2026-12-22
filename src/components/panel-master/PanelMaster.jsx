@@ -102,12 +102,12 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
 
       {partida && (
         <>
-          <nav className="grid grid-cols-2 gap-1.5 rounded-xl bg-dndoscuro-400/50 p-2 glass-panel border border-white/5 min-[420px]:grid-cols-3 sm:flex sm:flex-wrap sm:gap-2">
+          <nav className="grid grid-cols-2 gap-1.5 rounded-xl bg-dndoscuro-400/50 p-2 glass-panel border border-white/5 min-[420px]:grid-cols-3 md:grid-cols-6 lg:flex lg:flex-wrap lg:gap-2">
             {PESTANIAS.map(({ clave, etiqueta, Icono }) => (
               <button
                 key={clave}
                 onClick={() => setPestaniaActiva(clave)}
-                className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-cinzel font-semibold transition-all sm:px-4 sm:py-2 sm:text-sm ${
+                className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-cinzel font-semibold transition-all lg:px-4 lg:py-2 lg:text-sm ${
                   pestaniaActiva === clave ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
                 }`}
               >
@@ -181,7 +181,7 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
                     }
                   }}
                   placeholder="Apunta aquí la trama, nombres de NPCs, secretos o recordatorios para la próxima sesión..."
-                  className="w-full bg-dndoscuro-400/50 text-stone-200 border border-white/10 rounded-lg p-4 resize-none focus:outline-none focus:border-sangre-500/50 transition-colors overflow-hidden min-h-[400px] break-all"
+                  className="w-full bg-dndoscuro-400/50 text-stone-200 border border-white/10 rounded-lg p-4 resize-none focus:outline-none focus:border-sangre-500/50 transition-colors overflow-hidden min-h-[400px] break-words"
                 />
               </div>
             )}

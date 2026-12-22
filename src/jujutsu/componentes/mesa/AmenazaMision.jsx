@@ -105,7 +105,7 @@ export function AmenazaMision({ maldiciones = [], hechiceros = [] }) {
                 key={m.id}
                 className="flex items-center gap-2 rounded-md border border-white/[0.06] bg-black/20 px-3 py-2"
               >
-                <span className="min-w-0 flex-1 truncate text-sm">{m.nombre}</span>
+                <span className="min-w-0 flex-1 texto-entero text-sm">{m.nombre}</span>
                 <span className="shrink-0 text-[11px] text-[color:var(--jj-tinta-tenue)]">{m.px} PX</span>
                 <input
                   type="number"

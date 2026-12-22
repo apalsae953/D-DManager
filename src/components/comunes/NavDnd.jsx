@@ -78,7 +78,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
               </>
             ) : (
               <>
-                <span className="hidden max-w-[160px] truncate text-sm text-stone-400 sm:inline">{nombreUsuario}</span>
+                <span className="hidden max-w-[160px] truncate text-sm text-stone-400 sm:inline md:hidden min-[840px]:inline">{nombreUsuario}</span>
                 <button
                   type="button"
                   onClick={onCerrarSesion}
@@ -158,7 +158,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
               </div>
             ) : (
               <div className="border-t border-white/10 p-3">
-                <p className="mb-2 truncate px-1 text-xs text-stone-500">{nombreUsuario}</p>
+                <p className="mb-2 texto-entero px-1 text-xs text-stone-500">{nombreUsuario}</p>
                 <button
                   type="button"
                   onClick={onCerrarSesion}

@@ -152,7 +152,7 @@ export function Login({ onModoLocal }) {
   };
 
   return (
-    <div className="relative flex min-h-[85vh] flex-col items-center justify-center px-4">
+    <div className="relative flex min-h-[85svh] flex-col items-center justify-center px-4">
       {esJujutsu && <FondoEscena />}
       <div className="relative mb-6">
         <LogoSistema />

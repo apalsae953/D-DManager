@@ -130,7 +130,7 @@ export function PanelAtaques({ hechicero, derivado, actualizarCampo, gastarEM, a
           {ataques.map((a) => (
             <li key={a.id} className="flex items-center gap-1">
               <button type="button" onClick={() => atacar(a)} className="flex min-w-0 flex-1 items-center gap-3 rounded px-2 py-2.5 text-left transition-colors hover:bg-white/[0.05]">
-                <span className="min-w-0 flex-1 truncate font-semibold">{a.nombre}</span>
+                <span className="min-w-0 flex-1 texto-entero font-semibold">{a.nombre}</span>
                 <span className="rounded bg-maldito-600/60 px-2 py-0.5 font-bold tabular-nums">{conSigno(bonoAtaque(a))}</span>
                 <span className="min-w-[4.5rem] text-right text-sm text-[color:var(--jj-tinta-media)]">{a.danio}</span>
               </button>
@@ -178,7 +178,7 @@ export function PanelAtaques({ hechicero, derivado, actualizarCampo, gastarEM, a
             <Campo etiqueta="Nombre">
               <input value={editando.nombre} onChange={(e) => cambiar('nombre', e.target.value)} placeholder="Golpe de palma" className="jj-input" autoFocus />
             </Campo>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 min-[380px]:grid-cols-2">
               <Campo etiqueta="Característica">
                 <select value={editando.caracteristica} onChange={(e) => cambiar('caracteristica', e.target.value)} className="jj-input">
                   {CARACTERISTICAS.filter((c) => c.clave !== 'em' || em.disponible).map((c) => (

@@ -64,7 +64,7 @@ export function CompendioTecnicas() {
             setPagina(1);
           }}
           aria-pressed={soloConDominio}
-          className={`jj-chip shrink-0 py-2 transition-colors ${
+          className={`jj-chip shrink-0 justify-center py-2 transition-colors ${
             soloConDominio ? 'border-maldito-500/60 bg-maldito-500/15 text-maldito-200' : ''
           }`}
         >
@@ -86,11 +86,11 @@ export function CompendioTecnicas() {
               <span aria-hidden="true" className="jj-kanji absolute -right-2 -top-4 text-6xl font-bold text-white/[0.03]">
                 術
               </span>
-              <h3 className="relative truncate font-mincho text-base font-bold">
+              <h3 className="relative texto-entero font-mincho text-base font-bold">
                 {tecnica.etiqueta || tecnica.nombre}
               </h3>
               {tecnica.etiqueta && tecnica.etiqueta !== tecnica.nombre && (
-                <p className="relative truncate text-[11px] italic text-[color:var(--jj-tinta-tenue)]">
+                <p className="relative texto-entero text-[11px] italic text-[color:var(--jj-tinta-tenue)]">
                   {tecnica.nombre}
                 </p>
               )}
@@ -104,7 +104,7 @@ export function CompendioTecnicas() {
                 {tecnica.dominio && (
                   <Chip tono="maldito" className="max-w-full">
                     <Sparkles className="h-2.5 w-2.5 shrink-0" />
-                    <span className="truncate">{tecnica.dominio.etiqueta || tecnica.dominio.nombre}</span>
+                    <span className="texto-entero">{tecnica.dominio.etiqueta || tecnica.dominio.nombre}</span>
                   </Chip>
                 )}
               </div>
@@ -194,7 +194,7 @@ function RasgoDesplegable({ rasgo }) {
         className="flex w-full items-center gap-2 px-3 py-2 text-left"
       >
         <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />
-        <span className="min-w-0 flex-1 truncate font-gotica text-sm font-bold">
+        <span className="min-w-0 flex-1 texto-entero font-gotica text-sm font-bold">
           {rasgo.etiqueta || rasgo.nombre}
         </span>
         {rasgo.nivel && <Chip>Nv {rasgo.nivel}</Chip>}

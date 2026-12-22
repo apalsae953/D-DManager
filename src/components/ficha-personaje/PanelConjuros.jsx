@@ -198,7 +198,7 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
           <div className="grid grid-cols-3 gap-2 mb-4">
             <div className="flex flex-col overflow-hidden rounded-md border border-white/5 bg-dndoscuro-400/30">
               <div className="flex min-h-[2.4rem] items-center justify-center border-b border-white/5 bg-dndoscuro-400/50 px-1.5 py-1 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-stone-400 sm:min-h-[1.9rem]">Atributo Mágico</div>
-              <div className="flex flex-1 items-center justify-center break-words bg-white/5 p-2 text-center text-base font-bold leading-tight text-stone-200 sm:text-xl">{nombreAtributo}</div>
+              <div className="flex flex-1 items-center justify-center break-words bg-white/5 px-1 py-2 text-center text-sm font-bold leading-tight text-stone-200 min-[380px]:text-base sm:text-xl">{nombreAtributo}</div>
             </div>
             <div className="flex flex-col overflow-hidden rounded-md border border-white/5 bg-dndoscuro-400/30">
               <div className="flex min-h-[2.4rem] items-center justify-center border-b border-white/5 bg-dndoscuro-400/50 px-1.5 py-1 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-stone-400 sm:min-h-[1.9rem]">CD Salvación</div>
@@ -265,7 +265,7 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
               {(espacios.some(s => s > 0) || espaciosPacto) && (
                 <div className="mt-2 pt-3 border-t border-white/5">
                   <div className="text-[10px] text-stone-500 uppercase tracking-wider font-bold mb-2">Espacios de conjuro por nivel</div>
-                  <div className="grid grid-cols-9 gap-1">
+                  <div className="grid grid-cols-5 gap-1 sm:grid-cols-9">
                     {[1,2,3,4,5,6,7,8,9].map(nv => {
                       const slotsMax = espacios[nv - 1] || 0;
                       const slotsAct = espaciosActuales[nv - 1] ?? slotsMax;
@@ -277,17 +277,17 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
                       
                       return (
                         <div key={nv} className={`flex flex-col items-center rounded p-1 border ${tieneEspacios ? 'border-white/10 bg-white/5' : 'border-white/5 bg-transparent opacity-40'}`}>
-                          <div className="text-[9px] text-stone-500 font-bold">Nv.{nv}</div>
+                          <div className="text-[11px] text-stone-400 font-bold">Nv.{nv}</div>
                           {tieneEspacios ? (
                             <>
                               <div className={`text-sm font-bold ${actMostrar === 0 ? 'text-sangre-400' : 'text-amber-400'}`}>{actMostrar}</div>
-                              <div className="text-[8px] text-stone-500">/{maxMostrar}</div>
+                              <div className="text-[11px] text-stone-400">/{maxMostrar}</div>
                             </>
                           ) : (
                             <div className="text-sm font-bold text-stone-600">—</div>
                           )}
                           {tienConjuros && (
-                            <div className="text-[8px] text-indigo-400 mt-0.5">{conjurosPorNivel[nv].length} conj.</div>
+                            <div className="text-[10px] text-indigo-400 mt-0.5">{conjurosPorNivel[nv].length} conj.</div>
                           )}
                         </div>
                       );
@@ -433,16 +433,16 @@ function BuscadorConjuros({ busqueda, setBusqueda, filtrados, añadir, filtroNiv
         </h3>
         <input 
           type="text" 
-          placeholder="Bola de fuego, curar..." 
+          placeholder="Bola de fuego…" 
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           className="input-dnd text-sm py-2"
         />
-        <div className="flex gap-2 items-center">
+        <div className="flex flex-wrap gap-2 items-center">
           <select 
             value={filtroNivel} 
             onChange={e => setFiltroNivel(e.target.value)}
-            className="input-dnd text-xs py-1.5 flex-1 appearance-none"
+            className="input-dnd w-auto min-w-[10.5rem] text-xs py-1.5 px-3 flex-1 appearance-none"
           >
             <option value="todos" className="bg-dndoscuro-400">Todos los niveles</option>
             <option value="0" className="bg-dndoscuro-400">Trucos</option>
@@ -500,7 +500,7 @@ function HechizoItem({ h, accion, esBuscador, onActualizar }) {
 
       <div className="min-w-0 flex-1 cursor-pointer pr-2 pt-0.5" onClick={() => !esBuscador && setExpandido(!expandido)}>
         <h4 className={`break-words font-bold leading-tight text-stone-200 ${esBuscador ? 'text-sm' : ''}`}>
-          {h.nombre} 
+          {h.nombre.replace('/', '/\u200b')} 
           {esBuscador && (
             <span className="text-[10px] font-normal text-indigo-400 ml-2 uppercase tracking-wider">
               {h.nivel === 0 ? 'Truco' : `Niv. ${h.nivel}`}
@@ -713,7 +713,7 @@ function ModalCreadorConjuro({ alCerrar, alGuardar, conjuroInicial }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#111111] border border-white/10 rounded-xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="bg-[#111111] border border-white/10 rounded-xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col max-h-[90dvh]">
         <div className="p-4 border-b border-white/5 bg-white/5 flex justify-between items-center">
           <h3 className="font-cinzel text-xl text-stone-200">
             {conjuroInicial ? 'Editar Conjuro' : 'Crear Conjuro Personalizado'}

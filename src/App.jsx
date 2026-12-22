@@ -70,7 +70,7 @@ async function aligerarRetrato(fila) {
 // Pantalla puente mientras se descarga el módulo de Jujutsu.
 function CargandoJujutsu() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-3">
       <span aria-hidden="true" className="jj-kanji animate-jj-pulso text-6xl font-bold text-maldito-500">
         呪
       </span>
@@ -719,7 +719,7 @@ export default function App() {
 
   if (loadingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-stone-200">
+      <div className="flex min-h-dvh items-center justify-center text-stone-200">
         <TransicionSistema />
         Cargando...
       </div>
@@ -773,7 +773,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen text-stone-200">
+    <div className="hueco-dado min-h-dvh text-stone-200">
       <TransicionSistema />
       {/* Navegación Principal */}
       <NavDnd

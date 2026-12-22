@@ -9,7 +9,7 @@ export function TiradasAjenas({ tiradas }) {
       {tiradas.map((t) => (
         <div key={t.id} className={`ajena ${t.critico ? 'es-critico' : t.pifia ? 'es-pifia' : ''}`}>
           <div className="min-w-0 flex-1">
-            <p className="truncate">
+            <p className="texto-entero">
               <b>{t.quien}</b> {t.titulo}
             </p>
             <p className="bandeja-fila-detalle">

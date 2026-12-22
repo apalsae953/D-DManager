@@ -60,7 +60,7 @@ export function InsigniaGrado({ grado, tamano = 'md', mostrarKanji = true }) {
   }
 
   const tamanos = {
-    sm: 'px-1.5 py-0.5 text-[9px]',
+    sm: 'px-1.5 py-0.5 text-[10px]',
     md: 'px-2 py-0.5 text-[10px]',
     lg: 'px-3 py-1 text-xs',
   };
@@ -113,14 +113,14 @@ export function Estadistica({ etiqueta, valor, sufijo, detalle, Icono, tono = 'n
     <Placa className={`px-3 py-2.5 ${className}`}>
       <div className="jj-etiqueta flex items-center gap-1.5">
         {Icono && <Icono className="h-3 w-3" />}
-        <span className="truncate">{etiqueta}</span>
+        <span className="texto-entero">{etiqueta}</span>
       </div>
       <div className={`mt-1 font-mincho text-2xl font-bold leading-none ${colores[tono]}`}>
         {valor}
         {sufijo && <span className="ml-1 text-xs font-normal text-[color:var(--jj-tinta-tenue)]">{sufijo}</span>}
       </div>
       {detalle && (
-        <p className="mt-1 truncate text-[11px] text-[color:var(--jj-tinta-tenue)]" title={detalle}>
+        <p className="mt-1 texto-entero text-[11px] text-[color:var(--jj-tinta-tenue)]" title={detalle}>
           {detalle}
         </p>
       )}
@@ -138,7 +138,7 @@ export function CampoCalculado({ etiqueta, Icono, valorCalculado, anulacion, onC
       <div className="flex items-center justify-between gap-2">
         <span className="jj-etiqueta flex min-w-0 items-center gap-1.5 tracking-[0.06em] sm:tracking-[0.16em]">
           {Icono && <Icono className="hidden h-3 w-3 shrink-0 sm:block" />}
-          <span className="truncate">{etiqueta}</span>
+          <span className="texto-entero">{etiqueta}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           {activada ? (
@@ -167,7 +167,7 @@ export function CampoCalculado({ etiqueta, Icono, valorCalculado, anulacion, onC
         </div>
       )}
       {detalle && (
-        <p className="mt-1 truncate text-[11px] text-[color:var(--jj-tinta-tenue)]" title={detalle}>
+        <p className="mt-1 texto-entero text-[11px] text-[color:var(--jj-tinta-tenue)]" title={detalle}>
           {detalle}
         </p>
       )}
@@ -215,7 +215,7 @@ export function ModalJujutsu({ abierto, alCerrar, titulo, kanji, children, pie, 
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`jj-placa-solida jj-scroll animate-jj-aparecer relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-b-none sm:rounded-lg ${ancho}`}
+        className={`jj-placa-solida jj-scroll animate-jj-aparecer relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-b-none sm:rounded-lg ${ancho}`}
       >
         <header className="relative flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3 sm:px-5">
           {kanji && (
@@ -223,19 +223,19 @@ export function ModalJujutsu({ abierto, alCerrar, titulo, kanji, children, pie, 
               {kanji}
             </span>
           )}
-          <h2 className="jj-titulo relative truncate text-lg">{titulo}</h2>
+          <h2 className="jj-titulo relative texto-entero text-lg">{titulo}</h2>
           <button
             type="button"
             onClick={alCerrar}
             aria-label="Cerrar"
-            className="relative rounded p-1.5 text-[color:var(--jj-tinta-tenue)] transition-colors hover:bg-white/5 hover:text-white"
+            className="relative shrink-0 rounded p-2.5 -m-1 text-[color:var(--jj-tinta-tenue)] transition-colors hover:bg-white/5 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-maldito-500/50 to-transparent" />
         </header>
 
-        <div className="jj-scroll flex-1 overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
+        <div className="jj-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
 
         {pie && <footer className="shrink-0 border-t border-white/[0.07] px-4 py-3 sm:px-5">{pie}</footer>}
       </div>

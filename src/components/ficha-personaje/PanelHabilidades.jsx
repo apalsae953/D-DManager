@@ -74,15 +74,15 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
                 <div key={car} className="group grid grid-cols-[2.6rem_1fr_2.6rem_3rem] items-center gap-1 p-2 text-sm transition-colors hover:bg-white/5 sm:grid-cols-[1fr_3fr_1.5fr_1.5fr]">
                   <div className="text-center font-bold text-stone-200 bg-white/5 py-1 rounded">{valor}</div>
                   
-                  <label className="flex min-w-0 cursor-pointer select-none items-center gap-2 pl-2 text-left font-bold text-stone-300">
+                  <label className="flex min-w-0 cursor-pointer select-none items-center gap-1.5 text-left min-[360px]:gap-2 min-[360px]:pl-2 font-bold text-stone-300">
                     <input 
                       type="checkbox" 
                       title="Competencia en Tirada de Salvación"
                       checked={esCompetenteSalvacion} 
                       onChange={() => alternarSalvacion(car)} 
-                      className="accent-sangre-600 w-4 h-4 cursor-pointer rounded" 
+                      className="accent-sangre-600 w-4 h-4 shrink-0 cursor-pointer rounded" 
                     />
-                    <span className="truncate">{NOMBRE_CARACTERISTICA[car]}</span>
+                    <span className="texto-entero text-[13px] min-[360px]:text-sm">{NOMBRE_CARACTERISTICA[car]}</span>
                   </label>
                   
                   <button type="button" onClick={() => prueba(`Prueba de ${NOMBRE_CARACTERISTICA[car]}`, mod)} className="tirable text-center font-mono text-stone-300" title={`Tirar prueba de ${NOMBRE_CARACTERISTICA[car]}`}>
@@ -108,7 +108,7 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
         <h2 className="text-xl sm:text-2xl font-cinzel text-sangre-100 border-b-2 border-sangre-800/50 pb-2 mb-4">Habilidades</h2>
         
         <div className="bg-dndoscuro-400/50 rounded-lg overflow-hidden border border-white/5">
-          <div className="grid grid-cols-[1.5fr_4fr] gap-1 p-2 border-b border-white/10 text-[10px] sm:text-xs font-bold text-stone-400 uppercase text-center tracking-wider bg-dndoscuro-300">
+          <div className="grid grid-cols-[3rem_1fr] gap-1 p-2 border-b sm:grid-cols-[1.5fr_4fr] border-white/10 text-[10px] sm:text-xs font-bold text-stone-400 uppercase text-center tracking-wider bg-dndoscuro-300">
             <div>Bono</div>
             <div className="text-left pl-2">Habilidad (C: competente, P: pericia)</div>
           </div>
@@ -120,7 +120,7 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
               const tienePericia = esCompetente && (competencias.pericia || []).includes(hab.clave);
 
               return (
-                <div key={hab.clave} className="grid grid-cols-[1.5fr_4fr] gap-1 p-2 items-center text-sm hover:bg-white/5 transition-colors group">
+                <div key={hab.clave} className="grid grid-cols-[3rem_1fr] gap-1 p-2 items-center text-sm sm:grid-cols-[1.5fr_4fr] hover:bg-white/5 transition-colors group">
                   <button
                     type="button"
                     onClick={() => prueba(hab.nombre, bono)}
@@ -155,9 +155,8 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
                     </div>
                     
                     <span className={`font-bold transition-colors ${tienePericia ? 'text-indigo-300' : esCompetente ? 'text-sangre-300' : 'text-stone-300'}`}>
-                      {hab.nombre}
+                      {hab.nombre} <span className="text-xs font-normal text-stone-500">({hab.caracteristica.toUpperCase()})</span>
                     </span>
-                    <span className="text-stone-500 text-xs ml-1">({hab.caracteristica.toUpperCase()})</span>
                   </div>
                 </div>
               );

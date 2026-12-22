@@ -131,7 +131,7 @@ export function DashboardJujutsu({
                 <p className="jj-etiqueta">Misión actual</p>
                 {campanaActiva ? (
                   <>
-                    <h2 className="jj-titulo mt-1 truncate text-xl">{campanaActiva.nombre}</h2>
+                    <h2 className="jj-titulo mt-1 texto-entero text-xl">{campanaActiva.nombre}</h2>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Chip tono="inversa">Activa</Chip>
                       {campanaActiva.codigo_invitacion && (
@@ -201,8 +201,8 @@ export function DashboardJujutsu({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-gotica text-sm font-bold">{hechicero.nombre || 'Sin nombre'}</p>
-                        <p className="truncate text-[11px] text-[color:var(--jj-tinta-tenue)]">
+                        <p className="texto-entero font-gotica text-sm font-bold">{hechicero.nombre || 'Sin nombre'}</p>
+                        <p className="texto-entero text-[11px] text-[color:var(--jj-tinta-tenue)]">
                           Nv {hechicero.nivel} · {derivado.clase?.etiqueta || hechicero.clase}
                         </p>
                       </div>
@@ -264,7 +264,7 @@ export function DashboardJujutsu({
                         <span className="jj-kanji shrink-0" style={{ color: grado.color }}>
                           {grado.kanji}
                         </span>
-                        <span className="truncate text-[color:var(--jj-tinta-media)]">{grado.nombre}</span>
+                        <span className="texto-entero text-[color:var(--jj-tinta-media)]">{grado.nombre}</span>
                       </span>
                       <span className="shrink-0 font-mono text-[color:var(--jj-tinta-tenue)]">{total}</span>
                     </div>
@@ -351,7 +351,7 @@ function AccesoRapido({ etiqueta, kanji, Icono, onClick }) {
       <span className="jj-kanji shrink-0 text-lg text-maldito-400/70 transition-colors group-hover:text-maldito-300">
         {kanji}
       </span>
-      <span className="min-w-0 flex-1 truncate font-gotica text-xs font-bold">{etiqueta}</span>
+      <span className="min-w-0 flex-1 texto-entero font-gotica text-xs font-bold">{etiqueta}</span>
       <Icono className="h-3.5 w-3.5 shrink-0 text-[color:var(--jj-tinta-tenue)]" />
     </button>
   );
@@ -360,7 +360,7 @@ function AccesoRapido({ etiqueta, kanji, Icono, onClick }) {
 function FilaEstado({ etiqueta, valor, tono = 'neutro' }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-white/[0.05] pb-2 last:border-0 last:pb-0">
-      <dt className="min-w-0 truncate text-xs text-[color:var(--jj-tinta-media)]">{etiqueta}</dt>
+      <dt className="min-w-0 texto-entero text-xs text-[color:var(--jj-tinta-media)]">{etiqueta}</dt>
       <dd className={`shrink-0 font-mincho font-bold ${tono === 'maldito' ? 'jj-texto-energia' : ''}`}>{valor}</dd>
     </div>
   );

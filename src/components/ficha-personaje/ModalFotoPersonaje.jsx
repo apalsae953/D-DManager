@@ -24,7 +24,7 @@ export function ModalFotoPersonaje({ abierto, alCerrar, avatar, nombrePersonaje,
       onClick={alCerrar}
     >
       <div 
-        className="relative w-full max-w-lg rounded-2xl bg-dndoscuro-900 border border-sangre-600/40 p-6 shadow-2xl flex flex-col items-center animate-scale-in text-stone-200"
+        className="relative w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-2xl bg-dndoscuro-900 border border-sangre-600/40 p-4 sm:p-6 shadow-2xl flex flex-col items-center animate-scale-in text-stone-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Botón Cerrar */}
@@ -49,7 +49,7 @@ export function ModalFotoPersonaje({ abierto, alCerrar, avatar, nombrePersonaje,
         </div>
 
         {/* Imagen en Grande */}
-        <div className="relative w-72 h-96 sm:w-80 sm:h-[400px] rounded-xl overflow-hidden border-2 border-sangre-700/60 shadow-neon bg-dndoscuro-950 flex items-center justify-center mb-6">
+        <div className="relative aspect-[4/5] w-full max-w-xs shrink-0 max-h-[52dvh] rounded-xl overflow-hidden border-2 border-sangre-700/60 shadow-neon bg-dndoscuro-950 flex items-center justify-center mb-6">
           {avatar ? (
             <img 
               src={avatar} 

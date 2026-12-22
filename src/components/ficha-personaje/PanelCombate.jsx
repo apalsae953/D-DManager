@@ -103,7 +103,7 @@ export function PanelCombate({ personaje, derivado, actualizarCampo }) {
         <div className="flex flex-wrap gap-2">
           {municion.length > 0 ? municion.map((mun) => (
             <div key={mun.id_instancia} className="bg-dndoscuro-400/50 border border-white/10 rounded-lg p-2 text-center min-w-[100px]">
-              <div className="text-[10px] text-stone-500 uppercase tracking-wider mb-1 truncate max-w-[120px]">{mun.nombre}</div>
+              <div className="text-[10px] text-stone-500 uppercase tracking-wider mb-1 texto-entero max-w-[120px]">{mun.nombre}</div>
               <div className="text-xl font-bold text-stone-200 bg-white/5 rounded py-1">{mun.cantidad || 1}</div>
             </div>
           )) : (

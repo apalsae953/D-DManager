@@ -291,7 +291,7 @@ function RasgoTecnica({ rasgo, destacado = false }) {
         className="flex w-full items-center gap-2 px-3 py-2 text-left"
       >
         <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />
-        <span className={`min-w-0 flex-1 truncate font-gotica text-sm font-bold ${destacado ? 'text-maldito-200' : ''}`}>
+        <span className={`min-w-0 flex-1 texto-entero font-gotica text-sm font-bold ${destacado ? 'text-maldito-200' : ''}`}>
           {rasgo.etiqueta || rasgo.nombre}
         </span>
         {rasgo.nivel && <Chip>Nv {rasgo.nivel}</Chip>}
@@ -318,7 +318,7 @@ function TarjetaTecnica({ tecnica, soloLectura, onEditar, onEliminar }) {
     <Placa className="group relative overflow-hidden px-4 py-3.5 transition-all hover:border-maldito-500/30">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="truncate font-mincho text-base font-bold">{tecnica.nombre}</h4>
+          <h4 className="texto-entero font-mincho text-base font-bold">{tecnica.nombre}</h4>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {tecnica.costeCE !== '' && tecnica.costeCE != null && <Chip tono="maldito">{tecnica.costeCE} EM</Chip>}
             {tecnica.accion && <Chip>{tecnica.accion}</Chip>}
@@ -507,16 +507,16 @@ function SelectorTecnicaInnata({ abierto, alCerrar, onElegir, seleccionada }) {
               seleccionada === tecnica.clave ? 'border-maldito-500/60 bg-maldito-500/10' : 'border-white/[0.07]'
             }`}
           >
-            <span className="block truncate font-gotica text-sm font-bold">
+            <span className="block texto-entero font-gotica text-sm font-bold">
               {tecnica.etiqueta || tecnica.nombre}
             </span>
             {tecnica.etiqueta && tecnica.etiqueta !== tecnica.nombre && (
-              <span className="block truncate text-[10px] italic text-[color:var(--jj-tinta-tenue)]">
+              <span className="block texto-entero text-[10px] italic text-[color:var(--jj-tinta-tenue)]">
                 {tecnica.nombre}
               </span>
             )}
             {tecnica.dominio && (
-              <span className="mt-1 block truncate text-[10px] uppercase tracking-widest text-maldito-400">
+              <span className="mt-1 block texto-entero text-[10px] uppercase tracking-widest text-maldito-400">
                 {tecnica.dominio.etiqueta || tecnica.dominio.nombre}
               </span>
             )}

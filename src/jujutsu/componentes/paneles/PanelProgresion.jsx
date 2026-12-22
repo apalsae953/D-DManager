@@ -312,14 +312,14 @@ export function PanelProgresion({
       {/* --- Tabla de experiencia -------------------------------------------------- */}
       <Placa className="px-4 py-4">
         <h4 className="jj-etiqueta mb-3">Tabla de experiencia</h4>
-        <div className="jj-scroll overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-xs">
+        <div>
+          <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-white/[0.08]">
                 <th className="jj-etiqueta py-2 pr-3">Nivel</th>
-                <th className="jj-etiqueta py-2 pr-3">PX necesarios</th>
-                <th className="jj-etiqueta py-2 pr-3">Competencia</th>
-                <th className="jj-etiqueta py-2">Grado de referencia</th>
+                <th className="jj-etiqueta py-2 pr-3">PX<span className="hidden sm:inline"> necesarios</span></th>
+                <th className="jj-etiqueta py-2 pr-3">Comp<span className="sm:hidden">.</span><span className="hidden sm:inline">etencia</span></th>
+                <th className="jj-etiqueta py-2">Grado<span className="hidden sm:inline"> de referencia</span></th>
               </tr>
             </thead>
             <tbody>

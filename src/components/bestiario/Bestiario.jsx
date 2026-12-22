@@ -70,7 +70,7 @@ export function Bestiario({ monstruos, busqueda, setBusqueda, onCrearMonstruo, o
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
             <input
               type="text"
-              placeholder="Buscar por nombre o tipo..."
+              placeholder="Nombre o tipo…"
               value={busqueda}
               onChange={handleBusqueda}
               className="w-full rounded-md border border-white/10 bg-dndoscuro-900/80 pl-9 pr-4 py-1.5 text-sm text-stone-200 placeholder-stone-500 focus:border-sangre-500 focus:outline-none focus:ring-1 focus:ring-sangre-500 transition-all"

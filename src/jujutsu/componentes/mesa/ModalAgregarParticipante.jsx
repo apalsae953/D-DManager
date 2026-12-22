@@ -117,7 +117,7 @@ export function ModalAgregarParticipante({ abierto, alCerrar, resumenes = [], ma
                 className="flex w-full items-center justify-between gap-3 rounded-md border border-white/[0.06] px-3 py-2.5 text-left transition-colors hover:border-maldito-500/40 hover:bg-white/[0.03]"
               >
                 <span className="min-w-0">
-                  <span className="block truncate font-mincho font-bold">{r.nombre || 'Sin nombre'}</span>
+                  <span className="block texto-entero font-mincho font-bold">{r.nombre || 'Sin nombre'}</span>
                   <span className="text-[11px] text-[color:var(--jj-tinta-tenue)]">
                     Nv {r.nivel} · PV {r.pvActual}/{r.pvMaximo} · CA {r.clase_armadura}
                   </span>
@@ -154,7 +154,7 @@ export function ModalAgregarParticipante({ abierto, alCerrar, resumenes = [], ma
                   className="flex w-full items-center justify-between gap-3 rounded-md border border-white/[0.06] px-3 py-2.5 text-left transition-colors hover:border-maldicion-500/40 hover:bg-white/[0.03]"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate font-mincho font-bold">{m.etiqueta || m.nombre}</span>
+                    <span className="block texto-entero font-mincho font-bold">{m.etiqueta || m.nombre}</span>
                     <span className="text-[11px] text-[color:var(--jj-tinta-tenue)]">
                       ND {m.cr || '—'} · {m.clasificacionEtiqueta || 'Sin clasificar'}
                     </span>

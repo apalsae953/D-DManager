@@ -148,8 +148,8 @@ function SeccionRasgos({
 
   return (
     <div className="rounded-xl border border-white/10 bg-dndoscuro-900/60 p-4 space-y-3">
-      <div className="flex items-center justify-between border-b border-sangre-800/50 pb-2">
-        <h3 className="text-lg font-cinzel font-bold text-sangre-100 flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-sangre-800/50 pb-2">
+        <h3 className="min-w-0 text-base font-cinzel font-bold text-sangre-100 flex items-center gap-2 sm:text-lg">
           {Icono && <Icono className="w-4 h-4 text-sangre-400" />}
           {titulo}
         </h3>
@@ -157,7 +157,7 @@ function SeccionRasgos({
           <button 
             type="button"
             onClick={() => setEditando(!editando)} 
-            className="flex items-center gap-1 text-xs text-stone-400 hover:text-white font-bold p-1 rounded hover:bg-white/10 transition-colors"
+            className="flex shrink-0 items-center gap-1 text-xs text-stone-400 hover:text-white font-bold p-1 rounded hover:bg-white/10 transition-colors"
           >
             {editando ? <><Check className="w-4 h-4 text-emerald-400" /> Listo</> : <><Edit2 className="w-4 h-4" /> Editar</>}
           </button>
@@ -165,7 +165,7 @@ function SeccionRasgos({
           <button 
             type="button"
             onClick={() => setCreando(!creando)} 
-            className="flex items-center gap-1 text-xs text-sangre-400 hover:text-sangre-200 font-bold p-1 rounded hover:bg-sangre-900/40 border border-transparent hover:border-sangre-700/40 transition-colors"
+            className="flex shrink-0 items-center gap-1 text-xs text-sangre-400 hover:text-sangre-200 font-bold p-1 rounded hover:bg-sangre-900/40 border border-transparent hover:border-sangre-700/40 transition-colors"
           >
             <Plus className="w-4 h-4" /> Añadir
           </button>

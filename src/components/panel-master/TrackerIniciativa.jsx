@@ -91,7 +91,7 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
 
   return (
     <div className={`rounded-lg border p-3 transition-colors ${activo ? 'border-amber-500/50 bg-amber-900/20 shadow-neon' : 'border-white/5 bg-dndoscuro-400/50'}`}>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <span
           title={esMonstruo ? 'Monstruo' : 'Jugador'}
           className={`rounded-full p-1.5 ${esMonstruo ? 'bg-sangre-900/50 text-sangre-500 border border-sangre-500/30' : 'bg-indigo-900/50 text-indigo-400 border border-indigo-500/30'}`}
@@ -104,13 +104,14 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
           value={participante.iniciativa}
           onChange={(evento) => onActualizar({ iniciativa: Number(evento.target.value) })}
           title="Iniciativa"
-          className="w-20 input-dnd px-2 py-1 text-center font-bold font-mono text-amber-300"
+          aria-label={`Iniciativa de ${nombre}`}
+          className="w-16 input-dnd px-2 py-1 text-center font-bold font-mono text-amber-300 sm:w-20"
         />
 
-        <span className={`min-w-[8rem] flex-1 font-bold font-cinzel text-stone-200${caido ? ' line-through opacity-50' : ''}`}>{nombre}</span>
+        <span className={`fila-nombre texto-entero font-bold font-cinzel text-stone-200${caido ? ' line-through opacity-50' : ''}`}>{nombre}</span>
 
         <div className="flex items-center gap-1 text-sm">
-          <CampoVida nombre={nombre} valor={participante.pv_actual} onFijar={(n) => onAjustarVida('fijar', n)} className="w-20 input-dnd px-2 py-1 text-center font-bold font-mono" />
+          <CampoVida nombre={nombre} valor={participante.pv_actual} onFijar={(n) => onAjustarVida('fijar', n)} className="w-16 input-dnd px-2 py-1 text-center font-bold font-mono sm:w-20" />
           <span className="text-stone-400 font-bold">/ {participante.pv_maximo}</span>
           {participante.pv_temporales > 0 && <span title="Puntos de vida temporales" className="font-bold text-sky-300">+{participante.pv_temporales}</span>}
         </div>
@@ -121,10 +122,11 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
             type="number"
             value={participante.clase_armadura}
             onChange={(evento) => onActualizar({ clase_armadura: Number(evento.target.value) })}
-            className="w-16 input-dnd px-2 py-1 text-center font-bold font-mono"
+            className="w-14 input-dnd px-2 py-1 text-center font-bold font-mono sm:w-16"
           />
         </label>
 
+        <div className="ml-auto flex items-center">
         <button
           onClick={() => onActualizar({ visible_para_jugadores: !participante.visible_para_jugadores })}
           title={participante.visible_para_jugadores ? 'Visible para jugadores' : 'Oculto para jugadores'}
@@ -136,6 +138,7 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
         <button onClick={onQuitar} title="Quitar de la iniciativa" className="rounded p-1.5 text-stone-500 hover:bg-sangre-900/30 hover:text-sangre-500 transition-colors">
           <Trash2 className="h-4 w-4" />
         </button>
+        </div>
       </div>
 
       <VidaRapida nombre={nombre} actual={participante.pv_actual} maximo={participante.pv_maximo} onAjustar={onAjustarVida} />

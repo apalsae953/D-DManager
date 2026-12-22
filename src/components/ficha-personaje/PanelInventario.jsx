@@ -412,7 +412,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-stone-500" />
             <input 
               type="text" 
-              placeholder="Buscar espada, escudo, poción..." 
+              placeholder="Espada, poción…" 
               value={busquedaManual}
               onChange={(e) => setBusquedaManual(e.target.value)}
               className="w-full input-dnd text-xs pl-8 py-1.5 rounded-lg"
@@ -446,7 +446,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
       {/* MODAL DE CREACIÓN DE OBJETO PERSONALIZADO */}
       {creadorAbierto && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in" onClick={() => setCreadorAbierto(false)}>
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 p-6 shadow-2xl space-y-4 animate-scale-in" onClick={e => e.stopPropagation()}>
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 p-6 shadow-2xl space-y-4 animate-scale-in" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h2 className="font-cinzel text-xl font-bold text-sangre-100 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-amber-400" /> Crear Objeto Personalizado
@@ -640,7 +640,7 @@ function ObjetoItem({ item, index, accion, IconoPorTipo, esBuscador, onActualiza
           {IconoPorTipo?.(item)}
 
           <div className="min-w-0 flex-1">
-            <h4 className="font-bold text-stone-100 text-xs sm:text-sm truncate">
+            <h4 className="font-bold text-stone-100 text-xs sm:text-sm texto-entero">
               {item.nombre}
             </h4>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-xs text-stone-400 font-mono">

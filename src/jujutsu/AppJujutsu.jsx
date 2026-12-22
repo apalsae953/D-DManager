@@ -94,7 +94,7 @@ export function AppJujutsu({
   }, []);
 
   return (
-    <div className="min-h-screen">
+    <div className="hueco-dado min-h-dvh">
       <NavJujutsu
         vista={vista}
         onNavegar={navegar}

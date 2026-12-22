@@ -203,7 +203,7 @@ export function PanelMisiones({
                     onClick={() => onSeleccionarCampana(activa ? null : campana)}
                     className="relative block w-full pr-8 text-left"
                   >
-                    <span className="block truncate font-mincho text-base font-bold">{campana.nombre}</span>
+                    <span className="block texto-entero font-mincho text-base font-bold">{campana.nombre}</span>
                     <span className="mt-1.5 flex flex-wrap gap-1.5">
                       {activa && <Chip tono="maldito">Activa</Chip>}
                       {campana.codigo_invitacion && <Chip>Código {campana.codigo_invitacion}</Chip>}
@@ -246,7 +246,7 @@ export function PanelMisiones({
             <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <span className="jj-etiqueta">Campaña activa</span>
-                <h2 className="jj-titulo mt-1 truncate text-2xl">{campanaActiva.nombre}</h2>
+                <h2 className="jj-titulo mt-1 texto-entero text-2xl">{campanaActiva.nombre}</h2>
                 <p className="mt-1 text-xs text-[color:var(--jj-tinta-media)]">
                   {resumenes.length} {resumenes.length === 1 ? 'hechicero asignado' : 'hechiceros asignados'}
                 </p>
@@ -453,9 +453,9 @@ function ListaMaldicionesMesa({ maldiciones, onAIniciativa }) {
             <Placa key={m.clave || m.id} className="px-4 py-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate font-mincho text-base font-bold">{m.etiqueta || m.nombre}</p>
+                  <p className="texto-entero font-mincho text-base font-bold">{m.etiqueta || m.nombre}</p>
                   {m.nombre && m.etiqueta && m.nombre !== m.etiqueta && (
-                    <p className="truncate text-[11px] italic text-[color:var(--jj-tinta-tenue)]">{m.nombre}</p>
+                    <p className="texto-entero text-[11px] italic text-[color:var(--jj-tinta-tenue)]">{m.nombre}</p>
                   )}
                 </div>
                 <Chip tono="maldicion">ND {m.cr || '—'}</Chip>
@@ -491,8 +491,8 @@ function TarjetaHechiceroMision({ resumen, onInspeccionar, onExpulsar }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-mincho text-base font-bold">{resumen.nombre || 'Sin nombre'}</p>
-          <p className="truncate text-[11px] text-[color:var(--jj-tinta-tenue)]">
+          <p className="texto-entero font-mincho text-base font-bold">{resumen.nombre || 'Sin nombre'}</p>
+          <p className="texto-entero text-[11px] text-[color:var(--jj-tinta-tenue)]">
             Nv {resumen.nivel} · {resumen.clase} · CA {resumen.clase_armadura}
           </p>
         </div>

@@ -416,9 +416,9 @@ function leerBitacora(campana) {
 
 function Resumen({ etiqueta, valor, Icono }) {
   return (
-    <Placa className="px-3 py-2.5">
-      <span className="jj-etiqueta flex items-center gap-1.5 text-[color:var(--jj-tinta-tenue)]">
-        <Icono className="h-3 w-3" /> {etiqueta}
+    <Placa className="px-2.5 py-2.5 sm:px-3">
+      <span className="jj-etiqueta flex items-center gap-1.5 tracking-normal text-[color:var(--jj-tinta-tenue)] sm:tracking-[0.22em]">
+        <Icono className="hidden h-3 w-3 sm:block" /> {etiqueta}
       </span>
       <p className="mt-1 font-gotica text-xl font-bold text-maldito-200">{valor}</p>
     </Placa>

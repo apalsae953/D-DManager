@@ -92,7 +92,7 @@ function MarcaJujutsu({ compacto }) {
       {!compacto && (
         <span className="hidden flex-col items-start leading-none sm:flex">
           <span className="font-mincho text-lg font-bold tracking-[0.14em] text-[color:var(--jj-tinta)]">JUJUTSU</span>
-          <span className="mt-0.5 font-gotica text-[9px] font-semibold uppercase tracking-[0.42em] text-maldito-400">
+          <span className="mt-0.5 font-gotica text-[10px] font-semibold uppercase tracking-[0.38em] text-maldito-400">
             Archive
           </span>
         </span>

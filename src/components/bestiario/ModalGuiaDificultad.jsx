@@ -10,7 +10,7 @@ export function ModalGuiaDificultad({ abierto, alCerrar }) {
       onClick={alCerrar}
     >
       <div 
-        className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 shadow-2xl overflow-hidden animate-scale-in"
+        className="relative w-full max-w-3xl max-h-[90dvh] flex flex-col rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 shadow-2xl overflow-hidden animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabecera */}
@@ -129,22 +129,22 @@ export function ModalGuiaDificultad({ abierto, alCerrar }) {
             </div>
 
             {/* Tabla de Multiplicadores */}
-            <div className="mt-2 overflow-x-auto">
+            <div className="mt-2">
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/10 text-stone-400">
-                    <th className="py-1.5 px-3">Cantidad de Monstruos</th>
-                    <th className="py-1.5 px-3">Multiplicador Oficial</th>
-                    <th className="py-1.5 px-3">Efecto en la Batalla</th>
+                    <th className="py-1.5 pr-2 sm:px-3">Monstruos</th>
+                    <th className="py-1.5 pr-2 sm:px-3">Multiplicador</th>
+                    <th className="py-1.5 pr-2 sm:px-3">Efecto en la batalla</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-stone-300">
-                  <tr><td className="py-1.5 px-3">1 monstruo</td><td className="py-1.5 px-3 font-bold text-stone-200">x1</td><td className="py-1.5 px-3 text-stone-400">Combate estándar 1 contra grupo</td></tr>
-                  <tr><td className="py-1.5 px-3">2 monstruos</td><td className="py-1.5 px-3 font-bold text-amber-400">x1.5</td><td className="py-1.5 px-3 text-stone-400">Pareja de enemigos</td></tr>
-                  <tr><td className="py-1.5 px-3">3 a 6 monstruos</td><td className="py-1.5 px-3 font-bold text-amber-400">x2</td><td className="py-1.5 px-3 text-stone-400">Grupo o patrulla enemiga</td></tr>
-                  <tr><td className="py-1.5 px-3">7 a 10 monstruos</td><td className="py-1.5 px-3 font-bold text-orange-400">x2.5</td><td className="py-1.5 px-3 text-stone-400">Enjambre / horda menor</td></tr>
-                  <tr><td className="py-1.5 px-3">11 a 14 monstruos</td><td className="py-1.5 px-3 font-bold text-red-400">x3</td><td className="py-1.5 px-3 text-stone-400">Asedio o gran emboscada</td></tr>
-                  <tr><td className="py-1.5 px-3">15+ monstruos</td><td className="py-1.5 px-3 font-bold text-red-400">x4</td><td className="py-1.5 px-3 text-stone-400">Ejército o enjambre masivo</td></tr>
+                  <tr><td className="py-1.5 pr-2 sm:px-3">1 monstruo</td><td className="py-1.5 pr-2 sm:px-3 font-bold text-stone-200">x1</td><td className="py-1.5 pr-2 sm:px-3 text-stone-400">Combate estándar 1 contra grupo</td></tr>
+                  <tr><td className="py-1.5 pr-2 sm:px-3">2 monstruos</td><td className="py-1.5 pr-2 sm:px-3 font-bold text-amber-400">x1.5</td><td className="py-1.5 pr-2 sm:px-3 text-stone-400">Pareja de enemigos</td></tr>
+                  <tr><td className="py-1.5 pr-2 sm:px-3">3 a 6 monstruos</td><td className="py-1.5 pr-2 sm:px-3 font-bold text-amber-400">x2</td><td className="py-1.5 pr-2 sm:px-3 text-stone-400">Grupo o patrulla enemiga</td></tr>
+                  <tr><td className="py-1.5 pr-2 sm:px-3">7 a 10 monstruos</td><td className="py-1.5 pr-2 sm:px-3 font-bold text-orange-400">x2.5</td><td className="py-1.5 pr-2 sm:px-3 text-stone-400">Enjambre / horda menor</td></tr>
+                  <tr><td className="py-1.5 pr-2 sm:px-3">11 a 14 monstruos</td><td className="py-1.5 pr-2 sm:px-3 font-bold text-red-400">x3</td><td className="py-1.5 pr-2 sm:px-3 text-stone-400">Asedio o gran emboscada</td></tr>
+                  <tr><td className="py-1.5 pr-2 sm:px-3">15+ monstruos</td><td className="py-1.5 pr-2 sm:px-3 font-bold text-red-400">x4</td><td className="py-1.5 pr-2 sm:px-3 text-stone-400">Ejército o enjambre masivo</td></tr>
                 </tbody>
               </table>
             </div>

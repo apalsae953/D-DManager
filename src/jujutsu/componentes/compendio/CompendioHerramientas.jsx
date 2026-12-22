@@ -114,11 +114,11 @@ export function CompendioHerramientas() {
                     <div className="flex items-start gap-2">
                       <Swords className="mt-0.5 h-4 w-4 shrink-0" style={{ color: grado.color }} />
                       <div className="min-w-0">
-                        <h3 className="truncate font-mincho text-base font-bold">
+                        <h3 className="texto-entero font-mincho text-base font-bold">
                           {herramienta.etiqueta || herramienta.nombre}
                         </h3>
                         {herramienta.etiqueta && herramienta.etiqueta !== herramienta.nombre && (
-                          <p className="truncate text-[11px] italic text-[color:var(--jj-tinta-tenue)]">
+                          <p className="texto-entero text-[11px] italic text-[color:var(--jj-tinta-tenue)]">
                             {herramienta.nombre}
                           </p>
                         )}

@@ -82,7 +82,7 @@ export function ListaHechiceros({
           <input
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar por nombre, clase o técnica…"
+            placeholder="Nombre, clase o técnica…"
             aria-label="Buscar hechicero"
             className="jj-input pl-9"
           />
@@ -216,10 +216,10 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
         </span>
 
         <span className="absolute inset-x-3 bottom-2.5 block">
-          <span className="block truncate font-mincho text-lg font-bold text-white">
+          <span className="block texto-entero font-mincho text-lg font-bold text-white">
             {hechicero.nombre || 'Sin nombre'}
           </span>
-          <span className="block truncate text-xs text-[color:var(--jj-tinta-media)]">
+          <span className="block texto-entero text-xs text-[color:var(--jj-tinta-media)]">
             Nivel {hechicero.nivel} · {derivado.clase?.etiqueta || hechicero.clase}
           </span>
         </span>
@@ -294,7 +294,7 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
         <div className="flex flex-wrap gap-1.5">
           {hechicero.tecnica_innata?.nombre ? (
             <Chip tono="maldito" className="max-w-full">
-              <span className="truncate">
+              <span className="texto-entero">
                 {hechicero.tecnica_innata.etiqueta || hechicero.tecnica_innata.nombre}
               </span>
             </Chip>
@@ -324,7 +324,7 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
           <div className="flex items-center justify-between gap-2">
             <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-inversa-300">
               <Shield className="h-3 w-3 shrink-0" />
-              <span className="truncate">{partida.nombre}</span>
+              <span className="texto-entero">{partida.nombre}</span>
             </span>
             <button
               type="button"
