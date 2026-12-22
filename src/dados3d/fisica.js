@@ -7,6 +7,7 @@ import { cruz, formaDe, girar, leerDado } from './formas.js';
 const PASO = 1 / 120;
 const GRAVEDAD = 46;
 const EMPUJE = 24; // supera al rozamiento con el suelo
+const PLANO = 0.985; // rectitud a partir de la que un dado se da por apoyado
 // Las caras chocan con la bandeja; entre dados chocan esferas. Es mucho más
 // barato que cruzar poliedros y evita que uno se quede apoyado en otro.
 const BANDEJA = 1;
@@ -70,7 +71,7 @@ export class MundoDados {
         if (fuerza > 4) this.impactos.push({ fuerza, x: cuerpo.position.x, y: cuerpo.position.y, z: cuerpo.position.z, alSuelo: Math.abs(contact.ni.y) > 0.7 });
       });
       this.mundo.addBody(cuerpo);
-      const dado = { forma, cuerpo };
+      const dado = { forma, cuerpo, toques: 0, salto: 0 };
       this.coger(dado);
       this.orientarAlAzar(dado);
       return dado;
@@ -95,7 +96,9 @@ export class MundoDados {
 
   // Suelta el dado con la velocidad de la mano. Un gesto demasiado flojo se
   // refuerza: posar el dado con cuidado no puede servir para elegir número.
-  lanzar({ cuerpo }, vx, vz) {
+  lanzar(dado, vx, vz) {
+    const { cuerpo } = dado;
+    dado.toques = dado.salto = 0;
     let rapidez = Math.hypot(vx, vz);
     if (rapidez < 2) {
       const rumbo = Math.random() * 2 * Math.PI;
@@ -109,21 +112,34 @@ export class MundoDados {
     cuerpo.velocity.set(vx, azarEntre(1, 5), vz);
     cuerpo.angularVelocity.set(vz * 0.9 + azarEntre(-9, 9), azarEntre(-9, 9), -vx * 0.9 + azarEntre(-9, 9));
     this.rodando = 0;
-    this.empujones = 0;
+  }
+
+  // Los que se han lanzado. Los demás siguen en la mesa como obstáculos fijos.
+  get enJuego() {
+    return this.dados.filter(({ cuerpo }) => cuerpo.type === Body.DYNAMIC);
+  }
+
+  // Sobre el suelo y no subido a otro dado.
+  enSuelo({ forma, cuerpo }) {
+    return cuerpo.position.y < forma.interior * 1.12;
   }
 
   // Empuje suave para que nadie acabe recostado en la pared o en otro dado: ahí
-  // no se sabría qué cara manda.
+  // no se sabría qué cara manda. El que ya está plano y quieto se deja en paz,
+  // o uno encajonado no pararía nunca.
   separar() {
-    this.dados.forEach(({ forma, cuerpo }, i) => {
+    this.enJuego.forEach((dado) => {
+      const { forma, cuerpo } = dado;
       if (cuerpo.sleepState === Body.SLEEPING) return;
+      const lento = cuerpo.velocity.lengthSquared() < 1 && cuerpo.angularVelocity.lengthSquared() < 1.5;
+      if (lento && this.enSuelo(dado) && leerDado(forma, cuerpo.quaternion).rectitud > PLANO) return;
       const { position: p, velocity: v } = cuerpo;
       const margen = forma.radio * 0.9;
       const empuje = EMPUJE * PASO;
       if (Math.abs(p.x) > this.mitadX - margen) v.x -= Math.sign(p.x) * empuje;
       if (Math.abs(p.z) > this.mitadZ - margen) v.z -= Math.sign(p.z) * empuje;
-      this.dados.forEach(({ forma: otra, cuerpo: vecino }, j) => {
-        if (i === j) return;
+      this.dados.forEach(({ forma: otra, cuerpo: vecino }) => {
+        if (vecino === cuerpo) return;
         const dx = p.x - vecino.position.x;
         const dz = p.z - vecino.position.z;
         const lejania = Math.hypot(dx, dz) || 0.01;
@@ -134,6 +150,45 @@ export class MundoDados {
     });
   }
 
+  // El que se queda subido a otro da un salto al hueco más libre de la bandeja.
+  bajar() {
+    this.enJuego.forEach((dado) => {
+      const { forma, cuerpo } = dado;
+      const { position: p, velocity: v } = cuerpo;
+      if (this.rodando - dado.salto < 0.8 || this.enSuelo(dado) || v.lengthSquared() > 2) return;
+      const encima = this.dados.some(({ forma: otra, cuerpo: o }) => o.position.y < p.y - 0.35 && Math.hypot(o.position.x - p.x, o.position.z - p.z) < (forma.radio + otra.radio) * 0.9);
+      if (!encima) return;
+      dado.salto = this.rodando;
+      const libre = (x, z) => Math.min(...this.dados.filter((o) => o !== dado).map(({ cuerpo: o }) => Math.hypot(o.position.x - x, o.position.z - z)));
+      let mejor = { hueco: -1 };
+      for (let i = 0; i < 24; i++) {
+        const [x, z] = [azarEntre(-1, 1) * (this.mitadX - forma.radio), azarEntre(-1, 1) * (this.mitadZ - forma.radio)];
+        const hueco = Math.min(libre(x, z), 3) - Math.hypot(x - p.x, z - p.z) * 0.15;
+        if (hueco > mejor.hueco) mejor = { hueco, x, z };
+      }
+      const vuelo = 0.42;
+      cuerpo.wakeUp();
+      v.set((mejor.x - p.x) / vuelo, (GRAVEDAD * vuelo) / 2 - (p.y - forma.interior) / vuelo, (mejor.z - p.z) / vuelo);
+      cuerpo.angularVelocity.set(azarEntre(-9, 9), azarEntre(-9, 9), azarEntre(-9, 9));
+    });
+  }
+
+  // Al perder fuerza, el dado termina de caer hacia la cara que ya lleva arriba,
+  // aunque esté apoyado en algo. Es la misma que se leería, así que no favorece
+  // a ninguna.
+  enderezar() {
+    if (this.rodando < 1.1) return;
+    this.enJuego.forEach((dado) => {
+      const { forma, cuerpo } = dado;
+      if (cuerpo.sleepState === Body.SLEEPING || cuerpo.velocity.lengthSquared() > 12 || cuerpo.position.y > forma.radio * 1.2) return;
+      const { indice, rectitud } = leerDado(forma, cuerpo.quaternion);
+      if (rectitud > 0.9995) return;
+      const [x, , z] = cruz(girar(forma.direcciones[indice], cuerpo.quaternion), [0, 1, 0]);
+      const w = cuerpo.angularVelocity;
+      w.set(w.x * 0.93 + x * 300 * PASO, w.y * 0.97, w.z * 0.93 + z * 300 * PASO);
+    });
+  }
+
   // Avanza `segundos` a pasos fijos, igual de deprisa en cualquier pantalla.
   avanzar(segundos) {
     this.resto = Math.min((this.resto || 0) + segundos, 0.1);
@@ -141,8 +196,10 @@ export class MundoDados {
       this.resto -= PASO;
       this.rodando += PASO;
       this.separar();
+      this.enderezar();
+      this.bajar();
       this.mundo.step(PASO);
-      this.dados.forEach(({ cuerpo }) => {
+      this.enJuego.forEach(({ cuerpo }) => {
         // Si tarda demasiado en pararse se le va quitando energía.
         const cansancio = Math.min(1, Math.max(0, this.rodando - 1.3));
         cuerpo.angularDamping = 0.14 + cansancio * 0.7;
@@ -156,19 +213,26 @@ export class MundoDados {
     }
   }
 
-  // Todos parados y bien apoyados. Al que quede torcido se le da un toque. Pasado
-  // un rato se da por buena la cara más alta: nadie quiere esperar a un dado.
+  // Todos parados y bien apoyados. Al que quede torcido se le da un toque. Pasado un rato se da por buena la cara más alta: nadie quiere
+  // esperar a un dado.
   quietos() {
-    const amontonado = this.dados.some(({ forma, cuerpo }) => cuerpo.position.y > forma.radio + 0.2);
+    const dados = this.enJuego;
+    const amontonado = dados.some((d) => !this.enSuelo(d));
     if (this.rodando > (amontonado ? 6 : 4.2)) return true;
-    if (this.dados.some(({ cuerpo }) => cuerpo.sleepState !== Body.SLEEPING)) return false;
-    const torcidos = this.dados.map((dado) => ({ ...dado, ...leerDado(dado.forma, dado.cuerpo.quaternion) })).filter((d) => d.rectitud < 0.985);
-    if (!torcidos.length) return true;
-    this.empujones += 1;
-    torcidos.forEach(({ forma, cuerpo, indice }) => {
+    let listos = true;
+    dados.forEach((dado) => {
+      const { forma, cuerpo } = dado;
+      if (cuerpo.sleepState !== Body.SLEEPING) {
+        listos = false;
+        return;
+      }
+      const { indice, rectitud } = leerDado(forma, cuerpo.quaternion);
+      if (rectitud >= PLANO && this.enSuelo(dado)) return;
+      listos = false;
+      dado.toques += 1;
       cuerpo.wakeUp();
       // Quieto en equilibrio sobre una arista: se deja caer hacia su cara.
-      if (cuerpo.position.y < forma.radio && this.empujones % 3) {
+      if (cuerpo.position.y < forma.radio && dado.toques % 3) {
         const [x, , z] = cruz(girar(forma.direcciones[indice], cuerpo.quaternion), [0, 1, 0]);
         const largo = Math.hypot(x, z) || 1;
         cuerpo.angularVelocity.set((x / largo) * 4, 0, (z / largo) * 4);
@@ -177,7 +241,7 @@ export class MundoDados {
       cuerpo.velocity.set(azarEntre(-3, 3), 6, azarEntre(-3, 3));
       cuerpo.angularVelocity.set(azarEntre(-9, 9), azarEntre(-9, 9), azarEntre(-9, 9));
     });
-    return false;
+    return listos;
   }
 
   leer() {

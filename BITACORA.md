@@ -36,7 +36,8 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - Las imágenes de Gojo, Higuruma y Nanami las aportó el dueño de la web y son de los autores de la serie (crédito en el selector de escena). Para retirarlas: `src/jujutsu/personajes/` y `escenas/personajes.js`. Los fondos animados son propios.
 - En directo sin tocar la base de datos: el canal `mesa:<id>` solo avisa de que hay algo nuevo (tipo e id, nunca datos) y cada cliente lo lee con sus permisos.
 - La vida de un personaje vive en su ficha; la iniciativa solo la enseña. El máster no pisa la ficha: añade un ajuste a `datos_ficha.ajustes_mesa` (se guardan los 15 últimos) y cada copia aplica los que le falten. Por eso no se pierden golpes simultáneos.
-- En los dados 3D el número lo decide la física, no un número al azar. Un gesto flojo se refuerza para que no se pueda elegir cara.
+- En los dados 3D el número lo decide la física, no un número al azar. Un gesto flojo se refuerza para que no se pueda elegir cara. Al perder fuerza, el dado cae hacia la cara que ya lleva arriba y el que se sube a otro salta a un hueco: así no quedan torcidos y el reparto sigue siendo justo.
+- La mano de dados 3D mezcla tipos (12 piezas como mucho; el d100 ocupa dos) y se suma. Un d20 solo es una prueba, con ventaja y crítico; en una mezcla solo suma. Se pueden repetir solo los marcados: el resto son cuerpos fijos. Cada resultado va unido a los dados con los que se sacó (`clave`), porque pintarlo con otros rompe la página.
 - Las tiradas aplican solas las condiciones activas (ventaja, desventaja, agotamiento).
 - La iniciativa de cada modo se guarda en el navegador, no en Supabase.
 - Las fotos se reducen siempre antes de guardarlas. En el navegador se escribe solo con `guardarLocal`: un error de espacio dentro de un efecto deja la página en blanco.
@@ -61,6 +62,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - Ideas: dotes, tablas de clase de Jujutsu, cargar bajo demanda bestiario y panel del máster.
 
 ## 6. Historial
+- 2026-12-22: varios dados 3D a la vez, mezclando tipos, con la suma y la opción de repetir solo los que se elijan.
 - 2026-12-22: repaso de todas las pantallas en los dos modos: sin desplazamiento lateral, sin textos cortados y con botones cómodos en táctil. Corregida la página en blanco al subir una foto grande.
 - 2026-12-22: tiradas compartidas con la mesa (con opción secreta), el daño del máster baja la vida en la ficha del jugador, imágenes de personajes en Jujutsu y dados 3D que se cogen y se lanzan. Todo publicado.
 - 2026-12-22: gran tanda de mejoras en los dos modos (dados, combate, escenas, buscador, copias, rastreadores). Corregidos los espacios de conjuro del brujo, los dados de golpe gastados, la CA y PV de las tarjetas y el guardado de campañas locales.

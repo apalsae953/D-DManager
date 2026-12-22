@@ -1,31 +1,48 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Minus, Plus, X } from 'lucide-react';
+import { Minus, X } from 'lucide-react';
 import { useDados } from '../../contexto/ContextoDados.jsx';
 import { useSistema } from '../../contexto/ContextoSistema.jsx';
 import { cargarLetra, EscenaDados } from '../../dados3d/EscenaDados.js';
-import { tirarD20, tirarNotacion } from '../../motor/dados.js';
+import { notacionDe, sumarDados, tirarD20 } from '../../motor/dados.js';
+import { guardarLocal } from '../../servicios/almacen.js';
 import { IconoDado } from './IconoDado.jsx';
 
 const DADOS = [4, 6, 8, 10, 12, 20, 100];
-const MAX_JUNTOS = 6;
+const TOPE = 12; // dados físicos que caben en la bandeja
 const MODOS = { desventaja: 'Desventaja', normal: 'Normal', ventaja: 'Ventaja' };
 const CLAVE = 'dado_en_mano';
 
-const leerCaras = () => {
+// Cuántos dados de cada tipo hay en la mano: { 6: 2, 8: 1 }. El d100 ocupa dos.
+const ocupan = (mano) => DADOS.reduce((t, c) => t + (mano[c] || 0) * (c === 100 ? 2 : 1), 0);
+
+const leerMano = () => {
   try {
-    const n = Number(localStorage.getItem(CLAVE));
-    return DADOS.includes(n) ? n : 20;
+    const guardado = JSON.parse(localStorage.getItem(CLAVE));
+    // Antes se guardaba un único tipo de dado, como un número.
+    const mano = DADOS.includes(guardado) ? { [guardado]: 1 } : Object.fromEntries(DADOS.filter((c) => guardado?.[c] > 0).map((c) => [c, Math.floor(guardado[c])]));
+    if (ocupan(mano) > 0 && ocupan(mano) <= TOPE) return mano;
   } catch {
-    return 20;
+    /* sin nada guardado se empieza por el d20 */
   }
+  return { 20: 1 };
 };
 
-// Lo que marcan los dados entra en el mismo motor que el resto de tiradas: en
-// vez de azar recibe, por orden, los valores que ya han salido.
-const queSalga = (valores, caras) => {
+// Sitio que ocupan el resultado y los mandos alrededor de la bandeja. Con el
+// móvil tumbado el resultado va a un lado y no encima.
+const margenes = (alto, dados, mandos) => {
+  const abajo = mandos + 8;
+  if (alto <= 520) return { arriba: 12, abajo, lados: 136 };
+  if (dados > 6) return { arriba: Math.max(166, Math.min(200, alto * 0.235)), abajo, lados: 6 };
+  if (dados > 1) return { arriba: Math.max(146, Math.min(190, alto * 0.22)), abajo, lados: 6 };
+  return { arriba: Math.min(150, alto * 0.17), abajo, lados: 6 };
+};
+
+// Lo que marca el d20 entra en el mismo motor que el resto de pruebas: en vez de
+// azar recibe, por orden, los valores que ya han salido.
+const queSalga = (valores) => {
   const cola = [...valores];
-  return () => (cola.shift() - 0.5) / caras;
+  return () => (cola.shift() - 0.5) / 20;
 };
 
 // Pantalla para coger los dados con la mano y lanzarlos. Se carga aparte: trae
@@ -33,28 +50,37 @@ const queSalga = (valores, caras) => {
 export function MesaDados3D({ onCerrar, onFallo }) {
   const { sistema } = useSistema();
   const { modo, setModo, registrar, mesa, enMesa } = useDados();
-  const [caras, setCaras] = useState(leerCaras);
-  const [cantidad, setCantidad] = useState(1);
+  const [mano, setMano] = useState(leerMano);
   const [ventaja, setVentaja] = useState(modo);
   const [estado, setEstado] = useState('cargando');
-  const [tirada, setTirada] = useState(null);
+  const [ultima, setUltima] = useState(null);
+  const [marcados, setMarcados] = useState([]);
   const hueco = useRef(null);
   const mandos = useRef(null);
   const escena = useRef(null);
   const botonTirar = useRef(null);
-  const juntos = caras === 20 ? (ventaja === 'normal' ? 1 : 2) : caras === 100 ? 1 : cantidad;
 
-  const alResultado = (valores) => {
-    const azar = queSalga(valores, caras);
-    const resultado =
-      caras === 20
-        ? { tipo: 'd20', ...tirarD20({ modo: ventaja, azar }) }
-        : { tipo: 'dados', ...tirarNotacion(`${valores.length}d${caras}`, { azar }) };
-    const titulo = valores.length > 1 && caras !== 20 ? `${valores.length}d${caras}` : `d${caras}`;
-    if (caras === 20 && valores.length > 1) escena.current?.descartar(valores.indexOf(resultado.natural) ^ 1);
-    setTirada(registrar({ titulo, ...resultado }, { sinTarjeta: true }));
+  // Un d20 solo es una prueba y admite ventaja; cualquier otra mezcla se suma.
+  const elegidos = [...DADOS].reverse().flatMap((c) => Array(mano[c] || 0).fill(c));
+  const prueba = elegidos.length === 1 && elegidos[0] === 20;
+  const dados = prueba && ventaja !== 'normal' ? [20, 20] : elegidos;
+  const clave = dados.join();
+  // Un resultado solo vale para los dados con los que se sacó: al añadir o quitar
+  // uno deja de enseñarse en ese mismo pintado.
+  const tirada = ultima?.clave === clave ? ultima : null;
+
+  // `repetidos` dice qué dados se han vuelto a lanzar cuando no han sido todos.
+  const alResultado = (valores, repetidos) => {
+    const resultado = prueba
+      ? { tipo: 'd20', ...tirarD20({ modo: ventaja, azar: queSalga(valores) }) }
+      : { tipo: 'dados', ...sumarDados(valores.map((valor, i) => ({ caras: dados[i], valor }))) };
+    const nombre = prueba || dados.length === 1 ? `d${dados[0]}` : resultado.notacion;
+    const titulo = repetidos ? `${nombre}, repite ${notacionDe(repetidos.map((i) => dados[i]))}` : nombre;
+    const descartado = prueba && valores.length > 1 ? valores.indexOf(resultado.natural) ^ 1 : -1;
+    if (descartado >= 0) escena.current?.descartar(descartado);
+    setUltima({ ...registrar({ titulo, ...resultado }, { sinTarjeta: true }), valores, descartado, clave });
     setEstado('quieto');
-    setModo('normal'); // la ventaja de la bandeja ya se ha gastado
+    if (prueba) setModo('normal'); // la ventaja de la bandeja ya se ha gastado
     if (resultado.critico || resultado.pifia) escena.current?.celebrar(resultado.critico);
   };
   // La escena vive más que un pintado: siempre llama a la versión actual.
@@ -73,16 +99,17 @@ export function MesaDados3D({ onCerrar, onFallo }) {
           lienzo,
           sistema,
           sinMovimiento: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-          margenes: (ancho, alto) => ({ arriba: alto < 520 ? 12 : Math.min(150, alto * 0.17), abajo: (mandos.current?.offsetHeight || 150) + 8 }),
+          margenes: (ancho, alto, n) => margenes(alto, n, mandos.current?.offsetHeight || 150),
+          alMarcar: setMarcados,
           alCoger: () => {
-            setTirada(null);
+            setUltima(null);
             setEstado('mano');
           },
           alLanzar: () => {
-            setTirada(null);
+            setUltima(null);
             setEstado('rodando');
           },
-          alResultado: (valores) => avisos.current.alResultado(valores),
+          alResultado: (valores, repetidos) => avisos.current.alResultado(valores, repetidos),
         });
         escena.current = creada;
         setEstado('listo');
@@ -102,19 +129,19 @@ export function MesaDados3D({ onCerrar, onFallo }) {
   const lista = estado !== 'cargando';
   useEffect(() => {
     if (!lista) return;
-    setTirada(null);
+    setUltima(null);
     setEstado('listo');
-    escena.current?.poner(caras, juntos);
-  }, [lista, caras, juntos]);
+    escena.current?.poner(clave ? clave.split(',').map(Number) : []);
+  }, [lista, clave]);
 
-  const elegir = (n) => {
-    setCaras(n);
-    try {
-      localStorage.setItem(CLAVE, n);
-    } catch {
-      /* sin almacenamiento se empieza por el d20 */
-    }
-  };
+  const cambiarMano = (caras, cuantos) =>
+    setMano((previa) => {
+      const nueva = { ...previa, [caras]: Math.max(0, (previa[caras] || 0) + cuantos) };
+      return ocupan(nueva) > TOPE ? previa : nueva;
+    });
+  useEffect(() => {
+    if (ocupan(mano)) guardarLocal(CLAVE, mano);
+  }, [mano]);
 
   // Teclado: Escape cierra y el foco no se escapa a la ficha de debajo. Se
   // escucha en todo el documento porque un botón que se desactiva mientras los
@@ -144,27 +171,50 @@ export function MesaDados3D({ onCerrar, onFallo }) {
     return () => document.removeEventListener('keydown', alPulsar, true);
   }, [onCerrar]);
 
-  const varios = juntos > 1 || caras === 100;
+  const varios = dados.length > 1 || dados[0] === 100;
   const ocupado = estado === 'rodando' || estado === 'mano' || !lista;
   const rotulo = tirada?.critico ? '20 natural' : tirada?.pifia ? '1 natural' : null;
-  const sueltos = tirada && (tirada.tipo === 'd20' ? tirada.dados : tirada.grupos[0].resultados);
+  // Con varios dados ya caídos se puede elegir cuáles se repiten.
+  const eligiendo = Boolean(tirada) && estado === 'quieto' && dados.length > 1;
+  const todos = marcados.length === dados.length;
+
+  let nota = mesa && (enMesa.secretas ? 'Tiras en secreto.' : `Lo que saques se ve en «${mesa.nombre}».`);
+  if (eligiendo) nota = marcados.length ? `Arrástra${marcados.length > 1 ? 'los' : 'lo'} o pulsa el botón.` : 'Toca los dados que quieras volver a lanzar.';
+  else if (ocupan(mano) >= TOPE) nota = `Caben ${TOPE} dados como mucho.`;
+  else if (!nota) nota = 'Toca un dado para añadirlo a la tirada.';
+
+  let boton = 'Tirar';
+  if (eligiendo && marcados.length && !todos) boton = `Repetir ${marcados.length}`;
+  else if (eligiendo && !prueba) boton = 'Tirar todos';
 
   return createPortal(
     <div ref={raiz} tabIndex={-1} className="mesa3d" role="dialog" aria-modal="true" aria-label="Lanzar los dados">
       <div ref={hueco} className="mesa3d-lienzo" />
 
-      <div className={`mesa3d-resultado ${tirada?.critico ? 'es-critico' : tirada?.pifia ? 'es-pifia' : ''}`} role="status">
-        {tirada && (
-          <>
-            <strong key={tirada.id}>{tirada.total}</strong>
-            <p>
-              {rotulo || (sueltos.length > 1 && caras !== 20 ? sueltos.join(' + ') : `d${caras}`)}
-              {tirada.tipo === 'd20' && sueltos.length > 1 && ` · ${MODOS[tirada.modo]}: ${sueltos.join(' y ')}`}
-            </p>
-          </>
+      <div className={`mesa3d-resultado ${tirada?.critico ? 'es-critico' : tirada?.pifia ? 'es-pifia' : ''}`}>
+        <div role="status">
+          {tirada && <strong key={tirada.id}>{tirada.total}</strong>}
+          {tirada && dados.length === 1 && <p>{rotulo || `d${dados[0]}`}</p>}
+          {tirada && prueba && dados.length > 1 && <p>{[rotulo, MODOS[tirada.modo]].filter(Boolean).join(' · ')}</p>}
+          {estado === 'listo' && <p className="mesa3d-pista">{!dados.length ? 'Elige qué dados vas a lanzar' : varios ? 'Coge los dados y lánzalos' : 'Coge el dado y lánzalo'}</p>}
+          {!lista && <p className="mesa3d-pista">Sacando los dados…</p>}
+        </div>
+        {eligiendo && (
+          <div className="mesa3d-sueltos" role="group" aria-label="Lo que ha sacado cada dado. Marca los que quieras repetir.">
+            {tirada.valores.map((valor, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`sin-minimo-tactil ${i === tirada.descartado ? 'es-descartado' : ''}`}
+                aria-pressed={marcados.includes(i)}
+                aria-label={`Repetir el d${dados[i]} que ha sacado ${valor}`}
+                onClick={() => escena.current?.marcar(i)}
+              >
+                <IconoDado caras={dados[i]} valor={valor} />
+              </button>
+            ))}
+          </div>
         )}
-        {estado === 'listo' && <p className="mesa3d-pista">{varios ? 'Coge los dados y lánzalos' : 'Coge el dado y lánzalo'}</p>}
-        {!lista && <p className="mesa3d-pista">Sacando los dados…</p>}
       </div>
 
       <button type="button" onClick={onCerrar} className="mesa3d-cerrar" aria-label="Guardar los dados">
@@ -172,41 +222,48 @@ export function MesaDados3D({ onCerrar, onFallo }) {
       </button>
 
       <div ref={mandos} className="mesa3d-mandos">
-        <div className="mesa3d-tipos" role="radiogroup" aria-label="Tipo de dado">
+        <div className="mesa3d-tipos" role="group" aria-label="Dados de la tirada">
           {DADOS.map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={caras === n} aria-label={`d${n}`} disabled={ocupado} onClick={() => elegir(n)}>
-              <IconoDado caras={n} />
-            </button>
+            <div key={n} className={mano[n] ? 'con-dados' : ''}>
+              <button type="button" className="mesa3d-mas" aria-label={`Añadir un d${n}`} disabled={ocupado || ocupan({ ...mano, [n]: (mano[n] || 0) + 1 }) > TOPE} onClick={() => cambiarMano(n, 1)}>
+                <IconoDado caras={n} />
+                {mano[n] > 0 && <b>{mano[n]}</b>}
+              </button>
+              <button type="button" className="mesa3d-menos" aria-label={`Quitar un d${n}`} disabled={ocupado || !mano[n]} onClick={() => cambiarMano(n, -1)}>
+                <Minus className="h-4 w-4" />
+              </button>
+            </div>
           ))}
         </div>
 
         <div className="mesa3d-fila">
-          {caras === 20 ? (
+          {prueba ? (
             <div className="bandeja-modos" role="radiogroup" aria-label="Ventaja">
-              {Object.entries(MODOS).map(([clave, etiqueta]) => (
-                <button key={clave} type="button" role="radio" aria-checked={ventaja === clave} disabled={ocupado} onClick={() => setVentaja(clave)}>
+              {Object.entries(MODOS).map(([modoD20, etiqueta]) => (
+                <button key={modoD20} type="button" role="radio" aria-checked={ventaja === modoD20} disabled={ocupado} onClick={() => setVentaja(modoD20)}>
                   {etiqueta}
                 </button>
               ))}
             </div>
-          ) : caras === 100 ? (
-            <p className="mesa3d-nota">Un dado da las decenas y el otro las unidades.</p>
+          ) : eligiendo ? (
+            <button type="button" className="mesa3d-todos" onClick={() => escena.current?.marcarTodas(!todos)}>
+              {todos ? 'Quitar marcas' : 'Marcar todos'}
+            </button>
           ) : (
-            <div className="mesa3d-cantidad">
-              <button type="button" aria-label="Un dado menos" disabled={ocupado || cantidad === 1} onClick={() => setCantidad((n) => n - 1)}>
-                <Minus className="h-4 w-4" />
-              </button>
-              <span aria-live="polite">{cantidad === 1 ? '1 dado' : `${cantidad} dados`}</span>
-              <button type="button" aria-label="Un dado más" disabled={ocupado || cantidad === MAX_JUNTOS} onClick={() => setCantidad((n) => n + 1)}>
-                <Plus className="h-4 w-4" />
-              </button>
+            <div className="mesa3d-resumen">
+              <span>{notacionDe(dados) || 'Ningún dado'}</span>
+              {dados.length > 1 && (
+                <button type="button" disabled={ocupado} onClick={() => setMano({})}>
+                  Vaciar
+                </button>
+              )}
             </div>
           )}
-          <button ref={botonTirar} type="button" className="bandeja-tirar" aria-disabled={ocupado} onClick={() => !ocupado && escena.current?.tirar()}>
-            Tirar
+          <button ref={botonTirar} type="button" className="bandeja-tirar" aria-disabled={ocupado || !dados.length} onClick={() => !ocupado && escena.current?.tirar()}>
+            {boton}
           </button>
         </div>
-        {mesa && <p className="mesa3d-nota">{enMesa.secretas ? 'Tiras en secreto.' : `Lo que saques se ve en «${mesa.nombre}».`}</p>}
+        <p className="mesa3d-nota">{nota}</p>
       </div>
     </div>,
     document.body

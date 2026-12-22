@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analizarNotacion, combinarModos, tirarD20, tirarNotacion } from '../src/motor/dados.js';
+import { analizarNotacion, combinarModos, notacionDe, sumarDados, tirarD20, tirarNotacion } from '../src/motor/dados.js';
 import {
   aplicarDanio, cdConcentracion, curar, descansoCorto, descansoLargo, espaciosMaximos, ganarTemporales, resolverSalvacionMuerte,
 } from '../src/motor/estadoCombate.js';
@@ -131,6 +131,7 @@ test('una ficha exportada vuelve igual y sin datos de la cuenta', () => {
 import { ajustesPendientes, aplicarAjuste, crearAjuste, ponerAlDia } from '../src/dominio/ajustesMesa.js';
 import { filaATirada, tiradaAFila } from '../src/dominio/tiradasMesa.js';
 import { cruz, dadosPara, formaDe, girar, leerDado, punto, resultadosDe, unitario } from '../src/dados3d/formas.js';
+import { MundoDados } from '../src/dados3d/fisica.js';
 
 test('el daño del máster gasta temporales y nunca se aplica dos veces', () => {
   const ficha = { puntos_vida: { actual: null, temporales: 5 } };
@@ -212,6 +213,40 @@ test('del dado físico al resultado: el d10 y el d100', () => {
   assert.deepEqual(resultadosDe(100, [9, 0]), [90]);
   assert.equal(dadosPara(100).length, 2);
   assert.equal(dadosPara(6, 3).length, 3);
+});
+
+test('varios dados lanzados con la mano se suman y se agrupan por tipo', () => {
+  assert.equal(notacionDe([20, 6, 6]), '1d20 + 2d6');
+  assert.equal(notacionDe([]), '');
+  const r = sumarDados([{ caras: 8, valor: 5 }, { caras: 6, valor: 2 }, { caras: 6, valor: 6 }]);
+  assert.equal(r.notacion, '1d8 + 2d6');
+  assert.equal(r.total, 13);
+  assert.deepEqual(r.grupos.map((g) => g.resultados), [[5], [2, 6]]);
+  // La mesa la lee como una suma, no como una prueba de d20.
+  const fila = tiradaAFila({ id: 'x', tipo: 'dados', titulo: r.notacion, ...sumarDados([{ caras: 20, valor: 20 }, { caras: 4, valor: 3 }]) }, { usuarioId: 'u', partidaId: 'p' });
+  const leida = filaATirada(fila, { usuarioId: 'otro' });
+  assert.equal(leida.tipo, 'dados');
+  assert.equal(leida.total, 23);
+});
+
+test('al repetir algunos dados, los demás no se mueven', () => {
+  const mundo = new MundoDados();
+  mundo.poner([6, 6, 8, 20]);
+  const tirar = (cuales) => {
+    cuales.forEach((i) => {
+      mundo.dados[i].cuerpo.position.set((i - 1.5) * 2.4, 2.7, 2);
+      mundo.lanzar(mundo.dados[i], 12, -14);
+    });
+    for (let t = 0; t < 9 && !mundo.quietos(); t += 0.05) mundo.avanzar(0.05);
+    cuales.forEach((i) => mundo.coger(mundo.dados[i]));
+  };
+  tirar([0, 1, 2, 3]);
+  const foto = (i) => [...mundo.dados[i].cuerpo.position.toArray(), ...mundo.dados[i].cuerpo.quaternion.toArray(), mundo.leer()[i].valor];
+  for (let vez = 0; vez < 12; vez++) {
+    const quietos = [foto(1), foto(3)];
+    tirar([0, 2]);
+    [foto(1), foto(3)].flat().forEach((x, i) => assert.ok(Math.abs(x - quietos.flat()[i]) < 1e-9));
+  }
 });
 
 test('quedarse sin espacio en el navegador no lanza ningún error', () => {

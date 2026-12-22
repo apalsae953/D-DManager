@@ -200,6 +200,7 @@ export function crearMaterial(caras, { decenas = false, sistema, numeros }) {
     uGana: { value: new Vector3(0, 1, 0) },
     uAlcance: { value: formaDe(caras).alcanceCara },
     uLuz: { value: 0 },
+    uMarca: { value: 0 },
   };
   const material = new MeshPhysicalMaterial({ roughness: 0.24, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.2, bumpMap: numeros, bumpScale: -3.2 });
   material.onBeforeCompile = (shader) => {
@@ -211,7 +212,7 @@ export function crearMaterial(caras, { decenas = false, sistema, numeros }) {
       .replace('#include <common>', `#include <common>
         varying vec3 vDentro; varying vec3 vMirada;
         uniform vec3 uOscuro, uClaro, uVeta, uNumero, uBrillo, uGana;
-        uniform float uEnergia, uSemilla, uTiempo, uAlcance, uLuz;
+        uniform float uEnergia, uSemilla, uTiempo, uAlcance, uLuz, uMarca;
         ${RUIDO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float metal = smoothstep(0.35, 0.65, texture2D(bumpMap, vBumpMapUv).g);
@@ -236,7 +237,9 @@ export function crearMaterial(caras, { decenas = false, sistema, numeros }) {
         float gana = smoothstep(uAlcance - 0.02, uAlcance + 0.02, cerca) * uLuz;
         float halo = smoothstep(uAlcance, 1.0, cerca) * uLuz;
         totalEmissiveRadiance += uVeta * vetas * uEnergia * 0.55 + uNumero * metal * (0.16 + uEnergia * 0.36);
-        totalEmissiveRadiance += uBrillo * (gana * metal * 1.6 + halo * 0.16);`);
+        totalEmissiveRadiance += uBrillo * (gana * metal * 1.6 + halo * 0.16);
+        float contorno = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+        totalEmissiveRadiance += uBrillo * uMarca * (0.1 + smoothstep(0.25, 0.85, contorno) * 0.75);`);
   };
   material.userData.propios = propios;
   return material;

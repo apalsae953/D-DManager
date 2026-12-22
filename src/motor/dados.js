@@ -61,6 +61,24 @@ export function tirarNotacion(texto, { critico = false, multiplicadorDados, extr
   };
 }
 
+// "2d6 + 1d8" a partir de las caras de cada dado; los iguales vienen seguidos.
+export function notacionDe(caras) {
+  const cuenta = new Map();
+  caras.forEach((c) => cuenta.set(c, (cuenta.get(c) || 0) + 1));
+  return [...cuenta].map(([c, n]) => `${n}d${c}`).join(' + ');
+}
+
+// Tirada hecha con dados de verdad: en vez de azar trae lo que marca cada uno,
+// como { caras, valor }. Devuelve lo mismo que `tirarNotacion`.
+export function sumarDados(dados) {
+  const caras = dados.map((d) => d.caras);
+  const grupos = [...new Set(caras)].map((c) => {
+    const resultados = dados.filter((d) => d.caras === c).map((d) => d.valor);
+    return { cantidad: resultados.length, caras: c, signo: 1, resultados };
+  });
+  return { notacion: notacionDe(caras), grupos, modificador: 0, total: dados.reduce((t, d) => t + d.valor, 0) };
+}
+
 // Tirada de d20 con ventaja o desventaja. Tener las dos a la vez se anula, así
 // que quien llama debe resolverlo antes y pasar un único modo.
 export function tirarD20({ modificador = 0, modo = 'normal', rangoCritico = 20, azar } = {}) {

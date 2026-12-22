@@ -1,4 +1,4 @@
-// Silueta de cada dado con su número dentro.
+// Silueta de cada dado con su número dentro: sus caras o lo que ha sacado.
 const SILUETAS = {
   4: { d: 'M20 4 37 34H3Z', y: 27 },
   6: { d: 'M6 6h28v28H6Z', y: 20 },
@@ -9,13 +9,13 @@ const SILUETAS = {
   100: { d: 'M23 2 39 20 23 38 7 20ZM15 4 1 20l14 16', x: 23, y: 20 },
 };
 
-export function IconoDado({ caras, className = '' }) {
+export function IconoDado({ caras, valor = caras, className = '' }) {
   const { d, x = 20, y } = SILUETAS[caras];
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
       <path d={d} fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="currentColor" fontSize={caras === 100 ? 10.5 : 13} fontWeight="700">
-        {caras}
+      <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="currentColor" fontSize={valor > 99 ? 10.5 : 13} fontWeight="700">
+        {valor}
       </text>
     </svg>
   );
