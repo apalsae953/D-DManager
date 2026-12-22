@@ -32,6 +32,7 @@ export function CompendioHerramientas() {
     <div className="animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
       <CabeceraSeccion
         titulo="Herramientas Malditas"
+        personaje="nanami"
         kanji="呪具"
         descripcion="Las armas normales no dañan a los espíritus malditos. Estas herramientas están imbuidas con energía maldita y se clasifican por grado, igual que hechiceros y maldiciones."
       />

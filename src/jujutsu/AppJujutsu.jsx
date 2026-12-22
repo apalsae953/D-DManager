@@ -11,6 +11,7 @@ import { CompendioHerramientas } from './componentes/compendio/CompendioHerramie
 import { CompendioGrados } from './componentes/compendio/CompendioGrados.jsx';
 import { CompendioReglas } from './componentes/compendio/CompendioReglas.jsx';
 import { ResumenDocumentos } from './componentes/compendio/ResumenDocumentos.jsx';
+import { BuscadorJujutsu } from './componentes/BuscadorJujutsu.jsx';
 import { useMaldiciones } from './hooks/useMaldiciones.js';
 
 const CLAVE_VISTA = 'jujutsu_vista';
@@ -40,6 +41,9 @@ export function AppJujutsu({
   onGuardarNotasCampana,
   onGuardarBitacoraCampana,
   onCerrarSesion,
+  onAjustarVida,
+  onFichaAbierta,
+  buscador,
 }) {
   const [vista, setVista] = useState(() => {
     try {
@@ -70,6 +74,13 @@ export function AppJujutsu({
     if (vista === 'ficha' && !hechiceroActivo) setVista('hechiceros');
   }, [vista, hechiceroActivo]);
 
+  // Las tiradas se comparten con la campaña de la ficha que está abierta.
+  const abiertaId = vista === 'ficha' ? hechiceroActivoId : null;
+  useEffect(() => {
+    onFichaAbierta?.(abiertaId);
+    return () => onFichaAbierta?.(null);
+  }, [abiertaId, onFichaAbierta]);
+
   const navegar = useCallback((destino) => {
     setVista(destino);
     setHechiceroActivoId(null);
@@ -87,10 +98,20 @@ export function AppJujutsu({
       <NavJujutsu
         vista={vista}
         onNavegar={navegar}
+        onBuscar={buscador.abrir}
         usuario={usuario}
         modoLocal={modoLocal}
         onCerrarSesion={onCerrarSesion}
         onSalirModoLocal={onSalirModoLocal}
+      />
+
+      <BuscadorJujutsu
+        abierto={buscador.abierto}
+        onCerrar={buscador.cerrar}
+        hechiceros={hechiceros}
+        maldiciones={maldiciones}
+        onNavegar={navegar}
+        onAbrirHechicero={abrirHechicero}
       />
 
       <main className="relative z-10">
@@ -114,6 +135,7 @@ export function AppJujutsu({
             alSeleccionar={abrirHechicero}
             alCrear={() => setVista('creador')}
             alEliminar={onEliminarHechicero}
+            onImportar={onCrearHechicero}
             onAsignarPartida={onAsignarCampana}
             onUnirsePartida={onUnirseCampana}
             onSalirPartida={onSalirCampana}
@@ -154,6 +176,7 @@ export function AppJujutsu({
             onGuardarBitacora={onGuardarBitacoraCampana}
             onExpulsarHechicero={(id) => onAsignarCampana(id, null)}
             onGuardarHechicero={onGuardarHechicero}
+            onAjustarVida={onAjustarVida}
           />
         )}
 

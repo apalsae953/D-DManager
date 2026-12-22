@@ -196,7 +196,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
         )}
         {clase?.sinEnergiaMaldita && (
           <p className="mt-3 rounded border border-white/[0.08] px-3 py-2 text-xs leading-relaxed text-[color:var(--jj-tinta-media)]">
-            La clase {clase.nombre} no tiene energía maldita: la ficha oculta la reserva, la CD y las acciones que la requieren.
+            La clase {clase.etiqueta} no tiene energía maldita: la ficha oculta la reserva, la CD y las acciones que la requieren.
           </p>
         )}
       </Placa>

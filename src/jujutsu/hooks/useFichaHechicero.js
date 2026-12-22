@@ -72,7 +72,8 @@ export function crearHechiceroPorDefecto() {
     tecnica_innata: null,
     tecnicas: [],
     tecnica_inversa: { desbloqueada: false, reserva: null, reversion: '' },
-    avances: { total: 0, flashes_negros: 0, zona_activa: false },
+    avances: { total: 0, flashes_negros: 0, zona_activa: false, zona_cargas: 0 },
+    ataques: [],
 
     dominio: {
       desbloqueado: false,

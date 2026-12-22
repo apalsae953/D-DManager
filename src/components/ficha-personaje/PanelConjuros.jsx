@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Search, Plus, Trash2, Book, Zap, PawPrint, Shield, Heart, Filter, ChevronDown } from 'lucide-react';
 import { HECHIZOS } from '../../datos/hechizos.js';
 import { MONSTRUOS_SRD } from '../../datos/monstruosSRD.js';
+import { espaciosMaximos } from '../../motor/index.js';
 
 // Atributo mágico por clase según SRD 5.1
 const ATRIBUTO_MAGICO_POR_CLASE = {
@@ -139,7 +140,10 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
 
   const cambiarEspacio = (nivel, delta) => {
     const nuevos = [...espaciosActuales];
-    nuevos[nivel] = Math.max(0, Math.min(espacios[nivel], (nuevos[nivel] || 0) + delta));
+    // Sin valor guardado el espacio está entero. El máximo incluye la Magia de
+    // Pacto del brujo, que no figura en la tabla de espacios normales.
+    const maximo = espaciosMaximos({ espacios, espaciosPacto }, nivel + 1);
+    nuevos[nivel] = Math.max(0, Math.min(maximo, (nuevos[nivel] ?? maximo) + delta));
     actualizarCampo('espacios_actuales', nuevos);
   };
 
@@ -264,7 +268,7 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
                   <div className="grid grid-cols-9 gap-1">
                     {[1,2,3,4,5,6,7,8,9].map(nv => {
                       const slotsMax = espacios[nv - 1] || 0;
-                      const slotsAct = espaciosActuales[nv - 1] !== undefined ? espaciosActuales[nv - 1] : slotsMax;
+                      const slotsAct = espaciosActuales[nv - 1] ?? slotsMax;
                       const esNivelPacto = espaciosPacto && espaciosPacto.nivelEspacio === nv;
                       const maxMostrar = slotsMax > 0 ? slotsMax : (esNivelPacto ? espaciosPacto.espacios : 0);
                       const actMostrar = slotsMax > 0 ? slotsAct : (esNivelPacto ? (espaciosActuales[nv-1] ?? espaciosPacto.espacios) : 0);
@@ -338,7 +342,7 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(nv => {
                   if (conjurosPorNivel[nv].length === 0) return null;
                   const slotsMaximos = espacios[nv - 1] || 0;
-                  const slotsDisponibles = espaciosActuales[nv - 1] !== undefined ? espaciosActuales[nv - 1] : slotsMaximos;
+                  const slotsDisponibles = espaciosActuales[nv - 1] ?? slotsMaximos;
                   
                   const esNivelPacto = espaciosPacto && espaciosPacto.nivelEspacio === nv;
                   const maximoMostrar = slotsMaximos > 0 ? slotsMaximos : (esNivelPacto ? espaciosPacto.espacios : 0);

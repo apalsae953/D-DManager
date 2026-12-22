@@ -13,6 +13,8 @@ import {
   Camera,
 } from 'lucide-react';
 import { useFichaHechicero } from '../hooks/useFichaHechicero.js';
+import { useGuardadoAutomatico } from '../../hooks/useGuardadoAutomatico.js';
+import { conAjustes } from '../../dominio/vidaFicha.js';
 import { Placa, Chip, InsigniaGrado, ModalJujutsu } from './ui.jsx';
 import { PanelEstadisticas } from './paneles/PanelEstadisticas.jsx';
 import { PanelTecnicas } from './paneles/PanelTecnicas.jsx';
@@ -38,20 +40,16 @@ const PESTANIAS = [
 // mantiene los datos en memoria y guarda con retardo, igual que la ficha de D&D.
 export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLectura = false }) {
   const ficha = useFichaHechicero(hechiceroInicial);
-  const { hechicero, derivado } = ficha;
+  const { hechicero, setHechicero, derivado } = ficha;
   const [pestania, setPestania] = useState('estadisticas');
-  const [estadoGuardado, setEstadoGuardado] = useState('guardado');
+  const estadoGuardado = useGuardadoAutomatico(hechicero, onGuardar, { espera: 600, activo: !soloLectura });
   const [retratoAbierto, setRetratoAbierto] = useState(false);
 
+  // Lo que cambia quien dirige llega con la ficha ya abierta: en la propia se
+  // suma encima de lo que haya sin guardar; al inspeccionar se ve tal cual.
   useEffect(() => {
-    if (soloLectura) return undefined;
-    setEstadoGuardado('guardando');
-    const id = setTimeout(() => {
-      onGuardar?.(hechicero);
-      setEstadoGuardado('guardado');
-    }, 600);
-    return () => clearTimeout(id);
-  }, [hechicero, onGuardar, soloLectura]);
+    setHechicero((actual) => (soloLectura ? hechiceroInicial : conAjustes(actual, hechiceroInicial.ajustes_mesa)));
+  }, [hechiceroInicial, soloLectura, setHechicero]);
 
   // La pestaña de dominio solo se ofrece si el personaje puede tener uno.
   const pestaniasVisibles = PESTANIAS.filter((p) => {
@@ -189,6 +187,9 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
             gastarEM={ficha.gastarEM}
             recuperarEM={ficha.recuperarEM}
             restaurarEM={ficha.restaurarEM}
+            agregarA={ficha.agregarA}
+            actualizarEn={ficha.actualizarEn}
+            eliminarDe={ficha.eliminarDe}
             soloLectura={soloLectura}
           />
         )}

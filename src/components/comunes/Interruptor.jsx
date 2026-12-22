@@ -6,8 +6,8 @@ export function Interruptor({ activado, alCambiar, disabled = false }) {
       aria-checked={activado}
       disabled={disabled}
       onClick={() => alCambiar(!activado)}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-        activado ? 'bg-amber-600' : 'bg-stone-300'
+      className={`sin-minimo-tactil relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+        activado ? 'bg-amber-600' : 'bg-stone-600'
       } ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
     >
       <span

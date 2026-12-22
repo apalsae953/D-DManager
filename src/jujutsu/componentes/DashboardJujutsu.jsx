@@ -1,11 +1,18 @@
-import { useMemo } from 'react';
-import { Users, Skull, Sparkles, Link2, Swords, Zap, ChevronRight, ScrollText, Library, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Users, Skull, Sparkles, Link2, Swords, Zap, ChevronRight, ScrollText, Library, Plus, Image as ImageIcon } from 'lucide-react';
 import { Placa, Chip, InsigniaGrado, EstadoVacio } from './ui.jsx';
+import { SelectorEscena } from './SelectorEscena.jsx';
+import { Escena } from '../escenas/LienzoEscena.jsx';
+import { usePreferenciaEscena } from '../escenas/preferencia.js';
 import { normalizarHechicero } from '../hooks/useFichaHechicero.js';
 import { recalcularHechicero } from '../motor/hechicero.js';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
 import { HERRAMIENTAS_MALDITAS } from '../../datos/jujutsu/herramientasMalditas.js';
 import { GRADOS } from '../../datos/jujutsu/grados.js';
+
+// En pantallas anchas la escena se aparta a la derecha para dejar sitio al texto.
+const FOCO_ANCHO = { x: 0.74, y: 0.47 };
+const FOCO_ESTRECHO = { x: 0.5, y: 0.4 };
 
 // Panel de inicio del archivo: recuento del registro, misión activa,
 // distribución por grados y actividad reciente.
@@ -18,6 +25,10 @@ export function DashboardJujutsu({
   onIrA,
   onAbrirHechicero,
 }) {
+  const { escena, imagen } = usePreferenciaEscena();
+  const [eligiendoEscena, setEligiendoEscena] = useState(false);
+  const [esEstrecha] = useState(() => window.innerWidth < 768);
+
   const resumenes = useMemo(
     () =>
       hechiceros.map((h) => {
@@ -60,28 +71,18 @@ export function DashboardJujutsu({
 
   return (
     <div className="animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
-      {/* --- Encabezado ceremonial -------------------------------------------- */}
-      <Placa energia className="relative mb-5 overflow-hidden px-4 py-6 sm:px-8 sm:py-8">
-        <div className="jj-trama-olas pointer-events-none absolute inset-0 opacity-70" />
-        <span aria-hidden="true" className="jj-kanji absolute -right-4 -top-12 text-[11rem] font-bold text-white/[0.03]">
-          呪術
-        </span>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(139,79,240,0.18), transparent 68%)' }}
-        />
-        <div className="relative">
-          <p className="jj-etiqueta">Archivo de Jujutsu · 呪術高専記録</p>
-          <h1 className="jj-titulo mt-2 text-3xl sm:text-4xl">
-            Bienvenido, <span className="jj-texto-energia">{usuario || 'hechicero'}</span>
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[color:var(--jj-tinta-media)]">
-            Registro de hechiceros, maldiciones, técnicas y herramientas. Todo lo que la institución sabe, en un solo
-            expediente.
-          </p>
+      {/* --- Cabecera con la escena elegida ------------------------------------ */}
+      <header className="portada-jj">
+        <Escena escena={escena} imagen={imagen} foco={esEstrecha ? FOCO_ESTRECHO : FOCO_ANCHO} fps={30} />
+        <div className="portada-jj-texto">
+          <h1>{usuario ? `Bienvenido, ${usuario}` : 'Bienvenido al archivo'}</h1>
+          <p>Hechiceros, maldiciones, técnicas y herramientas de tu campaña.</p>
         </div>
-      </Placa>
+        <button type="button" onClick={() => setEligiendoEscena(true)} className="portada-jj-boton">
+          <ImageIcon className="h-4 w-4" /> Cambiar escena
+        </button>
+      </header>
+      <SelectorEscena abierto={eligiendoEscena} onCerrar={() => setEligiendoEscena(false)} />
 
       {/* --- Métricas ---------------------------------------------------------- */}
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">

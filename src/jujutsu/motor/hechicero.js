@@ -199,7 +199,7 @@ export function calcularDominio(hechicero, { modEM, bonoCompetencia }) {
 // y la subraza Cursed Womb sustituye la base por 14 + CON.
 const DEFENSAS_SIN_ARMADURA = {
   juggernaut: { formula: (mods) => 10 + mods.des + mods.con, etiqueta: 'Defensa sin armadura (Juggernaut)' },
-  warrior: { formula: (mods) => 10 + mods.des + mods.con, etiqueta: 'Defensa sin armadura (Warrior)' },
+  warrior: { formula: (mods) => 10 + mods.des + mods.con, etiqueta: 'Defensa sin armadura (Guerrero)' },
   'heavenly-restriction': {
     formula: (mods) => 10 + mods.con + mods.des,
     etiqueta: 'Resiliencia sobrenatural (Heavenly Restriction)',
@@ -305,7 +305,7 @@ export function recalcularHechicero(hechicero) {
       anulado: puntosVida.anulado,
       actual: Math.min(hechicero.puntos_vida?.actual ?? puntosVida.valor, puntosVida.valor),
       temporales: hechicero.puntos_vida?.temporales ?? 0,
-      dadosGolpe: calcularReservaDadosGolpe(hechicero.nivel),
+      dadosGolpe: calcularReservaDadosGolpe(hechicero.nivel, hechicero.puntos_vida?.dados_golpe_usados),
       tamanoDadoGolpe: clase?.dadoGolpe ?? hechicero.dado_golpe_personalizado ?? 8,
     },
     claseArmadura,

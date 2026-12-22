@@ -1,0 +1,147 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { supabase } from '../supabaseClient.js';
+import { useAvisos } from '../contexto/ContextoAvisos.jsx';
+import { ajustesPendientes, crearAjuste } from '../dominio/ajustesMesa.js';
+import { conAjustes } from '../dominio/vidaFicha.js';
+import { cdConcentracion } from '../motor/estadoCombate.js';
+import { avisarMesa, escucharMesa } from '../servicios/canalMesa.js';
+
+// Lo que quien dirige necesita ver cambiar al momento. No se pide la ficha
+// entera porque lleva el retrato dentro y pesa mucho.
+const CAMPOS_VIVOS = ['puntos_vida', 'condiciones', 'ajustes_mesa', 'salvaciones_muerte', 'concentracion', 'energia_maldita', 'nivel', 'caracteristicas'];
+const SELECCION_VIVA = ['id', ...CAMPOS_VIVOS.map((c) => `${c}:datos_ficha->${c}`)].join(',');
+const INTENTOS = 5;
+
+const TEXTOS = {
+  danio: (n) => ['aviso', `El máster te ha hecho ${n} de daño.`],
+  cura: (n) => ['exito', `El máster te ha curado ${n} puntos de vida.`],
+  fijar: (n) => ['info', `El máster ha dejado tu vida en ${n}.`],
+};
+
+// Escribe el ajuste sobre la versión más reciente de la ficha. Si el jugador
+// guarda en ese mismo instante, la condición sobre `actualizado_en` falla y se
+// repite con lo nuevo, de forma que no se pisa ningún cambio suyo.
+async function escribirAjuste(id, ajuste, rehidratar) {
+  for (let i = 0; i < INTENTOS; i += 1) {
+    const { data, error } = await supabase.from('personajes').select('datos_ficha, actualizado_en, partida_id').eq('id', id).single();
+    if (error) throw error;
+    const completa = conAjustes(rehidratar(data.datos_ficha), [ajuste]);
+    const { data: escritas, error: fallo } = await supabase
+      .from('personajes')
+      .update({ datos_ficha: completa })
+      .eq('id', id)
+      .eq('actualizado_en', data.actualizado_en)
+      .select('id');
+    if (fallo) throw fallo;
+    if (escritas.length) {
+      avisarMesa(data.partida_id, 'ficha', id);
+      return completa;
+    }
+  }
+  throw new Error('La ficha está cambiando demasiado deprisa. Vuelve a intentarlo.');
+}
+
+const soloVivos = (fila) => Object.fromEntries(CAMPOS_VIVOS.filter((c) => fila[c] !== null && fila[c] !== undefined).map((c) => [c, fila[c]]));
+
+// Une la vida de la iniciativa con la de las fichas, en los dos sentidos: el
+// daño del máster baja a la ficha del jugador y lo que el jugador se apunta
+// sube a la mesa. `campanas` son las que hay que escuchar.
+export function useVidaEnMesa({ session, partida, campanas, personajes, setPersonajes, personajesPartida, setPersonajesPartida, recargarPartida, rehidratar }) {
+  const { avisar } = useAvisos();
+  const colas = useRef(new Map());
+  const notificados = useRef(new Set());
+  const vivo = useRef({});
+  vivo.current = { personajes, personajesPartida, partidaId: partida?.id, recargarPartida };
+
+  // Ajustes que han llegado para una ficha propia.
+  const recibirAjustes = useCallback(
+    (id, ajustes) => {
+      const ficha = vivo.current.personajes.find((p) => p.id === id);
+      const nuevos = ficha ? ajustesPendientes(ficha, ajustes) : [];
+      if (!nuevos.length) return;
+      setPersonajes((previos) => previos.map((p) => (p.id === id ? conAjustes(p, nuevos) : p)));
+      nuevos.forEach((a) => {
+        if (notificados.current.has(a.id)) return;
+        notificados.current.add(a.id);
+        const [tono, texto] = (TEXTOS[a.tipo] || TEXTOS.fijar)(a.cantidad);
+        const concentrado = a.tipo === 'danio' && a.cantidad > 0 && ficha.concentracion;
+        const extra = concentrado ? ` Estabas concentrado en ${ficha.concentracion}: salvación de Constitución, CD ${cdConcentracion(a.cantidad)}.` : '';
+        avisar[tono](texto + extra, { titulo: ficha.nombre, duracion: concentrado ? 12000 : undefined });
+      });
+    },
+    [avisar, setPersonajes]
+  );
+
+  // Pone al día una ficha concreta, sea propia o de la mesa que se dirige.
+  const refrescar = useCallback(
+    async (ids) => {
+      const { personajes: propias, personajesPartida: dirigidas } = vivo.current;
+      const conocidas = ids.filter((id) => propias.some((p) => p.id === id) || dirigidas.some((p) => p.id === id));
+      if (conocidas.length < ids.length) vivo.current.recargarPartida?.();
+      if (!conocidas.length) return;
+      const { data } = await supabase.from('personajes').select(SELECCION_VIVA).in('id', conocidas);
+      (data || []).forEach((fila) => {
+        recibirAjustes(fila.id, fila.ajustes_mesa);
+        // Mientras quede un golpe por escribir, la mesa ya enseña lo correcto.
+        if (colas.current.has(fila.id)) return;
+        setPersonajesPartida((previos) => previos.map((p) => (p.id === fila.id ? { ...p, ...soloVivos(fila) } : p)));
+      });
+    },
+    [recibirAjustes, setPersonajesPartida]
+  );
+
+  const idsCampanas = session ? [...new Set(campanas.map((c) => c.id))].sort().join(' ') : '';
+  useEffect(() => {
+    if (!idsCampanas) return undefined;
+    const propiasEnMesa = () => vivo.current.personajes.filter((p) => p.partida_id).map((p) => p.id);
+    const bajas = idsCampanas.split(' ').map((id) =>
+      escucharMesa(id, (aviso) => {
+        if (aviso.tipo === 'ficha') refrescar([aviso.id]);
+        if (aviso.tipo === 'conexion') {
+          if (id === vivo.current.partidaId) vivo.current.recargarPartida?.();
+          const propias = vivo.current.personajes.filter((p) => p.partida_id === id).map((p) => p.id);
+          if (propias.length) refrescar(propias);
+        }
+      })
+    );
+    // El móvil corta la conexión con la pantalla apagada: al volver se repasa.
+    const alVolver = () => {
+      const propias = propiasEnMesa();
+      if (document.visibilityState === 'visible' && propias.length) refrescar(propias);
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => {
+      bajas.forEach((baja) => baja());
+      document.removeEventListener('visibilitychange', alVolver);
+    };
+  }, [idsCampanas, refrescar]);
+
+  // Daño, cura o cifra exacta desde la iniciativa. Se ve al instante y se
+  // escribe en orden, un golpe detrás de otro.
+  const ajustarVida = useCallback(
+    (id, tipo, cantidad) => {
+      const ajuste = crearAjuste(tipo, cantidad);
+      const aplicar = (previos) => (previos.some((p) => p.id === id) ? previos.map((p) => (p.id === id ? conAjustes(p, [ajuste]) : p)) : previos);
+      setPersonajes(aplicar);
+      if (!session) return;
+      setPersonajesPartida(aplicar);
+
+      const anterior = colas.current.get(id) || Promise.resolve();
+      const turno = anterior
+        .then(() => escribirAjuste(id, ajuste, rehidratar))
+        .catch((error) => {
+          console.error('Error al cambiar la vida:', error);
+          avisar.error(error.message, { titulo: 'El cambio de vida no se ha guardado' });
+        })
+        .then(() => {
+          if (colas.current.get(id) !== turno) return;
+          colas.current.delete(id);
+          refrescar([id]);
+        });
+      colas.current.set(id, turno);
+    },
+    [session, setPersonajes, setPersonajesPartida, rehidratar, avisar, refrescar]
+  );
+
+  return { ajustarVida, recibirAjustes };
+}

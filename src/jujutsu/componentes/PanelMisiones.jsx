@@ -26,6 +26,7 @@ import { normalizarHechicero } from '../hooks/useFichaHechicero.js';
 import { useMaldiciones } from '../hooks/useMaldiciones.js';
 import { recalcularHechicero } from '../motor/hechicero.js';
 import { usePanelMaster } from '../../hooks/usePanelMaster.js';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 const PESTANAS = [
   { clave: 'hechiceros', etiqueta: 'Hechiceros', kanji: '術師', Icono: Users },
@@ -50,6 +51,7 @@ function resumenHechicero(ficha) {
     avatar: hechicero.avatar,
     pvActual: derivado.puntosVida.actual,
     pvMaximo: derivado.puntosVida.maximo,
+    pvTemporales: hechicero.puntos_vida?.temporales || 0,
     clase_armadura: derivado.claseArmadura.valor,
     percepcionPasiva: derivado.percepcionPasiva.valor,
     modificadorIniciativa: derivado.modificadorIniciativa,
@@ -77,7 +79,9 @@ export function PanelMisiones({
   onGuardarBitacora,
   onExpulsarHechicero,
   onGuardarHechicero,
+  onAjustarVida,
 }) {
+  const { confirmar } = useAvisos();
   const [nombreNueva, setNombreNueva] = useState('');
   const [creando, setCreando] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -97,11 +101,12 @@ export function PanelMisiones({
     agregarParticipante,
     quitarParticipante,
     actualizarParticipante,
+    ajustarVida,
     iniciarCombate,
     siguienteTurno,
     turnoAnterior,
     terminarCombate,
-  } = usePanelMaster(hechicerosCampana, { resumir, prefijo: 'jujutsu' });
+  } = usePanelMaster(hechicerosCampana, { resumir, prefijo: 'jujutsu', alAjustarVida: onAjustarVida });
 
   const fichasPorId = useMemo(
     () => new Map(hechicerosCampana.map((h) => [h.id, h])),
@@ -144,6 +149,7 @@ export function PanelMisiones({
     <div className="animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
       <CabeceraSeccion
         titulo="Misiones"
+        personaje="nanami"
         kanji="任務"
         descripcion="Puesto de mando: crea y dirige campañas, lleva la iniciativa, mide la amenaza y registra cada sesión."
         acciones={
@@ -206,11 +212,13 @@ export function PanelMisiones({
 
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       if (
-                        window.confirm(
-                          `¿Eliminar la campaña "${campana.nombre}"? Los hechiceros quedarán desvinculados, pero no se borrarán.`
-                        )
+                        await confirmar({
+                          titulo: `¿Eliminar la campaña «${campana.nombre}»?`,
+                          mensaje: 'Se pierden sus notas y su bitácora. Los hechiceros quedan desvinculados, pero no se borran.',
+                          textoConfirmar: 'Eliminar campaña',
+                        })
                       ) {
                         onEliminarCampana(campana.id);
                       }
@@ -295,8 +303,8 @@ export function PanelMisiones({
                       key={r.id}
                       resumen={r}
                       onInspeccionar={() => setInspeccionadoId(r.id)}
-                      onExpulsar={() => {
-                        if (window.confirm(`¿Sacar a "${r.nombre}" de la campaña?`)) onExpulsarHechicero(r.id);
+                      onExpulsar={async () => {
+                        if (await confirmar({ titulo: `¿Sacar a ${r.nombre} de la campaña?`, mensaje: 'Su expediente no se borra.', textoConfirmar: 'Sacar' })) onExpulsarHechicero(r.id);
                       }}
                     />
                   ))}
@@ -315,6 +323,7 @@ export function PanelMisiones({
                 onTerminarCombate={terminarCombate}
                 onQuitar={quitarParticipante}
                 onActualizar={actualizarParticipante}
+                onAjustarVida={ajustarVida}
                 onAbrirModalAgregar={() => setModalAgregar(true)}
               />
             )}

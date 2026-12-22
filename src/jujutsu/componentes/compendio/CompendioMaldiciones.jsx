@@ -4,6 +4,7 @@ import { CabeceraSeccion, Placa, Chip, InsigniaGrado, ModalJujutsu, Campo, Estad
 import { useMaldiciones, crearMaldicionPorDefecto } from '../../hooks/useMaldiciones.js';
 import { GRADOS } from '../../../datos/jujutsu/grados.js';
 import { NOTAS_MALDICIONES } from '../../../datos/jujutsu/reglas.js';
+import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
 
 const CLASIFICACIONES = [
   { clave: 'imaginario', etiqueta: 'Espíritu Maldito Imaginario', kanji: '想', color: '#a678f7' },
@@ -171,6 +172,7 @@ function BotonFiltro({ activo, color, onClick, children }) {
 }
 
 function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
+  const { confirmar } = useAvisos();
   const clasificacion = CLASIFICACION_POR_CLAVE[maldicion.clasificacion];
   const color = clasificacion?.color || '#e5323d';
 
@@ -255,8 +257,8 @@ function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
           {onEliminar && (
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`¿Eliminar la maldición "${maldicion.etiqueta || maldicion.nombre}"?`)) onEliminar();
+              onClick={async () => {
+                if (await confirmar({ titulo: `¿Eliminar ${maldicion.etiqueta || maldicion.nombre}?`, mensaje: 'Se borra del archivo.', textoConfirmar: 'Eliminar' })) onEliminar();
               }}
               aria-label={`Eliminar ${maldicion.etiqueta || maldicion.nombre}`}
               className="rounded bg-black/60 p-1.5 text-[color:var(--jj-tinta-tenue)] hover:text-maldicion-400"

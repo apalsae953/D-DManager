@@ -1,4 +1,5 @@
 import { HABILIDADES_INFO, NOMBRE_CARACTERISTICA } from '../../datos/datosCreacion.js';
+import { useTiradasFicha } from '../../hooks/useTiradasFicha.js';
 
 const ORDEN_CARACTERISTICAS = ['fue', 'des', 'con', 'int', 'sab', 'car'];
 
@@ -7,6 +8,7 @@ function formatoBono(valor) {
 }
 
 export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
+  const { prueba, salvacion } = useTiradasFicha(personaje);
   const competencias = personaje.competencias_habilidad || { competente: [], pericia: [] };
 
   const alternarCompetencia = (clave, lista) => {
@@ -65,7 +67,7 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
               const objCar = personaje.caracteristicas[car] || {};
               const valor = objCar.anulacion?.activada ? objCar.anulacion.valor : objCar.base;
               const mod = derivado.modificadoresCaracteristicas[car];
-              const salvacion = derivado.salvaciones[car];
+              const bonoSalvacion = derivado.salvaciones[car];
               const esCompetenteSalvacion = (personaje.competencias_salvacion || []).includes(car);
 
               return (
@@ -83,10 +85,17 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
                     <span className="truncate">{NOMBRE_CARACTERISTICA[car]}</span>
                   </label>
                   
-                  <div className="text-center text-stone-400 font-mono">{formatoBono(mod)}</div>
-                  <div className={`text-center font-bold font-mono ${esCompetenteSalvacion ? 'text-sangre-400' : 'text-stone-300'}`}>
-                    {esCompetenteSalvacion ? `* ${formatoBono(salvacion)}` : formatoBono(salvacion)}
-                  </div>
+                  <button type="button" onClick={() => prueba(`Prueba de ${NOMBRE_CARACTERISTICA[car]}`, mod)} className="tirable text-center font-mono text-stone-300" title={`Tirar prueba de ${NOMBRE_CARACTERISTICA[car]}`}>
+                    {formatoBono(mod)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => salvacion(`Salvación de ${NOMBRE_CARACTERISTICA[car]}`, bonoSalvacion, car)}
+                    title={`Tirar salvación de ${NOMBRE_CARACTERISTICA[car]}`}
+                    className={`tirable text-center font-mono font-bold ${esCompetenteSalvacion ? 'text-sangre-300' : 'text-stone-300'}`}
+                  >
+                    {formatoBono(bonoSalvacion)}
+                  </button>
                 </div>
               );
             })}
@@ -101,7 +110,7 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
         <div className="bg-dndoscuro-400/50 rounded-lg overflow-hidden border border-white/5">
           <div className="grid grid-cols-[1.5fr_4fr] gap-1 p-2 border-b border-white/10 text-[10px] sm:text-xs font-bold text-stone-400 uppercase text-center tracking-wider bg-dndoscuro-300">
             <div>Bono</div>
-            <div className="text-left pl-2">Habilidad (C = Competente *, P = Pericia **)</div>
+            <div className="text-left pl-2">Habilidad (C: competente, P: pericia)</div>
           </div>
           
           <div className="divide-y divide-white/5">
@@ -112,9 +121,14 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
 
               return (
                 <div key={hab.clave} className="grid grid-cols-[1.5fr_4fr] gap-1 p-2 items-center text-sm hover:bg-white/5 transition-colors group">
-                  <div className={`text-center font-bold font-mono py-1 rounded bg-white/5 ${tienePericia ? 'text-indigo-400' : esCompetente ? 'text-sangre-400' : 'text-stone-200'}`}>
-                    {tienePericia ? `** ${formatoBono(bono)}` : esCompetente ? `* ${formatoBono(bono)}` : formatoBono(bono)}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => prueba(hab.nombre, bono)}
+                    title={`Tirar ${hab.nombre}`}
+                    className={`tirable rounded bg-white/5 py-1 text-center font-mono font-bold ${tienePericia ? 'text-indigo-300' : esCompetente ? 'text-sangre-300' : 'text-stone-200'}`}
+                  >
+                    {formatoBono(bono)}
+                  </button>
                   
                   <div className="text-left pl-2 flex items-center gap-2">
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -142,7 +156,6 @@ export function PanelHabilidades({ personaje, derivado, actualizarCampo }) {
                     
                     <span className={`font-bold transition-colors ${tienePericia ? 'text-indigo-300' : esCompetente ? 'text-sangre-300' : 'text-stone-300'}`}>
                       {hab.nombre}
-                      {tienePericia ? ' **' : esCompetente ? ' *' : ''}
                     </span>
                     <span className="text-stone-500 text-xs ml-1">({hab.caracteristica.toUpperCase()})</span>
                   </div>

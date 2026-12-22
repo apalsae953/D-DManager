@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Heart, Shield, Plus, Eye, EyeOff, Trash2, Info, Pencil } from 'lucide-react';
 import { ModalDetalleMonstruo } from './ModalDetalleMonstruo.jsx';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 function formatoNivelDesafio(nd) {
   if (nd === 0.125) return '1/8';
@@ -10,6 +11,7 @@ function formatoNivelDesafio(nd) {
 }
 
 export function TarjetaMonstruo({ monstruo, onAgregar, onEditar, onEliminar, onToggleVisibilidad, currentUserId }) {
+  const { confirmar } = useAvisos();
   const [modalDetalleAbierto, setModalDetalleAbierto] = useState(false);
   const isPropietario = currentUserId && monstruo.propietario_id === currentUserId;
 
@@ -96,8 +98,12 @@ export function TarjetaMonstruo({ monstruo, onAgregar, onEditar, onEliminar, onT
 
           {onEliminar && isPropietario && (
             <button
-              onClick={() => {
-                if (window.confirm(`¿Seguro que quieres eliminar a ${monstruo.nombre}?`)) {
+              onClick={async () => {
+                if (await confirmar({
+                  titulo: `¿Eliminar a ${monstruo.nombre}?`,
+                  mensaje: 'Desaparecerá del bestiario. No se puede deshacer.',
+                  textoConfirmar: 'Eliminar',
+                })) {
                   onEliminar(monstruo.id);
                 }
               }}

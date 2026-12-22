@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Shield, Key, Unlink, Check, LogOut } from 'lucide-react';
 import { ModalJujutsu, Chip } from './ui.jsx';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 // Vinculación de un hechicero a una campaña. La infraestructura de campañas es
 // común a los dos sistemas (misma tabla y mismos callbacks); lo que cambia aquí
 // es únicamente la presentación, para que Jujutsu Mode no muestre la interfaz
 // de D&D ni su terminología.
 export function ModalVincularCampana({ hechicero, campanas = [], session, onCerrar, onVincular, onUnirse, onSalir }) {
+  const { confirmar } = useAvisos();
   const [codigo, setCodigo] = useState('');
 
   if (!hechicero) return null;
@@ -88,8 +90,12 @@ export function ModalVincularCampana({ hechicero, campanas = [], session, onCerr
                   {onSalir && !esPropia && (
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm(`¿Abandonar la campaña "${campana.nombre}"? Tus hechiceros se desvincularán.`)) {
+                      onClick={async () => {
+                        if (await confirmar({
+                          titulo: `¿Abandonar «${campana.nombre}»?`,
+                          mensaje: 'Tus hechiceros se desvincularán de la campaña.',
+                          textoConfirmar: 'Abandonar',
+                        })) {
                           onSalir(campana.id);
                         }
                       }}

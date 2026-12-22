@@ -1,7 +1,9 @@
 import { createPortal } from 'react-dom';
 import { X, Upload, Trash2, User } from 'lucide-react';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 export function ModalFotoPersonaje({ abierto, alCerrar, avatar, nombrePersonaje, clasePersonaje, nivelPersonaje, onCambiarFoto, onQuitarFoto, modoLectura = false }) {
+  const { confirmar } = useAvisos();
   if (!abierto) return null;
 
   const handleSeleccionarArchivo = (e) => {
@@ -77,8 +79,8 @@ export function ModalFotoPersonaje({ abierto, alCerrar, avatar, nombrePersonaje,
 
             {avatar && (
               <button
-                onClick={() => {
-                  if (window.confirm('¿Seguro que quieres quitar el retrato de tu personaje?')) {
+                onClick={async () => {
+                  if (await confirmar({ titulo: '¿Quitar el retrato?', textoConfirmar: 'Quitar' })) {
                     onQuitarFoto();
                   }
                 }}

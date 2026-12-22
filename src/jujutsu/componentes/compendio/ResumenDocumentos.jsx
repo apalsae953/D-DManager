@@ -16,6 +16,7 @@ export function ResumenDocumentos({ onNavegar }) {
     <div className="animate-jj-aparecer mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-6">
       <CabeceraSeccion
         titulo="Manuales"
+        personaje="higuruma"
         kanji="書庫"
         descripcion="Los tres documentos que sostienen el sistema, resumidos capítulo a capítulo y enlazados con la parte de la aplicación que ya los recoge."
       />

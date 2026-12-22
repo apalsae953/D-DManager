@@ -64,6 +64,6 @@ export function calcularPuntosVidaMaximos(personaje) {
   return { valor: total, anulado: false };
 }
 
-export function calcularReservaDadosGolpe(nivel) {
-  return { total: nivel, usados: 0 };
+export function calcularReservaDadosGolpe(nivel, usados = 0) {
+  return { total: nivel, usados: Math.min(nivel, Math.max(0, Number(usados) || 0)) };
 }

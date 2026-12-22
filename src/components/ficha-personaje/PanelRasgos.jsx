@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlignLeft, Plus, ChevronDown, ChevronUp, Trash2, Edit2, Sparkles, Shield, Bookmark, User, Check, X } from 'lucide-react';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 export function PanelRasgos({ personaje, actualizarCampo }) {
   // Asegurar siempre objetos y arrays definidos para evitar fallos de iteración
@@ -250,6 +251,7 @@ function SeccionRasgos({
 }
 
 function ItemRasgo({ item, onGuardarEdit, onEliminar }) {
+  const { confirmar } = useAvisos();
   const [expandido, setExpandido] = useState(false);
   const [editando, setEditando] = useState(false);
   const [editTitulo, setEditTitulo] = useState(item.titulo || '');
@@ -285,9 +287,9 @@ function ItemRasgo({ item, onGuardarEdit, onEliminar }) {
               </button>
               <button 
                 type="button"
-                onClick={(e) => { 
-                  e.stopPropagation(); 
-                  if (window.confirm(`¿Eliminar el rasgo "${item.titulo}"?`)) {
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  if (await confirmar({ titulo: `¿Eliminar el rasgo ${item.titulo}?`, textoConfirmar: 'Eliminar' })) {
                     onEliminar(); 
                   }
                 }}

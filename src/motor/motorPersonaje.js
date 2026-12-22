@@ -51,7 +51,7 @@ export function recalcularPersonaje(personaje) {
       anulado: puntosVida.anulado,
       actual: Math.min(personaje.puntos_vida?.actual ?? puntosVida.valor, puntosVida.valor),
       temporales: personaje.puntos_vida?.temporales ?? 0,
-      dadosGolpe: calcularReservaDadosGolpe(personaje.nivel),
+      dadosGolpe: calcularReservaDadosGolpe(personaje.nivel, personaje.puntos_vida?.dados_golpe_usados),
       tamanoDadoGolpe: obtenerDadoGolpe(personaje.clase, personaje.dado_golpe_personalizado),
     },
     claseArmadura,

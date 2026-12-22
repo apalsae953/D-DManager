@@ -6,5 +6,7 @@ export * from './estadisticasCombate.js';
 export * from './salvacionesYHabilidades.js';
 export * from './motorPersonaje.js';
 export * from './calculadoraEncuentros.js';
+export * from './dados.js';
+export * from './estadoCombate.js';
 export * as SRD from './datos/tablasSRD.js';
 export * as TablasEncuentro from './datos/tablasEncuentro.js';

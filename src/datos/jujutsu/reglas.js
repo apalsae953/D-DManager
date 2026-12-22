@@ -42,8 +42,8 @@ export const MANIPULACION_EM = [
     etiqueta: 'Manipulación Básica',
     requisito: 'Ninguno (a criterio del GM)',
     efectos: [
-      'Cursed Strike: 1d6 necrótico por EM gastada (hasta tu bono de competencia).',
-      'Cursesight: detección de energía maldita a 30 pies.',
+      'Golpe Maldito: 1d6 necrótico por EM gastada (hasta tu bono de competencia).',
+      'Vista Maldita: detección de energía maldita a 30 pies.',
     ],
   },
   {
@@ -52,8 +52,8 @@ export const MANIPULACION_EM = [
     etiqueta: 'Manipulación Hábil',
     requisito: 'Puntuación de EM 16+, 1 Avance',
     efectos: [
-      'Cursed Strike: 1d10 necrótico por EM (hasta tu bono de competencia).',
-      'Cursed Reinforcement: acción; 5 PG temporales por EM (hasta tu mod. de EM).',
+      'Golpe Maldito: 1d10 necrótico por EM (hasta tu bono de competencia).',
+      'Refuerzo Maldito: acción; 5 PG temporales por EM (hasta tu mod. de EM).',
     ],
   },
   {
@@ -62,9 +62,9 @@ export const MANIPULACION_EM = [
     etiqueta: 'Manipulación Avanzada',
     requisito: 'Manipulación Hábil, 4 Avances',
     efectos: [
-      'Cursed Strike: 2d6 necrótico por EM (hasta mod. de EM + competencia).',
-      'Cursed Reinforcement: acción, acción adicional o reacción.',
-      'Efficiency: el coste base de las técnicas se reduce en 1 (mínimo 1).',
+      'Golpe Maldito: 2d6 necrótico por EM (hasta mod. de EM + competencia).',
+      'Refuerzo Maldito: acción, acción adicional o reacción.',
+      'Eficiencia: el coste base de las técnicas se reduce en 1 (mínimo 1).',
     ],
   },
   {
@@ -73,9 +73,9 @@ export const MANIPULACION_EM = [
     etiqueta: 'Manipulación Maestra',
     requisito: 'Manipulación Avanzada, 8 Avances',
     efectos: [
-      'Cursed Strike: 2d8 necrótico por EM (hasta mod. de EM + competencia).',
+      'Golpe Maldito: 2d8 necrótico por EM (hasta mod. de EM + competencia).',
       'Puedes gastar EM hasta tu competencia para sumarla a la tirada de ataque.',
-      'Efficiency: el coste base de las técnicas se reduce en 2 (mínimo 1).',
+      'Eficiencia: el coste base de las técnicas se reduce en 2 (mínimo 1).',
     ],
   },
 ];

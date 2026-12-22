@@ -37,6 +37,8 @@ export function CompendioTecnicas() {
     <div className="animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
       <CabeceraSeccion
         titulo="Técnicas Malditas"
+        personaje="gojo"
+        ladoPersonaje="izquierda"
         kanji="術式"
         descripcion={`${TECNICAS_INNATAS.length} técnicas innatas registradas, con sus rasgos por nivel y su Expansión de Dominio.`}
       />

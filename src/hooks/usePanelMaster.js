@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
-import { recalcularPersonaje } from '../motor/index.js';
+import { aplicarDanio, curar, recalcularPersonaje } from '../motor/index.js';
 
 // Reduce un personaje completo (mismo shape que usa la Ficha) al resumen que
 // necesita la pantalla del master: vida actual/maxima, CA, percepcion pasiva
@@ -14,6 +14,7 @@ function resumenPersonaje(personaje) {
     nivel: personaje.nivel,
     pvActual: derivado.puntosVida.actual,
     pvMaximo: derivado.puntosVida.maximo,
+    pvTemporales: personaje.puntos_vida?.temporales || 0,
     clase_armadura: derivado.claseArmadura.valor,
     percepcionPasiva: derivado.percepcionPasiva.valor,
     modificadorIniciativa: derivado.modificadorIniciativa,
@@ -24,7 +25,8 @@ function resumenPersonaje(personaje) {
 export function usePanelMaster(personajes = [], opciones = {}) {
   // `resumir` traduce una ficha al resumen que necesita la mesa del director y
   // `prefijo` separa el combate de cada sistema en el almacenamiento local.
-  const { resumir = resumenPersonaje, prefijo = 'dnd' } = opciones;
+  // `alAjustarVida(personajeId, tipo, cantidad)` escribe en la ficha del jugador.
+  const { resumir = resumenPersonaje, prefijo = 'dnd', alAjustarVida } = opciones;
   const claves = useMemo(
     () => ({
       participantes: `${prefijo}_combate_participantes`,
@@ -70,10 +72,17 @@ export function usePanelMaster(personajes = [], opciones = {}) {
     localStorage.setItem(claves.iniciado, combateIniciado.toString());
   }, [claves, participantes, ronda, turnoActivoId, combateIniciado]);
 
-  const participantesOrdenados = useMemo(
-    () => [...participantes].sort((a, b) => b.iniciativa - a.iniciativa),
-    [participantes]
-  );
+  // La vida de un personaje vive en su ficha: la iniciativa solo la enseña. Así
+  // no hay dos cifras distintas para la misma persona.
+  const participantesOrdenados = useMemo(() => {
+    const fichas = new Map(resumenesPersonajes.map((r) => [r.id, r]));
+    return participantes
+      .map((p) => {
+        const ficha = p.personaje_id && fichas.get(p.personaje_id);
+        return ficha ? { ...p, pv_actual: ficha.pvActual, pv_maximo: ficha.pvMaximo, pv_temporales: ficha.pvTemporales } : p;
+      })
+      .sort((a, b) => b.iniciativa - a.iniciativa);
+  }, [participantes, resumenesPersonajes]);
 
   const agregarParticipante = useCallback((participante) => {
     setParticipantes((anteriores) => [
@@ -82,13 +91,46 @@ export function usePanelMaster(personajes = [], opciones = {}) {
     ]);
   }, []);
 
-  const quitarParticipante = useCallback((id) => {
-    setParticipantes((anteriores) => anteriores.filter((p) => p.id !== id));
-  }, []);
+  // Si se quita a quien tiene el turno, pasa al siguiente de la lista; si era el
+  // último, empieza una ronda nueva.
+  const quitarParticipante = useCallback(
+    (id) => {
+      if (id === turnoActivoId) {
+        const indice = participantesOrdenados.findIndex((p) => p.id === id);
+        const siguiente = participantesOrdenados[indice + 1];
+        const primero = participantesOrdenados.find((p) => p.id !== id);
+        setTurnoActivoId((siguiente || primero)?.id ?? null);
+        if (!siguiente && primero) setRonda((r) => r + 1);
+      }
+      setParticipantes((anteriores) => anteriores.filter((p) => p.id !== id));
+    },
+    [participantesOrdenados, turnoActivoId]
+  );
 
   const actualizarParticipante = useCallback((id, cambios) => {
     setParticipantes((anteriores) => anteriores.map((p) => (p.id === id ? { ...p, ...cambios } : p)));
   }, []);
+
+  // Tipos: 'danio', 'cura' y 'fijar'. Si es un personaje de la campaña el cambio
+  // va a su ficha; un monstruo solo existe en la iniciativa.
+  const ajustarVida = useCallback(
+    (id, tipo, cantidad) => {
+      const p = participantesOrdenados.find((x) => x.id === id);
+      if (!p) return;
+      if (alAjustarVida && resumenesPersonajes.some((r) => r.id === p.personaje_id)) {
+        alAjustarVida(p.personaje_id, tipo, cantidad);
+        return;
+      }
+      const actual = Number(p.pv_actual) || 0;
+      const nuevos = {
+        danio: () => aplicarDanio({ actual }, cantidad).actual,
+        cura: () => curar({ actual, maximo: p.pv_maximo }, cantidad),
+        fijar: () => Math.max(0, cantidad),
+      };
+      actualizarParticipante(id, { pv_actual: nuevos[tipo]() });
+    },
+    [participantesOrdenados, resumenesPersonajes, alAjustarVida, actualizarParticipante]
+  );
 
   const iniciarCombate = useCallback(() => {
     if (participantes.length === 0) return;
@@ -138,6 +180,7 @@ export function usePanelMaster(personajes = [], opciones = {}) {
     agregarParticipante,
     quitarParticipante,
     actualizarParticipante,
+    ajustarVida,
     iniciarCombate,
     siguienteTurno,
     turnoAnterior,

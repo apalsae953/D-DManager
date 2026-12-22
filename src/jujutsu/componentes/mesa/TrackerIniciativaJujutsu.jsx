@@ -1,5 +1,6 @@
 import { Swords, ChevronLeft, ChevronRight, Plus, Trash2, Eye, EyeOff, Skull, User } from 'lucide-react';
-import { CONDICIONES } from '../../../datos/datosCreacion.js';
+import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
+import { CampoVida, CondicionesRapidas, VidaRapida } from '../../../components/combate/FilaIniciativa.jsx';
 import { Placa, EstadoVacio } from '../ui.jsx';
 
 // Orden de iniciativa de la mesa de Jujutsu. Funciona igual que el de D&D
@@ -15,8 +16,16 @@ export function TrackerIniciativaJujutsu({
   onTerminarCombate,
   onQuitar,
   onActualizar,
+  onAjustarVida,
   onAbrirModalAgregar,
 }) {
+  const { confirmar } = useAvisos();
+  // Terminar vacía la lista entera: se pregunta antes.
+  const terminar = async () => {
+    const seguro = await confirmar({ titulo: '¿Terminar el combate?', mensaje: 'Se vacía la iniciativa con la vida y las condiciones de cada participante.', textoConfirmar: 'Terminar' });
+    if (seguro) onTerminarCombate();
+  };
+
   return (
     <div className="space-y-3">
       <Placa className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -41,7 +50,7 @@ export function TrackerIniciativaJujutsu({
               <button type="button" onClick={onSiguienteTurno} className="jj-btn-primario">
                 Siguiente turno <ChevronRight className="h-4 w-4" />
               </button>
-              <button type="button" onClick={onTerminarCombate} className="jj-btn">
+              <button type="button" onClick={terminar} className="jj-btn">
                 Terminar
               </button>
             </>
@@ -72,6 +81,7 @@ export function TrackerIniciativaJujutsu({
               activo={p.id === turnoActivoId}
               onQuitar={() => onQuitar(p.id)}
               onActualizar={(cambios) => onActualizar(p.id, cambios)}
+              onAjustarVida={(tipo, cantidad) => onAjustarVida(p.id, tipo, cantidad)}
             />
           ))}
         </div>
@@ -80,15 +90,11 @@ export function TrackerIniciativaJujutsu({
   );
 }
 
-function FilaParticipante({ participante, activo, onQuitar, onActualizar }) {
+function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjustarVida }) {
   const esMaldicion = !participante.personaje_id;
 
-  const alternarCondicion = (condicion) => {
-    const conjunto = new Set(participante.condiciones);
-    if (conjunto.has(condicion)) conjunto.delete(condicion);
-    else conjunto.add(condicion);
-    onActualizar({ condiciones: Array.from(conjunto) });
-  };
+  const nombre = participante.nombre_visible;
+  const caido = participante.pv_maximo > 0 && participante.pv_actual <= 0;
 
   return (
     <div
@@ -119,18 +125,12 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar }) {
           className="jj-input w-16 px-2 py-1 text-center font-mono font-bold text-maldito-200"
         />
 
-        <span className="min-w-[7rem] flex-1 truncate font-mincho font-bold">{participante.nombre_visible}</span>
+        <span className={`min-w-[7rem] flex-1 truncate font-mincho font-bold${caido ? ' line-through opacity-50' : ''}`}>{nombre}</span>
 
         <div className="flex items-center gap-1 text-sm">
-          <input
-            type="number"
-            value={participante.pv_actual}
-            onChange={(e) => onActualizar({ pv_actual: Number(e.target.value) })}
-            aria-label="Puntos de vida actuales"
-            title="PV actuales"
-            className="jj-input w-16 px-2 py-1 text-center font-mono font-bold"
-          />
+          <CampoVida nombre={nombre} valor={participante.pv_actual} onFijar={(n) => onAjustarVida('fijar', n)} className="jj-input w-16 px-2 py-1 text-center font-mono font-bold" />
           <span className="font-bold text-[color:var(--jj-tinta-tenue)]">/ {participante.pv_maximo}</span>
+          {participante.pv_temporales > 0 && <span title="Puntos de vida temporales" className="font-bold text-sky-300">+{participante.pv_temporales}</span>}
         </div>
 
         <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[color:var(--jj-tinta-tenue)]">
@@ -181,25 +181,8 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar }) {
         </button>
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {CONDICIONES.map((c) => {
-          const activa = participante.condiciones.includes(c);
-          return (
-            <button
-              key={c}
-              type="button"
-              onClick={() => alternarCondicion(c)}
-              className={`rounded-full px-2 py-0.5 font-gotica text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                activa
-                  ? 'bg-maldicion-600 text-white'
-                  : 'bg-white/[0.04] text-[color:var(--jj-tinta-tenue)] hover:bg-white/10 hover:text-[color:var(--jj-tinta)]'
-              }`}
-            >
-              {c}
-            </button>
-          );
-        })}
-      </div>
+      <VidaRapida nombre={nombre} actual={participante.pv_actual} maximo={participante.pv_maximo} onAjustar={onAjustarVida} />
+      <CondicionesRapidas nombre={nombre} activas={participante.condiciones} onCambiar={(condiciones) => onActualizar({ condiciones })} />
     </div>
   );
 }

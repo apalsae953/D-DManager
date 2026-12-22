@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { User, Sparkles, Swords, BookOpen, Dices, Save, Wand2, ChevronLeft, Shield, Package, AlignLeft, Check, RefreshCw, CheckCircle2, Scroll } from 'lucide-react';
+import { Swords, BookOpen, Dices, ChevronLeft, Shield, Package, AlignLeft, RefreshCw, CheckCircle2, Scroll } from 'lucide-react';
+import { EmblemaClase, nombreClase, nombreRaza } from '../comunes/EmblemaClase.jsx';
 import { useFichaPersonaje } from '../../hooks/useFichaPersonaje.js';
+import { useGuardadoAutomatico } from '../../hooks/useGuardadoAutomatico.js';
+import { conAjustes } from '../../dominio/vidaFicha.js';
 import { PanelDatosGenerales } from './PanelDatosGenerales.jsx';
-import { SelectorCaracteristicas } from './SelectorCaracteristicas.jsx';
 import { PanelCombate } from './PanelCombate.jsx';
 
 import { PanelConjuros } from './PanelConjuros.jsx';
 import { PanelHabilidades } from './PanelHabilidades.jsx';
 import { PanelInventario } from './PanelInventario.jsx';
 import { PanelRasgos } from './PanelRasgos.jsx';
-import { ModalDados } from './ModalDados.jsx';
 import { MiniBarraXP } from './MiniBarraXP.jsx';
 import { ModalFotoPersonaje } from './ModalFotoPersonaje.jsx';
 import { obtenerDadoGolpe } from '../../motor/index.js';
@@ -26,12 +27,11 @@ const PESTANIAS = [
 ];
 
 export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLectura = false }) {
-  const { personaje, derivado, actualizarCampo, alternarAnulacion, subirNivel } = useFichaPersonaje(personajeInicial);
+  const { personaje, setPersonaje, derivado, actualizarCampo, alternarAnulacion, subirNivel } = useFichaPersonaje(personajeInicial);
   const { clases } = useDatosPersonalizados();
   const [pestaniaActiva, setPestaniaActiva] = useState('combate');
-  const [modalDadosAbierto, setModalDadosAbierto] = useState(false);
   const [modalFotoAbierto, setModalFotoAbierto] = useState(false);
-  const [estadoGuardado, setEstadoGuardado] = useState('guardado');
+  const estadoGuardado = useGuardadoAutomatico(personaje, onGuardar, { espera: 500, activo: !modoLectura });
   const [entradaNivel, setEntradaNivel] = useState(null);
   const [mostrarModalSubclase, setMostrarModalSubclase] = useState(false);
 
@@ -56,15 +56,11 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
     setEntradaNivel(null);
   };
 
+  // Lo que cambia quien dirige llega con la ficha ya abierta: en la propia se
+  // suma encima de lo que haya sin guardar; al inspeccionar se ve tal cual.
   useEffect(() => {
-    if (modoLectura) return;
-    setEstadoGuardado('guardando');
-    const timer = setTimeout(() => {
-      onGuardar?.(personaje);
-      setEstadoGuardado('guardado');
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [personaje, onGuardar, modoLectura]);
+    setPersonaje((actual) => (modoLectura ? personajeInicial : conAjustes(actual, personajeInicial.ajustes_mesa)));
+  }, [personajeInicial, modoLectura, setPersonaje]);
 
   // Efecto para abrir el modal de subclase
   useEffect(() => {
@@ -104,7 +100,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
             {personaje.avatar ? (
               <img src={personaje.avatar} alt="Avatar" className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full bg-dndoscuro-300 flex items-center justify-center"><User className="text-stone-500" /></div>
+              <EmblemaClase clase={personaje.clase} tamano="h-1/2 w-1/2" />
             )}
             <div className="sin-tactil absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
               <span className="text-[10px] text-white font-bold">Ver</span>
@@ -117,21 +113,13 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
               {modoLectura && <span className="text-xs bg-indigo-900/50 text-indigo-300 px-2 py-1 rounded font-sans uppercase tracking-widest border border-indigo-500/30">Modo DM</span>}
             </h1>
             <p className="mt-0.5 font-serif text-xs text-stone-300 sm:text-sm">
-              Nivel {personaje.nivel} · {personaje.raza || 'Raza'} · {personaje.clase || 'Clase'}
+              {nombreRaza(personaje.raza) || 'Sin raza'} {nombreClase(personaje.clase) || 'sin clase'}, nivel {personaje.nivel}
             </p>
           </div>
         </div>
         {!modoLectura && (
           <div className="mt-3 flex flex-col gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex items-center gap-3">
-              <button
-                onClick={() => setModalDadosAbierto(true)}
-                className="flex items-center gap-2 rounded-lg border border-white/10 bg-dndoscuro-400/50 px-3.5 py-2.5 font-cinzel text-sm font-bold text-stone-200 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <Dices className="h-5 w-5" />
-                Dados
-              </button>
-
               {estadoGuardado === 'guardando' ? (
                 <span className="flex items-center gap-1.5 text-xs font-bold text-sangre-400">
                   <RefreshCw className="h-4 w-4 animate-spin" /> Guardando…
@@ -172,9 +160,9 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
       <main className={`glass-panel relative flex min-h-[500px] flex-1 flex-col overflow-hidden p-3 shadow-inner sm:p-6 ${modoLectura ? 'pointer-events-none' : ''}`}>
         {pestaniaActiva === 'combate' && (
           <div className="animate-fade-in relative z-10 flex flex-col gap-6">
+            <PanelCombate personaje={personaje} derivado={derivado} actualizarCampo={handleActualizarCampo} />
+            <div className="my-2 h-px w-full bg-white/10"></div>
             <PanelDatosGenerales personaje={personaje} actualizarCampo={handleActualizarCampo} soloLectura={modoLectura} />
-            <div className="h-px w-full bg-white/10 my-2"></div>
-            <PanelCombate personaje={personaje} derivado={derivado} actualizarCampo={handleActualizarCampo} alternarAnulacion={handleAlternarAnulacion} />
           </div>
         )}
         {pestaniaActiva === 'atributos' && (
@@ -310,8 +298,6 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
         </div>,
         document.body
       )}
-
-      <ModalDados abierto={modalDadosAbierto} alCerrar={() => setModalDadosAbierto(false)} />
 
       <ModalFotoPersonaje
         abierto={modalFotoAbierto}

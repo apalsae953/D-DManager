@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Users, Shield, Skull, LogOut, LogIn, Menu, X } from 'lucide-react';
 import { LogoSistema } from './LogoSistema.jsx';
+import { BotonBuscar } from './Buscador.jsx';
 
 export const SECCIONES_DND = [
   { clave: 'listaPersonajes', etiqueta: 'Mis Personajes', corta: 'Personajes', Icono: Users },
@@ -13,7 +14,7 @@ const SECCION_DE_VISTA = { ficha: 'listaPersonajes', creadorPersonaje: 'listaPer
 
 // Barra superior de D&D. En escritorio es una fila de secciones; en móvil se
 // reduce a una sola línea con un cajón lateral, para no comerse la pantalla.
-export function NavDnd({ vista, onNavegar, modoLocal, nombreUsuario, onCerrarSesion, onSalirModoLocal }) {
+export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, onCerrarSesion, onSalirModoLocal }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const seccionActiva = SECCION_DE_VISTA[vista] || vista;
 
@@ -50,15 +51,16 @@ export function NavDnd({ vista, onNavegar, modoLocal, nombreUsuario, onCerrarSes
                 }`}
               >
                 <Icono className="h-4 w-4 shrink-0" />
-                {/* En tablet el rótulo se acorta para que las tres secciones
+                {/* En pantallas medianas el rótulo se acorta para que las tres secciones
                     quepan en una sola línea junto al logotipo. */}
-                <span className="lg:hidden">{corta}</span>
-                <span className="hidden lg:inline">{etiqueta}</span>
+                <span className="xl:hidden">{corta}</span>
+                <span className="hidden xl:inline">{etiqueta}</span>
               </button>
             ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-2 md:ml-0">
+            <BotonBuscar onClick={onBuscar} />
             {modoLocal ? (
               <>
                 <span className="hidden rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-500 sm:inline-block sm:text-xs">

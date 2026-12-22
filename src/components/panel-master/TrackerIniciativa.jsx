@@ -1,5 +1,6 @@
 import { Swords, ChevronLeft, ChevronRight, Plus, Trash2, Eye, EyeOff, Skull, User } from 'lucide-react';
-import { CONDICIONES } from '../../datos/datosCreacion.js';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { CampoVida, CondicionesRapidas, VidaRapida } from '../combate/FilaIniciativa.jsx';
 
 export function TrackerIniciativa({
   participantes,
@@ -12,8 +13,16 @@ export function TrackerIniciativa({
   onTerminarCombate,
   onQuitar,
   onActualizar,
+  onAjustarVida,
   onAbrirModalAgregar,
 }) {
+  const { confirmar } = useAvisos();
+  // Terminar vacía la lista entera: se pregunta antes.
+  const terminar = async () => {
+    const seguro = await confirmar({ titulo: '¿Terminar el combate?', mensaje: 'Se vacía la iniciativa con la vida y las condiciones de cada participante.', textoConfirmar: 'Terminar' });
+    if (seguro) onTerminarCombate();
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 glass-panel p-3">
@@ -27,20 +36,20 @@ export function TrackerIniciativa({
               disabled={participantes.length === 0}
               className="btn-primary"
             >
-              Iniciar Combate
+              Iniciar combate
             </button>
           ) : (
             <>
-              <button onClick={onTurnoAnterior} className="rounded-lg border border-white/10 p-1.5 text-stone-400 hover:bg-white/10 hover:text-white transition-colors">
+              <button onClick={onTurnoAnterior} aria-label="Turno anterior" className="rounded-lg border border-white/10 p-1.5 text-stone-400 hover:bg-white/10 hover:text-white transition-colors">
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={onSiguienteTurno}
                 className="flex items-center gap-1 btn-primary"
               >
-                Siguiente Turno <ChevronRight className="h-4 w-4" />
+                Siguiente turno <ChevronRight className="h-4 w-4" />
               </button>
-              <button onClick={onTerminarCombate} className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-stone-400 hover:bg-white/10 hover:text-white transition-colors">
+              <button onClick={terminar} className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-stone-400 hover:bg-white/10 hover:text-white transition-colors">
                 Terminar
               </button>
             </>
@@ -49,13 +58,13 @@ export function TrackerIniciativa({
             onClick={onAbrirModalAgregar}
             className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-stone-400 hover:bg-white/10 hover:text-white transition-colors"
           >
-            <Plus className="h-4 w-4" /> Agregar
+            <Plus className="h-4 w-4" /> Añadir
           </button>
         </div>
       </div>
 
       {participantes.length === 0 && (
-        <p className="text-sm text-stone-400">Aun no hay nadie en la iniciativa. Agrega jugadores o monstruos.</p>
+        <p className="text-sm text-stone-400">Aún no hay nadie en la iniciativa. Añade jugadores o monstruos.</p>
       )}
 
       <div className="space-y-2">
@@ -66,6 +75,7 @@ export function TrackerIniciativa({
             activo={p.id === turnoActivoId}
             onQuitar={() => onQuitar(p.id)}
             onActualizar={(cambios) => onActualizar(p.id, cambios)}
+            onAjustarVida={(tipo, cantidad) => onAjustarVida(p.id, tipo, cantidad)}
           />
         ))}
       </div>
@@ -73,15 +83,11 @@ export function TrackerIniciativa({
   );
 }
 
-function FilaParticipante({ participante, activo, onQuitar, onActualizar }) {
+function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjustarVida }) {
   const esMonstruo = !participante.personaje_id;
 
-  const alternarCondicion = (condicion) => {
-    const conjunto = new Set(participante.condiciones);
-    if (conjunto.has(condicion)) conjunto.delete(condicion);
-    else conjunto.add(condicion);
-    onActualizar({ condiciones: Array.from(conjunto) });
-  };
+  const nombre = participante.nombre_visible;
+  const caido = participante.pv_maximo > 0 && participante.pv_actual <= 0;
 
   return (
     <div className={`rounded-lg border p-3 transition-colors ${activo ? 'border-amber-500/50 bg-amber-900/20 shadow-neon' : 'border-white/5 bg-dndoscuro-400/50'}`}>
@@ -101,17 +107,12 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar }) {
           className="w-20 input-dnd px-2 py-1 text-center font-bold font-mono text-amber-300"
         />
 
-        <span className="min-w-[8rem] flex-1 font-bold font-cinzel text-stone-200">{participante.nombre_visible}</span>
+        <span className={`min-w-[8rem] flex-1 font-bold font-cinzel text-stone-200${caido ? ' line-through opacity-50' : ''}`}>{nombre}</span>
 
         <div className="flex items-center gap-1 text-sm">
-          <input
-            type="number"
-            value={participante.pv_actual}
-            onChange={(evento) => onActualizar({ pv_actual: Number(evento.target.value) })}
-            title="PV actuales"
-            className="w-20 input-dnd px-2 py-1 text-center font-bold font-mono"
-          />
+          <CampoVida nombre={nombre} valor={participante.pv_actual} onFijar={(n) => onAjustarVida('fijar', n)} className="w-20 input-dnd px-2 py-1 text-center font-bold font-mono" />
           <span className="text-stone-400 font-bold">/ {participante.pv_maximo}</span>
+          {participante.pv_temporales > 0 && <span title="Puntos de vida temporales" className="font-bold text-sky-300">+{participante.pv_temporales}</span>}
         </div>
 
         <label className="flex items-center gap-1.5 text-sm text-stone-400 font-bold">
@@ -137,22 +138,8 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar }) {
         </button>
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {CONDICIONES.map((c) => {
-          const activa = participante.condiciones.includes(c);
-          return (
-            <button
-              key={c}
-              onClick={() => alternarCondicion(c)}
-              className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold transition-colors ${
-                activa ? 'bg-sangre-600 text-white shadow-neon' : 'bg-dndoscuro-300 text-stone-500 hover:bg-white/10 hover:text-stone-300'
-              }`}
-            >
-              {c}
-            </button>
-          );
-        })}
-      </div>
+      <VidaRapida nombre={nombre} actual={participante.pv_actual} maximo={participante.pv_maximo} onAjustar={onAjustarVida} />
+      <CondicionesRapidas nombre={nombre} activas={participante.condiciones} onCambiar={(condiciones) => onActualizar({ condiciones })} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Shield, Heart, Wind, Swords, Sparkles, Plus, Trash2, Eye } from 'lucide-react';
 import { TAMANOS_CRIATURA, TIPOS_CRIATURA, NIVELES_DESAFIO } from '../../datos/datosCreacion.js';
 import { modificadorCaracteristica, TablasEncuentro } from '../../motor/index.js';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 const CARACTERISTICAS_ORDEN = ['fue', 'des', 'con', 'int', 'sab', 'car'];
 const CARACTERISTICAS_NOMBRES = {
@@ -41,6 +42,7 @@ function monstruoVacio() {
 // arranca con sus datos y al guardar se actualiza esa criatura en vez de
 // crear una nueva.
 export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInicial = null }) {
+  const { avisar } = useAvisos();
   const [monstruo, setMonstruo] = useState(monstruoVacio);
   const [seccionActiva, setSeccionActiva] = useState('basico'); // 'basico' | 'acciones'
   const esEdicion = Boolean(monstruoInicial);
@@ -93,7 +95,7 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
   const confirmar = (e) => {
     e?.preventDefault();
     if (!monstruo.nombre.trim()) {
-      alert('Por favor introduce un nombre para el monstruo.');
+      avisar.aviso('Ponle un nombre a la criatura antes de guardarla.');
       return;
     }
     if (esEdicion) {

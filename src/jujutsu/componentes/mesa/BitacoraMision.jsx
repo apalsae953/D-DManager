@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, ScrollText, Swords, CalendarDays } from 'lucide-react';
 import { Placa, Campo, Chip, ModalJujutsu, EstadoVacio } from '../ui.jsx';
+import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
 
 const CLAVE_LOCAL = (id) => `dnd_bitacora_${id}`;
 
@@ -29,6 +30,7 @@ const RESULTADOS = ['Victoria', 'Derrota', 'Huida', 'Tablas', 'Exorcismo parcial
 // estructura que la bitácora de D&D (`{ sesiones, combates }` dentro de la
 // columna `bitacora`), de modo que el formato de los datos es común.
 export function BitacoraMision({ campana, onGuardarBitacora }) {
+  const { confirmar } = useAvisos();
   const [bitacora, setBitacora] = useState(() => leerBitacora(campana));
   const [subseccion, setSubseccion] = useState('sesiones');
 
@@ -81,8 +83,8 @@ export function BitacoraMision({ campana, onGuardarBitacora }) {
     setSesionEditando(null);
   };
 
-  const borrarSesion = (id) => {
-    if (!window.confirm('¿Eliminar este registro de sesión?')) return;
+  const borrarSesion = async (id) => {
+    if (!(await confirmar({ titulo: '¿Eliminar esta sesión?', mensaje: 'Se borra de la bitácora.', textoConfirmar: 'Eliminar' }))) return;
     guardar({ ...bitacora, sesiones: sesiones.filter((s) => s.id !== id) });
   };
 
@@ -103,8 +105,8 @@ export function BitacoraMision({ campana, onGuardarBitacora }) {
     setCombateEditando(null);
   };
 
-  const borrarCombate = (id) => {
-    if (!window.confirm('¿Eliminar este registro de combate?')) return;
+  const borrarCombate = async (id) => {
+    if (!(await confirmar({ titulo: '¿Eliminar este combate?', mensaje: 'Se borra de la bitácora.', textoConfirmar: 'Eliminar' }))) return;
     guardar({ ...bitacora, combates: combates.filter((c) => c.id !== id) });
   };
 

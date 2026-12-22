@@ -1,0 +1,90 @@
+import { useEffect, useRef } from 'react';
+import { crearErrante } from './errante.js';
+import { crearCampana } from './campana.js';
+import { crearMilSellos } from './sellos.js';
+import { crearSieteTres, crearTribunal, crearVacio } from './fondosPersonajes.js';
+import { PERSONAJE_POR_CLAVE } from './personajes.js';
+
+const FABRICAS = {
+  gojo: crearVacio,
+  higuruma: crearTribunal,
+  nanami: crearSieteTres,
+  errante: crearErrante,
+  campana: crearCampana,
+  sellos: crearMilSellos,
+};
+const FOCO_CENTRO = { x: 0.5, y: 0.45 };
+const INSTANTE_FIJO = 8.15; // fotograma de las miniaturas: las tres escenas lucen
+
+// Escena completa: el fondo animado y, si es de un personaje, su figura delante.
+// Quien la usa le da el encuadre con una clase (`.entrada-jj`, `.portada-jj`…).
+export function Escena({ escena, imagen, foco, ...resto }) {
+  if (escena === 'imagen') return <img src={imagen} alt="" className="escena-foto" />;
+  const personaje = PERSONAJE_POR_CLAVE[escena];
+  return (
+    <>
+      <LienzoEscena key={escena} escena={escena} foco={foco ?? personaje?.foco} {...resto} />
+      {personaje && <img key={`pj-${escena}`} src={personaje.imagen} alt="" draggable={false} className={`pj pj-${escena}`} />}
+    </>
+  );
+}
+
+// Lienzo de una escena.
+//  - `entrada`: segundos que dura la aparición; sin él, la escena ya está hecha.
+//  - `quieta`: pinta un único fotograma (miniaturas y movimiento reducido).
+// Se detiene sola cuando no se ve, para no gastar batería.
+export function LienzoEscena({ escena, foco = FOCO_CENTRO, entrada = 0, quieta = false, fps = 60, className = '' }) {
+  const refLienzo = useRef(null);
+  const { x, y } = foco;
+
+  useEffect(() => {
+    const lienzo = refLienzo.current;
+    const ctx = lienzo.getContext('2d');
+    const fija = quieta || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const inicio = performance.now();
+    let pintar = null;
+    let marco = 0;
+    let ultimo = 0;
+    let visible = true;
+
+    const fotograma = (ahora) => {
+      marco = 0;
+      if (!pintar) return;
+      if (ahora - ultimo >= 1000 / fps - 4 || fija) {
+        ultimo = ahora;
+        const t = fija ? INSTANTE_FIJO : (ahora - inicio) / 1000;
+        pintar(ctx, entrada || fija ? t : t + 5, entrada && !fija ? Math.min(1, t / entrada) : 1);
+      }
+      if (!fija && visible) marco = requestAnimationFrame(fotograma);
+    };
+    const arrancar = () => {
+      if (!marco) marco = requestAnimationFrame(fotograma);
+    };
+
+    const medidas = new ResizeObserver(() => {
+      const escala = Math.min(window.devicePixelRatio || 1, 1.75);
+      const ancho = Math.round(lienzo.clientWidth * escala);
+      const alto = Math.round(lienzo.clientHeight * escala);
+      if (!ancho || !alto || (pintar && lienzo.width === ancho && lienzo.height === alto)) return;
+      lienzo.width = ancho;
+      lienzo.height = alto;
+      pintar = FABRICAS[escena](ancho, alto, { x, y });
+      arrancar();
+    });
+    medidas.observe(lienzo);
+
+    const vista = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) arrancar();
+    });
+    vista.observe(lienzo);
+
+    return () => {
+      cancelAnimationFrame(marco);
+      medidas.disconnect();
+      vista.disconnect();
+    };
+  }, [escena, x, y, entrada, quieta, fps]);
+
+  return <canvas ref={refLienzo} aria-hidden="true" className={`block h-full w-full ${className}`} />;
+}

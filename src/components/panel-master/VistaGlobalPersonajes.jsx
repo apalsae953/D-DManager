@@ -1,8 +1,10 @@
 import { Heart, Shield, Eye, UserMinus } from 'lucide-react';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 // Vista global en tiempo real de los personajes vinculados a la partida:
 // vida actual/maxima, CA, percepcion pasiva y estado (condiciones activas).
 export function VistaGlobalPersonajes({ resumenesPersonajes, onExpulsarPersonaje, onInspeccionarPersonaje }) {
+  const { confirmar } = useAvisos();
   if (resumenesPersonajes.length === 0) {
     return <p className="text-sm text-stone-400">Todavia no hay personajes vinculados a esta partida.</p>;
   }
@@ -72,9 +74,13 @@ export function VistaGlobalPersonajes({ resumenesPersonajes, onExpulsarPersonaje
                 <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
                   {onExpulsarPersonaje && (
                     <button
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        if (window.confirm(`¿Seguro que quieres expulsar a ${p.nombre || 'este personaje'} de la mesa?`)) {
+                        if (await confirmar({
+                          titulo: `¿Expulsar a ${p.nombre || 'este personaje'}?`,
+                          mensaje: 'Saldrá de la mesa. Su ficha no se borra.',
+                          textoConfirmar: 'Expulsar',
+                        })) {
                           onExpulsarPersonaje(p.id);
                         }
                       }}

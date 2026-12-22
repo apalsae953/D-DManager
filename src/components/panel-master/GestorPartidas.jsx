@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Shield, Users, Copy, Check, Trash2 } from 'lucide-react';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 // Antes de tener una partida activa, permite crearla (como master) o unirse
 // a una existente mediante su codigo de invitacion. Una vez hay partida,
 // muestra el codigo para compartir con los jugadores.
 export function GestorPartidas({ partidaActual, misPartidasMaster = [], onSeleccionarPartida, onCrearPartida, onUnirsePartida, onSalirPartida, onEliminarPartida }) {
+  const { confirmar } = useAvisos();
   const [modo, setModo] = useState('crear'); // 'crear' o 'listar'
   const [nombre, setNombre] = useState('');
   const [copiado, setCopiado] = useState(false);
@@ -68,8 +70,12 @@ export function GestorPartidas({ partidaActual, misPartidasMaster = [], onSelecc
                 </button>
                 {onEliminarPartida && (
                   <button
-                    onClick={() => {
-                      if (window.confirm(`¿Seguro que quieres borrar la campaña "${p.nombre}" enterita? Esto expulsará a todos los jugadores.`)) {
+                    onClick={async () => {
+                      if (await confirmar({
+                        titulo: `¿Borrar la campaña «${p.nombre}»?`,
+                        mensaje: 'Se pierden sus notas y su bitácora, y todos los jugadores quedan fuera. Sus fichas no se borran.',
+                        textoConfirmar: 'Borrar campaña',
+                      })) {
                         onEliminarPartida(p.id);
                       }
                     }}

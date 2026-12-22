@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, Swords, Plus, Trash2, Calendar, Award, Users, Skull, Sparkles, Pencil, X, Edit3 } from 'lucide-react';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 export function BitacoraCampana({ partida, onGuardarBitacora }) {
+  const { confirmar } = useAvisos();
   const obtenerBitacoraInicial = () => {
     if (partida?.bitacora && (partida.bitacora.sesiones?.length > 0 || partida.bitacora.combates?.length > 0)) {
       return partida.bitacora;
@@ -118,8 +120,8 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
     setModalSesionAbierto(false);
   };
 
-  const eliminarSesion = (id) => {
-    if (!window.confirm('¿Seguro que deseas eliminar esta entrada de sesión?')) return;
+  const eliminarSesion = async (id) => {
+    if (!(await confirmar({ titulo: '¿Eliminar esta sesión?', mensaje: 'Se borra de la bitácora.', textoConfirmar: 'Eliminar' }))) return;
     const nuevasSesiones = sesiones.filter(s => s.id !== id);
     actualizarYGuardar({ ...bitacora, sesiones: nuevasSesiones });
   };
@@ -196,8 +198,8 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
     setCombateEditando(null);
   };
 
-  const eliminarCombate = (id) => {
-    if (!window.confirm('¿Seguro que deseas eliminar este registro de combate?')) return;
+  const eliminarCombate = async (id) => {
+    if (!(await confirmar({ titulo: '¿Eliminar este combate?', mensaje: 'Se borra de la bitácora.', textoConfirmar: 'Eliminar' }))) return;
     const nuevosCombates = combates.filter(c => c.id !== id);
     actualizarYGuardar({ ...bitacora, combates: nuevosCombates });
   };

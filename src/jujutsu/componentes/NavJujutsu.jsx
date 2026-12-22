@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, Library, Flag, LogOut, LogIn, Menu, X } from 'lucide-react';
 import { LogoSistema } from '../../components/comunes/LogoSistema.jsx';
+import { BotonBuscar } from '../../components/comunes/Buscador.jsx';
 
 export const VISTAS_JUJUTSU = [
   { clave: 'inicio', etiqueta: 'Inicio', kanji: '本部', Icono: Home },
@@ -20,7 +21,7 @@ const SECCION_DE_VISTA = { ficha: 'hechiceros', creador: 'hechiceros' };
 
 // Barra de navegación de Jujutsu Mode. En escritorio es una fila de secciones
 // con kanji; en móvil se pliega en un cajón lateral.
-export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesion, onSalirModoLocal }) {
+export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onCerrarSesion, onSalirModoLocal }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const seccionActiva = SECCION_DE_VISTA[vista] || vista;
 
@@ -47,34 +48,36 @@ export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesio
           style={{ background: 'linear-gradient(90deg, transparent, rgba(139,79,240,0.7), rgba(229,50,61,0.4), transparent)' }}
         />
 
-        {/* Mismo alto y mismo ancho completo que la barra de D&D: las secciones
-            se reparten en varias líneas si hacen falta, nunca se desplazan. */}
-        <div className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+        {/* Mismo alto que la barra de D&D y siempre en una sola fila: son nueve
+            secciones, así que los iconos solo salen en pantallas muy anchas y por
+            debajo de `xl` el menú pasa al cajón lateral. */}
+        <div className="flex items-center gap-3 px-4 py-2.5">
           <LogoSistema />
 
-          <nav className="hidden flex-1 flex-wrap items-center gap-1 lg:flex" aria-label="Navegación principal">
+          <nav className="hidden min-w-0 flex-1 items-center gap-0.5 xl:flex" aria-label="Navegación principal">
             {VISTAS_JUJUTSU.map(({ clave, etiqueta, Icono }) => (
               <button
                 key={clave}
                 type="button"
                 onClick={() => navegar(clave)}
                 aria-current={seccionActiva === clave ? 'page' : undefined}
-                className={`group flex items-center gap-2 rounded-lg border px-3 py-2 font-gotica text-sm font-bold tracking-wide transition-all ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-lg border px-2 py-2 font-gotica text-[13px] font-bold transition-colors 2xl:px-2.5 2xl:text-sm min-[1800px]:px-3 ${
                   seccionActiva === clave
                     ? 'border-maldito-500/45 bg-maldito-500/10 text-maldito-100 shadow-[0_0_18px_-6px_rgba(139,79,240,0.7)]'
                     : 'border-transparent text-[color:var(--jj-tinta-tenue)] hover:bg-white/[0.05] hover:text-[color:var(--jj-tinta)]'
                 }`}
               >
-                <Icono className="h-4 w-4 shrink-0" />
+                <Icono className="hidden h-4 w-4 shrink-0 min-[1800px]:block" />
                 {etiqueta}
               </button>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
+            <BotonBuscar onClick={onBuscar} />
             {modoLocal ? (
               <>
-                <span className="jj-chip hidden border-sello-500/40 bg-sello-500/10 text-sello-300 sm:inline-flex">
+                <span className="jj-chip hidden border-sello-500/40 bg-sello-500/10 text-sello-300 sm:inline-flex xl:hidden 2xl:inline-flex">
                   Modo local
                 </span>
                 <button
@@ -109,7 +112,7 @@ export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesio
               onClick={() => setMenuAbierto(true)}
               aria-label="Abrir menú"
               aria-expanded={menuAbierto}
-              className="rounded-md border border-white/[0.08] p-2.5 text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-white lg:hidden"
+              className="rounded-md border border-white/[0.08] p-2.5 text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-white xl:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -119,7 +122,7 @@ export function NavJujutsu({ vista, onNavegar, usuario, modoLocal, onCerrarSesio
 
       {/* --- Cajón móvil -------------------------------------------------------- */}
       {menuAbierto && (
-        <div className="fixed inset-0 z-[100] lg:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+        <div className="fixed inset-0 z-[100] xl:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
           <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMenuAbierto(false)} />
           <div className="animate-jj-aparecer absolute inset-y-0 right-0 flex w-[82%] max-w-xs flex-col border-l border-white/[0.07] bg-vacio-500 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">

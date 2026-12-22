@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Shield, Key, X, Trash2, Unlink, Check } from 'lucide-react';
+import { useAvisos } from '../contexto/ContextoAvisos.jsx';
 
 export function ModalVincularPartida({ 
   personaje, 
@@ -11,6 +12,7 @@ export function ModalVincularPartida({
   onUnirse, 
   onSalirPartida 
 }) {
+  const { confirmar } = useAvisos();
   const [codigo, setCodigo] = useState('');
   
   if (!personaje) return null;
@@ -100,9 +102,13 @@ export function ModalVincularPartida({
                       {onSalirPartida && !esMasterDePartida && (
                         <button
                           type="button"
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             e.stopPropagation();
-                            if (window.confirm(`¿Abandonar la campaña "${partida.nombre}" como jugador? Tus personajes se desvincularán.`)) {
+                            if (await confirmar({
+                              titulo: `¿Abandonar «${partida.nombre}»?`,
+                              mensaje: 'Tus personajes se desvincularán de la campaña.',
+                              textoConfirmar: 'Abandonar',
+                            })) {
                               onSalirPartida(partida.id);
                             }
                           }}

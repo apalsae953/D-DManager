@@ -1,6 +1,26 @@
 import { useState, useMemo } from 'react';
-import { Plus, User, Shield, Swords, Trash2, Link } from 'lucide-react';
+import { Download, Plus, Search, Shield, Heart, Trash2, Link } from 'lucide-react';
 import { ModalVincularPartida } from './ModalVincularPartida.jsx';
+import { recalcularPersonaje } from '../motor/index.js';
+import { useAvisos } from '../contexto/ContextoAvisos.jsx';
+import { EmblemaClase, nombreClase, nombreRaza } from './comunes/EmblemaClase.jsx';
+import { BotonImportar } from './comunes/BotonImportar.jsx';
+import { crearPersonajePorDefecto } from '../hooks/useFichaPersonaje.js';
+import { descargarFicha } from '../dominio/copiaFicha.js';
+import { normalizar } from '../dominio/busqueda.js';
+import { SISTEMA_DND } from '../dominio/sistemas.js';
+
+const comprobarFicha = (ficha) => recalcularPersonaje({ ...crearPersonajePorDefecto(), ...ficha });
+
+// Una clase personalizada borrada no debe tumbar la lista entera.
+function resumen(personaje) {
+  try {
+    const { claseArmadura, puntosVida } = recalcularPersonaje(personaje);
+    return { ca: claseArmadura.valor, vida: `${puntosVida.actual}/${puntosVida.maximo}` };
+  } catch {
+    return { ca: '—', vida: '—' };
+  }
+}
 
 export function ListaPersonajes({ 
   personajes, 
@@ -9,12 +29,19 @@ export function ListaPersonajes({
   session,
   alSeleccionar, 
   alCrear, 
+  onImportar,
   alEliminar, 
   onUnirsePartida, 
   onAsignarPartida, 
   onSalirPartidaJugador 
 }) {
+  const { confirmar } = useAvisos();
   const [personajeAVincular, setPersonajeAVincular] = useState(null);
+  const [filtro, setFiltro] = useState('');
+  const visibles = useMemo(() => {
+    const termino = normalizar(filtro);
+    return termino ? personajes.filter((p) => normalizar(`${p.nombre} ${nombreRaza(p.raza)} ${nombreClase(p.clase)}`).includes(termino)) : personajes;
+  }, [personajes, filtro]);
 
   const todasLasPartidas = useMemo(() => {
     const mapa = new Map();
@@ -26,17 +53,32 @@ export function ListaPersonajes({
 
   return (
     <div className="mx-auto max-w-4xl p-4 sm:p-6 animate-fade-in text-stone-200">
-      <header className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <header className="mb-8 flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-100 drop-shadow-md">Mis Personajes</h1>
           <p className="text-stone-400 mt-1">Selecciona un héroe para continuar tu aventura o forja uno nuevo.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <BotonImportar sistema={SISTEMA_DND} comprobar={comprobarFicha} onImportar={onImportar} className="btn-secondary flex items-center gap-2" />
           <button onClick={alCrear} className="btn-primary flex items-center gap-2">
             <Plus className="w-5 h-5" /> Nuevo Personaje
           </button>
         </div>
       </header>
+
+      {personajes.length > 3 && (
+        <label className="relative mb-5 block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+          <input
+            value={filtro}
+            onChange={(e) => setFiltro(e.target.value)}
+            placeholder="Buscar por nombre, raza o clase"
+            aria-label="Buscar personaje"
+            className="input-dnd pl-9"
+          />
+        </label>
+      )}
+      {personajes.length > 0 && visibles.length === 0 && <p className="mb-5 text-stone-400">Ningún personaje coincide con «{filtro}».</p>}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {personajes.length === 0 ? (
@@ -49,7 +91,8 @@ export function ListaPersonajes({
             </button>
           </div>
         ) : (
-          personajes.map((p) => {
+          visibles.map((p) => {
+            const { ca, vida } = resumen(p);
             const partidaDelPersonaje = todasLasPartidas.find(game => game.id === p.partida_id);
             return (
               <div 
@@ -61,14 +104,14 @@ export function ListaPersonajes({
                   {p.avatar ? (
                     <img src={p.avatar} alt={p.nombre} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-dndoscuro-300">
-                      <User className="mb-10 h-14 w-14 text-stone-600 sm:mb-8 sm:h-16 sm:w-16" />
-                    </div>
+                    <EmblemaClase clase={p.clase} posicion="items-start justify-end p-4 pr-14" tamano="h-16 w-16" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-dndoscuro-900 via-dndoscuro-900/85 to-transparent"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-dndoscuro-900 via-dndoscuro-900/60 to-transparent"></div>
                   <div className="absolute bottom-3 left-4 right-4">
                     <h2 className="font-cinzel text-lg font-bold leading-tight text-white drop-shadow-md sm:text-xl">{p.nombre || 'Sin nombre'}</h2>
-                    <p className="text-sm text-stone-300">{p.raza} {p.clase} - Nivel {p.nivel || 1}</p>
+                    <p className="text-sm text-stone-300">
+                      {[nombreRaza(p.raza), nombreClase(p.clase)].filter(Boolean).join(' ')}, nivel {p.nivel || 1}
+                    </p>
                     
                     {partidaDelPersonaje ? (
                       <div className="flex items-center justify-between mt-1.5" onClick={e => e.stopPropagation()}>
@@ -78,9 +121,14 @@ export function ListaPersonajes({
                         </p>
                         <button
                           type="button"
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             e.stopPropagation();
-                            if (window.confirm(`¿Desvincular a "${p.nombre || 'este personaje'}" de la campaña "${partidaDelPersonaje.nombre}"?`)) {
+                            if (await confirmar({
+                              titulo: `¿Desvincular a ${p.nombre || 'este personaje'}?`,
+                              mensaje: `Saldrá de la campaña «${partidaDelPersonaje.nombre}». La ficha no se borra.`,
+                              textoConfirmar: 'Desvincular',
+                              peligro: false,
+                            })) {
                               onAsignarPartida(p.id, null);
                             }
                           }}
@@ -106,9 +154,13 @@ export function ListaPersonajes({
                   {alEliminar && (
                     <button 
                       type="button"
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        if (window.confirm(`¿Seguro que quieres eliminar a ${p.nombre || 'este personaje'}? No podrás recuperarlo.`)) {
+                        if (await confirmar({
+                          titulo: `¿Eliminar a ${p.nombre || 'este personaje'}?`,
+                          mensaje: 'Se borra la ficha entera y no podrás recuperarla.',
+                          textoConfirmar: 'Eliminar',
+                        })) {
                           alEliminar(p.id);
                         }
                       }}
@@ -122,9 +174,21 @@ export function ListaPersonajes({
                 
                 <div className="p-4 flex justify-between items-center bg-dndoscuro-300/50">
                   <div className="flex items-center gap-4 text-sm text-stone-400">
-                    <div className="flex items-center gap-1"><Shield className="w-4 h-4" /> CA {p.ca || 10}</div>
-                    <div className="flex items-center gap-1"><Swords className="w-4 h-4" /> PV {p.pg || 10}</div>
+                    <div className="flex items-center gap-1"><Shield className="w-4 h-4" /> CA {ca}</div>
+                    <div className="flex items-center gap-1"><Heart className="w-4 h-4" /> PV {vida}</div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      descargarFicha(p);
+                    }}
+                    aria-label={`Descargar la ficha de ${p.nombre || 'este personaje'}`}
+                    title="Descargar ficha"
+                    className="rounded-md p-1.5 text-stone-500 transition-colors hover:bg-white/10 hover:text-stone-200"
+                  >
+                    <Download className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             );

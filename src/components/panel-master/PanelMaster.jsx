@@ -14,18 +14,18 @@ import { FichaPersonaje } from '../ficha-personaje/FichaPersonaje.jsx';
 
 const PESTANIAS = [
   { clave: 'personajes', etiqueta: 'Personajes', Icono: Users },
-  { clave: 'combate', etiqueta: 'Tracker de Iniciativa', Icono: Swords },
+  { clave: 'combate', etiqueta: 'Iniciativa', Icono: Swords },
   { clave: 'bestiario', etiqueta: 'Bestiario', Icono: Skull },
-  { clave: 'calculadora', etiqueta: 'Dificultad de Encuentros', Icono: Calculator },
-  { clave: 'bitacora', etiqueta: 'Resumen & Bitácora', Icono: BookOpen },
-  { clave: 'notas', etiqueta: 'Notas de Campaña', Icono: Scroll },
+  { clave: 'calculadora', etiqueta: 'Encuentros', Icono: Calculator },
+  { clave: 'bitacora', etiqueta: 'Bitácora', Icono: BookOpen },
+  { clave: 'notas', etiqueta: 'Notas', Icono: Scroll },
 ];
 
 function tirarIniciativa(modificador) {
   return 1 + Math.floor(Math.random() * 20) + modificador;
 }
 
-export function PanelMaster({ session, partida, personajes, misPartidasMaster, onSeleccionarPartida, onCrearPartida, onUnirsePartida, onSalirPartida, onExpulsarPersonaje, onEliminarPartida, onGuardarNotas, onGuardarBitacora }) {
+export function PanelMaster({ session, partida, personajes, misPartidasMaster, onSeleccionarPartida, onCrearPartida, onUnirsePartida, onSalirPartida, onExpulsarPersonaje, onEliminarPartida, onGuardarNotas, onGuardarBitacora, onAjustarVida }) {
   const {
     resumenesPersonajes,
     participantes,
@@ -35,11 +35,12 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
     agregarParticipante,
     quitarParticipante,
     actualizarParticipante,
+    ajustarVida,
     iniciarCombate,
     siguienteTurno,
     turnoAnterior,
     terminarCombate,
-  } = usePanelMaster(personajes);
+  } = usePanelMaster(personajes, { alAjustarVida: onAjustarVida });
 
   const { 
     monstruos, 
@@ -101,12 +102,12 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
 
       {partida && (
         <>
-          <nav className="flex flex-wrap gap-2 rounded-xl bg-dndoscuro-400/50 p-2 glass-panel border border-white/5">
+          <nav className="grid grid-cols-2 gap-1.5 rounded-xl bg-dndoscuro-400/50 p-2 glass-panel border border-white/5 min-[420px]:grid-cols-3 sm:flex sm:flex-wrap sm:gap-2">
             {PESTANIAS.map(({ clave, etiqueta, Icono }) => (
               <button
                 key={clave}
                 onClick={() => setPestaniaActiva(clave)}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-cinzel font-semibold transition-all ${
+                className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-cinzel font-semibold transition-all sm:px-4 sm:py-2 sm:text-sm ${
                   pestaniaActiva === clave ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
                 }`}
               >
@@ -135,6 +136,7 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
                 onTerminarCombate={terminarCombate}
                 onQuitar={quitarParticipante}
                 onActualizar={actualizarParticipante}
+                onAjustarVida={ajustarVida}
                 onAbrirModalAgregar={() => setModalAgregarAbierto(true)}
               />
             )}

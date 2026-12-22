@@ -5,6 +5,7 @@ import { EQUIPO_INICIAL } from '../../datos/equipoInicial.js';
 import { EQUIPO } from '../../datos/equipo.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
 import { ModalCreadorPersonalizado } from './ModalCreadorPersonalizado.jsx';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 const PASOS = [
   { id: 'identidad', titulo: 'Identidad', Icono: User },
@@ -258,14 +259,15 @@ function PasoIdentidad({ datos, setDatos, misPartidasJugador = [] }) {
 }
 
 function PasoRaza({ datos, setDatos, razas, crearRaza, editarRaza, eliminarRaza, agregarSubraza, editarSubraza, eliminarSubraza }) {
+  const { confirmar } = useAvisos();
   const razaActual = razas.find(r => r.nombre === datos.raza) || razas[0];
   const [modalRaza, setModalRaza] = useState(null); // null | 'nueva' | raza (editar)
   const [modalSubraza, setModalSubraza] = useState(null); // null | 'nueva' | nombreSubraza (editar)
 
   const seleccionarRaza = (raza) => setDatos({ ...datos, raza: raza.nombre, subraza: raza.subrazas[0] || '' });
 
-  const manejarEliminarRaza = (raza) => {
-    if (!window.confirm(`¿Eliminar la raza "${raza.nombre}"? Esta acción no se puede deshacer.`)) return;
+  const manejarEliminarRaza = async (raza) => {
+    if (!(await confirmar({ titulo: `¿Eliminar la raza ${raza.nombre}?`, mensaje: 'No se puede deshacer.', textoConfirmar: 'Eliminar' }))) return;
     eliminarRaza(raza.clave);
     if (datos.raza === raza.nombre) {
       const primeraSrd = razas.find(r => !r.personalizada) || razas[0];
@@ -273,8 +275,8 @@ function PasoRaza({ datos, setDatos, razas, crearRaza, editarRaza, eliminarRaza,
     }
   };
 
-  const manejarEliminarSubraza = (sub) => {
-    if (!window.confirm(`¿Eliminar la subraza "${sub}"?`)) return;
+  const manejarEliminarSubraza = async (sub) => {
+    if (!(await confirmar({ titulo: `¿Eliminar la subraza ${sub}?`, textoConfirmar: 'Eliminar' }))) return;
     eliminarSubraza(razaActual.clave, sub);
     if (datos.subraza === sub) setDatos(d => ({ ...d, subraza: '' }));
   };
@@ -388,10 +390,11 @@ function PasoRaza({ datos, setDatos, razas, crearRaza, editarRaza, eliminarRaza,
 }
 
 function PasoClase({ datos, setDatos, clases, crearClase, editarClase, eliminarClase }) {
+  const { confirmar } = useAvisos();
   const [modalClase, setModalClase] = useState(null); // null | 'nueva' | clase (editar)
 
-  const manejarEliminar = (clase) => {
-    if (!window.confirm(`¿Eliminar la clase "${clase.nombre}"? Esta acción no se puede deshacer.`)) return;
+  const manejarEliminar = async (clase) => {
+    if (!(await confirmar({ titulo: `¿Eliminar la clase ${clase.nombre}?`, mensaje: 'No se puede deshacer.', textoConfirmar: 'Eliminar' }))) return;
     eliminarClase(clase.clave);
     if (datos.clase === clase.nombre) {
       const primeraSrd = clases.find(c => !c.personalizada) || clases[0];
@@ -529,10 +532,11 @@ function PasoCaracteristicas({ datos, setDatos }) {
 }
 
 function PasoTrasfondo({ datos, setDatos, trasfondos, esTrasfondoPersonalizado, crearTrasfondo, editarTrasfondo, eliminarTrasfondo }) {
+  const { confirmar } = useAvisos();
   const [modalTrasfondo, setModalTrasfondo] = useState(null); // null | 'nueva' | nombreString (editar)
 
-  const manejarEliminar = (nombre) => {
-    if (!window.confirm(`¿Eliminar el trasfondo "${nombre}"?`)) return;
+  const manejarEliminar = async (nombre) => {
+    if (!(await confirmar({ titulo: `¿Eliminar el trasfondo ${nombre}?`, textoConfirmar: 'Eliminar' }))) return;
     eliminarTrasfondo(nombre);
     if (datos.trasfondo === nombre) setDatos(d => ({ ...d, trasfondo: '' }));
   };

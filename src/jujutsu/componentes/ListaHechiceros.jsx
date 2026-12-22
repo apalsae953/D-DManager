@@ -1,10 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Plus, User, Trash2, Search, Zap, Shield, Sparkles, Link as LinkIcon } from 'lucide-react';
+import { Download, Plus, User, Trash2, Search, Zap, Shield, Sparkles, Link as LinkIcon } from 'lucide-react';
 import { CabeceraSeccion, Chip, InsigniaGrado, Placa, EstadoVacio } from './ui.jsx';
 import { recalcularHechicero } from '../motor/hechicero.js';
 import { normalizarHechicero } from '../hooks/useFichaHechicero.js';
 import { GRADOS } from '../../datos/jujutsu/grados.js';
 import { ModalVincularCampana } from './ModalVincularCampana.jsx';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { BotonImportar } from '../../components/comunes/BotonImportar.jsx';
+import { descargarFicha } from '../../dominio/copiaFicha.js';
+import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+
+const comprobarFicha = (ficha) => recalcularHechicero(normalizarHechicero(ficha));
 
 // Archivo de hechiceros: rejilla de expedientes con grado, energía maldita y
 // técnica innata, con filtro por grado y búsqueda.
@@ -14,6 +20,7 @@ export function ListaHechiceros({
   session,
   alSeleccionar,
   alCrear,
+  onImportar,
   alEliminar,
   onUnirsePartida,
   onAsignarPartida,
@@ -50,12 +57,21 @@ export function ListaHechiceros({
     <div className="animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
       <CabeceraSeccion
         titulo="Hechiceros"
+        personaje="gojo"
         kanji="呪術師"
         descripcion="Expedientes registrados en el archivo. Cada uno recoge su grado, su energía maldita y su técnica innata."
         acciones={
-          <button type="button" className="jj-btn-primario" onClick={alCrear}>
-            <Plus className="h-4 w-4" /> Registrar hechicero
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <BotonImportar
+              sistema={SISTEMA_JUJUTSU}
+              comprobar={comprobarFicha}
+              onImportar={(ficha) => onImportar(normalizarHechicero(ficha))}
+              className="jj-btn"
+            />
+            <button type="button" className="jj-btn-primario" onClick={alCrear}>
+              <Plus className="h-4 w-4" /> Registrar hechicero
+            </button>
+          </div>
         }
       />
 
@@ -159,6 +175,7 @@ function BotonGrado({ activo, color, onClick, children }) {
 }
 
 function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onEliminar, onVincular, onDesvincular }) {
+  const { confirmar } = useAvisos();
   const em = derivado.energiaMaldita;
   const porcentajeEM = em.maximo ? (em.actual / em.maximo) * 100 : 0;
   const porcentajePV = derivado.puntosVida.maximo
@@ -211,8 +228,12 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
       {onEliminar && (
         <button
           type="button"
-          onClick={() => {
-            if (window.confirm(`¿Eliminar el expediente de "${hechicero.nombre || 'este hechicero'}"? No podrás recuperarlo.`)) {
+          onClick={async () => {
+            if (await confirmar({
+              titulo: `¿Eliminar a ${hechicero.nombre || 'este hechicero'}?`,
+              mensaje: 'Se borra el expediente entero y no podrás recuperarlo.',
+              textoConfirmar: 'Eliminar',
+            })) {
               onEliminar(ficha.id);
             }
           }}
@@ -288,6 +309,15 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
           {(hechicero.votos_vinculantes || []).length > 0 && (
             <Chip>{hechicero.votos_vinculantes.length} votos</Chip>
           )}
+          <button
+            type="button"
+            onClick={() => descargarFicha(ficha)}
+            aria-label={`Descargar el expediente de ${hechicero.nombre || 'este hechicero'}`}
+            title="Descargar expediente"
+            className="ml-auto rounded p-1 text-[color:var(--jj-tinta-tenue)] transition-colors hover:text-maldito-200"
+          >
+            <Download className="h-4 w-4" />
+          </button>
         </div>
 
         {partida ? (
@@ -298,8 +328,13 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
             </span>
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`¿Desvincular a "${hechicero.nombre}" de "${partida.nombre}"?`)) onDesvincular();
+              onClick={async () => {
+                if (await confirmar({
+                  titulo: `¿Desvincular a ${hechicero.nombre}?`,
+                  mensaje: `Saldrá de «${partida.nombre}». El expediente no se borra.`,
+                  textoConfirmar: 'Desvincular',
+                  peligro: false,
+                })) onDesvincular();
               }}
               className="shrink-0 text-[10px] font-bold text-[color:var(--jj-tinta-tenue)] underline transition-colors hover:text-maldicion-400"
             >

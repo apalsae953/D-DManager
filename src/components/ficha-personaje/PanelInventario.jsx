@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Package, Search, Plus, Trash2, Shield, Sword, Minus, X, PlusCircle, GripVertical, Sparkles, Filter, FlaskConical, Wrench, Backpack } from 'lucide-react';
 import { EQUIPO } from '../../datos/equipo.js';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 const CATEGORIAS_FILTRO = [
   { id: 'todos', etiqueta: 'Todos', Icono: Package },
@@ -562,6 +563,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
 }
 
 function ObjetoItem({ item, index, accion, IconoPorTipo, esBuscador, onActualizar, onMover }) {
+  const { confirmar } = useAvisos();
   const [expandido, setExpandido] = useState(false);
   
   const cat = clasificarObjeto(item);
@@ -684,9 +686,9 @@ function ObjetoItem({ item, index, accion, IconoPorTipo, esBuscador, onActualiza
 
             <button 
               type="button"
-              onClick={(e) => { 
-                e.stopPropagation(); 
-                if (window.confirm(`¿Eliminar "${item.nombre}" del inventario?`)) {
+              onClick={async (e) => {
+                e.stopPropagation();
+                if (await confirmar({ titulo: `¿Eliminar ${item.nombre}?`, mensaje: 'Se quitará del inventario.', textoConfirmar: 'Eliminar' })) {
                   accion?.handler(); 
                 }
               }}

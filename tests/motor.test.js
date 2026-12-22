@@ -1,0 +1,213 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analizarNotacion, combinarModos, tirarD20, tirarNotacion } from '../src/motor/dados.js';
+import {
+  aplicarDanio, cdConcentracion, curar, descansoCorto, descansoLargo, espaciosMaximos, ganarTemporales, resolverSalvacionMuerte,
+} from '../src/motor/estadoCombate.js';
+
+// Azar que devuelve en orden las caras pedidas: [cara, carasDelDado].
+const trucado = (...pares) => { let i = 0; return () => { const [cara, de] = pares[i++]; return (cara - 1) / de; }; };
+
+test('la notación ignora el tipo de daño y suma los sueltos', () => {
+  assert.deepEqual(analizarNotacion('1d8 Cortante'), { grupos: [{ cantidad: 1, caras: 8, signo: 1 }], modificador: 0 });
+  assert.deepEqual(analizarNotacion('2d6 + 3'), { grupos: [{ cantidad: 2, caras: 6, signo: 1 }], modificador: 3 });
+  assert.equal(analizarNotacion('1d8+1d4-1').grupos.length, 2);
+  assert.equal(analizarNotacion('1d8+1d4-1').modificador, -1);
+  assert.equal(analizarNotacion('d20').grupos[0].cantidad, 1);
+  assert.equal(analizarNotacion('—'), null);
+  assert.equal(analizarNotacion(undefined), null);
+});
+
+test('el crítico dobla los dados pero no el modificador', () => {
+  const r = tirarNotacion('1d8+3', { critico: true, azar: trucado([5, 8], [6, 8]) });
+  assert.equal(r.total, 14);
+  assert.equal(r.notacion, '2d8 + 3');
+  assert.equal(tirarNotacion('2d6', { multiplicadorDados: 3 }).grupos[0].resultados.length, 6);
+});
+
+test('ventaja, desventaja y rango de crítico', () => {
+  assert.equal(tirarD20({ modo: 'ventaja', azar: trucado([4, 20], [17, 20]) }).natural, 17);
+  assert.equal(tirarD20({ modo: 'desventaja', azar: trucado([4, 20], [17, 20]) }).natural, 4);
+  assert.equal(tirarD20({ azar: trucado([19, 20]) }).critico, false);
+  assert.equal(tirarD20({ rangoCritico: 19, azar: trucado([19, 20]) }).critico, true);
+  assert.equal(combinarModos('ventaja', 'desventaja'), 'normal');
+  assert.equal(combinarModos('normal', 'ventaja'), 'ventaja');
+});
+
+test('los temporales absorben antes y no se acumulan', () => {
+  assert.deepEqual(aplicarDanio({ actual: 10, temporales: 5 }, 8), { actual: 7, temporales: 0, exceso: 0 });
+  assert.deepEqual(aplicarDanio({ actual: 6, temporales: 0 }, 20), { actual: 0, temporales: 0, exceso: 14 });
+  assert.equal(ganarTemporales(8, 5), 8);
+  assert.equal(curar({ actual: 9, maximo: 12 }, 50), 12);
+  assert.equal(cdConcentracion(7), 10);
+  assert.equal(cdConcentracion(31), 15);
+});
+
+test('salvaciones de muerte', () => {
+  assert.equal(resolverSalvacionMuerte({ exitos: 0, fallos: 1 }, 1).desenlace, 'muere');
+  assert.equal(resolverSalvacionMuerte({ exitos: 2, fallos: 2 }, 10).desenlace, 'estable');
+  assert.equal(resolverSalvacionMuerte({ exitos: 0, fallos: 2 }, 20).desenlace, 'recupera');
+  assert.equal(resolverSalvacionMuerte(undefined, 9).fallos, 1);
+});
+
+const mago = { clase: 'mago', nivel: 5, espacios_actuales: [0, 1, 0], puntos_vida: { actual: 3, temporales: 4, dados_golpe_usados: 5 }, agotamiento: 2 };
+const brujo = { clase: 'brujo', nivel: 5, espacios_actuales: [null, null, 0], puntos_vida: { actual: 3 } };
+
+test('descanso largo', () => {
+  const c = descansoLargo(mago);
+  assert.equal(c.puntos_vida.actual, null);
+  assert.equal(c.puntos_vida.dados_golpe_usados, 3); // recupera 2 de 5
+  assert.equal(c.espacios_actuales, null);
+  assert.equal(c.agotamiento, 1);
+});
+
+test('descanso corto: solo el brujo recupera espacios', () => {
+  const c = descansoCorto(mago, { dadosGastados: 0, curacion: 4, vida: { actual: 3, maximo: 22 } });
+  assert.equal(c.puntos_vida.actual, 7);
+  assert.equal(c.espacios_actuales, undefined);
+  const b = descansoCorto(brujo, { dadosGastados: 2, curacion: 9, vida: { actual: 3, maximo: 30 } });
+  assert.equal(b.espacios_actuales[2], 2);
+  assert.equal(b.puntos_vida.dados_golpe_usados, 2);
+  assert.equal(espaciosMaximos({ espacios: [], espaciosPacto: { nivelEspacio: 3, espacios: 2 } }, 3), 2);
+  assert.equal(espaciosMaximos({ espacios: [4, 2] }, 2), 2);
+});
+
+import { efectosZona, golpeMaldito, registrarFlashNegro } from '../src/jujutsu/motor/ataques.js';
+import { efectoEnTirada } from '../src/datos/condiciones.js';
+
+test('Golpe Maldito según manipulación y EM disponible', () => {
+  const base = { bonoCompetencia: 3, modificadorEM: 4, energiaActual: 20 };
+  assert.equal(golpeMaldito({ ...base, manipulacion: 'basica' }).maximo, 3);
+  assert.equal(golpeMaldito({ ...base, manipulacion: 'maestria' }).maximo, 7);
+  assert.equal(golpeMaldito({ ...base, manipulacion: 'avanzada' }).notacion(3), '6d6');
+  assert.equal(golpeMaldito({ ...base, energiaActual: 1, manipulacion: 'habil' }).maximo, 1);
+});
+
+test('La Zona se acumula con cada Flash Negro', () => {
+  let a = registrarFlashNegro({ total: 2, flashes_negros: 0, zona_activa: false });
+  assert.deepEqual([a.total, a.flashes_negros, efectosZona(a).rangoFlash], [3, 1, 19]);
+  a = registrarFlashNegro(a);
+  assert.equal(efectosZona(a).rangoCritico, 18);
+  assert.equal(efectosZona({ ...a, zona_activa: false }).ventaja, false);
+});
+
+test('las condiciones afectan a la tirada que toca', () => {
+  assert.deepEqual(efectoEnTirada({ condiciones: ['Envenenado'] }, 'pruebas').modos, ['desventaja']);
+  assert.deepEqual(efectoEnTirada({ condiciones: ['Envenenado'] }, 'salvaciones', 'con').modos, []);
+  assert.deepEqual(efectoEnTirada({ condiciones: ['Apresado'] }, 'salvaciones', 'des').modos, ['desventaja']);
+  assert.equal(efectoEnTirada({ condiciones: ['Paralizado'] }, 'salvaciones', 'fue').falla, true);
+  assert.deepEqual(efectoEnTirada({ agotamiento: 1 }, 'ataque').modos, []);
+  assert.deepEqual(efectoEnTirada({ agotamiento: 3 }, 'ataque').modos, ['desventaja']);
+});
+
+import { buscar, normalizar } from '../src/dominio/busqueda.js';
+import { leerCopia, prepararCopia } from '../src/dominio/copiaFicha.js';
+
+test('el buscador ignora tildes y ordena por parecido', () => {
+  const elementos = [
+    { id: 1, grupo: 'A', titulo: 'Muro de fuego' },
+    { id: 2, grupo: 'A', titulo: 'Fuego feérico' },
+    { id: 3, grupo: 'B', titulo: 'Dragón rojo', claves: 'fuego' },
+  ];
+  assert.equal(normalizar(' Dragón '), 'dragon');
+  assert.deepEqual(buscar(elementos, 'FUEGO').map((g) => g.elementos.map((e) => e.id)), [[2, 1], [3]]);
+  assert.equal(buscar(elementos, 'dragon')[0].elementos[0].id, 3);
+  assert.deepEqual(buscar(elementos, '  '), []);
+});
+
+test('una ficha exportada vuelve igual y sin datos de la cuenta', () => {
+  const ficha = { id: 'x', usuario_id: 'u', partida_id: 'c', nombre: 'Lía', nivel: 3, avatar: 'https://a.b/c.png', puntos_vida: { actual: 7 } };
+  const copia = prepararCopia(ficha);
+  assert.equal('id' in copia.ficha || 'usuario_id' in copia.ficha || 'partida_id' in copia.ficha, false);
+  assert.deepEqual(leerCopia(JSON.stringify(copia), 'dnd'), { nombre: 'Lía', nivel: 3, avatar: 'https://a.b/c.png', puntos_vida: { actual: 7 } });
+  assert.throws(() => leerCopia(JSON.stringify(copia), 'jujutsu'), /es de D&D/);
+  assert.throws(() => leerCopia('{"a":1}', 'dnd'), /no es una ficha/);
+  assert.throws(() => leerCopia('no', 'dnd'), /dañado/);
+  assert.equal(leerCopia(JSON.stringify({ ...copia, ficha: { nombre: 'a', avatar: 'javascript:1', nivel: 99 } }), 'dnd').avatar, null);
+});
+
+import { ajustesPendientes, aplicarAjuste, crearAjuste, ponerAlDia } from '../src/dominio/ajustesMesa.js';
+import { filaATirada, tiradaAFila } from '../src/dominio/tiradasMesa.js';
+import { cruz, dadosPara, formaDe, girar, leerDado, punto, resultadosDe, unitario } from '../src/dados3d/formas.js';
+
+test('el daño del máster gasta temporales y nunca se aplica dos veces', () => {
+  const ficha = { puntos_vida: { actual: null, temporales: 5 } };
+  const golpe = crearAjuste('danio', 12);
+  const herida = ponerAlDia(ficha, [golpe], 30);
+  assert.deepEqual([herida.puntos_vida.actual, herida.puntos_vida.temporales], [23, 0]);
+  assert.equal(ponerAlDia(herida, [golpe], 30), herida);
+  assert.deepEqual(ajustesPendientes(herida, [golpe]), []);
+  assert.deepEqual(ajustesPendientes(herida, undefined), []);
+  // El jugador se había curado 3 sin guardar: el golpe se suma a lo suyo.
+  assert.equal(ponerAlDia({ puntos_vida: { actual: 10 } }, [golpe], 30).puntos_vida.actual, 0);
+});
+
+test('caer, seguir recibiendo y levantarse desde la iniciativa', () => {
+  const caida = aplicarAjuste({ puntos_vida: { actual: 8 }, concentracion: 'Bendición' }, crearAjuste('danio', 9), 20);
+  assert.deepEqual([caida.puntos_vida.actual, caida.concentracion, caida.salvaciones_muerte], [0, '', { exitos: 0, fallos: 0 }]);
+  assert.equal(aplicarAjuste(caida, crearAjuste('danio', 1), 20).salvaciones_muerte.fallos, 1);
+  assert.equal(aplicarAjuste({ puntos_vida: { actual: 8 } }, crearAjuste('danio', 28), 20).salvaciones_muerte.fallos, 3);
+  const levantada = aplicarAjuste({ ...caida, salvaciones_muerte: { exitos: 1, fallos: 2 } }, crearAjuste('cura', 99), 20);
+  assert.deepEqual([levantada.puntos_vida.actual, levantada.salvaciones_muerte.fallos], [20, 0]);
+  assert.equal(aplicarAjuste(caida, crearAjuste('fijar', 7), 20).puntos_vida.actual, 7);
+  let muchas = { puntos_vida: { actual: 20 } };
+  for (let i = 0; i < 40; i += 1) muchas = aplicarAjuste(muchas, crearAjuste('cura', 1), 20);
+  assert.equal(muchas.ajustes_mesa.length, 15);
+});
+
+test('una tirada compartida llega igual al resto de la mesa', () => {
+  const ida = (t) => filaATirada({ ...tiradaAFila({ id: 'a', ...t }, { usuarioId: 'u1', partidaId: 'p' }), creado_en: '2026-12-22T10:00:00Z' });
+  const ventaja = ida({ tipo: 'd20', titulo: 'Sigilo', ...tirarD20({ modificador: 4, modo: 'ventaja', azar: trucado([6, 20], [20, 20]) }) });
+  assert.deepEqual([ventaja.natural, ventaja.modo, ventaja.critico, ventaja.total], [20, 'ventaja', true, 24]);
+  assert.equal(ida({ tipo: 'd20', ...tirarD20({ modo: 'desventaja', azar: trucado([6, 20], [1, 20]) }) }).pifia, true);
+  const danio = ida({ tipo: 'dados', titulo: 'Daño', ...tirarNotacion('1d8+1d6+3', { azar: trucado([5, 8], [2, 6]) }) });
+  assert.deepEqual([danio.tipo, danio.grupos[0].resultados, danio.total], ['dados', [5, 2], 10]);
+
+  const quien = (fila) => filaATirada({ notacion: '1d6', ...fila }, { usuarioId: 'yo', masterId: 'dm' }).quien;
+  assert.equal(quien({ usuario_id: 'yo', personajes: { nombre: 'Lía' } }), 'Tú');
+  assert.equal(quien({ usuario_id: 'u1', personajes: { nombre: 'Lía' }, perfiles: { nombre_visible: 'Ana' } }), 'Lía');
+  assert.equal(quien({ usuario_id: 'dm', perfiles: { nombre_visible: 'Ana' } }), 'Máster');
+  assert.equal(quien({ usuario_id: 'u1', perfiles: { nombre_visible: 'Ana' } }), 'Ana');
+});
+
+test('los dados 3D tienen todas sus caras, sin repetir y compensadas', () => {
+  for (const caras of [4, 6, 8, 10, 12, 20]) {
+    const forma = formaDe(caras);
+    const bajo = caras === 10 ? 0 : 1;
+    assert.equal(forma.lados.length, caras);
+    assert.deepEqual([...forma.valores].sort((a, b) => a - b), Array.from({ length: caras }, (_, i) => i + bajo));
+    if (caras === 4) continue;
+    // Las caras opuestas suman siempre lo mismo.
+    forma.lados.forEach((lado, i) => {
+      const opuesta = forma.lados.findIndex((l) => punto(l.normal, lado.normal) < -0.999);
+      assert.equal(forma.valores[i] + forma.valores[opuesta], 2 * bajo + caras - 1);
+    });
+  }
+});
+
+test('se lee el número que queda arriba', () => {
+  for (const caras of [4, 6, 8, 10, 12, 20]) {
+    const forma = formaDe(caras);
+    forma.direcciones.forEach((d, i) => {
+      // Giro que lleva esa dirección hacia arriba.
+      const arriba = [0, 1, 0];
+      const eje = cruz(d, arriba);
+      const largo = Math.hypot(...eje);
+      const angulo = Math.atan2(largo, punto(d, arriba));
+      const u = largo < 1e-9 ? [1, 0, 0] : unitario(eje);
+      const s = Math.sin(angulo / 2);
+      const giro = { x: u[0] * s, y: u[1] * s, z: u[2] * s, w: Math.cos(angulo / 2) };
+      assert.ok(Math.abs(girar(d, giro)[1] - 1) < 1e-9);
+      assert.equal(leerDado(forma, giro).valor, forma.valores[i]);
+    });
+  }
+});
+
+test('del dado físico al resultado: el d10 y el d100', () => {
+  assert.deepEqual(resultadosDe(10, [0, 7]), [10, 7]);
+  assert.deepEqual(resultadosDe(100, [0, 0]), [100]);
+  assert.deepEqual(resultadosDe(100, [0, 5]), [5]);
+  assert.deepEqual(resultadosDe(100, [9, 0]), [90]);
+  assert.equal(dadosPara(100).length, 2);
+  assert.equal(dadosPara(6, 3).length, 3);
+});

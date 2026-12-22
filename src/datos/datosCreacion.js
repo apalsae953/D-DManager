@@ -8,7 +8,7 @@ export const RAZAS = [
   { clave: 'elfo', nombre: 'Elfo', subrazas: ['Alto Elfo', 'Elfo del Bosque', 'Drow'] },
   { clave: 'enano', nombre: 'Enano', subrazas: ['Enano de las Colinas', 'Enano de las Montanias'] },
   { clave: 'mediano', nombre: 'Mediano', subrazas: ['Piesligeros', 'Fornido'] },
-  { clave: 'draconido', nombre: 'Draconido', subrazas: [] },
+  { clave: 'draconido', nombre: 'Dracónido', subrazas: [] },
   { clave: 'gnomo', nombre: 'Gnomo', subrazas: ['Gnomo de los Bosques', 'Gnomo de las Rocas'] },
   { clave: 'semielfo', nombre: 'Semielfo', subrazas: [] },
   { clave: 'semiorco', nombre: 'Semiorco', subrazas: [] },
@@ -61,23 +61,23 @@ export const HABILIDADES_INFO = [
   { clave: 'trato_con_animales', nombre: 'Trato con Animales', caracteristica: 'sab' },
   { clave: 'arcanos', nombre: 'Arcanos', caracteristica: 'int' },
   { clave: 'atletismo', nombre: 'Atletismo', caracteristica: 'fue' },
-  { clave: 'engano', nombre: 'Engano', caracteristica: 'car' },
+  { clave: 'engano', nombre: 'Engaño', caracteristica: 'car' },
   { clave: 'historia', nombre: 'Historia', caracteristica: 'int' },
   { clave: 'perspicacia', nombre: 'Perspicacia', caracteristica: 'sab' },
-  { clave: 'intimidacion', nombre: 'Intimidacion', caracteristica: 'car' },
-  { clave: 'investigacion', nombre: 'Investigacion', caracteristica: 'int' },
+  { clave: 'intimidacion', nombre: 'Intimidación', caracteristica: 'car' },
+  { clave: 'investigacion', nombre: 'Investigación', caracteristica: 'int' },
   { clave: 'medicina', nombre: 'Medicina', caracteristica: 'sab' },
   { clave: 'naturaleza', nombre: 'Naturaleza', caracteristica: 'int' },
-  { clave: 'percepcion', nombre: 'Percepcion', caracteristica: 'sab' },
-  { clave: 'interpretacion', nombre: 'Interpretacion', caracteristica: 'car' },
-  { clave: 'persuasion', nombre: 'Persuasion', caracteristica: 'car' },
-  { clave: 'religion', nombre: 'Religion', caracteristica: 'int' },
+  { clave: 'percepcion', nombre: 'Percepción', caracteristica: 'sab' },
+  { clave: 'interpretacion', nombre: 'Interpretación', caracteristica: 'car' },
+  { clave: 'persuasion', nombre: 'Persuasión', caracteristica: 'car' },
+  { clave: 'religion', nombre: 'Religión', caracteristica: 'int' },
   { clave: 'juego_de_manos', nombre: 'Juego de Manos', caracteristica: 'des' },
   { clave: 'sigilo', nombre: 'Sigilo', caracteristica: 'des' },
   { clave: 'supervivencia', nombre: 'Supervivencia', caracteristica: 'sab' },
 ];
 
-export const NOMBRE_CARACTERISTICA = { fue: 'Fuerza', des: 'Destreza', con: 'Constitucion', int: 'Inteligencia', sab: 'Sabiduria', car: 'Carisma' };
+export const NOMBRE_CARACTERISTICA = { fue: 'Fuerza', des: 'Destreza', con: 'Constitución', int: 'Inteligencia', sab: 'Sabiduría', car: 'Carisma' };
 
 export const TIPOS_ARMADURA = [
   { clave: 'ligera', nombre: 'Ligera' },

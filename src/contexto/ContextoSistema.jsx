@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CLAVE_STORAGE_SISTEMA, SISTEMAS, SISTEMA_DND, SISTEMA_JUJUTSU, sistemaOpuesto } from '../dominio/sistemas.js';
+import { leerPreferencia } from '../jujutsu/escenas/preferencia.js';
 
 const ContextoSistema = createContext(null);
 
@@ -7,6 +8,7 @@ const ContextoSistema = createContext(null);
 // Se reparte en: velo (0-350 ms), sello y onda (350-800 ms), revelado (800-1100 ms).
 export const DURACION_TRANSICION = 1100;
 const MOMENTO_CAMBIO = 520; // instante en el que la interfaz de debajo ya ha cambiado
+const VELO_ENTRADA = 380; // lo que tarda la entrada de Jujutsu en tapar la pantalla
 
 function prefiereMenosMovimiento() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -21,8 +23,13 @@ function leerSistemaGuardado() {
   }
 }
 
+const conEntrada = () => !prefiereMenosMovimiento() && leerPreferencia().entrada;
+
 export function ProveedorSistema({ children }) {
   const [sistema, setSistema] = useState(leerSistemaGuardado);
+  // Entrada de Jujutsu: null, 'carga' (al abrir la página) o 'cambio' (desde D&D).
+  const [entradaVisible, setEntradaVisible] = useState(() => (sistema === SISTEMA_JUJUTSU && conEntrada() ? 'carga' : null));
+  const terminarEntrada = useCallback(() => setEntradaVisible(null), []);
   // 'inactiva' | 'cerrando' | 'abriendo': controla qué fase pinta la transición.
   const [faseTransicion, setFaseTransicion] = useState('inactiva');
   const [sistemaDestino, setSistemaDestino] = useState(null);
@@ -49,7 +56,7 @@ export function ProveedorSistema({ children }) {
   const cambiarSistema = useCallback(
     (destino) => {
       const siguiente = destino ?? sistemaOpuesto(sistema);
-      if (siguiente === sistema || faseTransicion !== 'inactiva') return;
+      if (siguiente === sistema || faseTransicion !== 'inactiva' || entradaVisible) return;
 
       // Sin animación: el cambio es inmediato y accesible.
       if (prefiereMenosMovimiento()) {
@@ -58,6 +65,11 @@ export function ProveedorSistema({ children }) {
       }
 
       limpiarTemporizadores();
+      if (siguiente === SISTEMA_JUJUTSU && conEntrada()) {
+        setEntradaVisible('cambio');
+        temporizadores.current.push(setTimeout(() => setSistema(siguiente), VELO_ENTRADA));
+        return;
+      }
       setSistemaDestino(siguiente);
       setFaseTransicion('cerrando');
 
@@ -72,7 +84,7 @@ export function ProveedorSistema({ children }) {
         }, DURACION_TRANSICION)
       );
     },
-    [sistema, faseTransicion, limpiarTemporizadores]
+    [sistema, faseTransicion, entradaVisible, limpiarTemporizadores]
   );
 
   const valor = useMemo(
@@ -84,10 +96,12 @@ export function ProveedorSistema({ children }) {
       esDnd: sistema === SISTEMA_DND,
       cambiarSistema,
       faseTransicion,
-      transicionando: faseTransicion !== 'inactiva',
+      transicionando: faseTransicion !== 'inactiva' || Boolean(entradaVisible),
+      entradaVisible,
+      terminarEntrada,
       sistemaDestino,
     }),
-    [sistema, cambiarSistema, faseTransicion, sistemaDestino]
+    [sistema, cambiarSistema, faseTransicion, sistemaDestino, entradaVisible, terminarEntrada]
   );
 
   return <ContextoSistema.Provider value={valor}>{children}</ContextoSistema.Provider>;

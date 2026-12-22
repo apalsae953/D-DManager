@@ -32,8 +32,10 @@ export function CompendioReglas() {
     <div className="animate-jj-aparecer mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-6">
       <CabeceraSeccion
         titulo="Compendio"
+        personaje="higuruma"
+        ladoPersonaje="izquierda"
         kanji="呪術理論"
-        descripcion="Las intricacies de la hechicería: energía maldita, avances, dominios, votos y sus consecuencias."
+        descripcion="Los entresijos de la hechicería: energía maldita, avances, dominios, votos y sus consecuencias."
       />
 
       <nav className="mb-5 flex flex-wrap gap-1.5" aria-label="Secciones del compendio">

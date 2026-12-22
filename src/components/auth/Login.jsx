@@ -4,6 +4,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useSistema } from '../../contexto/ContextoSistema.jsx';
 import { LogoSistema } from '../comunes/LogoSistema.jsx';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+import { Escena } from '../../jujutsu/escenas/LienzoEscena.jsx';
+import { usePreferenciaEscena } from '../../jujutsu/escenas/preferencia.js';
 
 // El acceso es común a los dos sistemas (misma cuenta y misma sesión de
 // Supabase), así que lo único que cambia entre modos es la presentación.
@@ -41,6 +43,17 @@ const ESTILOS = {
     kanji: '呪術',
   },
 };
+
+// La escena elegida para Jujutsu preside también el acceso, muy atenuada para
+// que el formulario se lea sin esfuerzo.
+function FondoEscena() {
+  const { escena, imagen } = usePreferenciaEscena();
+  return (
+    <div className="fondo-escena" aria-hidden="true">
+      <Escena escena={escena} imagen={imagen} fps={30} />
+    </div>
+  );
+}
 
 export function Login({ onModoLocal }) {
   const { sistema } = useSistema();
@@ -139,8 +152,9 @@ export function Login({ onModoLocal }) {
   };
 
   return (
-    <div className="flex min-h-[85vh] flex-col items-center justify-center px-4">
-      <div className="mb-6">
+    <div className="relative flex min-h-[85vh] flex-col items-center justify-center px-4">
+      {esJujutsu && <FondoEscena />}
+      <div className="relative mb-6">
         <LogoSistema />
       </div>
 

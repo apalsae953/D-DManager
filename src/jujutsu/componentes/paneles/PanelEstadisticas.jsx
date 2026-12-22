@@ -1,8 +1,10 @@
 import { Shield, Heart, Zap, Target, Eye, Swords, Gauge, Flame } from 'lucide-react';
 import { Placa, Estadistica, CampoCalculado, Chip } from '../ui.jsx';
-import { BarraEnergiaMaldita } from './BarraEnergiaMaldita.jsx';
 import { modificadorCaracteristica, resolverValorCaracteristica, SRD } from '../../../motor/index.js';
 import { MANIPULACION_EM, AVANCES } from '../../../datos/jujutsu/reglas.js';
+import { EstadoCombate } from '../../../components/combate/EstadoCombate.jsx';
+import { useTiradasFicha } from '../../../hooks/useTiradasFicha.js';
+import { PanelAtaques } from './PanelAtaques.jsx';
 
 const CARACTERISTICAS_JJK = [
   { clave: 'fue', nombre: 'Fuerza', corto: 'FUE' },
@@ -45,90 +47,58 @@ export function PanelEstadisticas({
   gastarEM,
   recuperarEM,
   restaurarEM,
+  agregarA,
+  actualizarEn,
+  eliminarDe,
   soloLectura,
 }) {
   const em = derivado.energiaMaldita;
+  const { prueba, salvacion } = useTiradasFicha(hechicero);
 
-  const alternarCompetencia = (clave, lista) => {
-    if (soloLectura) return;
-    const actual = hechicero.competencias_habilidad?.[lista] || [];
-    const siguiente = actual.includes(clave) ? actual.filter((c) => c !== clave) : [...actual, clave];
-    actualizarCampo(`competencias_habilidad.${lista}`, siguiente);
+  // Un toque en el punto recorre: sin competencia → competente → pericia.
+  const ciclarCompetencia = (clave) => {
+    const { competente = [], pericia = [] } = hechicero.competencias_habilidad || {};
+    const sin = (lista) => lista.filter((c) => c !== clave);
+    if (pericia.includes(clave)) actualizarCampo('competencias_habilidad', { competente: sin(competente), pericia: sin(pericia) });
+    else if (competente.includes(clave)) actualizarCampo('competencias_habilidad', { competente, pericia: [...pericia, clave] });
+    else actualizarCampo('competencias_habilidad', { competente: [...competente, clave], pericia });
   };
 
   return (
     <div className="space-y-5">
-      {/* --- Energía Maldita -------------------------------------------------- */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        {/* En móvil ya está la barra de la cabecera, visible en todas las pestañas. */}
-        <div className="hidden lg:block">
-          <BarraEnergiaMaldita
-            energiaMaldita={em}
-            onGastar={gastarEM}
-            onRecuperar={recuperarEM}
-            onRestaurar={restaurarEM}
-            soloLectura={soloLectura}
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          {em.disponible ? (
-            <>
-              <Estadistica etiqueta="CD de EM" valor={em.cd.valor} Icono={Target} tono="maldito" detalle="8 + mod. EM + competencia" />
-              <Estadistica etiqueta="Ataque de EM" valor={conSigno(em.ataque)} Icono={Swords} tono="maldito" detalle="mod. EM + competencia" />
-            </>
-          ) : (
-            <div className="col-span-2 flex items-center rounded-lg border border-dashed border-white/[0.08] px-4 py-3 text-xs text-[color:var(--jj-tinta-tenue)]">
-              Sin energía maldita: no se calculan CD ni ataque de EM.
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* --- Características --------------------------------------------------- */}
-      <Placa className="px-4 py-4">
-        <h4 className="jj-etiqueta mb-3">Características</h4>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-          {CARACTERISTICAS_JJK.map((car) => (
-            <BloqueCaracteristica
-              key={car.clave}
-              caracteristica={car}
-              entrada={hechicero.caracteristicas[car.clave]}
-              salvacion={derivado.salvaciones[car.clave]}
-              competente={(hechicero.competencias_salvacion || []).includes(car.clave)}
-              soloLectura={soloLectura}
-              onCambiar={(valor) => actualizarCampo(`caracteristicas.${car.clave}.base`, valor)}
-              onAlternarSalvacion={() => {
-                if (soloLectura) return;
-                const actual = hechicero.competencias_salvacion || [];
-                actualizarCampo(
-                  'competencias_salvacion',
-                  actual.includes(car.clave) ? actual.filter((c) => c !== car.clave) : [...actual, car.clave]
-                );
-              }}
-            />
-          ))}
-
-          {/* La Energía Maldita se presenta como séptima puntuación */}
-          <BloqueEnergiaMaldita
-            hechicero={hechicero}
+      {/* --- Estado durante la partida ---------------------------------------- */}
+      {!soloLectura && (
+        <Placa className="px-4 py-4">
+          <EstadoCombate
+            ficha={hechicero}
             derivado={derivado}
-            soloLectura={soloLectura}
-            onCambiar={(valor) => actualizarCampo('caracteristicas.em.base', valor)}
-            onCambiarVinculo={(valor) => actualizarCampo('energia_maldita.caracteristica_vinculada', valor)}
+            actualizarCampo={actualizarCampo}
+            modCon={modificadorCaracteristica(resolverValorCaracteristica(hechicero.caracteristicas.con))}
+            salvacionCon={derivado.salvaciones.con}
+            alDescansoLargo={restaurarEM}
+            // El manual deja cambiar dados de golpe por EM en un descanso corto,
+            // uno por punto y como mucho la mitad de los que tengas.
+            recursoCorto={
+              em.disponible
+                ? {
+                    etiqueta: 'Gastar 1 dado de golpe para recuperar 1 EM',
+                    agotado: em.actual >= em.maximo || derivado.puntosVida.dadosGolpe.usados >= Math.max(1, Math.floor(hechicero.nivel / 2)),
+                    alUsar: () => {
+                      recuperarEM(1);
+                      actualizarCampo('puntos_vida', {
+                        ...hechicero.puntos_vida,
+                        dados_golpe_usados: derivado.puntosVida.dadosGolpe.usados + 1,
+                      });
+                    },
+                  }
+                : null
+            }
           />
-        </div>
-
-        {em.disponible && em.maximoRendimiento && (
-          <p className="mt-3 flex items-center gap-2 rounded border border-sello-500/35 bg-sello-500/[0.08] px-3 py-2 text-xs text-sello-300">
-            <Flame className="h-3.5 w-3.5 shrink-0" />
-            Puntuación de EM 20: tienes acceso a Máximo Rendimiento.
-          </p>
-        )}
-      </Placa>
+        </Placa>
+      )}
 
       {/* --- Defensas y combate ------------------------------------------------ */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className={`grid grid-cols-2 gap-3 ${em.disponible ? 'lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
         <CampoCalculado
           etiqueta="Vida"
           Icono={Heart}
@@ -164,42 +134,72 @@ export function PanelEstadisticas({
           etiqueta="Dados de golpe"
           valor={`${hechicero.nivel}d${derivado.puntosVida.tamanoDadoGolpe}`}
           Icono={Swords}
-          detalle={derivado.clase?.nombre}
+          detalle={derivado.clase?.etiqueta}
         />
+        {em.disponible && (
+          <>
+            <Estadistica etiqueta="CD de EM" valor={em.cd.valor} Icono={Target} tono="maldito" detalle="8 + mod. EM + competencia" />
+            <Estadistica etiqueta="Ataque de EM" valor={conSigno(em.ataque)} Icono={Swords} tono="maldito" detalle="mod. EM + competencia" />
+          </>
+        )}
       </div>
 
-      {/* --- Puntos de vida actuales ------------------------------------------ */}
+      {/* --- Ataques ------------------------------------------------------------- */}
       {!soloLectura && (
-        <Placa className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <span className="jj-etiqueta">Puntos de vida actuales</span>
-          <input
-            type="number"
-            value={derivado.puntosVida.actual}
-            onChange={(e) => actualizarCampo('puntos_vida.actual', Number(e.target.value) || 0)}
-            aria-label="Puntos de vida actuales"
-            className="jj-input w-24 py-1 text-sm"
-          />
-          <span className="text-sm text-[color:var(--jj-tinta-tenue)]">/ {derivado.puntosVida.maximo}</span>
-          <span className="jj-etiqueta ml-4">Temporales</span>
-          <input
-            type="number"
-            min="0"
-            value={hechicero.puntos_vida?.temporales || 0}
-            onChange={(e) => actualizarCampo('puntos_vida.temporales', Number(e.target.value) || 0)}
-            aria-label="Puntos de vida temporales"
-            className="jj-input w-24 py-1 text-sm"
-          />
-          <div className="jj-barra ml-auto h-2 w-full min-w-[140px] max-w-xs">
-            <div
-              className="jj-barra-relleno"
-              style={{
-                width: `${derivado.puntosVida.maximo ? (derivado.puntosVida.actual / derivado.puntosVida.maximo) * 100 : 0}%`,
-                background: 'linear-gradient(90deg, #730b12, #e5323d 75%, #f79ba1)',
+        <PanelAtaques
+          hechicero={hechicero}
+          derivado={derivado}
+          actualizarCampo={actualizarCampo}
+          gastarEM={gastarEM}
+          agregarA={agregarA}
+          actualizarEn={actualizarEn}
+          eliminarDe={eliminarDe}
+        />
+      )}
+
+      {/* --- Características --------------------------------------------------- */}
+      <Placa className="px-4 py-4">
+        <h4 className="jj-etiqueta mb-3">Características</h4>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          {CARACTERISTICAS_JJK.map((car) => (
+            <BloqueCaracteristica
+              key={car.clave}
+              caracteristica={car}
+              entrada={hechicero.caracteristicas[car.clave]}
+              salvacion={derivado.salvaciones[car.clave]}
+              competente={(hechicero.competencias_salvacion || []).includes(car.clave)}
+              soloLectura={soloLectura}
+              onPrueba={(mod) => prueba(`Prueba de ${car.nombre}`, mod)}
+              onSalvacion={() => salvacion(`Salvación de ${car.nombre}`, derivado.salvaciones[car.clave], car.clave)}
+              onCambiar={(valor) => actualizarCampo(`caracteristicas.${car.clave}.base`, valor)}
+              onAlternarSalvacion={() => {
+                if (soloLectura) return;
+                const actual = hechicero.competencias_salvacion || [];
+                actualizarCampo(
+                  'competencias_salvacion',
+                  actual.includes(car.clave) ? actual.filter((c) => c !== car.clave) : [...actual, car.clave]
+                );
               }}
             />
-          </div>
-        </Placa>
-      )}
+          ))}
+
+          {/* La Energía Maldita se presenta como séptima puntuación */}
+          <BloqueEnergiaMaldita
+            hechicero={hechicero}
+            derivado={derivado}
+            soloLectura={soloLectura}
+            onCambiar={(valor) => actualizarCampo('caracteristicas.em.base', valor)}
+            onCambiarVinculo={(valor) => actualizarCampo('energia_maldita.caracteristica_vinculada', valor)}
+          />
+        </div>
+
+        {em.disponible && em.maximoRendimiento && (
+          <p className="mt-3 flex items-center gap-2 rounded border border-sello-500/35 bg-sello-500/[0.08] px-3 py-2 text-xs text-sello-300">
+            <Flame className="h-3.5 w-3.5 shrink-0" />
+            Puntuación de EM 20: tienes acceso a Máximo Rendimiento.
+          </p>
+        )}
+      </Placa>
 
       {/* --- Habilidades -------------------------------------------------------- */}
       <Placa className="px-4 py-4">
@@ -207,7 +207,7 @@ export function PanelEstadisticas({
           <h4 className="jj-etiqueta">Habilidades</h4>
           {!soloLectura && (
             <span className="text-[10px] text-[color:var(--jj-tinta-tenue)]">
-              Clic: competencia · Mayús+clic: pericia
+              Toca una habilidad para tirarla y su punto para cambiar la competencia
             </span>
           )}
         </div>
@@ -216,19 +216,26 @@ export function PanelEstadisticas({
             const competente = hechicero.competencias_habilidad?.competente?.includes(clave);
             const pericia = hechicero.competencias_habilidad?.pericia?.includes(clave);
             return (
-              <button
-                key={clave}
-                type="button"
-                disabled={soloLectura}
-                onClick={(e) => alternarCompetencia(clave, e.shiftKey ? 'pericia' : 'competente')}
-                className="flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors hover:bg-white/[0.04] disabled:cursor-default disabled:hover:bg-transparent"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 shrink-0 rounded-full ${
-                    pericia ? 'bg-sello-400 ring-2 ring-sello-400/30' : competente ? 'bg-maldito-400' : 'bg-white/15'
-                  }`}
-                />
+              <div key={clave} className="flex items-center rounded transition-colors hover:bg-white/[0.04]">
+                <button
+                  type="button"
+                  disabled={soloLectura}
+                  onClick={() => ciclarCompetencia(clave)}
+                  aria-label={`${NOMBRES_HABILIDAD[clave]}: ${pericia ? 'pericia' : competente ? 'competente' : 'sin competencia'}. Cambiar`}
+                  className="grid h-9 w-9 shrink-0 place-items-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2.5 w-2.5 rounded-full ${
+                      pericia ? 'bg-sello-400 ring-2 ring-sello-400/30' : competente ? 'bg-maldito-400' : 'bg-white/20'
+                    }`}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => prueba(NOMBRES_HABILIDAD[clave], derivado.habilidades[clave])}
+                  className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 text-left text-sm"
+                >
                 <span className="min-w-0 flex-1 truncate text-[color:var(--jj-tinta-media)]">
                   {NOMBRES_HABILIDAD[clave]}
                 </span>
@@ -238,7 +245,8 @@ export function PanelEstadisticas({
                 <span className="w-8 shrink-0 text-right text-[9px] uppercase text-[color:var(--jj-tinta-tenue)]">
                   {SRD.HABILIDAD_POR_CARACTERISTICA[clave]}
                 </span>
-              </button>
+                </button>
+              </div>
             );
           })}
         </div>
@@ -309,7 +317,7 @@ export function PanelEstadisticas({
                   type="checkbox"
                   checked={hechicero.avances.zona_activa}
                   disabled={soloLectura}
-                  onChange={(e) => actualizarCampo('avances.zona_activa', e.target.checked)}
+                  onChange={(e) => actualizarCampo('avances', { ...hechicero.avances, zona_activa: e.target.checked, zona_cargas: e.target.checked ? 1 : 0 })}
                   className="h-4 w-4 accent-[#8b4ff0]"
                 />
                 Activa
@@ -332,14 +340,21 @@ export function PanelEstadisticas({
   );
 }
 
-function BloqueCaracteristica({ caracteristica, entrada, salvacion, competente, soloLectura, onCambiar, onAlternarSalvacion }) {
+function BloqueCaracteristica({ caracteristica, entrada, salvacion, competente, soloLectura, onPrueba, onSalvacion, onCambiar, onAlternarSalvacion }) {
   const valor = resolverValorCaracteristica(entrada);
   const modificador = modificadorCaracteristica(valor);
 
   return (
     <Placa className="px-2 py-2.5 text-center">
       <span className="jj-etiqueta block">{caracteristica.corto}</span>
-      <div className="mt-1 font-mincho text-2xl font-bold leading-none">{conSigno(modificador)}</div>
+      <button
+        type="button"
+        onClick={() => onPrueba(modificador)}
+        title={`Tirar prueba de ${caracteristica.nombre}`}
+        className="tirable sin-minimo-tactil mt-1 px-2 font-mincho text-2xl font-bold leading-tight"
+      >
+        {conSigno(modificador)}
+      </button>
       {soloLectura ? (
         <div className="mt-1 text-xs text-[color:var(--jj-tinta-tenue)]">{valor}</div>
       ) : (
@@ -353,18 +368,25 @@ function BloqueCaracteristica({ caracteristica, entrada, salvacion, competente, 
           className="jj-input mt-1 px-1 py-0.5 text-center text-xs"
         />
       )}
-      <button
-        type="button"
-        disabled={soloLectura}
-        onClick={onAlternarSalvacion}
-        title={`Salvación de ${caracteristica.nombre}`}
-        className={`mt-1.5 flex w-full items-center justify-center gap-1 rounded px-1 py-0.5 text-[10px] transition-colors ${
-          competente ? 'bg-maldito-500/15 text-maldito-200' : 'text-[color:var(--jj-tinta-tenue)] hover:bg-white/5'
-        }`}
-      >
-        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${competente ? 'bg-maldito-400' : 'bg-white/15'}`} />
-        SALV {conSigno(salvacion)}
-      </button>
+      <div className="mt-1.5 flex items-center justify-center">
+        <button
+          type="button"
+          disabled={soloLectura}
+          onClick={onAlternarSalvacion}
+          aria-label={`Salvación de ${caracteristica.nombre}: ${competente ? 'competente' : 'sin competencia'}. Cambiar`}
+          className="grid h-7 w-6 place-items-center"
+        >
+          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${competente ? 'bg-maldito-400' : 'bg-white/20'}`} />
+        </button>
+        <button
+          type="button"
+          onClick={onSalvacion}
+          title={`Tirar salvación de ${caracteristica.nombre}`}
+          className={`tirable px-1 text-[11px] font-semibold ${competente ? 'text-maldito-200' : 'text-[color:var(--jj-tinta-media)]'}`}
+        >
+          Salv {conSigno(salvacion)}
+        </button>
+      </div>
     </Placa>
   );
 }

@@ -513,3 +513,175 @@
     height: 1.25rem;
   }
 }
+
+/* -----------------------------------------------------------------------------
+   Avisos y confirmaciones
+   Sustituyen a alert() y confirm() del navegador, que bloquean la pestaña, no
+   se pueden vestir con el tema de cada modo y en el móvil salen como una
+   alerta del sistema. Cada modo los pinta con su propio lenguaje visual.
+-------------------------------------------------------------------------------- */
+
+.app-avisos {
+  position: fixed;
+  z-index: 10000;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .app-avisos {
+    left: auto;
+    max-width: 26rem;
+    padding: 1.5rem;
+  }
+}
+
+.app-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid;
+  pointer-events: auto;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+  animation: app-aviso-entrar 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes app-aviso-entrar {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.app-aviso-icono { height: 1.15rem; width: 1.15rem; flex-shrink: 0; margin-top: 0.1rem; }
+.app-aviso-titulo { font-weight: 700; font-size: 0.82rem; margin-bottom: 0.1rem; }
+.app-aviso-texto { font-size: 0.85rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+.app-aviso-cerrar {
+  flex-shrink: 0;
+  border-radius: 0.35rem;
+  padding: 0.25rem;
+  opacity: 0.5;
+  transition: opacity 160ms;
+}
+.app-aviso-cerrar:hover { opacity: 1; }
+
+/* --- Velo y diálogo ------------------------------------------------------- */
+
+.app-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  animation: app-velo-entrar 180ms ease-out;
+}
+
+@keyframes app-velo-entrar { from { opacity: 0; } to { opacity: 1; } }
+
+.app-dialogo {
+  width: 100%;
+  max-width: 28rem;
+  padding: 1.35rem;
+  border-radius: 0.85rem;
+  border: 1px solid;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.9);
+  animation: app-dialogo-entrar 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes app-dialogo-entrar {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.app-dialogo-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.4rem;
+  width: 2.4rem;
+  flex-shrink: 0;
+  border-radius: 0.55rem;
+  border: 1px solid;
+}
+
+.app-dialogo-titulo { font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+.app-dialogo-mensaje { margin-top: 0.5rem; font-size: 0.88rem; line-height: 1.6; }
+.app-dialogo-detalle { margin-top: 0.6rem; font-size: 0.78rem; line-height: 1.6; opacity: 0.85; }
+
+.app-dialogo-pie {
+  margin-top: 1.4rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.app-dialogo-cancelar,
+.app-dialogo-confirmar {
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.87rem;
+  font-weight: 600;
+  border: 1px solid;
+  transition: all 180ms;
+}
+
+/* --- Tema de D&D ---------------------------------------------------------- */
+
+[data-sistema='dnd'] .app-aviso        { background: #141414; border-color: rgba(255,255,255,0.12); color: #e7e5e4; }
+[data-sistema='dnd'] .app-aviso-exito  { border-color: rgba(16,185,129,0.45); }
+[data-sistema='dnd'] .app-aviso-exito  .app-aviso-icono { color: #34d399; }
+[data-sistema='dnd'] .app-aviso-error  { border-color: rgba(193,43,51,0.55); }
+[data-sistema='dnd'] .app-aviso-error  .app-aviso-icono { color: #f87171; }
+[data-sistema='dnd'] .app-aviso-aviso  { border-color: rgba(245,158,11,0.45); }
+[data-sistema='dnd'] .app-aviso-aviso  .app-aviso-icono { color: #fbbf24; }
+[data-sistema='dnd'] .app-aviso-info   .app-aviso-icono { color: #a8a29e; }
+[data-sistema='dnd'] .app-aviso-titulo { font-family: 'Cinzel', serif; }
+
+[data-sistema='dnd'] .app-dialogo { background: #0f0f0f; border-color: rgba(255,255,255,0.12); color: #e7e5e4; }
+[data-sistema='dnd'] .app-dialogo-titulo { font-family: 'Cinzel', serif; color: #f5f0ea; }
+[data-sistema='dnd'] .app-dialogo-mensaje { color: #a8a29e; }
+[data-sistema='dnd'] .app-dialogo-detalle { color: #78716c; }
+[data-sistema='dnd'] .app-dialogo-icono { border-color: rgba(255,255,255,0.12); color: #a8a29e; }
+[data-sistema='dnd'] .app-dialogo-icono.es-peligro { border-color: rgba(193,43,51,0.5); background: rgba(193,43,51,0.12); color: #f87171; }
+[data-sistema='dnd'] .app-dialogo-cancelar { background: #1c1c1c; border-color: rgba(255,255,255,0.12); color: #d6d3d1; }
+[data-sistema='dnd'] .app-dialogo-cancelar:hover { background: #262626; color: #fff; }
+[data-sistema='dnd'] .app-dialogo-confirmar { background: #44403c; border-color: rgba(255,255,255,0.12); color: #fff; }
+[data-sistema='dnd'] .app-dialogo-confirmar.es-peligro { background: #651a1e; border-color: rgba(193,43,51,0.6); }
+[data-sistema='dnd'] .app-dialogo-confirmar:hover { filter: brightness(1.25); }
+
+/* --- Tema de Jujutsu ------------------------------------------------------ */
+
+[data-sistema='jujutsu'] .app-aviso        { background: rgba(13,11,20,0.97); border-color: rgba(255,255,255,0.08); color: var(--jj-tinta); }
+[data-sistema='jujutsu'] .app-aviso-exito  { border-color: rgba(45,212,191,0.4); }
+[data-sistema='jujutsu'] .app-aviso-exito  .app-aviso-icono { color: #5eead4; }
+[data-sistema='jujutsu'] .app-aviso-error  { border-color: rgba(229,50,61,0.55); box-shadow: 0 0 28px -10px rgba(229,50,61,0.6), 0 18px 40px -12px rgba(0,0,0,0.75); }
+[data-sistema='jujutsu'] .app-aviso-error  .app-aviso-icono { color: #e5323d; }
+[data-sistema='jujutsu'] .app-aviso-aviso  { border-color: rgba(212,175,55,0.4); }
+[data-sistema='jujutsu'] .app-aviso-aviso  .app-aviso-icono { color: #d4af37; }
+[data-sistema='jujutsu'] .app-aviso-info   { border-color: rgba(139,79,240,0.4); }
+[data-sistema='jujutsu'] .app-aviso-info   .app-aviso-icono { color: #8b4ff0; }
+[data-sistema='jujutsu'] .app-aviso-titulo { font-family: 'Shippori Mincho B1', serif; }
+
+[data-sistema='jujutsu'] .app-dialogo { background: rgba(10,9,15,0.98); border-color: rgba(139,79,240,0.28); color: var(--jj-tinta); }
+[data-sistema='jujutsu'] .app-dialogo-titulo { font-family: 'Shippori Mincho B1', serif; }
+[data-sistema='jujutsu'] .app-dialogo-mensaje { color: var(--jj-tinta-media); }
+[data-sistema='jujutsu'] .app-dialogo-detalle { color: var(--jj-tinta-tenue); }
+[data-sistema='jujutsu'] .app-dialogo-icono { border-color: rgba(139,79,240,0.35); background: rgba(139,79,240,0.1); color: #c4aaff; }
+[data-sistema='jujutsu'] .app-dialogo-icono.es-peligro { border-color: rgba(229,50,61,0.45); background: rgba(229,50,61,0.1); color: #e5323d; }
+[data-sistema='jujutsu'] .app-dialogo-cancelar { background: rgba(255,255,255,0.03); border-color: var(--jj-borde-fuerte); color: var(--jj-tinta-media); }
+[data-sistema='jujutsu'] .app-dialogo-cancelar:hover { background: rgba(255,255,255,0.08); color: var(--jj-tinta); }
+[data-sistema='jujutsu'] .app-dialogo-confirmar { background: rgba(139,79,240,0.18); border-color: rgba(139,79,240,0.5); color: #e9ddff; }
+[data-sistema='jujutsu'] .app-dialogo-confirmar.es-peligro { background: rgba(229,50,61,0.18); border-color: rgba(229,50,61,0.55); color: #ffd7d9; }
+[data-sistema='jujutsu'] .app-dialogo-confirmar:hover { filter: brightness(1.3); }

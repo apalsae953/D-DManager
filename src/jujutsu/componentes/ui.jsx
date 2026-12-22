@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Lock, Unlock } from 'lucide-react';
 import { Interruptor } from '../../components/comunes/Interruptor.jsx';
 import { GRADO_POR_CLAVE } from '../../datos/jujutsu/grados.js';
+import { FiguraSeccion } from './FiguraSeccion.jsx';
 
 // Primitivas visuales compartidas por todo Jujutsu Mode. Se mantienen aquí
 // para que las vistas no repitan clases ni cálculos de color por grado.
@@ -23,7 +24,7 @@ export function Placa({ children, className = '', energia = false, as: Etiqueta 
 }
 
 // Cabecera de sección con kanji decorativo y línea de energía.
-export function CabeceraSeccion({ titulo, kanji, descripcion, acciones }) {
+export function CabeceraSeccion({ titulo, kanji, descripcion, acciones, personaje, ladoPersonaje }) {
   return (
     <header className="relative mb-6 overflow-hidden rounded-lg border border-white/[0.06] bg-vacio-400/40 px-4 py-5 sm:px-6">
       <div className="jj-trama-olas pointer-events-none absolute inset-0 opacity-60" />
@@ -35,10 +36,11 @@ export function CabeceraSeccion({ titulo, kanji, descripcion, acciones }) {
           {kanji}
         </span>
       )}
+      {personaje && <FiguraSeccion personaje={personaje} lado={ladoPersonaje} />}
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="jj-titulo text-2xl sm:text-3xl">{titulo}</h1>
-          {descripcion && <p className="mt-1 text-sm text-[color:var(--jj-tinta-media)]">{descripcion}</p>}
+          {descripcion && <p className="mt-1 max-w-prose text-sm text-[color:var(--jj-tinta-media)]">{descripcion}</p>}
         </div>
         {acciones && <div className="flex shrink-0 flex-wrap items-center gap-2">{acciones}</div>}
       </div>
@@ -134,15 +136,15 @@ export function CampoCalculado({ etiqueta, Icono, valorCalculado, anulacion, onC
   return (
     <Placa className="px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="jj-etiqueta flex items-center gap-1.5 truncate">
-          {Icono && <Icono className="h-3 w-3 shrink-0" />}
-          {etiqueta}
+        <span className="jj-etiqueta flex min-w-0 items-center gap-1.5 tracking-[0.06em] sm:tracking-[0.16em]">
+          {Icono && <Icono className="hidden h-3 w-3 shrink-0 sm:block" />}
+          <span className="truncate">{etiqueta}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           {activada ? (
-            <Unlock className="h-3 w-3 text-sello-400" />
+            <Unlock className="hidden h-3 w-3 text-sello-400 sm:block" />
           ) : (
-            <Lock className="h-3 w-3 text-[color:var(--jj-tinta-tenue)]" />
+            <Lock className="hidden h-3 w-3 text-[color:var(--jj-tinta-tenue)] sm:block" />
           )}
           <Interruptor
             activado={activada}
