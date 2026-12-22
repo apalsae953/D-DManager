@@ -41,6 +41,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - La iniciativa de cada modo se guarda en el navegador, no en Supabase.
 - Las fotos se reducen siempre antes de guardarlas. En el navegador se escribe solo con `guardarLocal`: un error de espacio dentro de un efecto deja la página en blanco.
 - Pantallas: sin desplazamiento lateral desde 320 px hasta 2560 px. Los textos no se recortan: `texto-entero` en lugar de `truncate`. Los campos miden 16 px en táctil para que el móvil no amplíe la página, y las alturas van en `dvh`.
+- Al cambiar de vista, `App.jsx` vuelve arriba: sin router, el navegador conserva el desplazamiento anterior.
 - Clases propias de `mejoras.css`: `tabla-apilable` (tabla que en móvil se apila), `pie-dialogo`, `titulo-editable` (nombre que crece), `fila-nombre`, `hueco-dado` (sitio para el botón de dados) y `creador-alto`. Una clase que no aparezca escrita en un JSX va ahí y no en `index.css`, porque Tailwind la elimina de las capas.
 - Los hijos de `.grid` llevan `min-width: 0`: sin eso, el contenido ensancha la página en móvil.
 - El personaje de las cabeceras de Jujutsu va muy tenue por debajo de 1024 px (1180 px si hay botones) para que el texto se lea.

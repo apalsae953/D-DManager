@@ -18,6 +18,10 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
   const [menuAbierto, setMenuAbierto] = useState(false);
   const seccionActiva = SECCION_DE_VISTA[vista] || vista;
 
+  // Con «Modo local» e «Iniciar sesión» a la derecha, las secciones no caben en una
+  // línea en tableta: ahí se usa el cajón.
+  const [barra, cajon, sinMargen] = modoLocal ? ['lg:flex', 'lg:hidden', 'lg:ml-0'] : ['md:flex', 'md:hidden', 'md:ml-0'];
+
   // El cajón se cierra con Escape.
   useEffect(() => {
     if (!menuAbierto) return undefined;
@@ -37,7 +41,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
         <div className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
           <LogoSistema />
 
-          <nav className="hidden flex-1 flex-wrap items-center gap-1 md:flex" aria-label="Navegación principal">
+          <nav className={`hidden flex-1 flex-wrap items-center gap-1 ${barra}`} aria-label="Navegación principal">
             {SECCIONES_DND.map(({ clave, etiqueta, corta, Icono }) => (
               <button
                 key={clave}
@@ -59,7 +63,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <div className={`ml-auto flex items-center gap-2 ${sinMargen}`}>
             <BotonBuscar onClick={onBuscar} />
             {modoLocal ? (
               <>
@@ -96,7 +100,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
               onClick={() => setMenuAbierto(true)}
               aria-label="Abrir menú"
               aria-expanded={menuAbierto}
-              className="rounded-lg border border-white/10 p-2 text-stone-300 transition-colors hover:border-sangre-600/60 hover:text-white md:hidden"
+              className={`rounded-lg border border-white/10 p-2 text-stone-300 transition-colors hover:border-sangre-600/60 hover:text-white ${cajon}`}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -106,7 +110,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
 
       {/* --- Cajón móvil -------------------------------------------------------- */}
       {menuAbierto && (
-        <div className="fixed inset-0 z-[100] md:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+        <div className={`fixed inset-0 z-[100] ${cajon}`} role="dialog" aria-modal="true" aria-label="Menú de navegación">
           <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMenuAbierto(false)} />
           <div className="absolute inset-y-0 right-0 flex w-[82%] max-w-xs flex-col border-l border-white/10 bg-dndoscuro-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">

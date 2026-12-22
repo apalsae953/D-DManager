@@ -324,6 +324,13 @@ export default function App() {
     }
   }, [personajes, session, avisar]);
 
+  // Cada pantalla empieza por arriba: sin router, el navegador conserva el
+  // desplazamiento de la anterior y el título queda tapado.
+  const usuarioId = session?.user?.id;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [vista, modoLocal, usuarioId]);
+
   useEffect(() => {
     guardarLocal('dnd_partida', partida);
   }, [partida]);
@@ -690,7 +697,6 @@ export default function App() {
   const campanaDeMesa = fichaAbierta
     ? campanasDelSistema.find((c) => c.id === fichaAbierta.partida_id)
     : partidaDelSistema || (campanasDelSistema.length === 1 ? campanasDelSistema[0] : null);
-  const usuarioId = session?.user?.id;
   const { id: mesaId, nombre: mesaNombre, master_id: mesaMaster } = campanaDeMesa || {};
   const misFichasEnMesa = personajes.filter((p) => p.partida_id === mesaId);
   const mesaFicha = fichaAbierta?.id || (mesaMaster !== usuarioId && misFichasEnMesa.length === 1 ? misFichasEnMesa[0].id : null);
