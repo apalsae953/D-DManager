@@ -6,6 +6,7 @@ import { useTiradasFicha } from '../../../hooks/useTiradasFicha.js';
 import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
 import { modificadorCaracteristica, resolverValorCaracteristica } from '../../../motor/index.js';
 import { analizarNotacion } from '../../../motor/dados.js';
+import { ataquesDeArmas } from '../../motor/armas.js';
 import { efectosZona, golpeMaldito, registrarFlashNegro } from '../../motor/ataques.js';
 
 const VACIO = { nombre: '', caracteristica: 'fue', competente: true, danio: '1d6', alcance: 'cuerpo', bono: 0 };
@@ -46,15 +47,23 @@ export function PanelAtaques({ hechicero, derivado, actualizarCampo, gastarEM, a
   const bonoAtaque = (a) => modificador(a) + (a.competente ? derivado.bonoCompetencia.valor : 0) + (Number(a.bono) || 0);
 
   const tirarDanio = (a, opciones = {}) => {
-    const mod = modificador(a) + (Number(a.bono) || 0);
+    const { danio = a.danio, ...resto } = opciones;
+    const mod = modificador(a) + (Number(a.bono) || 0) + (a.danioPorAtaque || 0) * bonoAtaque(a);
     const usaMaldito = a.alcance === 'cuerpo' ? puntosRef.current : 0;
     const extraMaldito = maldito?.notacion(usaMaldito);
-    tirarDados({ titulo: `Daño · ${a.nombre}`, notacion: [a.danio, extraMaldito].filter(Boolean).join(' + '), extra: mod, ...opciones });
+    tirarDados({ titulo: `Daño · ${a.nombre}`, notacion: [danio, extraMaldito].filter(Boolean).join(' + '), extra: mod, ...resto });
     if (usaMaldito) {
       gastarEM(usaMaldito);
       setPuntosEM(0);
     }
   };
+
+  // Maneras de hacer el daño: la normal, a dos manos y con lo que se añade una vez por turno.
+  const danios = (a, opciones = {}) => [
+    { etiqueta: opciones.critico ? 'Daño crítico' : 'Tirar daño', destacada: !opciones.critico, alPulsar: () => tirarDanio(a, opciones) },
+    ...(a.dosManos ? [{ etiqueta: 'A dos manos', alPulsar: () => tirarDanio(a, { ...opciones, danio: a.dosManos }) }] : []),
+    ...(a.extra ? [{ etiqueta: `Con +${a.extra.danio} (${a.extra.cuando})`, alPulsar: () => tirarDanio(a, { ...opciones, danio: `${a.danio} + ${a.extra.danio}` }) }] : []),
+  ];
 
   const buscarFlash = (a) => {
     const resultado = tirarPrueba({
@@ -85,9 +94,9 @@ export function PanelAtaques({ hechicero, derivado, actualizarCampo, gastarEM, a
       danio: null,
       alCritico: () => [
         ...(a.alcance === 'cuerpo' && em.disponible ? [{ etiqueta: 'Buscar Flash Negro', destacada: true, alPulsar: () => buscarFlash(a) }] : []),
-        { etiqueta: 'Daño crítico', alPulsar: () => tirarDanio(a, { critico: true }) },
+        ...danios(a, { critico: true }),
       ],
-      alAcertar: () => [{ etiqueta: 'Tirar daño', destacada: true, alPulsar: () => tirarDanio(a) }],
+      alAcertar: () => danios(a),
     });
 
   const guardar = () => {
@@ -99,7 +108,13 @@ export function PanelAtaques({ hechicero, derivado, actualizarCampo, gastarEM, a
     return setEditando(null);
   };
 
-  const ataques = hechicero.ataques || [];
+  const ataques = [...ataquesDeArmas(hechicero), ...(hechicero.ataques || [])];
+  // Un ataque de arma se personaliza guardándolo como uno propio con su nombre.
+  const editar = (a) => {
+    if (!a.deArma) return setEditando(a);
+    const { nombre, caracteristica, competente, danio, alcance, bono } = a;
+    return setEditando({ nombre, caracteristica, competente, danio, alcance, bono });
+  };
   const cambiar = (campo, valor) => setEditando((a) => ({ ...a, [campo]: valor }));
 
   return (
@@ -124,29 +139,38 @@ export function PanelAtaques({ hechicero, derivado, actualizarCampo, gastarEM, a
       </div>
 
       {ataques.length === 0 ? (
-        <p className="text-sm text-[color:var(--jj-tinta-media)]">Añade tus golpes y armas para tirar ataque y daño de un toque.</p>
+        <p className="text-sm text-[color:var(--jj-tinta-media)]">Equipa un arma en el arsenal y su ataque saldrá aquí. También puedes añadir tus golpes a mano.</p>
       ) : (
         <ul className="divide-y divide-white/[0.06]">
           {ataques.map((a) => (
             <li key={a.id} className="flex items-center gap-1">
               <button type="button" onClick={() => atacar(a)} className="flex min-w-0 flex-1 items-center gap-3 rounded px-2 py-2.5 text-left transition-colors hover:bg-white/[0.05]">
-                <span className="min-w-0 flex-1 texto-entero font-semibold">{a.nombre}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="texto-entero block font-semibold">{a.nombre}</span>
+                  {a.deArma && (
+                    <span className="texto-entero block text-xs text-[color:var(--jj-tinta-media)]">
+                      {[a.tipoDanio, ...a.propiedades, !a.competente && 'sin competencia'].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </span>
                 <span className="rounded bg-maldito-600/60 px-2 py-0.5 font-bold tabular-nums">{conSigno(bonoAtaque(a))}</span>
                 <span className="min-w-[4.5rem] text-right text-sm text-[color:var(--jj-tinta-media)]">{a.danio}</span>
               </button>
-              <button type="button" aria-label={`Editar ${a.nombre}`} onClick={() => setEditando(a)} className="p-2 text-[color:var(--jj-tinta-tenue)] hover:text-maldito-200">
+              <button type="button" aria-label={`Editar ${a.nombre}`} onClick={() => editar(a)} className="p-2 text-[color:var(--jj-tinta-tenue)] hover:text-maldito-200">
                 <Pencil className="h-4 w-4" />
               </button>
-              <button
-                type="button"
-                aria-label={`Eliminar ${a.nombre}`}
-                onClick={async () => {
-                  if (await confirmar({ titulo: `¿Eliminar ${a.nombre}?`, textoConfirmar: 'Eliminar' })) eliminarDe('ataques', a.id);
-                }}
-                className="p-2 text-[color:var(--jj-tinta-tenue)] hover:text-maldicion-300"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              {!a.deArma && (
+                <button
+                  type="button"
+                  aria-label={`Eliminar ${a.nombre}`}
+                  onClick={async () => {
+                    if (await confirmar({ titulo: `¿Eliminar ${a.nombre}?`, textoConfirmar: 'Eliminar' })) eliminarDe('ataques', a.id);
+                  }}
+                  className="p-2 text-[color:var(--jj-tinta-tenue)] hover:text-maldicion-300"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
             </li>
           ))}
         </ul>

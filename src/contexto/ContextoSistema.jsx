@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CLAVE_STORAGE_SISTEMA, SISTEMAS, SISTEMA_DND, SISTEMA_JUJUTSU, sistemaOpuesto } from '../dominio/sistemas.js';
-import { leerPreferenciaDnd } from '../escenasDnd/preferencia.js';
-import { leerPreferencia } from '../jujutsu/escenas/preferencia.js';
+import { entradaDnd } from '../escenasDnd/preferencia.js';
+import { entradaJujutsu } from '../jujutsu/escenas/preferencia.js';
 import { leerAjustes, menosMovimiento, sinIlustraciones } from '../servicios/ajustes.js';
 
 const ContextoSistema = createContext(null);
@@ -22,7 +22,7 @@ function leerSistemaGuardado() {
   }
 }
 
-const conEntrada = (modo) => !menosMovimiento() && !sinIlustraciones() && (modo === SISTEMA_JUJUTSU ? leerPreferencia() : leerPreferenciaDnd()).entrada;
+const conEntrada = (modo) => !menosMovimiento() && !sinIlustraciones() && (modo === SISTEMA_JUJUTSU ? entradaJujutsu : entradaDnd).leer().entrada;
 
 export function ProveedorSistema({ children }) {
   const [sistema, setSistema] = useState(leerSistemaGuardado);

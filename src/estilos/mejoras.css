@@ -106,6 +106,9 @@
 .bandeja-secreta svg { flex-shrink: 0; }
 .bandeja-fallo { font-size: 0.76rem; line-height: 1.4; color: #fca5a5; }
 .bandeja-quien { color: var(--pz-acento-2); }
+.bandeja-nota, .bandeja-elegir-mesa { font-size: 0.78rem; line-height: 1.45; color: var(--pz-tinta-2); }
+.bandeja-elegir-mesa { display: grid; gap: 0.3rem; }
+.bandeja-elegir-mesa select { width: 100%; }
 
 /* --- Dados que se cogen y se lanzan --------------------------------------- */
 .bandeja-mano { display: flex; align-items: center; justify-content: center; gap: 0.7rem; width: 100%; padding: 0.6rem 0.8rem; font-size: 0.92rem; font-weight: 700; color: var(--pz-sobre-acento); background: var(--pz-acento); border-radius: var(--pz-radio); }
@@ -147,6 +150,8 @@
 .mesa3d-tipos > div:not(.con-dados) .mesa3d-menos { visibility: hidden; }
 .mesa3d-menos:disabled { opacity: 0.4; }
 @media (hover: hover) { .mesa3d-mas:hover:not(:disabled), .mesa3d-menos:hover:not(:disabled) { color: var(--pz-tinta); } }
+.mesa3d-ventaja { width: 100%; }
+.mesa3d-ventaja button { min-height: 2.5rem; }
 .mesa3d-fila { display: flex; align-items: stretch; gap: 0.6rem; width: 100%; min-height: 2.9rem; }
 .mesa3d-fila > :first-child { flex: 1; min-width: 0; }
 .mesa3d-fila .bandeja-tirar { padding-inline: 1.6rem; font-size: 1rem; }
@@ -175,20 +180,25 @@
   .mesa3d-sueltos { margin-inline: 0; }
   .mesa3d-mandos { gap: 0.3rem; width: min(44rem, 100%); grid-template-columns: 1.2fr 1fr; align-items: center; }
   .mesa3d-mandos > .mesa3d-nota { display: none; }
+  .mesa3d-tipos { grid-row: 1 / span 2; }
+  .mesa3d-ventaja button { min-height: 2.1rem; padding-block: 0.2rem; }
   .mesa3d-mas svg { width: 2.2rem; }
   .mesa3d-menos { height: 1.75rem; }
 }
 
 /* Tiradas del resto de la mesa. */
 .ajenas { position: fixed; z-index: 9980; left: 1rem; bottom: calc(1.1rem + env(safe-area-inset-bottom)); display: grid; gap: 0.45rem; width: min(19rem, calc(100vw - 6.5rem)); pointer-events: none; }
-.ajena { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0.85rem; font-size: 0.86rem; color: var(--pz-tinta); background: var(--pz-fondo); border: 1px solid var(--pz-borde); border-radius: var(--pz-radio); box-shadow: 0 16px 40px -14px #000; animation: ajena-entra 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.ajena { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.95rem; font-size: 0.95rem; color: var(--pz-tinta); background: var(--pz-fondo); border: 1px solid var(--pz-borde); border-radius: var(--pz-radio); box-shadow: 0 16px 40px -14px #000; animation: ajena-entra 320ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes ajena-entra { from { opacity: 0; transform: translateX(-1.5rem); } }
 .ajena b { color: var(--pz-acento-2); }
-.ajena strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.ajena strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .ajena.es-critico { border-color: var(--pz-acento-2); }
 .ajena.es-critico strong { color: var(--pz-acento-2); }
 .ajena.es-pifia strong { color: #f87171; }
 @media (max-width: 1100px) { .ajenas { bottom: calc(7.6rem + env(safe-area-inset-bottom)); } }
+/* Con los dados 3D delante, encima de sus mandos; con el móvil tumbado, arriba. */
+body:has(> .mesa3d) .ajenas { bottom: calc(15.5rem + env(safe-area-inset-bottom)); }
+@media (max-height: 520px) { body:has(> .mesa3d) .ajenas { inset: 0.8rem 4.2rem auto auto; width: min(17rem, 40vw); } }
 
 /* --- Resultado ------------------------------------------------------------- */
 
@@ -492,9 +502,6 @@
 /* Al llegar al final de la página, el botón del dado no tapa lo último. */
 .hueco-dado { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 
-/* El creador llena la ventana solo si hay sitio; si no, se baja con la página. */
-@media (min-width: 768px) and (min-height: 700px) { .creador-alto { height: calc(100dvh - 5.5rem); } .hueco-dado:has(.creador-alto) { padding-bottom: 0; } }
-
 /* Un icono suelto se pulsa con el dedo: necesita ancho, además de alto. */
 @media (max-width: 640px), (pointer: coarse) {
   button:has(> svg:only-child):not(.sin-minimo-tactil, .ec-marca) { min-width: 2.25rem; }
@@ -518,7 +525,7 @@
 .lucide { flex-shrink: 0; }
 
 @media (max-width: 359px) { .ec .ec-acciones button { gap: 0.2rem; font-size: 0.78rem; } }
-@media (max-width: 359px) { .jj-etiqueta { letter-spacing: 0.08em; } }
+@media (max-width: 359px) { .jj-etiqueta { letter-spacing: 0.02em; } }
 @media (min-width: 1024px) { .portada-jj-texto { max-width: 34rem; } .portada-jj-texto p { max-width: 24rem; } }
 
 /* En monitores muy anchos crece todo a la vez: si no, la página se queda pequeña en el centro. */

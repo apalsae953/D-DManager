@@ -7,7 +7,7 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 // común a los dos sistemas (misma tabla y mismos callbacks); lo que cambia aquí
 // es únicamente la presentación, para que Jujutsu Mode no muestre la interfaz
 // de D&D ni su terminología.
-export function ModalVincularCampana({ hechicero, campanas = [], session, onCerrar, onVincular, onUnirse, onSalir }) {
+export function ModalVincularCampana({ hechicero, campanas = [], session, onCerrar, onVincular, onSacar, onUnirse, onSalir }) {
   const { confirmar } = useAvisos();
   const [codigo, setCodigo] = useState('');
 
@@ -39,7 +39,7 @@ export function ModalVincularCampana({ hechicero, campanas = [], session, onCerr
           <button
             type="button"
             onClick={() => {
-              onVincular(hechicero.id, null);
+              onSacar(hechicero.id);
               onCerrar();
             }}
             className="jj-btn shrink-0 px-2 py-1 text-xs hover:border-maldicion-500/50 hover:text-maldicion-300"

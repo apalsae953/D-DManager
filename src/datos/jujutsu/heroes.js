@@ -6,10 +6,10 @@ const DE_COMBATE = ['acrobacias', 'trato_con_animales', 'atletismo', 'historia',
 
 export const CLASES_HEROE_JJK = {
   juggernaut: { orden: ['fue', 'con', 'des', 'sab', 'car', 'int'], habilidades: ['trato_con_animales', 'atletismo', 'intimidacion', 'naturaleza', 'percepcion', 'supervivencia'], equipo: ['Gran hacha', 'Hacha de mano', 'Hacha de mano', 'Jabalina (4)', 'Paquete de explorador'] },
-  scout: { orden: ['des', 'sab', 'con', 'fue', 'car', 'int'], habilidades: DE_COMBATE, equipo: ['Estoque', 'Espada corta', 'Daga', 'Daga', 'Herramientas de ladrón', 'Paquete de explorador'] },
-  strategist: { orden: ['int', 'des', 'con', 'sab', 'car', 'fue'], habilidades: ERUDITAS, equipo: ['Daga', 'Bolsa de componentes', 'Paquete de erudito'] },
-  'shikigami-user': { orden: ['car', 'des', 'con', 'sab', 'int', 'fue'], habilidades: ERUDITAS, equipo: ['Daga', 'Bolsa de componentes', 'Paquete de explorador'] },
-  'support-specialist': { orden: ['sab', 'con', 'des', 'int', 'car', 'fue'], habilidades: ERUDITAS, equipo: ['Daga', 'Bolsa de componentes', 'Paquete de erudito'] },
+  scout: { orden: ['des', 'sab', 'con', 'fue', 'car', 'int'], habilidades: DE_COMBATE, equipo: ['Abrigo grueso', 'Estoque', 'Espada corta', 'Daga', 'Daga', 'Herramientas de ladrón', 'Paquete de explorador'] },
+  strategist: { orden: ['int', 'des', 'con', 'sab', 'car', 'fue'], habilidades: ERUDITAS, equipo: ['Daga', 'Bolsa de componentes', 'Manual de técnicas', 'Paquete de erudito'] },
+  'shikigami-user': { orden: ['car', 'des', 'con', 'sab', 'int', 'fue'], habilidades: ERUDITAS, equipo: ['Daga', 'Bolsa de componentes', 'Manual de técnicas', 'Paquete de explorador'] },
+  'support-specialist': { orden: ['sab', 'con', 'des', 'int', 'car', 'fue'], habilidades: ERUDITAS, equipo: ['Daga', 'Bolsa de componentes', 'Manual de técnicas', 'Paquete de erudito'] },
   warrior: { orden: ['fue', 'con', 'des', 'sab', 'car', 'int'], habilidades: DE_COMBATE, equipo: ['Cota de malla', 'Espada larga', 'Escudo', 'Hacha de mano', 'Hacha de mano', 'Paquete de explorador de mazmorras'] },
   'heavenly-restriction': { orden: ['fue', 'des', 'con', 'sab', 'car', 'int'], aumentos: { fue: 2, des: 2, con: 2 }, habilidades: ['acrobacias', 'atletismo', 'perspicacia', 'intimidacion', 'percepcion', 'sigilo', 'supervivencia'], equipo: ['Espada larga', 'Daga', 'Jabalina (4)', 'Paquete de explorador'] },
 };

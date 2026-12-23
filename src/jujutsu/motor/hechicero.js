@@ -9,6 +9,7 @@
 // Igual que en el motor de D&D, todo valor calculado respeta su `anulacion`
 // para permitir el modo manual/homebrew.
 
+import { defensasDeEquipo } from './armas.js';
 import {
   modificadorCaracteristica,
   resolverValorCaracteristica,
@@ -218,42 +219,41 @@ export function calcularClaseArmaduraJJK(hechicero) {
   const equipado = (hechicero.equipo || []).filter((item) => item.equipado);
   const armadura = equipado.find((i) => i.tipo === 'Armadura' && ['Ligera', 'Media', 'Pesada'].includes(i.subtipo));
   const escudo = equipado.find((i) => i.tipo === 'Armadura' && i.subtipo === 'Escudo');
-  const bonoEscudo = escudo ? escudo.ca_base || 2 : 0;
+  const defensas = defensasDeEquipo(hechicero);
+  const bonoEscudo = escudo ? Number(escudo.ca_base) || 2 : defensas.escudo;
+  // Lo que se suma siempre, con o sin armadura.
+  const extra = defensas.defensiva + defensas.herramientas;
+  const detalleExtra = [defensas.defensiva && ' + Arma defensiva (1)', defensas.herramientas && ` + Herramientas malditas (${defensas.herramientas})`].filter(Boolean).join('');
 
   if (armadura) {
     const topeDes = SRD.TOPE_DESTREZA_ARMADURA[armadura.subtipo.toLowerCase()];
     let bonoDes = mods.des;
     if (topeDes === 0) bonoDes = 0;
     else if (topeDes !== null && topeDes !== undefined) bonoDes = Math.min(mods.des, topeDes);
-    const caBase = armadura.ca_base || 10;
+    const caBase = Number(armadura.ca_base) || 10;
     return {
-      valor: caBase + bonoDes + bonoEscudo,
+      valor: caBase + bonoDes + bonoEscudo + extra,
       anulado: false,
-      desglose: `${armadura.nombre} (${caBase}) + Des (${bonoDes}) + Escudo (${bonoEscudo})`,
+      desglose: `${armadura.nombre} (${caBase}) + Des (${bonoDes}) + Escudo (${bonoEscudo})${detalleExtra}`,
     };
   }
 
-  if (hechicero.subraza_jjk === 'cursed-womb') {
-    return {
-      valor: 14 + mods.con + bonoEscudo,
-      anulado: false,
-      desglose: `Caparazón duro (Cursed Womb): 14 + Con (${mods.con}) + Escudo (${bonoEscudo})`,
-    };
-  }
-
+  // Sin armadura hay varias maneras de calcularla: se usa la mejor.
   const defensa = DEFENSAS_SIN_ARMADURA[hechicero.clase_jjk];
-  if (defensa) {
-    return {
-      valor: defensa.formula(mods) + bonoEscudo,
-      anulado: false,
-      desglose: `${defensa.etiqueta}: 10 + Des (${mods.des}) + Con (${mods.con}) + Escudo (${bonoEscudo})`,
-    };
-  }
-
+  const opciones = [
+    { base: 10 + mods.des, detalle: `10 + Des (${mods.des})` },
+    hechicero.subraza_jjk === 'cursed-womb' && { base: 14 + mods.con, detalle: `Caparazón duro (Cursed Womb): 14 + Con (${mods.con})` },
+    defensa && { base: defensa.formula(mods), detalle: `${defensa.etiqueta}: 10 + Des (${mods.des}) + Con (${mods.con})` },
+    ...defensas.sinArmadura.map(({ nombre, base, tope }) => {
+      const des = tope === null ? mods.des : Math.min(mods.des, tope);
+      return { base: base + des, detalle: `${nombre}: ${base} + Des (${des})` };
+    }),
+  ].filter(Boolean);
+  const mejor = opciones.reduce((a, b) => (b.base > a.base ? b : a));
   return {
-    valor: 10 + mods.des + bonoEscudo,
+    valor: mejor.base + bonoEscudo + extra,
     anulado: false,
-    desglose: `10 + Des (${mods.des}) + Escudo (${bonoEscudo})`,
+    desglose: `${mejor.detalle} + Escudo (${bonoEscudo})${detalleExtra}`,
   };
 }
 

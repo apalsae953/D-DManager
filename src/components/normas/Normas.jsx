@@ -3,6 +3,8 @@ import { ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { buscarNormas, caminoDe, extracto, loQueSeVe, marcar, palabrasDe, prepararBusqueda, VERSIONES } from '../../dominio/normas.js';
 import { guardarLocal } from '../../servicios/almacen.js';
 import { leerCapitulo } from '../../servicios/capitulosNormas.js';
+import { esCriatura } from '../../dominio/criaturaNormas.js';
+import { AlBestiario } from './AlBestiario.jsx';
 import { NodoNormas } from './TextoNormas.jsx';
 
 const CLAVE_VERSION = 'normas_version';
@@ -58,7 +60,7 @@ function Resultados({ resultados, palabras, capitulos, onAbrir }) {
   );
 }
 
-function Hoja({ capitulo, nodos, id, palabras, onAbrir, vecinos }) {
+function Hoja({ capitulo, nodos, id, palabras, onAbrir, vecinos, trasTitulo }) {
   const indice = Math.max(0, nodos.findIndex((n) => n.i === id));
   const { desde, hasta, hijos } = useMemo(() => loQueSeVe(nodos, indice), [nodos, indice]);
   const camino = caminoDe(nodos, indice);
@@ -79,7 +81,7 @@ function Hoja({ capitulo, nodos, id, palabras, onAbrir, vecinos }) {
       )}
       <div className="nm-texto">
         {nodos.slice(desde, hasta).map((nodo) => (
-          <NodoNormas key={nodo.i} nodo={nodo} salto={nodos[desde].n} palabras={palabras} />
+          <NodoNormas key={nodo.i} nodo={nodo} salto={nodos[desde].n} palabras={palabras} tras={trasTitulo(nodo)} />
         ))}
       </div>
       {hijos.length > 0 && (
@@ -129,7 +131,8 @@ function vecinosDe(indice, nodos, id, capitulo) {
 }
 
 // Reglamento oficial de D&D en español, por versiones y con buscador.
-export default function Normas() {
+// Con `bestiario` (lo que devuelve useBestiario), sus criaturas se pueden copiar.
+export default function Normas({ bestiario, onVerCriatura }) {
   const [version, setVersion] = useState(leerVersion);
   const [indice, setIndice] = useState(null);
   const [capitulos, setCapitulos] = useState(() => new Map()); // id → { t, nodos }
@@ -191,6 +194,8 @@ export default function Normas() {
     setResaltar(NADA);
   };
 
+  const trasTitulo = (nodo) => bestiario && esCriatura(nodo) && <AlBestiario nodo={nodo} version={version} bestiario={bestiario} onVer={onVerCriatura} />;
+
   const actual = indice?.find((c) => c.id === sitio.capitulo) || indice?.[0];
   const nodos = actual && capitulos.get(actual.id)?.nodos;
 
@@ -247,7 +252,7 @@ export default function Normas() {
             </ul>
           </nav>
           {nodos ? (
-            <Hoja capitulo={actual} nodos={nodos} id={sitio.nodo} palabras={resaltar} onAbrir={abrir} vecinos={vecinosDe(indice, nodos, sitio.nodo, actual.id)} />
+            <Hoja capitulo={actual} nodos={nodos} id={sitio.nodo} palabras={resaltar} onAbrir={abrir} trasTitulo={trasTitulo} vecinos={vecinosDe(indice, nodos, sitio.nodo, actual.id)} />
           ) : (
             <p className="cp-vacio cp-hueco">Abriendo…</p>
           )}

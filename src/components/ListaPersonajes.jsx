@@ -35,6 +35,7 @@ export function ListaPersonajes({
   alEliminar, 
   onUnirsePartida, 
   onAsignarPartida, 
+  onSacarDePartida,
   onSalirPartidaJugador 
 }) {
   const verRetrato = useRetrato();
@@ -126,17 +127,7 @@ export function ListaPersonajes({
                         </p>
                         <button
                           type="button"
-                          onClick={async (e) => {
-                            e.stopPropagation();
-                            if (await confirmar({
-                              titulo: `¿Desvincular a ${p.nombre || 'este personaje'}?`,
-                              mensaje: `Saldrá de la campaña «${partidaDelPersonaje.nombre}». La ficha no se borra.`,
-                              textoConfirmar: 'Desvincular',
-                              peligro: false,
-                            })) {
-                              onAsignarPartida(p.id, null);
-                            }
-                          }}
+                          onClick={() => onSacarDePartida(p.id)}
                           className="text-xs text-stone-300 hover:text-red-400 font-bold underline ml-2 px-1 py-1.5 transition-colors cursor-pointer flex-shrink-0"
                           title="Desvincular personaje de esta campaña"
                         >
@@ -216,6 +207,7 @@ export function ListaPersonajes({
         session={session}
         onClose={() => setPersonajeAVincular(null)}
         onVincular={onAsignarPartida}
+        onSacar={onSacarDePartida}
         onUnirse={onUnirsePartida}
         onSalirPartida={onSalirPartidaJugador}
       />

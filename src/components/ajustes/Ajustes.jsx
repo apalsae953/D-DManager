@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Database, Dices, Eye, LogOut, Swords, UserRound } from 'lucide-react';
+import { Database, Dices, Eye, ImagePlus, LogOut, Swords, UserRound } from 'lucide-react';
 import { supabase } from '../../supabaseClient.js';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { useDados } from '../../contexto/ContextoDados.jsx';
 import { descargarFichas } from '../../dominio/copiaFicha.js';
-import { ESCENAS_DND, guardarEntradaDnd, guardarEscenaDnd, usePreferenciaEscenaDnd } from '../../escenasDnd/preferencia.js';
-import { ESCENAS, guardarEntrada, guardarEscena, usePreferenciaEscena } from '../../jujutsu/escenas/preferencia.js';
+import { entradaDnd, ESCENAS_DND } from '../../escenasDnd/preferencia.js';
+import { entradaJujutsu, ESCENAS } from '../../jujutsu/escenas/preferencia.js';
+import { SubirImagenEntrada } from '../comunes/ElegirEscena.jsx';
 import { Ventana } from '../comunes/Ventana.jsx';
 
 const APARTADOS = [
@@ -65,14 +66,29 @@ function Lista({ titulo, valor, opciones, onCambiar, disabled }) {
   );
 }
 
-const conAzar = (escenas) => [['azar', 'Una distinta cada vez'], ...escenas.map((e) => [e.clave, e.nombre])];
+// La entrada de un modo: si se ve, con qué escena y la imagen propia.
+function AjustesEntrada({ modo, preferencia, escenas, visibles, animadas }) {
+  const { elegida, imagen, entrada } = preferencia.usePreferencia();
+  const opciones = [['azar', 'Una distinta cada vez'], ...escenas.map((e) => [e.clave, e.nombre]), ...(imagen ? [['imagen', 'Tu imagen']] : [])];
+  return (
+    <>
+      <Interruptor titulo={`Pantalla de entrada de ${modo}`} valor={entrada} onCambiar={preferencia.guardarEntrada} disabled={!visibles || !animadas} />
+      <Lista titulo={`Escena de ${modo}`} valor={elegida} onCambiar={preferencia.guardarEscena} opciones={opciones} disabled={!visibles} />
+      <SubirImagenEntrada preferencia={preferencia}>
+        {(pedir, cargando) => (
+          <button type="button" className="pz-btn" onClick={pedir} disabled={!visibles || cargando}>
+            <ImagePlus aria-hidden="true" /> {imagen ? `Cambiar tu imagen de ${modo}` : `Poner una imagen tuya en ${modo}`}
+          </button>
+        )}
+      </SubirImagenEntrada>
+    </>
+  );
+}
 
 export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, onCerrarSesion, onSalirModoLocal }) {
   const { ajustes, cambiar, restablecer } = useAjustes();
   const { avisar, confirmar } = useAvisos();
   const { enMesa, limpiarHistorial } = useDados();
-  const dnd = usePreferenciaEscenaDnd();
-  const jujutsu = usePreferenciaEscena();
   const [apartado, setApartado] = useState('aspecto');
   const [nombre, setNombre] = useState(nombreUsuario || '');
   const [guardando, setGuardando] = useState(false);
@@ -118,16 +134,8 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
             <Interruptor titulo="Más contraste" texto="Textos más claros y bordes más marcados." valor={ajustes.contraste} onCambiar={poner('contraste')} />
             <h3>Al abrir la web</h3>
             <Opciones titulo="Modo" valor={ajustes.modoInicial} onCambiar={poner('modoInicial')} opciones={[['ultimo', 'El último que usé'], ['dnd', 'D&D'], ['jujutsu', 'Jujutsu']]} />
-            <Interruptor titulo="Pantalla de entrada de D&D" valor={dnd.entrada} onCambiar={guardarEntradaDnd} disabled={!ajustes.ilustraciones || !ajustes.animaciones} />
-            <Lista titulo="Escena de D&D" valor={dnd.elegida} onCambiar={guardarEscenaDnd} opciones={conAzar(ESCENAS_DND)} disabled={!ajustes.ilustraciones} />
-            <Interruptor titulo="Pantalla de entrada de Jujutsu" valor={jujutsu.entrada} onCambiar={guardarEntrada} disabled={!ajustes.ilustraciones || !ajustes.animaciones} />
-            <Lista
-              titulo="Escena de Jujutsu"
-              valor={jujutsu.elegida}
-              onCambiar={guardarEscena}
-              opciones={[...conAzar(ESCENAS), ...(jujutsu.imagen ? [['imagen', 'Tu imagen']] : [])]}
-              disabled={!ajustes.ilustraciones}
-            />
+            <AjustesEntrada modo="D&D" preferencia={entradaDnd} escenas={ESCENAS_DND} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
+            <AjustesEntrada modo="Jujutsu" preferencia={entradaJujutsu} escenas={ESCENAS} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
           </>
         )}
 

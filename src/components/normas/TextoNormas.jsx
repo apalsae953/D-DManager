@@ -126,8 +126,8 @@ function Bloque({ bloque, palabras }) {
 }
 
 // Un nodo del reglamento. `salto` es el nivel del primero que se enseña, para que
-// los títulos empiecen siempre en el mismo tamaño.
-export function NodoNormas({ nodo, salto, palabras }) {
+// los títulos empiecen siempre en el mismo tamaño. `tras` va bajo su título.
+export function NodoNormas({ nodo, salto, palabras, tras }) {
   const bloques = [];
   for (const [i, bloque] of nodo.b.entries()) {
     if (bloque[0] !== 'l') bloques.push(<Bloque key={i} bloque={bloque} palabras={palabras} />);
@@ -151,6 +151,7 @@ export function NodoNormas({ nodo, salto, palabras }) {
     <section id={`norma-${nodo.i}`}>
       <span className="nm-pagina">Pág. {nodo.p}</span>
       {createElement(`h${Math.min(5, 2 + nodo.n - salto)}`, null, <Texto html={nodo.t} palabras={palabras} />)}
+      {tras}
       {bloques}
     </section>
   );

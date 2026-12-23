@@ -31,14 +31,15 @@ import { BuscadorDnd } from './components/comunes/BuscadorDnd.jsx';
 import { useAtajoBuscador } from './hooks/useAtajoBuscador.js';
 import { useColaGuardado } from './hooks/useColaGuardado.js';
 import { useVidaEnMesa } from './hooks/useVidaEnMesa.js';
-import { conTildes } from './datos/datosCreacion.js';
 import { useMesaCampana } from './hooks/useMesaCampana.js';
 import { resumenPersonaje } from './hooks/usePanelMaster.js';
 import { useAvisosMesa } from './hooks/useAvisosMesa.js';
 import { useDados } from './contexto/ContextoDados.jsx';
 import { ajustesPendientes } from './dominio/ajustesMesa.js';
 import { conAjustes } from './dominio/vidaFicha.js';
-import { avisarMesa, identificarse } from './servicios/canalMesa.js';
+import { avisarCuenta, avisarMesa, escucharCuenta, identificarse } from './servicios/canalMesa.js';
+import { rehidratarFicha } from './dominio/rehidratar.js';
+import { marcarDeFuera } from './dominio/vidaFicha.js';
 import { invitacionPendiente, olvidarInvitacion } from './servicios/invitacion.js';
 import { guardarLocal } from './servicios/almacen.js';
 import { mandaLaCopiaLocal, marcarGuardada, marcarSinGuardar } from './servicios/sinGuardar.js';
@@ -54,6 +55,16 @@ const Ajustes = lazy(() => import('./components/ajustes/Ajustes.jsx'));
 const Normas = lazy(() => import('./components/normas/Normas.jsx'));
 const CreadorPersonaje = lazy(() => import('./components/creador-personaje/CreadorPersonaje.jsx').then((m) => ({ default: m.CreadorPersonaje })));
 const HeroesDnd = lazy(() => import('./components/heroes/HeroesDnd.jsx').then((m) => ({ default: m.HeroesDnd })));
+
+// Última campaña con la que se han compartido tiradas, en cada modo.
+const CLAVE_ULTIMA_MESA = 'ultima_mesa_tiradas';
+const leerUltimaMesa = () => {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_ULTIMA_MESA)) || {};
+  } catch {
+    return {};
+  }
+};
 
 // Lo que un jugador necesita de una campaña. Las notas de quien la dirige no se
 // piden: son secretas.
@@ -78,26 +89,15 @@ function leerBitacoraLocal(id) {
 // La base de datos aún no tiene la columna o la función que se le pide.
 const faltaEnLaBase = (error) => ['PGRST202', 'PGRST204', '42703', '42883'].includes(error?.code);
 
-// Una ficha guardada se rehidrata contra la plantilla de su propio sistema:
-// las de D&D contra `crearPersonajePorDefecto` y las de Jujutsu contra
-// `normalizarHechicero`. Así ninguno de los dos hereda campos del otro.
-function rehidratarFicha(datosFicha, extra = {}) {
-  if (sistemaDeFicha(datosFicha) === SISTEMA_JUJUTSU) {
-    return { ...normalizarHechicero(datosFicha), ...extra };
-  }
-  const ficha = { ...crearPersonajePorDefecto(), ...(datosFicha || {}), ...extra };
-  return { ...ficha, subraza: conTildes(ficha.subraza), trasfondo: conTildes(ficha.trasfondo), alineamiento: conTildes(ficha.alineamiento) };
-}
-
 // Las fotos antiguas se guardaban a tamaño original. Se reducen al entrar y se
 // deja la ficha arreglada, salvo que alguien la haya cambiado mientras tanto.
 async function aligerarRetrato(fila) {
   if (!retratoPesado(fila.datos_ficha?.avatar)) return fila;
   try {
     const datos_ficha = { ...fila.datos_ficha, avatar: await reducirImagen(fila.datos_ficha.avatar) };
-    const { error } = await supabase.from('personajes').update({ datos_ficha }).eq('id', fila.id).eq('actualizado_en', fila.actualizado_en);
+    const { data, error } = await supabase.from('personajes').update({ datos_ficha }).eq('id', fila.id).eq('actualizado_en', fila.actualizado_en).select('actualizado_en');
     if (error) console.warn('No se ha podido guardar el retrato reducido:', error.message);
-    return { ...fila, datos_ficha };
+    return { ...fila, datos_ficha, ...data?.[0] };
   } catch {
     return fila;
   }
@@ -125,9 +125,12 @@ export default function App() {
   const [modoLocal, setModoLocal] = useState(false);
   // Un solo bestiario para toda la web: la sección, el panel del máster y el buscador.
   const bestiario = useBestiario(session);
+  const [criaturaBuscada, setCriaturaBuscada] = useState(''); // con qué nombre se abre el bestiario
 
   const [vista, setVista] = useState('listaPersonajes'); // listaPersonajes, creadorPersonaje, ficha, master, bestiario, normas
   const [eligiendoHeroe, setEligiendoHeroe] = useState(false); // ventana de héroes ya hechos y al azar
+  // Una campaña propia en la que también se juega se puede ver como jugador.
+  const [comoJugador, setComoJugador] = useState(false);
   // A dónde se vuelve desde la ficha o el creador: a la lista o a la campaña.
   const [origen, setOrigen] = useState('listaPersonajes');
   const { abiertos: ajustesAbiertos, cerrar: cerrarAjustes } = useAjustes();
@@ -187,6 +190,7 @@ export default function App() {
   // que pedir dos veces la misma también funcione.
   const [seccionJujutsu, setSeccionJujutsu] = useState(null);
   const { conectarMesa } = useDados();
+  const [ultimaMesa, setUltimaMesa] = useState(leerUltimaMesa);
   const [personajesPartida, setPersonajesPartida] = useState([]);
   const [misPartidasMaster, setMisPartidasMaster] = useState([]);
   // Con sesión, si ya se sabe en qué campañas está esta cuenta.
@@ -244,14 +248,15 @@ export default function App() {
         // Sin la columna queda en este navegador, como hasta ahora: insistir no sirve.
         if (faltaEnLaBase(error)) console.warn('Bitácora guardada solo en este navegador:', error.message);
         else if (error) throw error;
+        else avisarCuenta(usuarioId, 'campanas', id);
       }),
-    [cola]
+    [cola, usuarioId]
   );
 
   // Campañas que se dirigen y en las que se juega. Si mientras se piden se entra o
   // se sale de alguna, lo que llega ya es viejo y se pide otra vez.
   const cambiosDeCampana = useRef(0);
-  const cargarCampanas = useCallback(async () => {
+  const cargarCampanas = useCallback(async ({ callado = false } = {}) => {
     if (!usuarioId) return;
     const version = cambiosDeCampana.current;
     const [dirigidas, jugadas] = await Promise.all([
@@ -259,13 +264,13 @@ export default function App() {
       supabase.from('miembros_partida').select(`id, partida_id, partidas!inner(${CAMPOS_CAMPANA})`).eq('usuario_id', usuarioId),
     ]);
     if (version !== cambiosDeCampana.current) {
-      cargarCampanas();
+      cargarCampanas({ callado });
       return;
     }
     const fallo = dirigidas.error || jugadas.error;
     if (fallo) {
       console.error('Error al cargar las campañas:', fallo);
-      avisar.error('Revisa la conexión y recarga la página.', { titulo: 'No se han podido cargar tus campañas' });
+      if (!callado) avisar.error('Revisa la conexión y recarga la página.', { titulo: 'No se han podido cargar tus campañas' });
       return;
     }
 
@@ -316,6 +321,8 @@ export default function App() {
   }, [usuarioId, cargarCampanas]);
 
   const refRecibir = useRef(null);
+  // De cada ficha propia, la fecha de la última versión vista en la cuenta.
+  const fechas = useRef(new Map());
 
   // Sube una ficha propia. No toca `partida_id`: a qué campaña pertenece lo decide
   // solo su columna, y cambia al vincularla, no al guardar.
@@ -339,7 +346,7 @@ export default function App() {
           if (ficha.foto_en_la_cuenta) ficha.avatar = ficha.avatar || data?.avatar || null;
         }
         delete ficha.foto_en_la_cuenta;
-        const { error } = await supabase.from('personajes').update({
+        const { data: escrita, error } = await supabase.from('personajes').update({
           nombre: ficha.nombre || 'Sin nombre',
           raza: ficha.raza,
           clase: ficha.clase,
@@ -347,53 +354,92 @@ export default function App() {
           trasfondo: ficha.trasfondo,
           alineamiento: ficha.alineamiento,
           datos_ficha: ficha
-        }).eq('id', id);
+        }).eq('id', id).select('actualizado_en');
         if (error) throw error;
+        if (escrita?.[0]) fechas.current.set(id, escrita[0].actualizado_en);
         marcarGuardada(id, hora);
         if (enPartida) avisarMesa(enPartida, 'ficha', id);
+        avisarCuenta(usuarioId, 'ficha', id);
       });
     },
-    [cola]
+    [cola, usuarioId]
   );
 
-  // Cargar los personajes propios al iniciar sesión.
-  useEffect(() => {
-    if (!session) return;
-    const fetchPersonajes = async () => {
-      const { data, error } = await supabase
-        .from('personajes')
-        .select('*')
-        .eq('usuario_id', session.user.id);
-      if (error) {
-        console.error('Error al cargar las fichas:', error);
-        avisar.error('Revisa la conexión y recarga la página. Ves la última copia de este navegador.', { titulo: 'No se han podido cargar tus fichas' });
-        return;
-      }
+  // Trae las fichas propias de la cuenta: todas al entrar y, después, solo las que
+  // hayan cambiado en otro dispositivo.
+  const traerFichas = useCallback(async ({ todas = false } = {}) => {
+    if (!usuarioId) return;
+    const pedir = (campos) => supabase.from('personajes').select(campos).eq('usuario_id', usuarioId);
+    const conocidas = new Set(fechas.current.keys());
+    let { data, error } = await pedir(todas ? '*' : 'id, actualizado_en');
+    const enLaCuenta = new Set(data?.map((f) => f.id));
+    if (!error && !todas) {
+      const cambiadas = data.filter((f) => fechas.current.get(f.id) !== f.actualizado_en).map((f) => f.id);
+      ({ data, error } = cambiadas.length ? await pedir('*').in('id', cambiadas) : { data: [] });
+    }
+    if (error) {
+      console.error('Error al cargar las fichas:', error);
+      if (todas) avisar.error('Revisa la conexión y recarga la página. Ves la última copia de este navegador.', { titulo: 'No se han podido cargar tus fichas' });
+      return;
+    }
 
-      const filas = await Promise.all(data.map(aligerarRetrato));
-      const porSubir = [];
-      const fichas = filas.map((fila) => {
-        // Lo escrito aquí que aún no ha llegado a la cuenta no se pisa.
-        const local = vivos.current.personajes.find((p) => p.id === fila.id);
-        const enCola = cola.pendiente(`ficha:${fila.id}`);
-        const extra = { partida_id: fila.partida_id || null, id: fila.id };
-        if (local && (enCola || mandaLaCopiaLocal(fila.id, fila.actualizado_en))) {
-          const ficha = { ...local, ...extra };
-          if (ficha.foto_en_la_cuenta) {
-            ficha.avatar = ficha.avatar || fila.datos_ficha?.avatar || null;
-            delete ficha.foto_en_la_cuenta;
-          }
-          if (!enCola) porSubir.push(ficha);
-          return ficha;
+    const filas = await Promise.all(data.map(aligerarRetrato));
+    const porSubir = [];
+    const fichas = filas.map((fila) => {
+      fechas.current.set(fila.id, fila.actualizado_en);
+      // Lo escrito aquí que aún no ha llegado a la cuenta no se pisa.
+      const local = vivos.current.personajes.find((p) => p.id === fila.id);
+      const enCola = cola.pendiente(`ficha:${fila.id}`);
+      const extra = { partida_id: fila.partida_id || null, id: fila.id };
+      if (local && (enCola || mandaLaCopiaLocal(fila.id, fila.actualizado_en))) {
+        const ficha = { ...local, ...extra };
+        if (ficha.foto_en_la_cuenta) {
+          ficha.avatar = ficha.avatar || fila.datos_ficha?.avatar || null;
+          delete ficha.foto_en_la_cuenta;
         }
-        if (!enCola) marcarGuardada(fila.id);
-        return rehidratarFicha(fila.datos_ficha, extra);
-      });
-      setPersonajes(fichas);
-      porSubir.forEach(guardarFicha);
+        if (!enCola) porSubir.push(ficha);
+        return ficha;
+      }
+      if (!enCola) marcarGuardada(fila.id);
+      return marcarDeFuera(rehidratarFicha(fila.datos_ficha, extra));
+    });
+    const borradas = todas ? [] : [...conocidas].filter((id) => !enLaCuenta.has(id));
+    borradas.forEach((id) => fechas.current.delete(id));
+    if (todas) setPersonajes(fichas);
+    else if (fichas.length || borradas.length) {
+      setPersonajes((previas) => [
+        ...previas.filter((p) => !borradas.includes(p.id)).map((p) => fichas.find((f) => f.id === p.id) || p),
+        ...fichas.filter((f) => !previas.some((p) => p.id === f.id)),
+      ]);
+    }
+    porSubir.forEach(guardarFicha);
+  }, [usuarioId, avisar, cola, guardarFicha]);
+
+  useEffect(() => {
+    fechas.current.clear();
+    traerFichas({ todas: true });
+  }, [traerFichas]);
+
+  // La misma cuenta puede estar abierta en el móvil y en el ordenador: lo que se
+  // cambia en uno aparece en el otro. Al volver a la página se repasa todo.
+  useEffect(() => {
+    if (!usuarioId) return undefined;
+    const repasar = () => {
+      traerFichas();
+      cargarCampanas({ callado: true });
     };
-    fetchPersonajes();
-  }, [session, avisar, cola, guardarFicha]);
+    const baja = escucharCuenta(usuarioId, ({ tipo }) => {
+      if (tipo === 'ficha') traerFichas();
+      else if (tipo === 'campanas') cargarCampanas({ callado: true });
+      else repasar();
+    });
+    const alVolver = () => document.visibilityState === 'visible' && repasar();
+    document.addEventListener('visibilitychange', alVolver);
+    return () => {
+      baja();
+      document.removeEventListener('visibilitychange', alVolver);
+    };
+  }, [usuarioId, traerFichas, cargarCampanas]);
 
   // Cargar las fichas de la partida activa para quien la dirige. Se cargan las
   // de los dos sistemas y cada modo filtra las suyas, porque tanto el Panel del
@@ -462,8 +508,8 @@ export default function App() {
     personajesPartida,
     setPersonajesPartida,
     recargarPartida,
-    rehidratar: rehidratarFicha,
     alSerExpulsado: comprobarPertenencia,
+    alCambiarCampana: cargarCampanas,
   });
   refRecibir.current = recibirAjustes;
 
@@ -513,6 +559,12 @@ export default function App() {
     if (session) guardarFicha(editado);
   }, [session, guardarFicha]);
 
+  // Una ficha recién creada en la cuenta. Puede haber llegado ya en un repaso.
+  const ponerNueva = useCallback((ficha) => {
+    setPersonajes((previas) => [...previas.filter((p) => p.id !== ficha.id), ficha]);
+    avisarCuenta(usuarioId, 'ficha', ficha.id);
+  }, [usuarioId]);
+
   const manejarCreacionPersonaje = useCallback(async (nuevoPersonaje) => {
     const def = crearPersonajePorDefecto();
     let nuevasCaracteristicas = def.caracteristicas;
@@ -558,7 +610,7 @@ export default function App() {
         personajeCompleto.id = data.id;
         // Guardamos el JSON actualizado con el nuevo ID real
         await supabase.from('personajes').update({ datos_ficha: personajeCompleto }).eq('id', data.id);
-        setPersonajes(prev => [...prev, personajeCompleto]);
+        ponerNueva(personajeCompleto);
       } else if (error) {
         console.error("Error creating character:", error);
         avisar.error(error.message, { titulo: 'No se ha podido crear el personaje' });
@@ -571,7 +623,7 @@ export default function App() {
     if (session && personajeCompleto.partida_id) avisarMesa(personajeCompleto.partida_id, 'ficha', personajeCompleto.id);
     setVista(origen);
     return true;
-  }, [session, avisar, origen]);
+  }, [session, avisar, origen, ponerNueva]);
 
   // La copia no trae identificador: en local hay que darle uno nuevo.
   const manejarImportarPersonaje = useCallback(
@@ -608,14 +660,14 @@ export default function App() {
     if (data && !error) {
       const conId = { ...hechiceroCompleto, id: data.id };
       await supabase.from('personajes').update({ datos_ficha: conId }).eq('id', data.id);
-      setPersonajes(prev => [...prev, conId]);
+      ponerNueva(conId);
       if (conId.partida_id) avisarMesa(conId.partida_id, 'ficha', conId.id);
       return true;
     }
     console.error("Error al registrar hechicero:", error);
     avisar.error(error?.message || 'Inténtalo de nuevo.', { titulo: 'No se ha podido registrar el hechicero' });
     return false;
-  }, [session, avisar]);
+  }, [session, avisar, ponerNueva]);
 
   const manejarEliminarPersonaje = useCallback(async (id) => {
     const borrado = vivos.current.personajes.find((p) => p.id === id);
@@ -625,6 +677,7 @@ export default function App() {
     const { error } = await supabase.from('personajes').delete().eq('id', id);
     if (!error) {
       marcarGuardada(id);
+      avisarCuenta(session.user.id, 'ficha', id);
       return;
     }
     console.error('Error al borrar la ficha:', error);
@@ -649,6 +702,21 @@ export default function App() {
     return true;
   }, [avisar]);
 
+  // Campaña de otra persona en la que esta ficha es la única que queda propia: si
+  // sale la ficha, sale también quien la lleva.
+  const campanaSinFichas = useCallback((personajeId) => {
+    const { personajes: fichas, misPartidasJugador: jugadas } = vivos.current;
+    const campanaId = usuarioId && fichas.find((p) => p.id === personajeId)?.partida_id;
+    const campana = campanaId && jugadas.find((c) => c.id === campanaId && c.master_id !== usuarioId);
+    return campana && !fichas.some((p) => p.id !== personajeId && p.partida_id === campanaId) ? campana : null;
+  }, [usuarioId]);
+
+  const olvidarCampana = useCallback((campanaId) => {
+    cambiosDeCampana.current += 1;
+    setMisPartidasJugador((prev) => prev.filter((p) => p.id !== campanaId));
+    setPartida((prev) => (prev?.id === campanaId ? null : prev));
+  }, []);
+
   // Mete una ficha en una campaña o la saca (sin `partidaId`). Quien dirige
   // también saca las de otras personas; eso lo hace una función de la base de
   // datos, porque al salir de su campaña ya no tiene permiso sobre ellas.
@@ -657,6 +725,7 @@ export default function App() {
     const destino = partidaId || null;
     const propia = vivos.current.personajes.find((p) => p.id === personajeId);
     const origen = (propia ? propia.partida_id : vivos.current.partida?.id) || null;
+    const dejada = origen !== destino ? campanaSinFichas(personajeId) : null;
     const poner = (valor) => setPersonajes(prev => prev.map(p => p.id === personajeId ? { ...p, partida_id: valor } : p));
 
     poner(destino);
@@ -687,8 +756,39 @@ export default function App() {
     }
     if (origen && origen !== destino) avisarMesa(origen, 'salida', personajeId);
     if (destino) avisarMesa(destino, 'ficha', personajeId);
+    if (propia) avisarCuenta(usuarioId, 'ficha', personajeId);
+    if (dejada) {
+      const { error: fallo } = await supabase.from('miembros_partida').delete().eq('partida_id', dejada.id).eq('usuario_id', usuarioId);
+      if (fallo) {
+        console.error('Error al salir de la campaña:', fallo);
+        avisar.aviso(`Tu ficha ya no está en «${dejada.nombre}», pero tú sigues dentro. Pulsa «Abandonar» en la campaña para salir.`);
+      } else {
+        avisarMesa(dejada.id, 'miembro', usuarioId);
+        olvidarCampana(dejada.id);
+        avisarCuenta(usuarioId, 'campanas', dejada.id);
+        avisar.info(`No te queda nadie en «${dejada.nombre}», así que has salido de la campaña.`);
+      }
+    }
     return true;
-  }, [session, usuarioId, avisar, recargarPartida, manejarExpulsarJugador]);
+  }, [session, usuarioId, avisar, recargarPartida, manejarExpulsarJugador, campanaSinFichas, olvidarCampana]);
+
+  // Saca de su campaña una ficha propia, avisando antes de lo que supone.
+  const manejarSacarDeCampana = useCallback(async (personajeId) => {
+    const { personajes: fichas, misPartidasMaster: dirigidas, misPartidasJugador: jugadas } = vivos.current;
+    const ficha = fichas.find((p) => p.id === personajeId);
+    if (!ficha?.partida_id) return false;
+    const nombre = [...dirigidas, ...jugadas].find((c) => c.id === ficha.partida_id)?.nombre;
+    const ultima = campanaSinFichas(personajeId);
+    const seguro = await confirmar({
+      titulo: `¿Sacar a ${ficha.nombre || 'este personaje'} de ${nombre ? `«${nombre}»` : 'la campaña'}?`,
+      mensaje: ultima
+        ? 'Es el único que tienes ahí, así que tú también saldrás de la campaña. Para volver necesitarás el código. Si solo quieres cambiar de personaje, añade antes el nuevo. La ficha no se borra.'
+        : 'La ficha no se borra.',
+      textoConfirmar: ultima ? 'Salir de la campaña' : 'Sacar',
+      peligro: Boolean(ultima),
+    });
+    return seguro && manejarAsignacionPartida(personajeId, null);
+  }, [confirmar, campanaSinFichas, manejarAsignacionPartida]);
 
   const manejarCrearPartida = async (nombre) => {
     // La campaña nace marcada con el sistema desde el que se crea, para que
@@ -720,6 +820,7 @@ export default function App() {
       setPartida(data);
       setMisPartidasMaster(prev => [...prev, data]);
       setMisPartidasJugador(prev => [...prev, data]);
+      avisarCuenta(usuarioId, 'campanas', data.id);
     } else if (error) {
       console.error(error);
       avisar.error(error.message, { titulo: 'No se ha podido crear la campaña' });
@@ -736,6 +837,7 @@ export default function App() {
         return;
       }
       avisarMesa(id, 'campana', id);
+      avisarCuenta(usuarioId, 'campanas', id);
       cola.olvidar(`descripcion:${id}`);
       cola.olvidar(`notas:${id}`);
       cola.olvidar(`bitacora:${id}`);
@@ -759,6 +861,8 @@ export default function App() {
       cambiosDeCampana.current += 1;
       mias.forEach((id) => avisarMesa(partidaId, 'salida', id));
       avisarMesa(partidaId, 'miembro', session.user.id);
+      avisarCuenta(usuarioId, 'campanas', partidaId);
+      mias.forEach((id) => avisarCuenta(usuarioId, 'ficha', id));
     }
     setPersonajes(prev => prev.map(p => p.partida_id === partidaId ? { ...p, partida_id: null } : p));
     setPartida(prev => prev?.id === partidaId && session && prev.master_id !== session.user.id ? null : prev);
@@ -774,6 +878,7 @@ export default function App() {
     cola.programar(`notas:${id}`, async () => {
       const { error } = await supabase.from('partidas').update({ notas_master: notas }).eq('id', id);
       if (error) throw error;
+      avisarCuenta(usuarioId, 'campanas', id);
     });
   };
 
@@ -787,6 +892,7 @@ export default function App() {
       const { error } = await supabase.from('partidas').update({ descripcion }).eq('id', id);
       if (error) throw error;
       avisarMesa(id, 'campana', id);
+      avisarCuenta(usuarioId, 'campanas', id);
     });
   };
 
@@ -835,7 +941,10 @@ export default function App() {
     // Primero la ficha y después la lista: al aparecer la campaña se abre su
     // canal, y quien dirige recibe el aviso con la ficha ya dentro.
     const vinculada = personajeId ? await manejarAsignacionPartida(personajeId, campana.id) : true;
-    if (!yaEstaba) setMisPartidasJugador((prev) => (prev.some((p) => p.id === campana.id) ? prev : [...prev, campana]));
+    if (!yaEstaba) {
+      setMisPartidasJugador((prev) => (prev.some((p) => p.id === campana.id) ? prev : [...prev, campana]));
+      avisarCuenta(usuarioId, 'campanas', campana.id);
+    }
     if (!vinculada) return campana;
     if (propia) avisar.exito(`Personaje vinculado a tu campaña «${campana.nombre}».`);
     else if (yaEstaba) avisar.info(`Ya eras miembro de «${campana.nombre}».${personajeId ? ' Tu personaje queda vinculado.' : ''}`);
@@ -857,22 +966,43 @@ export default function App() {
   // ignora la del sistema contrario en lugar de arrastrarla.
   const partidaDelSistema = partida && sistemaDeCampana(partida) === sistema ? partida : null;
 
-  // Campaña con la que se comparten las tiradas: la de la ficha abierta, la que
-  // se está dirigiendo o, si solo hay una, esa.
+  // Campaña con la que se comparten las tiradas: la de la ficha abierta o la que
+  // hay en pantalla. Fuera de ellas sigue la última, que se puede cambiar en la
+  // bandeja de los dados; si solo hay una, no hace falta elegir.
   const fichaAbiertaId = esJujutsu ? hechiceroAbiertoId : vista === 'ficha' ? personajeActivo?.id : null;
   const fichaAbierta = personajes.find((p) => p.id === fichaAbiertaId);
   const campanasDelSistema = [...campanasDirigidas, ...campanasJugador.filter((c) => !campanasDirigidas.some((d) => d.id === c.id))];
-  const campanaDeMesa = fichaAbierta
-    ? campanasDelSistema.find((c) => c.id === fichaAbierta.partida_id)
-    : partidaDelSistema || (campanasDelSistema.length === 1 ? campanasDelSistema[0] : null);
+  const mesaFija = campanasDelSistema.find((c) => c.id === fichaAbierta?.partida_id) || partidaDelSistema;
+  const mesaFijaId = mesaFija?.id;
+  const campanaDeMesa = mesaFija || campanasDelSistema.find((c) => c.id === ultimaMesa[sistema]) || (campanasDelSistema.length === 1 ? campanasDelSistema[0] : null);
+  const elegirMesa = useCallback(
+    (id) =>
+      setUltimaMesa((previa) => {
+        if (previa[sistema] === id) return previa;
+        const nueva = { ...previa, [sistema]: id };
+        guardarLocal(CLAVE_ULTIMA_MESA, nueva);
+        return nueva;
+      }),
+    [sistema]
+  );
+  useEffect(() => {
+    if (mesaFijaId) elegirMesa(mesaFijaId);
+  }, [mesaFijaId, elegirMesa]);
+  const opcionesMesa = useMemo(() => {
+    const todas = new Map([...misPartidasMaster, ...misPartidasJugador].filter(esCampanaDe(sistema)).map((c) => [c.id, c.nombre]));
+    return mesaFijaId || !usuarioId || todas.size < 2 ? [] : [...todas].map(([id, nombre]) => ({ id, nombre }));
+  }, [misPartidasMaster, misPartidasJugador, sistema, mesaFijaId, usuarioId]);
   const { id: mesaId, nombre: mesaNombre, master_id: mesaMaster } = campanaDeMesa || {};
   const misFichasEnMesa = personajes.filter((p) => p.partida_id === mesaId);
-  const mesaFicha = fichaAbierta?.id || (mesaMaster !== usuarioId && misFichasEnMesa.length === 1 ? misFichasEnMesa[0].id : null);
+  // Con qué nombre sale la tirada: el de la ficha abierta o, si se juega con una
+  // sola, el de esa. Quien dirige tira como máster.
+  const tiraComoFicha = mesaMaster !== usuarioId || comoJugador;
+  const mesaFicha = misFichasEnMesa.find((p) => p.id === fichaAbiertaId)?.id || (tiraComoFicha && misFichasEnMesa.length === 1 ? misFichasEnMesa[0].id : null);
   const mesa = useMemo(
     () => (usuarioId && mesaId ? { id: mesaId, nombre: mesaNombre, masterId: mesaMaster, usuarioId, personajeId: mesaFicha } : null),
     [usuarioId, mesaId, mesaNombre, mesaMaster, mesaFicha]
   );
-  useEffect(() => conectarMesa(mesa), [mesa, conectarMesa]);
+  useEffect(() => conectarMesa({ mesa, opciones: opcionesMesa, elegir: elegirMesa, conSesion: Boolean(usuarioId) }), [mesa, opcionesMesa, elegirMesa, usuarioId, conectarMesa]);
 
   // Lo que comparte esa campaña: iniciativa, tablón, normas de la casa y jugadores.
   const mesaCampana = useMesaCampana({
@@ -931,6 +1061,7 @@ export default function App() {
     session?.user?.email?.replace('@dndmanager.com', '');
 
   const navegarDnd = (clave) => {
+    setCriaturaBuscada('');
     setVista(clave);
     setOrigen('listaPersonajes');
     setPersonajeActivo(null);
@@ -941,6 +1072,11 @@ export default function App() {
     setPersonajeActivo(p);
     setVista('ficha');
   };
+  // La ficha abierta se puede borrar desde otro dispositivo.
+  const fichaPerdida = vista === 'ficha' && personajeActivo && !personajes.some((p) => p.id === personajeActivo.id);
+  useEffect(() => {
+    if (fichaPerdida) setVista(origen);
+  }, [fichaPerdida, origen]);
   const crearPersonaje = () => setEligiendoHeroe(true);
   const desdeCampana = (hacer) => (dato) => {
     setOrigen('master');
@@ -950,12 +1086,18 @@ export default function App() {
   // Lo que se puede hacer con las campañas en los dos modos. Jujutsu añade cómo
   // abre y crea sus fichas.
   const accionesCampana = {
-    abrir: setPartida,
+    abrir: (campana, { jugando = false } = {}) => {
+      setPartida(campana);
+      setComoJugador(jugando);
+    },
+    comoJugador,
+    verComoJugador: setComoJugador,
     crear: manejarCrearPartida,
     entrarConCodigo: manejarEntrarConCodigo,
     eliminar: manejarEliminarPartida,
     abandonar: manejarSalirDePartidaJugador,
     asignar: manejarAsignacionPartida,
+    sacar: manejarSacarDeCampana,
     guardarPersonaje: manejarGuardarPersonaje,
     abrirPersonaje: desdeCampana(abrirPersonaje),
     crearPersonaje: desdeCampana(crearPersonaje),
@@ -1016,6 +1158,7 @@ export default function App() {
           onFichaAbierta={setHechiceroAbiertoId}
           onEliminarHechicero={manejarEliminarPersonaje}
           onAsignarCampana={manejarAsignacionPartida}
+          onSacarDeCampana={manejarSacarDeCampana}
           onUnirseCampana={manejarUnirsePartida}
           onSalirCampana={manejarSalirDePartidaJugador}
           onExpulsarJugador={manejarExpulsarJugador}
@@ -1069,6 +1212,7 @@ export default function App() {
           alEliminar={manejarEliminarPersonaje}
           onUnirsePartida={manejarUnirsePartida}
           onAsignarPartida={manejarAsignacionPartida}
+          onSacarDePartida={manejarSacarDeCampana}
           onSalirPartidaJugador={manejarSalirDePartidaJugador}
         />
       )}
@@ -1150,7 +1294,13 @@ export default function App() {
 
       {vista === 'normas' && (
         <Suspense fallback={<p className="p-8 text-center text-stone-400">Abriendo el reglamento…</p>}>
-          <Normas />
+          <Normas
+            bestiario={bestiario}
+            onVerCriatura={(criatura) => {
+              navegarDnd('bestiario');
+              setCriaturaBuscada(criatura.nombre);
+            }}
+          />
         </Suspense>
       )}
 
@@ -1158,7 +1308,7 @@ export default function App() {
         <div className="mx-auto max-w-5xl p-4 sm:p-6">
           <h2 className="text-3xl font-cinzel text-sangre-100 mb-6">Bestiario Global</h2>
           <p className="text-stone-400 mb-8">Consulta las criaturas y monstruos del mundo. Crea las tuyas y decide si las ve el resto: el cambio les llega al momento.</p>
-          <Bestiario bestiario={bestiario} />
+          <Bestiario bestiario={bestiario} buscada={criaturaBuscada} />
         </div>
       )}
     </div>

@@ -6,11 +6,14 @@ import { SalaJugador } from './SalaJugador.jsx';
 // puesto de mando de quien dirige.
 export function ZonaCampanas({ campana, mesa, sistema, dirigidas, jugadas, personajes, fichas, resumir, palabra, ejemplo, conSesion, acciones, children }) {
   if (!campana) {
-    const soloJugadas = jugadas.filter((c) => !dirigidas.some((d) => d.id === c.id));
+    // En «Juegas» también salen las propias en las que se tiene un personaje.
+    const dirijo = (c) => dirigidas.some((d) => d.id === c.id);
+    const conFicha = (c) => personajes.some((p) => p.partida_id === c.id);
+    const juegas = [...jugadas.filter((c) => !dirijo(c)), ...dirigidas.filter(conFicha)];
     return (
       <ListaCampanas
         dirigidas={dirigidas}
-        jugadas={soloJugadas}
+        jugadas={juegas}
         personajes={personajes}
         conSesion={conSesion}
         ejemplo={ejemplo}
@@ -21,22 +24,33 @@ export function ZonaCampanas({ campana, mesa, sistema, dirigidas, jugadas, perso
       />
     );
   }
+  const jugando = mesa.dirijo && acciones.comoJugador;
+  const vista = jugando ? { ...mesa, dirijo: false } : mesa;
   return (
     <>
-      <CabeceraCampana campana={campana} mesa={mesa} sistema={sistema} onVolver={() => acciones.abrir(null)} onAbandonar={acciones.abandonar} />
-      {mesa.dirijo ? (
+      <CabeceraCampana
+        campana={campana}
+        mesa={mesa}
+        sistema={sistema}
+        jugando={jugando}
+        onVerComoJugador={jugando || (mesa.dirijo && personajes.some((p) => p.partida_id === campana.id)) ? acciones.verComoJugador : null}
+        onVolver={() => acciones.abrir(null)}
+        onAbandonar={acciones.abandonar}
+      />
+      {vista.dirijo ? (
         children
       ) : (
         <SalaJugador
           key={campana.id}
           campana={campana}
-          mesa={mesa}
+          mesa={vista}
           personajes={personajes}
           fichas={fichas}
           resumir={resumir}
           palabra={palabra}
           onAbrirPersonaje={acciones.abrirPersonaje}
           onAsignar={acciones.asignar}
+          onSacar={acciones.sacar}
           onGuardarPersonaje={acciones.guardarPersonaje}
           onCrearPersonaje={acciones.crearPersonaje}
         />

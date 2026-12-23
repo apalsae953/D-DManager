@@ -34,6 +34,7 @@ export function AppJujutsu({
   onGuardarHechicero,
   onEliminarHechicero,
   onAsignarCampana,
+  onSacarDeCampana,
   onUnirseCampana,
   onSalirCampana,
   mesaCampana,
@@ -77,8 +78,8 @@ export function AppJujutsu({
   const hechiceroActivo = hechiceros.find((h) => h.id === hechiceroActivoId) || null;
 
   useEffect(() => {
-    if (vista === 'ficha' && !hechiceroActivo) setVista('hechiceros');
-  }, [vista, hechiceroActivo]);
+    if (vista === 'ficha' && !hechiceroActivo) setVista(origen);
+  }, [vista, hechiceroActivo, origen]);
 
   // Las tiradas se comparten con la campaña de la ficha que está abierta.
   const abiertaId = vista === 'ficha' ? hechiceroActivoId : null;
@@ -161,6 +162,7 @@ export function AppJujutsu({
             alEliminar={onEliminarHechicero}
             onImportar={onCrearHechicero}
             onAsignarPartida={onAsignarCampana}
+            onSacarDePartida={onSacarDeCampana}
             onUnirsePartida={onUnirseCampana}
             onSalirPartida={onSalirCampana}
           />
@@ -183,8 +185,8 @@ export function AppJujutsu({
             campanas={campanas}
             campanaActual={campanaActiva}
             alGuardar={async (nuevo) => {
-              await onCrearHechicero(nuevo);
-              setVista(origen);
+              // Si no se ha podido guardar, se queda en el creador con todo puesto.
+              if (await onCrearHechicero(nuevo)) setVista(origen);
             }}
             alCancelar={() => setVista(origen)}
           />

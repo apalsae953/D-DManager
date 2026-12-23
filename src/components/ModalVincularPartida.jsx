@@ -9,6 +9,7 @@ export function ModalVincularPartida({
   session,
   onClose, 
   onVincular, 
+  onSacar,
   onUnirse, 
   onSalirPartida 
 }) {
@@ -48,7 +49,7 @@ export function ModalVincularPartida({
             <button
               type="button"
               onClick={() => {
-                onVincular(personaje.id, null);
+                onSacar(personaje.id);
                 onClose();
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-800 text-red-300 hover:text-white border border-red-700/50 text-xs font-bold transition-all flex-shrink-0"

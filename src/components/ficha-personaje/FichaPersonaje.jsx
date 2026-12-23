@@ -4,7 +4,7 @@ import { Swords, BookOpen, Dices, ChevronLeft, Shield, Package, AlignLeft, Refre
 import { EmblemaClase, nombreClase, nombreRaza } from '../comunes/EmblemaClase.jsx';
 import { useFichaPersonaje } from '../../hooks/useFichaPersonaje.js';
 import { useGuardadoAutomatico } from '../../hooks/useGuardadoAutomatico.js';
-import { conAjustes } from '../../dominio/vidaFicha.js';
+import { useFichaAlDia } from '../../hooks/useFichaAlDia.js';
 import { PanelDatosGenerales } from './PanelDatosGenerales.jsx';
 import { PanelCombate } from './PanelCombate.jsx';
 
@@ -33,7 +33,8 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
   const { clases } = useDatosPersonalizados();
   const [pestaniaActiva, setPestaniaActiva] = useState('combate');
   const [modalFotoAbierto, setModalFotoAbierto] = useState(false);
-  const estadoGuardado = useGuardadoAutomatico(personaje, onGuardar, { espera: 500, activo: !modoLectura });
+  const estadoGuardado = useGuardadoAutomatico(personaje, onGuardar, { espera: 500, activo: !modoLectura, base: personajeInicial });
+  useFichaAlDia(personajeInicial, setPersonaje, { soloLectura: modoLectura, estadoGuardado });
   const [entradaNivel, setEntradaNivel] = useState(null);
   const [mostrarModalSubclase, setMostrarModalSubclase] = useState(false);
 
@@ -57,12 +58,6 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
     });
     setEntradaNivel(null);
   };
-
-  // Lo que cambia quien dirige llega con la ficha ya abierta: en la propia se
-  // suma encima de lo que haya sin guardar; al inspeccionar se ve tal cual.
-  useEffect(() => {
-    setPersonaje((actual) => (modoLectura ? personajeInicial : conAjustes(actual, personajeInicial.ajustes_mesa)));
-  }, [personajeInicial, modoLectura, setPersonaje]);
 
   // Efecto para abrir el modal de subclase
   useEffect(() => {

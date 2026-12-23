@@ -141,5 +141,5 @@ export const NIVELES_DESAFIO = [
   { valor: 0.125, etiqueta: '1/8' },
   { valor: 0.25, etiqueta: '1/4' },
   { valor: 0.5, etiqueta: '1/2' },
-  ...Array.from({ length: 24 }, (_, i) => ({ valor: i + 1, etiqueta: String(i + 1) })),
+  ...Array.from({ length: 30 }, (_, i) => ({ valor: i + 1, etiqueta: String(i + 1) })),
 ];

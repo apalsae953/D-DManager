@@ -27,7 +27,7 @@ function resumir(plan) {
     detalle: [
       ficha.tecnica_innata ? `Técnica innata: ${ficha.tecnica_innata.etiqueta || ficha.tecnica_innata.nombre}.` : 'Sin energía maldita ni técnica innata.',
       `Se le da bien: ${ficha.competencias_habilidad.competente.map(nombreHabilidad).join(', ')}.`,
-      `Lleva: ${ficha.equipo.map(conCantidad).join(', ')}.`,
+      `Lleva: ${[...ficha.equipo, ...ficha.herramientas].map(conCantidad).join(', ')}.`,
     ],
   };
 }

@@ -19,6 +19,7 @@ import { ZonaCampanas } from '../../components/campana/ZonaCampanas.jsx';
 import { ElegirParticipantes } from '../../components/combate/ElegirParticipantes.jsx';
 import { Pestanas } from '../../components/comunes/Pestanas.jsx';
 import { usePanelMaster } from '../../hooks/usePanelMaster.js';
+import { useFichaInspeccionada } from '../../hooks/useFichaAlDia.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
@@ -168,7 +169,7 @@ function PuestoDeMando({
     terminarCombate,
   } = usePanelMaster(hechicerosCampana, { resumir: resumenHechicero, prefijo: 'jujutsu', campanaId: campanaActiva.id, alAjustarVida: onAjustarVida });
 
-  const inspeccionado = hechicerosCampana.find((h) => h.id === inspeccionadoId);
+  const inspeccionado = useFichaInspeccionada(hechicerosCampana.find((h) => h.id === inspeccionadoId));
 
   if (inspeccionado) {
     return (

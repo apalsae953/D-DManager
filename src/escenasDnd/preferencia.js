@@ -7,6 +7,4 @@ export const ESCENAS_DND = [
   { clave: 'umbral', nombre: 'El umbral', texto: 'Cuatro héroes y una puerta que no debían abrir.' },
 ];
 
-const preferencia = crearPreferenciaEscena('dnd', ESCENAS_DND.map((e) => e.clave));
-export const { leer: leerPreferenciaDnd, resolver: resolverEscenaDnd, guardarEscena: guardarEscenaDnd, guardarEntrada: guardarEntradaDnd } = preferencia;
-export const usePreferenciaEscenaDnd = () => preferencia.usePreferencia();
+export const entradaDnd = crearPreferenciaEscena('dnd', ESCENAS_DND.map((e) => e.clave));

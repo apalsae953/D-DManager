@@ -10,7 +10,7 @@ import { dadosPara, girar, resultadosDe } from './formas.js';
 const ARRIBA = new Vector3(0, 1, 0);
 const ALTURA_MANO = 2.7;
 const ALTURA_OFRECIDO = 1.9;
-const ARRASTRE = 22; // píxeles a partir de los que un toque deja de serlo
+const ARRASTRE = { mouse: 8, otros: 22 }; // píxeles a partir de los que un toque deja de serlo
 const DENTRO = [1, 2, 3, 3, 3, 4]; // de 7 a 12 dados, cuántos van en el corro interior
 const suave = (t) => t * t * (3 - 2 * t);
 
@@ -200,7 +200,7 @@ export class EscenaDados {
   }
 
   marcar(unidad) {
-    if (this.estado !== 'quieto') return;
+    if (this.estado !== 'quieto' || unidad < 0) return;
     const cuales = new Set(this.marcadas);
     if (!cuales.delete(unidad)) cuales.add(unidad);
     this.elegir(cuales);
@@ -236,6 +236,13 @@ export class EscenaDados {
     return this.mallas.some((m) => lejania(m.position) < holgura) || (corro && lejania(centro) < holgura);
   }
 
+  // ¿Hay algún dado marcado al alcance de la mano?
+  alcanzaMarcadas(e) {
+    this.apuntar(e, 0);
+    const holgura = e.pointerType === 'mouse' ? 1.35 : 2.1;
+    return this.mallas.some((m, i) => this.marcadas.has(this.unidadDe(i)) && this.rayo.ray.distanceToPoint(m.position) < holgura);
+  }
+
   // Unidad que hay justo bajo el puntero, o -1.
   tocada(e) {
     this.apuntar(e, 0);
@@ -244,8 +251,8 @@ export class EscenaDados {
     return lejania[pieza] < (e.pointerType === 'mouse' ? 1.25 : 1.6) ? this.unidadDe(pieza) : -1;
   }
 
-  // Con varios dados ya caídos el dedo solo marca y desmarca. Nada de lo que se
-  // haga encima de la bandeja los lanza: para eso está el botón.
+  // Con varios dados ya caídos, un toque solo marca y desmarca. Los marcados se
+  // cogen arrastrándolos; los demás no se mueven, para no lanzarlos sin querer.
   get eligiendo() {
     return this.estado === 'quieto' && this.unidades.length > 1;
   }
@@ -253,11 +260,12 @@ export class EscenaDados {
   pulsar(e) {
     if (e.button || this.estado === 'mano' || this.estado === 'rodando' || !this.mallas.length) return;
     const unidad = this.eligiendo ? this.tocada(e) : -1;
-    if (this.eligiendo ? unidad < 0 : !this.alcanzado(e)) return;
+    const agarra = this.eligiendo && this.alcanzaMarcadas(e);
+    if (this.eligiendo ? unidad < 0 && !agarra : !this.alcanzado(e)) return;
     e.preventDefault();
     this.lienzo.setPointerCapture(e.pointerId);
     this.puntero = e.pointerId;
-    if (this.eligiendo) this.toque = { unidad, x: e.clientX, y: e.clientY };
+    if (this.eligiendo) this.toque = { unidad, agarra, x: e.clientX, y: e.clientY };
     else this.recoger(e, []);
   }
 
@@ -284,11 +292,13 @@ export class EscenaDados {
 
   mover(e) {
     if (this.toque && e.pointerId === this.puntero) {
-      // Si el dedo se va lejos no era un toque: ni marca ni lanza.
-      if (Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) > ARRASTRE) this.toque = null;
+      // Si el dedo se va lejos no era un toque: o se lleva los marcados o nada.
+      if (Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) <= (ARRASTRE[e.pointerType] || ARRASTRE.otros)) return;
+      if (this.toque.agarra) this.recoger(e, this.marcadas);
+      else this.toque = null;
     } else if (this.estado === 'mano' && e.pointerId === this.puntero) this.llevar(e);
     else if (e.pointerType === 'mouse' && this.estado !== 'rodando' && this.mallas.length) {
-      if (this.eligiendo) this.lienzo.style.cursor = this.tocada(e) < 0 ? '' : 'pointer';
+      if (this.eligiendo) this.lienzo.style.cursor = this.alcanzaMarcadas(e) ? 'grab' : this.tocada(e) < 0 ? '' : 'pointer';
       else this.lienzo.style.cursor = this.alcanzado(e) ? 'grab' : '';
     }
   }

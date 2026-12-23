@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSistema } from '../../contexto/ContextoSistema.jsx';
 import { SISTEMA_DND, SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
-import { ESCENAS_DND, leerPreferenciaDnd, resolverEscenaDnd } from '../../escenasDnd/preferencia.js';
+import { entradaDnd, ESCENAS_DND } from '../../escenasDnd/preferencia.js';
 import { cargarJujutsu } from '../../jujutsu/cargar.js';
 import { Escena } from '../../jujutsu/escenas/LienzoEscena.jsx';
-import { ESCENAS, leerPreferencia, resolverEscena } from '../../jujutsu/escenas/preferencia.js';
+import { entradaJujutsu, ESCENAS } from '../../jujutsu/escenas/preferencia.js';
 
 const DURACION = 3000;
 const SALIDA = 520;
 
 const MODOS = {
-  [SISTEMA_JUJUTSU]: { titulo: 'Jujutsu Archive', escenas: ESCENAS, leer: leerPreferencia, resolver: resolverEscena, cargar: cargarJujutsu },
-  [SISTEMA_DND]: { titulo: 'D&D Manager', escenas: ESCENAS_DND, leer: leerPreferenciaDnd, resolver: resolverEscenaDnd, cargar: () => Promise.resolve() },
+  [SISTEMA_JUJUTSU]: { titulo: 'Jujutsu Archive', escenas: ESCENAS, preferencia: entradaJujutsu, cargar: cargarJujutsu },
+  [SISTEMA_DND]: { titulo: 'D&D Manager', escenas: ESCENAS_DND, preferencia: entradaDnd, cargar: () => Promise.resolve() },
 };
 
 // Entrada de cada modo: tapa la carga con una escena y se retira cuando ha
@@ -23,11 +23,11 @@ export function EntradaSistema() {
 }
 
 function Entrada({ origen, modo, alTerminar }) {
-  const { titulo, escenas, leer, resolver, cargar } = MODOS[modo];
+  const { titulo, escenas, preferencia, cargar } = MODOS[modo];
   const [saliendo, setSaliendo] = useState(false);
   const [{ escena, imagen }] = useState(() => {
-    const preferencia = leer();
-    return { escena: resolver(preferencia), imagen: preferencia.imagen };
+    const leida = preferencia.leer();
+    return { escena: preferencia.resolver(leida), imagen: leida.imagen };
   });
   const refTerminar = useRef(alTerminar);
   refTerminar.current = alTerminar;

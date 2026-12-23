@@ -27,6 +27,12 @@ const claveTipo = (tipo) => {
 };
 const valorDe = (dato, campo) => Number(dato && typeof dato === 'object' ? dato[campo] : dato) || 10;
 
+// Las criaturas de las reglas de 2024 pueden traer su propia iniciativa entre los rasgos.
+const iniciativaDe = (m) => {
+  const propia = /^[+−-]\d+/.exec(m.habilidades_especiales?.find((h) => h.nombre === 'Iniciativa')?.descripcion || '')?.[0];
+  return propia ? Number(propia.replace('−', '-')) : modificadorCaracteristica(m.caracteristicas?.des ?? 10);
+};
+
 export const etiquetaTipo = (tipo) => TIPOS[claveTipo(tipo)]?.[0] || tipo || '';
 
 export function criaturasDnd(monstruos, usuarioId) {
@@ -41,7 +47,7 @@ export function criaturasDnd(monstruos, usuarioId) {
       desafio: Number(m.nivel_desafio) || 0,
       vida: valorDe(m.puntos_vida, 'promedio'),
       armadura: valorDe(m.clase_armadura, 'valor'),
-      iniciativa: modificadorCaracteristica(m.caracteristicas?.des ?? 10),
+      iniciativa: iniciativaDe(m),
       propia: Boolean(usuarioId) && m.propietario_id === usuarioId,
       color,
       Icono,

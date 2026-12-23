@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Guarda `valor` cuando deja de cambiar. Abrir una ficha no la guarda, y si se
-// cierra con algo pendiente se guarda en ese momento en vez de perderse.
-export function useGuardadoAutomatico(valor, guardar, { espera = 500, activo = true } = {}) {
+// cierra con algo pendiente se guarda en ese momento en vez de perderse. `base` es
+// lo que ya tiene quien guarda: si `valor` pasa a ser justo eso, no hay nada que subir.
+export function useGuardadoAutomatico(valor, guardar, { espera = 500, activo = true, base } = {}) {
   const [estado, setEstado] = useState('guardado');
   const guardado = useRef(valor);
   const ultimo = useRef({ valor, guardar });
   ultimo.current = { valor, guardar };
 
   useEffect(() => {
-    if (!activo || guardado.current === valor) return undefined;
+    if (valor === base) guardado.current = valor;
+    if (!activo || guardado.current === valor) {
+      setEstado('guardado');
+      return undefined;
+    }
     setEstado('guardando');
     const id = setTimeout(() => {
       guardado.current = valor;
@@ -17,7 +22,7 @@ export function useGuardadoAutomatico(valor, guardar, { espera = 500, activo = t
       setEstado('guardado');
     }, espera);
     return () => clearTimeout(id);
-  }, [valor, activo, espera]);
+  }, [valor, activo, espera, base]);
 
   useEffect(() => {
     const guardarYa = () => {

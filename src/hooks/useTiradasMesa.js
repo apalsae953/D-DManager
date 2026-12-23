@@ -5,7 +5,7 @@ import { avisarMesa, escucharMesa } from '../servicios/canalMesa.js';
 
 const SELECCION = '*, perfiles(nombre_visible), personajes(nombre)';
 const MAX_MESA = 40;
-const EN_PANTALLA_MS = 6500;
+const EN_PANTALLA_MS = 8000;
 const CLAVE_SECRETAS = 'tiradas_secretas';
 
 const leerSecretas = () => {
@@ -69,8 +69,12 @@ export function useTiradasMesa(mesa) {
         primera = false;
       }
     });
+    // El móvil corta la conexión al apagar la pantalla: al volver, se pone al día.
+    const alVolver = () => document.visibilityState === 'visible' && cargar();
+    document.addEventListener('visibilitychange', alVolver);
     return () => {
       vivo = false;
+      document.removeEventListener('visibilitychange', alVolver);
       relojes.forEach(clearTimeout);
       baja();
     };

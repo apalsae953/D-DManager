@@ -189,6 +189,8 @@ textarea.pz-campo { line-height: 1.5; resize: vertical; }
 .cp-adjunto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .cp-adjunto img { width: 5rem; height: 5rem; object-fit: cover; border-radius: calc(var(--pz-radio) * 0.75); }
 
+.cp-tiradas > :first-child { border-top: 0; padding-top: 0; }
+
 .cp-fichas, .cp-jugadores { display: grid; }
 .cp-fichas:empty { display: none; }
 .cp-ficha { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 0.8rem; padding-block: 0.7rem; border-top: 1px solid var(--pz-borde); }
@@ -359,6 +361,9 @@ input.aj-interruptor[type='checkbox'] { appearance: none; position: relative; fl
 .nm-texto aside { max-width: 72ch; padding: 0.9rem 1.1rem 1.1rem; background: var(--pz-fondo-2); border-radius: var(--pz-radio); }
 .nm-texto aside > :first-child { margin-top: 0; }
 .nm-pagina { float: right; margin: 0.4rem 0 0.4rem 1rem; font-size: 0.8rem; color: var(--pz-tinta-2); }
+.nm-texto .nm-al-bestiario { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; clear: right; }
+.nm-al-bestiario span { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--pz-acento-2); }
+.nm-al-bestiario svg { width: 1.1rem; height: 1.1rem; }
 
 /* Las tablas anchas se desplazan dentro de su caja, nunca la página. */
 .nm-tabla { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--pz-borde); border-radius: calc(var(--pz-radio) * 0.75); }

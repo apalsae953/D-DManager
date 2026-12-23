@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { asistenciaDe, PREFIJO_NORMA, PREFIJO_NOTA } from '../../dominio/mesaCampana.js';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 import { IniciativaEnVivo } from './IniciativaEnVivo.jsx';
 import { ProximaSesion } from './ProximaSesion.jsx';
 import { Tablon } from './Tablon.jsx';
+import { TiradasCampana } from './TiradasCampana.jsx';
 
 function Retrato({ resumen }) {
   const verRetrato = useRetrato();
@@ -39,15 +41,16 @@ function Ficha({ resumen, detalle, children }) {
 
 // La campaña vista por quien juega: qué pasa ahora, su personaje, quién más hay y
 // lo que comparte quien dirige. Nada de aquí cambia la partida de los demás.
-export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabra, onAbrirPersonaje, onAsignar, onGuardarPersonaje, onCrearPersonaje }) {
+export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabra, onAbrirPersonaje, onAsignar, onSacar, onGuardarPersonaje, onCrearPersonaje }) {
   const [elegido, setElegido] = useState('');
+  const [anadiendo, setAnadiendo] = useState(false);
   const { combate, tablon, normas, sesion, miembros, conectados, usuarioId, fallo, cargada } = mesa;
 
   const mios = personajes.filter((p) => p.partida_id === campana.id);
   const libres = personajes.filter((p) => p.partida_id !== campana.id);
   const idsMios = useMemo(() => new Set(personajes.filter((p) => p.partida_id === campana.id).map((p) => p.id)), [personajes, campana.id]);
   const nombres = new Map(miembros.map((m) => [m.usuario_id, m.nombre]));
-  const ajenas = fichas.filter((f) => f.propietario_id !== usuarioId);
+  const ajenas = fichas.filter((f) => !idsMios.has(f.id) && f.propietario_id !== usuarioId);
   const sinPersonaje = miembros.filter((m) => m.usuario_id !== usuarioId && !ajenas.some((f) => f.propietario_id === m.usuario_id));
 
   const responder = (voy) => onGuardarPersonaje({ ...mios[0], asistencia: { sesion: sesion.fecha, voy } });
@@ -66,7 +69,7 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
               {mios.map((p) => (
                 <Ficha key={p.id} resumen={resumir(p)}>
                   <div className="cp-botones">
-                    <button type="button" className="pz-btn" onClick={() => onAsignar(p.id, null)}>
+                    <button type="button" className="pz-btn" onClick={() => onSacar(p.id)}>
                       Sacar
                     </button>
                     <button type="button" className="pz-btn es-fuerte" onClick={() => onAbrirPersonaje(p)}>
@@ -77,15 +80,20 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
               ))}
             </ul>
           )}
-          {mios.length === 0 && (
+          {(mios.length === 0 || anadiendo) && (
             <>
-              <p className="cp-vacio">Elige con quién juegas. Quien dirige verá su vida, su CA y sus condiciones.</p>
+              <p className="cp-vacio">
+                {mios.length === 0 ? 'Elige con quién juegas. Quien dirige verá su vida, su CA y sus condiciones.' : 'Entra también en la campaña. Si es para cambiar de personaje, saca después al otro.'}
+              </p>
               {libres.length > 0 && (
                 <form
                   className="cp-linea"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    if (elegido) onAsignar(elegido, campana.id);
+                    if (!elegido) return;
+                    onAsignar(elegido, campana.id);
+                    setElegido('');
+                    setAnadiendo(false);
                   }}
                 >
                   <select className="pz-campo" value={elegido} onChange={(e) => setElegido(e.target.value)} aria-label={`Elige tu ${palabra}`}>
@@ -106,6 +114,11 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
               </button>
             </>
           )}
+          {mios.length > 0 && !anadiendo && (
+            <button type="button" className="pz-btn" onClick={() => setAnadiendo(true)}>
+              <Plus aria-hidden="true" /> Añadir otro {palabra}
+            </button>
+          )}
         </section>
 
         <section className="cp-caja">
@@ -122,6 +135,7 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
       </div>
 
       <div className="cp-columna">
+        <TiradasCampana campanaId={campana.id} />
         <ProximaSesion mesa={mesa} voy={asistenciaDe(mios, sesion)} onResponder={mios.length ? responder : null} />
         <Tablon mesa={mesa} titulo="Tablón" entradas={tablon} prefijo={PREFIJO_NOTA} conImagen />
         <Tablon mesa={mesa} titulo="Normas de la casa" entradas={normas} prefijo={PREFIJO_NORMA} />

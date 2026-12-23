@@ -2,8 +2,9 @@ import { CLASES_JJK, CLASE_POR_CLAVE, MENTALIDADES_JJK, RAZA_POR_CLAVE, RESTRICC
 import { APELLIDOS_JJK, CLASES_HEROE_JJK, HABILIDADES_TRASFONDO_JJK, NOMBRES_JJK, RAZAS_HEROE_JJK } from '../../datos/jujutsu/heroes.js';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
 import { HABILIDADES_INFO } from '../../datos/datosCreacion.js';
-import { objetosIniciales, tirarCaracteristicas, uno, varios } from '../../dominio/heroes.js';
+import { tirarCaracteristicas, uno, varios } from '../../dominio/heroes.js';
 import { ARREGLO_ESTANDAR } from '../../motor/datos/tablasSRD.js';
+import { equipoInicial } from './equipo.js';
 
 // Hechiceros de nivel 1 completos, ya hechos o al azar. Un `plan` dice qué se ha
 // elegido y `montarHechicero` saca de él la ficha.
@@ -21,38 +22,6 @@ function caracteristicasDe({ subraza, clase, valores = ARREGLO_ESTANDAR, em }) {
   const puntos = Object.fromEntries(orden.map((c, i) => [c, Math.min(tope, valores[i] + deSubraza(c) + (aumentos[c] || 0))]));
   puntos.em = sinEnergia(clase) ? 0 : Math.min(20, em + deRaza + (fisicas ? 0 : resto));
   return Object.fromEntries(Object.entries(puntos).map(([c, base]) => [c, { base, anulacion: null }]));
-}
-
-// Los objetos del catálogo, con los campos del inventario de Jujutsu.
-function equipoDe(nombres, nuevoId) {
-  const objetos = objetosIniciales(nombres, nuevoId);
-  const arma = objetos.find((o) => o.tipo === 'Arma');
-  return objetos.map((o) => ({
-    id: o.id_instancia,
-    nombre: o.nombre,
-    tipo: ['Arma', 'Armadura'].includes(o.tipo) ? o.tipo : 'Objeto',
-    subtipo: o.subtipo || '',
-    cantidad: o.cantidad,
-    ca_base: o.ca_base || '',
-    equipado: o === arma || o.tipo === 'Armadura',
-    notas: [o.daño, o.propiedades !== '—' && o.propiedades, o.descripcion].filter(Boolean).join('. '),
-  }));
-}
-
-// Un ataque por arma, más el golpe sin armas (1 + Fuerza, como en las normas de 5e).
-function ataquesDe(nombres, caracteristicas, nuevoId) {
-  const mejorDes = caracteristicas.des.base > caracteristicas.fue.base;
-  return objetosIniciales(nombres, nuevoId)
-    .filter((o) => o.tipo === 'Arma')
-    .map((o) => ({
-      id: nuevoId(),
-      nombre: o.nombre,
-      caracteristica: /sutil/i.test(o.propiedades) && mejorDes ? 'des' : 'fue',
-      competente: true,
-      danio: o.daño.match(/\d+d\d+/)[0],
-      alcance: /distancia/i.test(o.subtipo) ? 'distancia' : 'cuerpo',
-      bono: 0,
-    }));
 }
 
 export function montarHechicero(plan, nuevoId = () => crypto.randomUUID()) {
@@ -74,8 +43,8 @@ export function montarHechicero(plan, nuevoId = () => crypto.randomUUID()) {
     competencias_salvacion: CLASE_POR_CLAVE[plan.clase].salvaciones,
     competencias_habilidad: { competente, pericia: [] },
     tecnica_innata: sinEM ? null : TECNICAS_INNATAS.find((t) => t.clave === plan.tecnica) || null,
-    equipo: equipoDe(clase.equipo, nuevoId),
-    ataques: ataquesDe(clase.equipo, caracteristicas, nuevoId),
+    // Los ataques no se guardan: salen de las armas equipadas.
+    ...equipoInicial(clase.equipo, nuevoId),
     historia: plan.texto || '',
   };
 }

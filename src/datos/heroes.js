@@ -2,15 +2,15 @@
 // cifras son las del SRD 5.1; por eso solo entran las subrazas y subclases que
 // publica ese documento (las demás se crean con el asistente).
 
-// Aumentos de cada raza. `titulos`: apartados de `public/normas/2014/razas.json`
-// de donde salen sus rasgos.
+// Aumentos de cada raza; `deSubraza`: cuál de ellos lo da la subraza. `titulos`:
+// apartados de `public/normas/2014/razas.json` de donde salen sus rasgos.
 export const RAZAS_HEROE = {
   humano: { aumentos: { fue: 1, des: 1, con: 1, int: 1, sab: 1, car: 1 }, titulos: ['Atributos de los humanos'] },
-  elfo: { subraza: 'Alto Elfo', aumentos: { des: 2, int: 1 }, habilidades: ['percepcion'], truco: 'Mago', titulos: ['Atributos de los elfos', 'Alto elfo'] },
-  enano: { subraza: 'Enano de las Colinas', aumentos: { con: 2, sab: 1 }, velocidad: 25, vidaPorNivel: 1, titulos: ['Atributos de los enanos', 'Enano de las colinas'] },
-  mediano: { subraza: 'Piesligeros', aumentos: { des: 2, car: 1 }, velocidad: 25, titulos: ['Atributos de los medianos', 'Piesligeros'] },
+  elfo: { subraza: 'Alto Elfo', aumentos: { des: 2, int: 1 }, deSubraza: 'int', habilidades: ['percepcion'], truco: 'Mago', titulos: ['Atributos de los elfos', 'Alto elfo'] },
+  enano: { subraza: 'Enano de las Colinas', aumentos: { con: 2, sab: 1 }, deSubraza: 'sab', velocidad: 25, vidaPorNivel: 1, titulos: ['Atributos de los enanos', 'Enano de las colinas'] },
+  mediano: { subraza: 'Piesligeros', aumentos: { des: 2, car: 1 }, deSubraza: 'car', velocidad: 25, titulos: ['Atributos de los medianos', 'Piesligeros'] },
   draconido: { aumentos: { fue: 2, car: 1 }, titulos: ['Atributos de los dracónidos'] },
-  gnomo: { subraza: 'Gnomo de las Rocas', aumentos: { int: 2, con: 1 }, velocidad: 25, titulos: ['Atributos de los gnomos', 'Gnomo de las rocas'] },
+  gnomo: { subraza: 'Gnomo de las Rocas', aumentos: { int: 2, con: 1 }, deSubraza: 'con', velocidad: 25, titulos: ['Atributos de los gnomos', 'Gnomo de las rocas'] },
   semielfo: { aumentos: { car: 2 }, aLibre: 2, habilidadesLibres: 2, titulos: ['Atributos de los semielfos'] },
   semiorco: { aumentos: { fue: 2, con: 1 }, habilidades: ['intimidacion'], titulos: ['Atributos de los semiorcos'] },
   tiefling: { aumentos: { car: 2, int: 1 }, conjuros: ['Taumaturgia'], titulos: ['Atributos de los tieflings'] },

@@ -66,44 +66,46 @@ export function ListaCampanas({ dirigidas, jugadas, personajes, conSesion, ejemp
 
       <section className="cp-caja">
         <h2>Juegas</h2>
-        {!conSesion ? (
-          <p className="cp-vacio">Para jugar en la campaña de otra persona hace falta iniciar sesión.</p>
+        {jugadas.length === 0 && conSesion && <p className="cp-vacio">Pide a quien dirige su enlace de invitación o su código.</p>}
+        <ul className="cp-campanas">
+          {jugadas.map((c) => {
+            const mios = personajes.filter((p) => p.partida_id === c.id).map((p) => p.nombre || 'Sin nombre');
+            const propia = dirigidas.some((d) => d.id === c.id);
+            return (
+              <li key={c.id}>
+                <button type="button" className="cp-campana" onClick={() => onAbrir(c, { jugando: propia })}>
+                  <span>
+                    <b>{c.nombre}</b>
+                    <small>
+                      {mios.length ? `Con ${mios.join(' y ')}` : 'Aún sin personaje'}
+                      {propia && '. También la diriges'}
+                    </small>
+                  </span>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {conSesion ? (
+          <form className="cp-linea" onSubmit={entrar}>
+            <input
+              className="pz-campo cp-codigo"
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value.toUpperCase())}
+              maxLength={20}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="CÓDIGO"
+              aria-label="Código de invitación"
+            />
+            <button type="submit" className="pz-btn es-fuerte" disabled={!codigo.trim() || ocupado}>
+              Unirme
+            </button>
+          </form>
         ) : (
-          <>
-            {jugadas.length === 0 && <p className="cp-vacio">Pide a quien dirige su enlace de invitación o su código.</p>}
-            <ul className="cp-campanas">
-              {jugadas.map((c) => {
-                const mios = personajes.filter((p) => p.partida_id === c.id).map((p) => p.nombre || 'Sin nombre');
-                return (
-                  <li key={c.id}>
-                    <button type="button" className="cp-campana" onClick={() => onAbrir(c)}>
-                      <span>
-                        <b>{c.nombre}</b>
-                        <small>{mios.length ? `Con ${mios.join(' y ')}` : 'Aún sin personaje'}</small>
-                      </span>
-                      <ChevronRight aria-hidden="true" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <form className="cp-linea" onSubmit={entrar}>
-              <input
-                className="pz-campo cp-codigo"
-                value={codigo}
-                onChange={(e) => setCodigo(e.target.value.toUpperCase())}
-                maxLength={20}
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="CÓDIGO"
-                aria-label="Código de invitación"
-              />
-              <button type="submit" className="pz-btn es-fuerte" disabled={!codigo.trim() || ocupado}>
-                Unirme
-              </button>
-            </form>
-          </>
+          <p className="cp-vacio">Para jugar en la campaña de otra persona hace falta iniciar sesión.</p>
         )}
       </section>
     </div>

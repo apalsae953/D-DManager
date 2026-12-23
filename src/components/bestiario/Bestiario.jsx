@@ -5,10 +5,10 @@ import { ModalCreadorMonstruo } from './ModalCreadorMonstruo.jsx';
 import { normalizar } from '../../dominio/busqueda.js';
 
 // `bestiario` es lo que devuelve useBestiario. Con `onAgregarAIniciativa`, cada
-// criatura puede sumarse al combate.
-export function Bestiario({ bestiario, onAgregarAIniciativa }) {
+// criatura puede sumarse al combate. `buscada` es el nombre con el que se abre.
+export function Bestiario({ bestiario, onAgregarAIniciativa, buscada = '' }) {
   const { todos, crearMonstruo, actualizarMonstruo, eliminarMonstruo, toggleVisibilidad, userId } = bestiario;
-  const [busqueda, setBusqueda] = useState('');
+  const [busqueda, setBusqueda] = useState(buscada);
   const [modalAbierto, setModalAbierto] = useState(false);
   // Criatura que se está editando. Null significa que el modal crea una nueva.
   const [monstruoEditando, setMonstruoEditando] = useState(null);

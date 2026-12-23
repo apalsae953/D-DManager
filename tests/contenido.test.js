@@ -9,8 +9,23 @@ import { HEROES_JJK } from '../src/datos/jujutsu/heroes.js';
 import { montarHechicero, planHechiceroAlAzar, sinEnergia } from '../src/jujutsu/motor/heroes.js';
 import { normalizarHechicero } from '../src/jujutsu/hooks/useFichaHechicero.js';
 import { HECHIZOS } from '../src/datos/hechizos.js';
-import { conTildes } from '../src/datos/datosCreacion.js';
+import { conTildes, HABILIDADES_INFO, TAMANOS_CRIATURA, TIPOS_CRIATURA } from '../src/datos/datosCreacion.js';
+import { criaturaDeNorma, esCriatura } from '../src/dominio/criaturaNormas.js';
+import { TablasEncuentro } from '../src/motor/index.js';
 import { claveDe } from '../src/motor/claves.js';
+import { EQUIPO } from '../src/datos/equipo.js';
+import { CONTENIDO_PAQUETES } from '../src/datos/paquetes.js';
+import { juntarObjetos, objetosIniciales } from '../src/dominio/heroes.js';
+import { HERRAMIENTAS_MALDITAS } from '../src/datos/jujutsu/herramientasMalditas.js';
+import { ARMADURAS, ARMAS, CIFRAS_HERRAMIENTAS, COMPETENCIA_ARMAS, PAQUETES } from '../src/datos/jujutsu/equipo.js';
+import { aumentosDeRaza, competenciasDeClase, cosasDeOpcion, DATOS_INICIALES, fichaDelCreador, rasgosDeNivel1, rasgosDeOrigen, repartirEstandar } from '../src/dominio/creador.js';
+import { CLASES, RAZAS } from '../src/datos/datosCreacion.js';
+import { EQUIPO_INICIAL } from '../src/datos/equipoInicial.js';
+import { recalcularPersonaje } from '../src/motor/index.js';
+import { CLASES_HEROE_JJK } from '../src/datos/jujutsu/heroes.js';
+import { ataquesDeArmas, cifrasDeHerramienta } from '../src/jujutsu/motor/armas.js';
+import { cosasDePaquete, equipoInicial, OBJETOS } from '../src/jujutsu/motor/equipo.js';
+import { calcularClaseArmaduraJJK } from '../src/jujutsu/motor/hechicero.js';
 
 const leer = (ruta) => JSON.parse(readFileSync(new URL(`../public/normas/${ruta}.json`, import.meta.url), 'utf8'));
 const capitulosDe = (version) => leer(`${version}/indice`).map((c) => ({ ...c, nodos: leer(`${version}/${c.id}`) }));
@@ -82,6 +97,30 @@ test('la clase vale con tildes o sin ellas', () => {
   assert.equal(conTildes('Mediano'), 'Mediano');
 });
 
+test('cada paquete se abre en cosas que están en el catálogo', () => {
+  const nombres = new Set(EQUIPO.map((e) => e.nombre));
+  for (const { nombre } of EQUIPO.filter((e) => e.tipo === 'Paquete')) {
+    assert.ok(CONTENIDO_PAQUETES[nombre]?.length, `${nombre} está vacío`);
+    for (const [cosa] of CONTENIDO_PAQUETES[nombre]) assert.ok(nombres.has(cosa), `${nombre}: falta ${cosa}`);
+  }
+  const cosas = objetosIniciales(['Paquete de ladrón'], () => 'x');
+  assert.ok(!cosas.some((o) => o.tipo === 'Paquete'));
+  assert.deepEqual([cosas.find((o) => o.nombre === 'Piquetas de hierro').cantidad, cosas.find((o) => o.nombre === 'Vela').cantidad], [10, 5]);
+  assert.equal(juntarObjetos(cosas, cosas).length, cosas.length);
+});
+
+test('toda arma maldita tiene su daño, y su bonificador es el del texto', () => {
+  const claves = new Set(HERRAMIENTAS_MALDITAS.map((h) => h.clave));
+  assert.equal(claves.size, HERRAMIENTAS_MALDITAS.length);
+  for (const clave of Object.keys(CIFRAS_HERRAMIENTAS)) assert.ok(claves.has(clave), `sobra ${clave}`);
+  for (const h of HERRAMIENTAS_MALDITAS.filter((x) => x.categoria === 'Weapon')) {
+    const c = cifrasDeHerramienta(h);
+    assert.ok(c?.arma?.danio || c?.elegir, `${h.etiqueta} no tiene daño`);
+    const bono = Number(h.texto.match(/\+(\d) a las tiradas de ataque y daño|Guerra \+(\d)/)?.slice(1).find(Boolean) || 0);
+    if (h.clave !== 'chains-of-heaven-grado-especial') assert.equal(c.bono || 0, bono, h.etiqueta);
+  }
+});
+
 const contador = () => { let n = 0; return () => `o${(n += 1)}`; };
 const comprobarHeroe = (f, { sinEnergia = false } = {}) => {
   for (const [clave, { base }] of Object.entries(f.caracteristicas)) {
@@ -119,5 +158,112 @@ test('los hechiceros de Jujutsu: hechos y al azar', () => {
     const f = normalizarHechicero(montarHechicero(plan, contador()));
     assert.equal(f.sistema, 'jujutsu');
     comprobarHeroe({ ...f, equipo: [] }, { sinEnergia: sinEnergia(plan.clase) });
+    assert.ok(ataquesDeArmas(f).length > 0 && ataquesDeArmas(f).every((a) => a.competente), `${plan.clase} no sabe usar sus armas`);
+    assert.ok(f.equipo.every((o) => !/^paquete/i.test(o.nombre)), 'un paquete se ha quedado cerrado');
   }
+});
+
+test('todas las criaturas del reglamento pasan enteras al bestiario', () => {
+  const capitulos = ['2024/animales', '2024/monstruos-de-la-a-a-la-z', '2014/monstruos', '2014/apendice-mm-a-criaturas-diversas', '2014/apendice-mm-b-personajes-no-jugadores'];
+  const nodos = capitulos.flatMap((c) => leer(c).filter(esCriatura).map((nodo) => [c, nodo]));
+  assert.equal(nodos.length, 647);
+  const habilidades = new Set(HABILIDADES_INFO.map((h) => h.clave));
+  for (const [capitulo, nodo] of nodos) {
+    const c = criaturaDeNorma(nodo);
+    const donde = `${capitulo}: ${nodo.t}`;
+    assert.ok(TIPOS_CRIATURA.includes(c.tipo) && TAMANOS_CRIATURA.includes(c.tamano), `${donde}: ${c.tipo}, ${c.tamano}`);
+    assert.deepEqual(Object.keys(c.caracteristicas), ['fue', 'des', 'con', 'int', 'sab', 'car'], donde);
+    assert.ok(c.puntos_vida.promedio > 0 && c.clase_armadura.valor > 0 && 'caminar' in c.velocidad, donde);
+    assert.ok(Object.values(c.velocidad).every((v) => v % 5 === 0), `${donde}: ${JSON.stringify(c.velocidad)}`);
+    assert.ok(Object.keys(c.habilidades).every((h) => habilidades.has(h)), `${donde}: ${Object.keys(c.habilidades)}`);
+    // Al Archimago de 2024 el documento le pone 8000 PX en vez de 8400: se respeta.
+    if (c.nivel_desafio >= 1 && c.px !== 8000) assert.equal(c.px, TablasEncuentro.PX_POR_NIVEL_DESAFIO[c.nivel_desafio], donde);
+    for (const x of [...c.habilidades_especiales, ...c.acciones, ...c.reacciones, ...c.acciones_legendarias]) assert.ok(x.nombre && x.descripcion && !/[<>]/.test(x.nombre + x.descripcion), `${donde}: ${x.nombre}`);
+  }
+  const liche = criaturaDeNorma(nodos.find(([c, n]) => c.startsWith('2024') && n.t === 'Liche')[1]);
+  assert.deepEqual(liche.salvaciones, { des: 10, con: 10, int: 12, sab: 9 });
+  assert.deepEqual([liche.nivel_desafio, liche.px, liche.inmunidades_dano, liche.inmunidades_condicion.length], [21, 33000, ['necrótico', 'veneno'], 5]);
+  assert.match(liche.acciones.at(-1).descripcion, /A voluntad: .*\n2\/día/);
+  const jabali = criaturaDeNorma(nodos.find(([c, n]) => c.startsWith('2014') && n.t === 'Hombre jabalí')[1]);
+  assert.deepEqual(jabali.velocidad, { caminar: 30, 'caminar en forma de jabalí': 40 });
+});
+
+test('los paquetes y el equipo de partida de Jujutsu existen en el catálogo', () => {
+  for (const p of PAQUETES) {
+    const { equipo, herramientas } = cosasDePaquete(p);
+    assert.equal(equipo.length, p.contenido.length, p.etiqueta);
+    assert.equal(herramientas.length, p.herramienta ? 1 : 0, `${p.etiqueta}: falta su herramienta maldita`);
+  }
+  const conocidos = new Set([...ARMAS, ...ARMADURAS, ...PAQUETES].map((x) => x.etiqueta).concat(OBJETOS.map((o) => o.nombre)));
+  assert.deepEqual(Object.keys(COMPETENCIA_ARMAS).sort(), Object.keys(CLASES_HEROE_JJK).sort());
+  for (const { equipo } of Object.values(CLASES_HEROE_JJK)) {
+    for (const nombre of equipo) assert.ok(conocidos.has(nombre) || conocidos.has(nombre.replace(/ \(\d+\)$/, '')) || nombre === 'Manual de técnicas', nombre);
+  }
+  assert.equal(equipoInicial(['Jabalina (4)'], contador()).equipo[0].cantidad, 4);
+});
+
+test('equipar un arma de Jujutsu da su ataque y su defensa', () => {
+  const ficha = (clase_jjk, equipo, herramientas = [], ataques = []) => ({
+    clase_jjk, ataques,
+    caracteristicas: { fue: { base: 12 }, des: { base: 16 }, con: { base: 10 } },
+    equipo: equipo.map((nombre, i) => ({ id: `e${i}`, nombre, tipo: 'Arma', equipado: true })),
+    herramientas: herramientas.map((h, i) => ({ id: `h${i}`, equipada: true, ...h })),
+  });
+  const [katana, rifle, daga] = ataquesDeArmas(ficha('strategist', ['Katana', 'Rifle', 'Daga']));
+  assert.deepEqual([katana.caracteristica, katana.competente, katana.danio, katana.dosManos], ['fue', false, '2d4', '1d10']);
+  assert.deepEqual([rifle.caracteristica, rifle.alcance], ['des', 'distancia']);
+  assert.deepEqual([daga.caracteristica, daga.competente], ['des', true]);
+  // El explorador usa Destreza con las armas sencillas; el guerrero, no.
+  assert.equal(ataquesDeArmas(ficha('scout', ['Maza']))[0].caracteristica, 'des');
+  assert.equal(ataquesDeArmas(ficha('warrior', ['Maza']))[0].caracteristica, 'fue');
+  // Un ataque escrito a mano con el mismo nombre manda.
+  assert.equal(ataquesDeArmas(ficha('warrior', ['Maza'], [], [{ nombre: 'maza' }])).length, 0);
+  const saturada = ataquesDeArmas(ficha('warrior', [], [{ nombre: 'X', clave: 'saturated-weapon-grado-3', arma: 'Longsword' }]))[0];
+  assert.deepEqual([saturada.danio, saturada.dosManos], ['1d8 + 1d6', '1d10 + 1d6']);
+  assert.equal(ataquesDeArmas(ficha('warrior', [], [{ nombre: 'X', clave: 'saturated-weapon-grado-3' }])).length, 0);
+
+  const ca = (...datos) => calcularClaseArmaduraJJK(ficha(...datos)).valor;
+  assert.equal(ca('strategist', []), 13);
+  assert.equal(ca('strategist', ['Tonfa', 'Abanico de guerra']), 14, 'la defensiva solo cuenta una vez');
+  assert.equal(ca('strategist', [], [{ clave: 'cursed-tattoo-grado-2' }]), 18);
+  assert.equal(ca('strategist', [], [{ clave: 'cursewrought-armor-grado-2' }, { clave: 'spiked-shield-grado-3' }]), 16);
+});
+
+test('el creador de D&D explica cada raza y cada clase con el reglamento', () => {
+  const razas = leer('2014/razas');
+  for (const raza of RAZAS) {
+    const rasgos = rasgosDeOrigen(razas, raza, raza.subrazas[0] || '');
+    assert.ok(rasgos.length >= 2 && rasgos.every((r) => r.titulo && r.descripcion), raza.nombre);
+  }
+  for (const clase of CLASES) {
+    const nodos = leer(`2014/${clase.clave}`);
+    const rasgos = rasgosDeNivel1(nodos);
+    assert.ok(rasgos.length >= 1 && rasgos.every((r) => r.descripcion), clase.nombre);
+    assert.deepEqual(competenciasDeClase(nodos).map(([que]) => que), ['Armadura', 'Armas', 'Herramientas', 'Tiradas de salvación', 'Habilidades'], clase.nombre);
+    const { elecciones, fijo } = EQUIPO_INICIAL[clase.clave];
+    for (const nombres of [fijo, ...elecciones.flatMap((e) => e.opciones.map((o) => o.objetos))]) for (const cosa of cosasDeOpcion(nombres)) assert.ok(cosa.nombre, clase.nombre);
+  }
+});
+
+test('la ficha del creador de D&D sale con sus cuentas hechas', () => {
+  const de = (clave, lista) => lista.find((x) => x.clave === clave);
+  assert.deepEqual(aumentosDeRaza('elfo', 'Alto Elfo'), { des: 2, int: 1 });
+  assert.deepEqual(aumentosDeRaza('elfo', 'Drow'), { des: 2 }, 'una subraza que no está en el SRD no inventa su aumento');
+  assert.deepEqual(aumentosDeRaza('semielfo', '', ['fue', 'con', 'sab']), { car: 2, fue: 1, con: 1 });
+  assert.deepEqual(aumentosDeRaza('raza_propia', ''), {});
+
+  const [raza, clase] = [de('enano', RAZAS), de('guerrero', CLASES)];
+  const datos = { ...DATOS_INICIALES, nombre: ' Brom ', raza: raza.nombre, subraza: 'Enano de las Colinas', caracteristicas: repartirEstandar(clase), habilidadesClase: ['percepcion', 'atletismo'] };
+  let n = 0;
+  const ficha = fichaDelCreador(datos, raza, clase, () => `id-${++n}`);
+  assert.equal(ficha.nombre, 'Brom');
+  assert.equal(ficha.caracteristicas.con.base, datos.caracteristicas.con + 2);
+  assert.equal(new Set(ficha.competencias_habilidad.competente).size, ficha.competencias_habilidad.competente.length);
+  assert.equal(new Set(ficha.equipo.map((o) => o.id_instancia)).size, ficha.equipo.length);
+  const { puntosVida, claseArmadura } = recalcularPersonaje({ ...ficha, dado_golpe_personalizado: clase.dadoGolpe });
+  assert.equal(puntosVida.maximo, 10 + Math.floor((ficha.caracteristicas.con.base - 10) / 2) + 1, 'dureza enana');
+  assert.ok(claseArmadura.valor >= 16, 'lleva puesta la armadura de partida');
+
+  const propia = { clave: 'clase_propia', nombre: 'Titiritero', dadoGolpe: 8 };
+  assert.deepEqual(fichaDelCreador({ ...datos, clase: 'Titiritero' }, { clave: 'raza_propia' }, propia, () => 'x').equipo, []);
 });

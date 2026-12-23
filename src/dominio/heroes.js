@@ -1,5 +1,6 @@
 import { CLASES, HABILIDADES_INFO, RAZAS, ALINEAMIENTOS } from '../datos/datosCreacion.js';
 import { EQUIPO } from '../datos/equipo.js';
+import { CONTENIDO_PAQUETES } from '../datos/paquetes.js';
 import { EQUIPO_INICIAL } from '../datos/equipoInicial.js';
 import { CLASES_HEROE, HABILIDADES_TRASFONDO, NOMBRES_HEROE, RAZAS_HEROE } from '../datos/heroes.js';
 import { HECHIZOS } from '../datos/hechizos.js';
@@ -28,27 +29,42 @@ const conjuro = (nombre) => HECHIZOS.find((h) => h.nombre === nombre);
 const conjurosDe = (clase, nivel) => HECHIZOS.filter((h) => h.nivel === nivel && h.clases.includes(clase)).map((h) => h.nombre);
 const nombreDe = (lista, clave) => lista.find((x) => x.clave === clave).nombre;
 
-// Convierte los nombres de `EQUIPO_INICIAL` en objetos de la ficha y junta los
-// repetidos en una sola línea: diez dardos son un objeto con cantidad 10.
-export function objetosIniciales(nombres, nuevoId = () => crypto.randomUUID()) {
+// Convierte nombres del catálogo en objetos de la ficha y junta los repetidos en
+// una sola línea: diez dardos son un objeto con cantidad 10. De un paquete salen sus
+// cosas, una a una. `lote`: cuántas unidades pesan lo que dice `peso`.
+export function objetosIniciales(nombres, nuevoId = () => crypto.randomUUID(), contenidos = CONTENIDO_PAQUETES) {
   const objetos = new Map();
-  for (const nombre of nombres) {
+  for (const [nombre, veces] of nombres.flatMap((n) => contenidos[n] || [[n, 1]])) {
     const [, base = nombre, cifra = 1] = nombre.match(/(.+?)\s*\((\d+)\)$/) || [];
+    const cantidad = Number(cifra) * veces;
     const previo = objetos.get(base);
     if (previo) {
-      previo.cantidad += Number(cifra);
+      previo.cantidad += cantidad;
       continue;
     }
-    const ficha = EQUIPO.find((e) => e.nombre === nombre) || EQUIPO.find((e) => e.nombre === base);
+    const exacta = EQUIPO.find((e) => e.nombre === nombre);
+    const ficha = exacta || EQUIPO.find((e) => e.nombre === base);
     objetos.set(base, {
       ...(ficha || { tipo: 'Equipo', subtipo: 'Equipo de aventurero', coste: '—', peso: '—', descripcion: '' }),
+      ...(exacta && Number(cifra) > 1 ? { lote: Number(cifra) } : {}),
       nombre: base,
       id_instancia: nuevoId(),
-      cantidad: Number(cifra),
+      cantidad,
       equipado: false,
     });
   }
   return [...objetos.values()];
+}
+
+// Suma objetos a un inventario. Lo que ya se llevaba igual sube de cantidad.
+export function juntarObjetos(inventario, nuevos) {
+  const lista = [...inventario];
+  for (const nuevo of nuevos) {
+    const i = lista.findIndex((o) => o.nombre === nuevo.nombre && o.tipo === nuevo.tipo && !o.equipado);
+    if (i < 0) lista.push(nuevo);
+    else lista[i] = { ...lista[i], cantidad: (lista[i].cantidad || 1) + nuevo.cantidad };
+  }
+  return lista;
 }
 
 export function nombresDeEquipo(clase, elegidas = []) {
@@ -63,7 +79,7 @@ const danioMedio = (arma) => {
   const [, dados = 0, caras = 0] = arma.daño?.match(DADO) || [];
   return (dados * (Number(caras) + 1)) / 2;
 };
-function equipar(objetos) {
+export function equipar(objetos) {
   const escudo = objetos.find((o) => o.tipo === 'Armadura' && o.subtipo === 'Escudo');
   const puesta = objetos.find((o) => o.tipo === 'Armadura' && o.subtipo !== 'Escudo');
   const armas = objetos.filter((o) => o.tipo === 'Arma' && !(escudo && /a dos manos/i.test(o.propiedades)));
@@ -167,7 +183,7 @@ const buscar = (nodos, titulo) => nodos.find((n) => n.t === titulo);
 
 // Los atributos de una raza vienen en un solo apartado: un párrafo por rasgo, y a
 // veces varios. Lo que va antes del primero es la presentación.
-function rasgosDeRaza(nodo) {
+export function rasgosDeRaza(nodo, sinInteres = SIN_INTERES) {
   const rasgos = [];
   for (const bloque of nodo?.b || []) {
     const titulo = typeof bloque[1] === 'string' && bloque[1].match(TITULO)?.[1];
@@ -175,7 +191,7 @@ function rasgosDeRaza(nodo) {
     if (titulo) rasgos.push({ titulo, descripcion: texto });
     else if (rasgos.length) rasgos.at(-1).descripcion += `\n${texto}`;
   }
-  return rasgos.filter((r) => !SIN_INTERES.includes(r.titulo));
+  return rasgos.filter((r) => !sinInteres.includes(r.titulo));
 }
 
 // `leer(capitulo)` devuelve los nodos de `public/normas/2014/<capitulo>.json`.

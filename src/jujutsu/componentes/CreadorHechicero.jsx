@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Check, Search, Dices, User, Sparkles, Gauge, ScrollText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Search, Dices, User, Sparkles, Gauge, ScrollText, ImagePlus, Trash2 } from 'lucide-react';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { reducirImagen } from '../../servicios/imagenes.js';
 import { CabeceraSeccion, Placa, Campo, Chip, InsigniaGrado } from './ui.jsx';
 import { crearHechiceroPorDefecto, sincronizarEspejo } from '../hooks/useFichaHechicero.js';
 import { recalcularHechicero } from '../motor/hechicero.js';
@@ -43,9 +45,13 @@ function tirar4d6QuitarMenor() {
 // Asistente de registro de hechiceros: cuatro pasos con vista previa en vivo
 // de las estadísticas derivadas (PV, CA, energía maldita y CD).
 export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campanaActual }) {
+  const { avisar, confirmar } = useAvisos();
   const [paso, setPaso] = useState(0);
+  const [visto, setVisto] = useState(0); // hasta qué paso se ha llegado
+  const [guardando, setGuardando] = useState(false);
   useEffect(() => {
     window.scrollTo(0, 0);
+    setVisto((antes) => Math.max(antes, paso));
   }, [paso]);
   const [borrador, setBorrador] = useState(() => ({
     ...crearHechiceroPorDefecto(),
@@ -64,20 +70,35 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
       caracteristicas: { ...anterior.caracteristicas, [clave]: { base: valor, anulacion: null } },
     }));
 
-  const puedeAvanzar = paso !== 0 || borrador.nombre.trim().length > 0;
   const esUltimo = paso === PASOS.length - 1;
 
-  const finalizar = () => {
+  const cancelar = async () => {
+    const hayAlgo = visto > 0 || borrador.nombre.trim() || borrador.avatar;
+    if (hayAlgo && !(await confirmar({ titulo: '¿Dejar este hechicero?', mensaje: 'Se pierde lo que llevas hecho.', textoConfirmar: 'Dejarlo', textoCancelar: 'Seguir' }))) return;
+    alCancelar();
+  };
+
+  const finalizar = async () => {
+    if (!borrador.nombre.trim()) {
+      setPaso(0);
+      avisar.aviso('Escríbelo y ya lo puedes registrar.', { titulo: 'Le falta el nombre' });
+      return;
+    }
     const grado = borrador.grado || gradoSugeridoPorNivel(borrador.nivel);
     const trasfondo = HABILIDADES_TRASFONDO_JJK[borrador.trasfondo_jjk] || [];
-    alGuardar(
-      sincronizarEspejo({
-        ...borrador,
-        grado,
-        competencias_salvacion: clase?.salvaciones || [],
-        competencias_habilidad: { competente: trasfondo, pericia: [] },
-      })
-    );
+    setGuardando(true);
+    try {
+      await alGuardar(
+        sincronizarEspejo({
+          ...borrador,
+          grado,
+          competencias_salvacion: clase?.salvaciones || [],
+          competencias_habilidad: { competente: trasfondo, pericia: [] },
+        })
+      );
+    } finally {
+      setGuardando(false);
+    }
   };
 
   return (
@@ -87,7 +108,7 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
         kanji="登録"
         descripcion="Alta de un nuevo expediente en el archivo de jujutsu."
         acciones={
-          <button type="button" className="jj-btn" onClick={alCancelar}>
+          <button type="button" className="jj-btn" onClick={cancelar}>
             Cancelar
           </button>
         }
@@ -100,17 +121,16 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
             key={p.clave}
             type="button"
             onClick={() => setPaso(i)}
-            disabled={i > 0 && !borrador.nombre.trim()}
             aria-current={paso === i ? 'step' : undefined}
-            className={`flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 font-gotica text-xs font-bold transition-all disabled:opacity-40 ${
+            className={`flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 font-gotica text-xs font-bold transition-all ${
               paso === i
                 ? 'border-maldito-500/50 bg-maldito-500/10 text-maldito-200'
-                : i < paso
+                : i <= visto
                   ? 'border-inversa-500/30 text-inversa-300'
                   : 'border-white/[0.06] text-[color:var(--jj-tinta-tenue)]'
             }`}
           >
-            {i < paso ? <Check className="h-3.5 w-3.5" /> : <p.Icono className="h-3.5 w-3.5" />}
+            {i < visto && i !== paso ? <Check className="h-3.5 w-3.5" /> : <p.Icono className="h-3.5 w-3.5" />}
             {p.etiqueta}
           </button>
         ))}
@@ -134,16 +154,16 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
             <button
               type="button"
               className="jj-btn"
-              onClick={() => (paso === 0 ? alCancelar() : setPaso(paso - 1))}
+              onClick={() => (paso === 0 ? cancelar() : setPaso(paso - 1))}
             >
               <ChevronLeft className="h-4 w-4" /> {paso === 0 ? 'Cancelar' : 'Atrás'}
             </button>
             {esUltimo ? (
-              <button type="button" className="jj-btn-primario" onClick={finalizar} disabled={!puedeAvanzar}>
-                <Check className="h-4 w-4" /> Registrar hechicero
+              <button type="button" className="jj-btn-primario" onClick={finalizar} disabled={guardando}>
+                <Check className="h-4 w-4" /> {guardando ? 'Registrando…' : 'Registrar hechicero'}
               </button>
             ) : (
-              <button type="button" className="jj-btn-primario" onClick={() => setPaso(paso + 1)} disabled={!puedeAvanzar}>
+              <button type="button" className="jj-btn-primario" onClick={() => setPaso(paso + 1)}>
                 Siguiente <ChevronRight className="h-4 w-4" />
               </button>
             )}
@@ -157,6 +177,20 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
 }
 
 function PasoIdentidad({ borrador, actualizar }) {
+  const { avisar } = useAvisos();
+  const deArchivo = String(borrador.avatar || '').startsWith('data:');
+
+  const elegirFoto = async ({ target }) => {
+    const archivo = target.files[0];
+    target.value = '';
+    if (!archivo) return;
+    try {
+      actualizar({ avatar: await reducirImagen(archivo) });
+    } catch (error) {
+      avisar.error(error.message, { titulo: 'No se ha podido usar esa foto' });
+    }
+  };
+
   return (
     <Placa className="px-4 py-4 sm:px-5">
       <h3 className="jj-titulo mb-4 text-lg">Identidad</h3>
@@ -166,7 +200,6 @@ function PasoIdentidad({ borrador, actualizar }) {
             value={borrador.nombre}
             onChange={(e) => actualizar({ nombre: e.target.value })}
             placeholder="Nombre y apellido"
-            autoFocus
             className="jj-input"
           />
         </Campo>
@@ -188,14 +221,29 @@ function PasoIdentidad({ borrador, actualizar }) {
             className="jj-input"
           />
         </Campo>
-        <Campo etiqueta="Retrato (URL)" className="sm:col-span-2">
-          <input
-            value={borrador.avatar || ''}
-            onChange={(e) => actualizar({ avatar: e.target.value || null })}
-            placeholder="https://…"
-            className="jj-input"
-          />
-        </Campo>
+        <div className="sm:col-span-2">
+          <span className="jj-etiqueta mb-1.5 block">Retrato</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="jj-btn relative cursor-pointer">
+              <ImagePlus className="h-4 w-4" /> {borrador.avatar ? 'Cambiar foto' : 'Subir foto'}
+              <input type="file" accept="image/*" onChange={elegirFoto} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+            </label>
+            {borrador.avatar && (
+              <button type="button" className="jj-btn" onClick={() => actualizar({ avatar: null })}>
+                <Trash2 className="h-4 w-4" /> Quitar
+              </button>
+            )}
+            {!deArchivo && (
+              <input
+                value={borrador.avatar || ''}
+                onChange={(e) => actualizar({ avatar: e.target.value || null })}
+                placeholder="o pega la dirección: https://…"
+                aria-label="Dirección de la imagen"
+                className="jj-input min-w-0 flex-1 basis-56"
+              />
+            )}
+          </div>
+        </div>
       </div>
     </Placa>
   );

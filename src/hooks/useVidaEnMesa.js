@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { supabase } from '../supabaseClient.js';
 import { useAvisos } from '../contexto/ContextoAvisos.jsx';
 import { ajustesPendientes, crearAjuste } from '../dominio/ajustesMesa.js';
+import { rehidratarFicha } from '../dominio/rehidratar.js';
 import { conAjustes } from '../dominio/vidaFicha.js';
 import { cdConcentracion } from '../motor/estadoCombate.js';
 import { avisarMesa, escucharMesa } from '../servicios/canalMesa.js';
@@ -24,11 +25,11 @@ const TEXTOS = {
 // Escribe el ajuste sobre la versión más reciente de la ficha. Si el jugador
 // guarda en ese mismo instante, la condición sobre `actualizado_en` falla y se
 // repite con lo nuevo, de forma que no se pisa ningún cambio suyo.
-async function escribirAjuste(id, ajuste, rehidratar) {
+async function escribirAjuste(id, ajuste) {
   for (let i = 0; i < INTENTOS; i += 1) {
     const { data, error } = await supabase.from('personajes').select('datos_ficha, actualizado_en, partida_id').eq('id', id).single();
     if (error) throw error;
-    const completa = conAjustes(rehidratar(data.datos_ficha), [ajuste]);
+    const completa = conAjustes(rehidratarFicha(data.datos_ficha), [ajuste]);
     const { data: escritas, error: fallo } = await supabase
       .from('personajes')
       .update({ datos_ficha: completa })
@@ -49,12 +50,12 @@ const soloVivos = (fila) => Object.fromEntries(CAMPOS_VIVOS.filter((c) => fila[c
 // Une la vida de la iniciativa con la de las fichas, en los dos sentidos: el
 // daño del máster baja a la ficha del jugador y lo que el jugador se apunta
 // sube a la mesa. `campanas` son las que hay que escuchar.
-export function useVidaEnMesa({ session, partida, campanas, personajes, setPersonajes, personajesPartida, setPersonajesPartida, recargarPartida, rehidratar, alSerExpulsado }) {
+export function useVidaEnMesa({ session, partida, campanas, personajes, setPersonajes, personajesPartida, setPersonajesPartida, recargarPartida, alSerExpulsado, alCambiarCampana }) {
   const { avisar } = useAvisos();
   const colas = useRef(new Map());
   const notificados = useRef(new Set());
   const vivo = useRef({});
-  vivo.current = { personajes, personajesPartida, partidaId: partida?.id, recargarPartida, alSerExpulsado };
+  vivo.current = { personajes, personajesPartida, partidaId: partida?.id, recargarPartida, alSerExpulsado, alCambiarCampana };
 
   // Ajustes que han llegado para una ficha propia.
   const recibirAjustes = useCallback(
@@ -116,6 +117,8 @@ export function useVidaEnMesa({ session, partida, campanas, personajes, setPerso
       escucharMesa(id, (aviso) => {
         if (aviso.tipo === 'ficha') refrescar([aviso.id]);
         if (aviso.tipo === 'salida') alSalir(id, aviso.id);
+        // De la que está abierta ya se encarga `useMesaCampana`.
+        if (aviso.tipo === 'campana' && id !== vivo.current.partidaId) vivo.current.alCambiarCampana?.();
         if (aviso.tipo === 'expulsion' && aviso.id === usuarioId) vivo.current.alSerExpulsado?.(id);
         if (aviso.tipo === 'conexion') {
           if (id === vivo.current.partidaId) vivo.current.recargarPartida?.();
@@ -151,7 +154,7 @@ export function useVidaEnMesa({ session, partida, campanas, personajes, setPerso
 
       const anterior = colas.current.get(id) || Promise.resolve();
       const turno = anterior
-        .then(() => escribirAjuste(id, ajuste, rehidratar))
+        .then(() => escribirAjuste(id, ajuste))
         .catch((error) => {
           console.error('Error al cambiar la vida:', error);
           avisar.error(error.message, { titulo: 'El cambio de vida no se ha guardado' });
@@ -163,7 +166,7 @@ export function useVidaEnMesa({ session, partida, campanas, personajes, setPerso
         });
       colas.current.set(id, turno);
     },
-    [session, setPersonajes, setPersonajesPartida, rehidratar, avisar, refrescar]
+    [session, setPersonajes, setPersonajesPartida, avisar, refrescar]
   );
 
   return { ajustarVida, recibirAjustes };

@@ -1,6 +1,6 @@
 import { supabase } from '../supabaseClient.js';
 
-// Canales en directo: uno por campaña y otro para el bestiario. Solo transportan
+// Canales en directo: uno por campaña, otro por cuenta y otro para el bestiario. Solo transportan
 // «timbrazos»: avisan de que algo ha cambiado y dicen cuál, sin su contenido.
 // Quien lo recibe pide el dato a la base de datos con sus propios permisos, así
 // que por aquí no se puede falsear ni leer nada ajeno.
@@ -10,6 +10,7 @@ const ESPERA_CIERRE = 1500;
 const ID_VALIDO = /^[0-9a-f-]{36}$/i;
 const BESTIARIO = 'bestiario';
 const nombreMesa = (partidaId) => `mesa:${partidaId}`;
+const nombreCuenta = (usuarioId) => `cuenta:${usuarioId}`;
 
 let yo = null;
 
@@ -21,7 +22,7 @@ export function identificarse(usuarioId) {
 function abrir(nombre) {
   const sala = { oyentes: new Set(), cierre: null, canal: null, conectado: false, presentes: [] };
   const repartir = (aviso) => sala.oyentes.forEach((oir) => oir(aviso));
-  const conPresencia = nombre !== BESTIARIO && yo;
+  const conPresencia = nombre.startsWith('mesa:') && yo;
   sala.canal = supabase
     .channel(nombre, { config: { broadcast: { self: false }, ...(conPresencia && { presence: { key: yo } }) } })
     .on('broadcast', { event: 'aviso' }, ({ payload }) => {
@@ -75,6 +76,10 @@ function avisar(nombre, tipo, id) {
 // Devuelve la baja.
 export const escucharMesa = (partidaId, oir) => escuchar(nombreMesa(partidaId), oir);
 export const avisarMesa = (partidaId, tipo, id) => avisar(nombreMesa(partidaId), tipo, id);
+
+// La misma cuenta en otro dispositivo. Tipos: 'ficha', 'campanas' y 'conexion'.
+export const escucharCuenta = (usuarioId, oir) => escuchar(nombreCuenta(usuarioId), oir);
+export const avisarCuenta = (usuarioId, tipo, id) => avisar(nombreCuenta(usuarioId), tipo, id);
 
 // Una criatura creada, cambiada, ocultada o borrada: { tipo: 'criatura', id }.
 export const escucharBestiario = (oir) => escuchar(BESTIARIO, oir);

@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { X, Plus } from 'lucide-react';
+import { Ventana } from '../comunes/Ventana.jsx';
 
 const TITULOS_CREAR = {
-  raza: 'Crea tu Raza',
-  subraza: 'Crea tu Subraza',
-  clase: 'Crea tu Clase',
-  trasfondo: 'Crea tu Trasfondo',
+  raza: 'Crea tu raza',
+  subraza: 'Crea tu subraza',
+  clase: 'Crea tu clase',
+  trasfondo: 'Crea tu trasfondo',
 };
 
 const TITULOS_EDITAR = {
-  raza: 'Edita tu Raza',
-  subraza: 'Edita tu Subraza',
-  clase: 'Edita tu Clase',
-  trasfondo: 'Edita tu Trasfondo',
+  raza: 'Edita tu raza',
+  subraza: 'Edita tu subraza',
+  clase: 'Edita tu clase',
+  trasfondo: 'Edita tu trasfondo',
 };
 
 const PLACEHOLDERS = {
@@ -55,16 +56,16 @@ export function ModalCreadorPersonalizado({ tipo, contexto, valorInicial, alCerr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-fade-in" onClick={alCerrar}>
-      <div className="w-full max-w-md rounded-xl bg-dndoscuro-500 p-5 shadow-neon border border-white/10" onClick={(evento) => evento.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-          <h2 className="text-xl font-cinzel font-bold text-sangre-200">{(editando ? TITULOS_EDITAR : TITULOS_CREAR)[tipo]}</h2>
-          <button onClick={alCerrar} className="rounded-lg p-1.5 text-stone-400 hover:bg-white/10 hover:text-white transition-colors">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="space-y-4">
+    <Ventana
+      titulo={(editando ? TITULOS_EDITAR : TITULOS_CREAR)[tipo]}
+      onCerrar={alCerrar}
+      pie={
+        <button type="button" onClick={confirmar} disabled={!valor.nombre.trim()} className="pz-btn es-fuerte">
+          {editando ? 'Guardar cambios' : `Crear ${tipo}`}
+        </button>
+      }
+    >
+      <div className="space-y-4">
           {tipo === 'subraza' && contexto && (
             <p className="text-sm text-stone-400 -mt-1">
               {editando ? 'Editando una subraza de' : 'Añadiendo una subraza a'} <span className="text-stone-200 font-semibold">{contexto}</span>.
@@ -97,15 +98,10 @@ export function ModalCreadorPersonalizado({ tipo, contexto, valorInicial, alCerr
           )}
 
           <p className="text-xs text-stone-500 italic">
-            Podrás detallar sus rasgos más adelante, en la pestaña "Rasgos" de la ficha.
+            Podrás detallar sus rasgos más adelante, en la pestaña «Rasgos» de la ficha.
           </p>
-
-          <button onClick={confirmar} className="w-full btn-primary py-3">
-            {editando ? 'Guardar Cambios' : `Guardar ${tipo === 'raza' ? 'Raza' : tipo === 'subraza' ? 'Subraza' : tipo === 'clase' ? 'Clase' : 'Trasfondo'}`}
-          </button>
         </div>
-      </div>
-    </div>
+    </Ventana>
   );
 }
 
@@ -149,7 +145,7 @@ function ListaEtiquetas({ etiqueta, valores, onCambiar, placeholder }) {
         {valores.map((v) => (
           <span key={v} className="flex items-center gap-1.5 rounded-lg bg-dndoscuro-300 px-2.5 py-1 text-xs font-semibold text-stone-200">
             {v}
-            <button type="button" onClick={() => quitar(v)} className="text-stone-400 hover:text-sangre-400">
+            <button type="button" onClick={() => quitar(v)} className="text-stone-400 hover:text-sangre-400" aria-label={`Quitar ${v}`}>
               <X className="h-3 w-3" />
             </button>
           </span>

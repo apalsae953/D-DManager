@@ -1,6 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Package, Search, Plus, Trash2, Shield, Sword, Minus, X, PlusCircle, GripVertical, Sparkles, Filter, FlaskConical, Wrench, Backpack } from 'lucide-react';
 import { EQUIPO } from '../../datos/equipo.js';
+import { CONTENIDO_PAQUETES } from '../../datos/paquetes.js';
+import { normalizar } from '../../dominio/busqueda.js';
+import { juntarObjetos, objetosIniciales } from '../../dominio/heroes.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { recolocar, useReordenar } from '../../hooks/useReordenar.js';
 
@@ -165,8 +168,13 @@ const conIdentificador = (item) => {
   return identificados.get(item);
 };
 
+// Objetos del manual que se enseñan de una vez.
+const TANDA_MANUAL = 40;
+
 export function PanelInventario({ personaje, actualizarCampo }) {
+  const { avisar } = useAvisos();
   const [busquedaManual, setBusquedaManual] = useState('');
+  const [topeManual, setTopeManual] = useState(TANDA_MANUAL);
   const [busquedaInventario, setBusquedaInventario] = useState('');
   const [filtroCategoria, setFiltroCategoria] = useState('todos');
   const [creadorAbierto, setCreadorAbierto] = useState(false);
@@ -217,36 +225,41 @@ export function PanelInventario({ personaje, actualizarCampo }) {
 
   // Filtrado del manual SRD
   const objetosManualFiltrados = useMemo(() => {
+    const query = normalizar(busquedaManual);
     return EQUIPO.filter(item => {
-      const query = busquedaManual.trim().toLowerCase();
       // Si el usuario escribe algo en el buscador del manual, busca independientemente del filtro de categoría:
-      if (query !== '') {
-        return (
-          item.nombre.toLowerCase().includes(query) || 
-          (item.tipo && item.tipo.toLowerCase().includes(query)) ||
-          (item.subtipo && item.subtipo.toLowerCase().includes(query)) ||
-          (item.descripcion && item.descripcion.toLowerCase().includes(query))
-        );
-      }
+      if (query !== '') return normalizar([item.nombre, item.tipo, item.subtipo, item.descripcion].filter(Boolean).join(' ')).includes(query);
 
       // Si el buscador está vacío, filtra por la categoría seleccionada:
       if (filtroCategoria === 'todos') return true;
       return clasificarObjeto(item) === filtroCategoria;
-    }).slice(0, 40);
+    });
   }, [busquedaManual, filtroCategoria]);
+  useEffect(() => setTopeManual(TANDA_MANUAL), [busquedaManual, filtroCategoria]);
+
+  // Un paquete se abre al cogerlo: a la mochila van sus cosas, no el paquete.
+  const abrirPaquete = (paquete, inventario = equipoActual) => {
+    const cosas = objetosIniciales(Array(paquete.cantidad || 1).fill(paquete.nombre));
+    actualizarCampo('equipo', juntarObjetos(inventario, cosas));
+    avisar.exito(`${cosas.length} cosas nuevas en el inventario.`, { titulo: paquete.nombre });
+  };
 
   const añadirObjeto = (objeto) => {
+    if (CONTENIDO_PAQUETES[objeto.nombre]) return abrirPaquete(objeto);
     let nombre = objeto.nombre;
     let cantidad = 1;
+    let lote;
     
     const match = nombre.match(/(.+?)\s*\((\d+)\)$/);
     if (match) {
       nombre = match[1].trim();
       cantidad = parseInt(match[2], 10);
+      lote = cantidad;
     }
 
-    const nuevoEquipo = [...equipoActual, { ...objeto, nombre, id_instancia: crypto.randomUUID(), cantidad, equipado: false }];
+    const nuevoEquipo = [...equipoActual, { ...objeto, nombre, id_instancia: crypto.randomUUID(), cantidad, equipado: false, ...(lote ? { lote } : {}) }];
     actualizarCampo('equipo', nuevoEquipo);
+    avisar.exito('Ya está en tu inventario.', { titulo: objeto.nombre });
   };
 
   const crearObjetoPersonalizado = () => {
@@ -283,10 +296,10 @@ export function PanelInventario({ personaje, actualizarCampo }) {
 
   // Cálculo de capacidad de carga
   const fuerza = personaje.caracteristicas?.fue?.base || (typeof personaje.caracteristicas?.fue === 'number' ? personaje.caracteristicas.fue : 10);
-  const capacidadCarga = fuerza * 15;
+  const capacidadCarga = fuerza * 7.5;
   const pesoActual = equipoActual.reduce((total, item) => {
     const pesoNum = parseFloat(String(item.peso || '').replace(',', '.')) || 0;
-    return total + (pesoNum * (item.cantidad || 1));
+    return total + (pesoNum * (item.cantidad || 1)) / (item.lote || 1);
   }, 0);
 
   return (
@@ -380,6 +393,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
                 senal={senal(item.id_instancia)}
                 accion={{ tipo: 'eliminar', handler: () => eliminarObjeto(item.id_instancia) }} 
                 onActualizar={(campos) => actualizarItem(item.id_instancia, campos)}
+                onSacar={CONTENIDO_PAQUETES[item.nombre] && (() => abrirPaquete(item, equipoActual.filter((e) => e.id_instancia !== item.id_instancia)))}
                 IconoPorTipo={IconoPorTipo} 
               />
             ))}
@@ -426,7 +440,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
           </div>
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-2 space-y-1">
-          {objetosManualFiltrados.map(item => (
+          {objetosManualFiltrados.slice(0, topeManual).map(item => (
             <ObjetoItem 
               key={item.nombre} 
               item={item} 
@@ -438,8 +452,10 @@ export function PanelInventario({ personaje, actualizarCampo }) {
           {objetosManualFiltrados.length === 0 && (
             <p className="text-center text-xs text-stone-500 p-6 italic">No se encontraron objetos en el manual.</p>
           )}
-          {objetosManualFiltrados.length === 30 && (
-            <p className="text-center text-[10px] text-stone-500 p-2 italic">Mostrando 30 resultados. Escribe para afinar la búsqueda.</p>
+          {objetosManualFiltrados.length > topeManual && (
+            <button type="button" className="btn-secondary w-full py-2 text-xs" onClick={() => setTopeManual((n) => n + TANDA_MANUAL)}>
+              Enseñar más (quedan {objetosManualFiltrados.length - topeManual})
+            </button>
           )}
         </div>
       </div>
@@ -563,7 +579,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
   );
 }
 
-function ObjetoItem({ item, accion, IconoPorTipo, esBuscador, onActualizar, asa, senal = '' }) {
+function ObjetoItem({ item, accion, IconoPorTipo, esBuscador, onActualizar, onSacar, asa, senal = '' }) {
   const { confirmar } = useAvisos();
   const [expandido, setExpandido] = useState(false);
   
@@ -574,13 +590,12 @@ function ObjetoItem({ item, accion, IconoPorTipo, esBuscador, onActualizar, asa,
     <div 
       className={`w-full max-w-full rounded-xl transition-all border ${
         esBuscador 
-          ? 'p-2.5 cursor-pointer border-white/5 bg-dndoscuro-950/40 hover:bg-white/5 mb-1.5' 
+          ? 'p-2.5 border-white/5 bg-dndoscuro-950/40 hover:bg-white/5 mb-1.5' 
           : item.equipado 
             ? 'p-2.5 bg-sangre-950/30 border-sangre-600/40 hover:border-sangre-500' 
             : 'p-2.5 bg-dndoscuro-950/60 border-white/5 hover:border-white/10'
       } ${senal}`}
       data-orden={esBuscador ? undefined : item.id_instancia}
-      onClick={() => esBuscador && accion?.handler()}
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
         
@@ -681,13 +696,19 @@ function ObjetoItem({ item, accion, IconoPorTipo, esBuscador, onActualizar, asa,
               e.stopPropagation(); 
               accion?.handler(); 
             }}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sangre-800 hover:bg-sangre-600 text-white text-xs font-bold transition-all shadow flex-shrink-0"
+            className="flex min-h-9 items-center gap-1 px-2.5 py-1 rounded-lg bg-sangre-800 hover:bg-sangre-600 text-white text-xs font-bold transition-all shadow flex-shrink-0"
             title="Añadir a mi personaje"
           >
             <Plus className="w-3.5 h-3.5" /> Añadir
           </button>
         )}
       </div>
+
+      {onSacar && (
+        <button type="button" className="btn-secondary mt-2 w-full px-3 py-1.5 text-xs" onClick={onSacar}>
+          Sacar sus cosas al inventario
+        </button>
+      )}
 
       {/* Descripción expandible */}
       {expandido && (item.descripcion || item.propiedades) && (

@@ -13,6 +13,7 @@ import { TiradasAjenas } from '../components/dados/TiradasAjenas.jsx';
 
 const ContextoDados = createContext(null);
 const MAX_HISTORIAL = 60;
+const SIN_MESA = { mesa: null, opciones: [], elegir: null, conSesion: false };
 const claveHistorial = (sistema) => `historial_dados_${sistema}`;
 
 function leerHistorial(sistema) {
@@ -38,8 +39,9 @@ export function ProveedorDados({ children }) {
   const [actual, setActual] = useState(null);
   const modoRef = useRef(modo);
   modoRef.current = modo;
-  // Campaña con la que se comparten las tiradas; la decide <App>.
-  const [mesa, conectarMesa] = useState(null);
+  // Campaña con la que se comparten las tiradas; la decide <App>. `opciones` son
+  // las que se pueden elegir cuando no la fija lo que hay en pantalla.
+  const [{ mesa, opciones, elegir, conSesion }, conectarMesa] = useState(SIN_MESA);
   const enMesa = useTiradasMesa(mesa);
   const { compartir, secretas } = enMesa;
 
@@ -108,9 +110,9 @@ export function ProveedorDados({ children }) {
   }, [sistema]);
 
   const valor = useMemo(
-    () => ({ modo, setModo, historial, registrar, tirarPrueba, tirarDados, limpiarHistorial, mesa, conectarMesa, enMesa }),
+    () => ({ modo, setModo, historial, registrar, tirarPrueba, tirarDados, limpiarHistorial, mesa, opcionesMesa: opciones, elegirMesa: elegir, conSesion, conectarMesa, enMesa }),
     // `enMesa` se recrea en cada pintado: aquí cuentan sus datos.
-    [modo, historial, registrar, tirarPrueba, tirarDados, limpiarHistorial, mesa, enMesa.tiradas, enMesa.secretas, enMesa.fallo]
+    [modo, historial, registrar, tirarPrueba, tirarDados, limpiarHistorial, mesa, opciones, elegir, conSesion, enMesa.tiradas, enMesa.secretas, enMesa.fallo]
   );
 
   return (

@@ -176,6 +176,19 @@ export function MesaDados3D({ onCerrar, onFallo }) {
     return () => document.removeEventListener('keydown', alPulsar, true);
   }, [onCerrar]);
 
+  // Pedir ventaja con otros dados en la mano los cambia por un d20.
+  const cambiarVentaja = (nueva) => {
+    if (!prueba && nueva === 'normal') return;
+    const siguientes = nueva === 'normal' ? [20] : [20, 20];
+    setVentaja(nueva);
+    setMano({ 20: 1 });
+    if (siguientes.join() !== clave) return;
+    setUltima(null);
+    setEscogiendo(false);
+    setEstado('listo');
+    escena.current?.poner(siguientes);
+  };
+
   const varios = dados.length > 1 || dados[0] === 100;
   const ocupado = estado === 'rodando' || estado === 'mano' || !lista;
   const rotulo = tirada?.critico ? '20 natural' : tirada?.pifia ? '1 natural' : null;
@@ -192,7 +205,7 @@ export function MesaDados3D({ onCerrar, onFallo }) {
   };
 
   let nota = mesa && (enMesa.secretas ? 'Tiras en secreto.' : `Lo que saques se ve en «${mesa.nombre}».`);
-  if (porMarcas) nota = marcados.length ? 'Toca para marcar o quitar. Solo se lanzan con el botón.' : 'Toca los dados que quieras volver a lanzar.';
+  if (porMarcas) nota = marcados.length ? 'Arrastra los marcados para lanzarlos, o usa el botón.' : 'Toca los dados que quieras volver a lanzar.';
   else if (eligiendo) nota = 'Repite la tirada entera o elige solo algunos dados.';
   else if (ocupan(mano) >= TOPE) nota = `Caben ${TOPE} dados como mucho.`;
   else if (!nota) nota = 'Toca un dado para añadirlo a la tirada.';
@@ -253,16 +266,16 @@ export function MesaDados3D({ onCerrar, onFallo }) {
           ))}
         </div>
 
+        <div className="bandeja-modos mesa3d-ventaja" role="radiogroup" aria-label="Ventaja en el d20">
+          {Object.entries(MODOS).map(([modoD20, etiqueta]) => (
+            <button key={modoD20} type="button" role="radio" aria-checked={(prueba ? ventaja : 'normal') === modoD20} disabled={ocupado} onClick={() => cambiarVentaja(modoD20)}>
+              {etiqueta}
+            </button>
+          ))}
+        </div>
+
         <div className="mesa3d-fila">
-          {prueba && !porMarcas ? (
-            <div className="bandeja-modos" role="radiogroup" aria-label="Ventaja">
-              {Object.entries(MODOS).map(([modoD20, etiqueta]) => (
-                <button key={modoD20} type="button" role="radio" aria-checked={ventaja === modoD20} disabled={ocupado} onClick={() => setVentaja(modoD20)}>
-                  {etiqueta}
-                </button>
-              ))}
-            </div>
-          ) : eligiendo ? (
+          {eligiendo ? (
             <div className="mesa3d-elegir" role="group" aria-label="Qué dados se repiten">
               <button
                 type="button"

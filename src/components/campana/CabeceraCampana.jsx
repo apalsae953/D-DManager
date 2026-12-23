@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, Copy, LogOut, Share2, UserPlus } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Crown, LogOut, Share2, UserPlus, UserRound } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { enlaceInvitacion } from '../../servicios/invitacion.js';
 import { Ventana } from '../comunes/Ventana.jsx';
@@ -50,7 +50,7 @@ function Invitacion({ campana, sistema, onCerrar }) {
 
 // Nombre de la campaña abierta, quién la dirige y las acciones que valen para todo
 // lo de dentro.
-export function CabeceraCampana({ campana, mesa, sistema, onVolver, onAbandonar }) {
+export function CabeceraCampana({ campana, mesa, sistema, jugando, onVerComoJugador, onVolver, onAbandonar }) {
   const { confirmar } = useAvisos();
   const [invitando, setInvitando] = useState(false);
   const enLinea = mesa.conectados.filter((id) => id !== mesa.usuarioId).length;
@@ -69,16 +69,23 @@ export function CabeceraCampana({ campana, mesa, sistema, onVolver, onAbandonar 
         <div>
           <h1>{campana.nombre}</h1>
           <p>
-            {mesa.dirijo ? 'Diriges esta campaña.' : mesa.master ? `Dirige ${mesa.master}.` : ''}
+            {jugando ? 'Así la ven tus jugadores.' : mesa.dirijo ? 'Diriges esta campaña.' : mesa.master ? `Dirige ${mesa.master}.` : ''}
             {mesa.usuarioId && enLinea > 0 && <span className="cp-enlinea">{enLinea === 1 ? 'Otra persona conectada' : `Otras ${enLinea} personas conectadas`}</span>}
           </p>
         </div>
         {mesa.dirijo ? (
-          mesa.usuarioId && (
-            <button type="button" className="pz-btn es-fuerte" onClick={() => setInvitando(true)}>
-              <UserPlus aria-hidden="true" /> Invitar
-            </button>
-          )
+          <div className="cp-botones">
+            {(jugando || onVerComoJugador) && (
+              <button type="button" className={`pz-btn ${jugando ? 'es-fuerte' : ''}`} onClick={() => onVerComoJugador(!jugando)}>
+                {jugando ? <Crown aria-hidden="true" /> : <UserRound aria-hidden="true" />} {jugando ? 'Volver a dirigir' : 'Ver como jugador'}
+              </button>
+            )}
+            {mesa.usuarioId && !jugando && (
+              <button type="button" className="pz-btn es-fuerte" onClick={() => setInvitando(true)}>
+                <UserPlus aria-hidden="true" /> Invitar
+              </button>
+            )}
+          </div>
         ) : (
           <button type="button" className="pz-btn" onClick={abandonar}>
             <LogOut aria-hidden="true" /> Abandonar

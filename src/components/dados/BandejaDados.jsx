@@ -5,7 +5,7 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 import { IconoD20 } from './IconoD20.jsx';
 import { IconoDado } from './IconoDado.jsx';
-import { DadosSueltos } from './ResultadoTirada.jsx';
+import { FilaTirada } from './FilaTirada.jsx';
 
 const DADOS = [4, 6, 8, 10, 12, 20, 100];
 const MODOS = [
@@ -14,14 +14,12 @@ const MODOS = [
   { clave: 'ventaja', etiqueta: 'Ventaja' },
 ];
 
-const hora = (momento) => new Date(momento).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-
 const traerMesa3D = () => import('./MesaDados3D.jsx');
 
 // Botón flotante con la bandeja de dados: ventaja para la próxima tirada,
 // dados rápidos, notación libre e historial. Está en todas las pantallas.
 export function BandejaDados() {
-  const { modo, setModo, historial, tirarPrueba, tirarDados, limpiarHistorial, mesa, enMesa } = useDados();
+  const { modo, setModo, historial, tirarPrueba, tirarDados, limpiarHistorial, mesa, opcionesMesa, elegirMesa, conSesion, enMesa } = useDados();
   const { avisar } = useAvisos();
   const { dados3D } = useAjustes().ajustes;
   const [abierta, setAbierta] = useState(false);
@@ -147,6 +145,20 @@ export function BandejaDados() {
             </button>
           </form>
 
+          {conSesion && !mesa && !opcionesMesa.length && <p className="bandeja-nota">Estas tiradas solo las ves tú. Entra en una campaña y las verá toda la mesa.</p>}
+          {opcionesMesa.length > 0 && (
+            <label className="bandeja-elegir-mesa">
+              {mesa ? 'Campaña' : 'Estas tiradas solo las ves tú. ¿Quién más las ve?'}
+              <select className="bandeja-campo" value={mesa?.id || ''} onChange={(e) => elegirMesa(e.target.value)}>
+                {!mesa && <option value="">Elige una campaña</option>}
+                {opcionesMesa.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {mesa && (
             <div className="bandeja-mesa">
               <div className="bandeja-modos" role="radiogroup" aria-label="Qué tiradas se ven">
@@ -171,20 +183,7 @@ export function BandejaDados() {
                 {deLaMesa ? 'Nadie ha tirado todavía. Aquí saldrán las tiradas de toda la mesa.' : 'Aquí verás tus tiradas. También puedes tirar tocando los bonos de la ficha.'}
               </p>
             ) : (
-              lista.map((t) => (
-                <div key={t.id} className={`bandeja-fila ${t.critico ? 'es-critico' : t.pifia ? 'es-pifia' : ''}`}>
-                  <div className="min-w-0 flex-1">
-                    <p className="texto-entero">
-                      {deLaMesa && <b className="bandeja-quien">{t.quien}</b>} {t.titulo}
-                    </p>
-                    <p className="bandeja-fila-detalle">
-                      {hora(t.momento)} · {t.notacion}
-                      <DadosSueltos tirada={t} />
-                    </p>
-                  </div>
-                  <strong>{t.total}</strong>
-                </div>
-              ))
+              lista.map((t) => <FilaTirada key={t.id} tirada={t} conQuien={deLaMesa} />)
             )}
           </div>
 

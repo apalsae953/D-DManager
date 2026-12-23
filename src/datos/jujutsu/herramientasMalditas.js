@@ -555,6 +555,45 @@ export const HERRAMIENTAS_MALDITAS = [
     "texto": "Tienes un bonificador de +1 a las tiradas de ataque y daño con esta munición. Si fallas, puedes usar tu reacción para repetir la tirada de ataque contra un objetivo situado a 15 pies o menos del objetivo original. Tras ser disparada, la munición pierde sus propiedades místicas."
   },
   {
+    "clave": "cursed-tattoo-grado-3",
+    "etiqueta": "Tatuaje Maldito",
+    "nombre": "Cursed Tattoo",
+    "categoria": "Cursed Item",
+    "categoriaEtiqueta": "Objeto Maldito",
+    "objeto": "Tattoo",
+    "objetoEtiqueta": "Tatuaje",
+    "grado": "grado-3",
+    "rareza": "Poco común",
+    "sintonizacion": true,
+    "texto": "Sintonización del tatuaje. Para sintonizarte con este objeto, apoyas la aguja en la piel donde quieres que aparezca el tatuaje y la mantienes ahí durante todo el proceso. Al terminar, la aguja se convierte en la tinta del tatuaje, que aparece en la piel.\nSi dejas de estar sintonizado con el tatuaje, este desaparece y la aguja reaparece en tu espacio.\nProtección. Mientras no lleves armadura, el tatuaje te da una Clase de Armadura de 13 + tu modificador de Destreza. Puedes usar un escudo y conservar este beneficio."
+  },
+  {
+    "clave": "mind-sharpener-grado-3",
+    "etiqueta": "Aguzamentes",
+    "nombre": "Mind Sharpener",
+    "categoria": "Cursed Item",
+    "categoriaEtiqueta": "Objeto Maldito",
+    "objeto": "Ring",
+    "objetoEtiqueta": "Anillo",
+    "grado": "grado-3",
+    "rareza": "Poco común",
+    "sintonizacion": true,
+    "texto": "Igual que el hierro afila el hierro, un amigo aguza a su amigo. Cuando fallas una salvación de Constitución para mantener la Concentración, puedes gastar 1 EM como reacción para superarla."
+  },
+  {
+    "clave": "rumelian-blade-grado-3",
+    "etiqueta": "Hoja Rumeliana",
+    "nombre": "Rumelian Blade",
+    "categoria": "Weapon",
+    "categoriaEtiqueta": "Arma",
+    "objeto": "Shortsword",
+    "objetoEtiqueta": "Espada corta",
+    "grado": "grado-3",
+    "rareza": "Poco común",
+    "sintonizacion": false,
+    "texto": "Obtienes un bonificador de +1 a las tiradas de ataque y daño con esta arma. Como reacción a un ataque de arma cuerpo a cuerpo, puedes hacer una tirada de ataque. Si iguala o supera la del atacante, atrapas su arma en el canal de la espada y bloqueas el ataque."
+  },
+  {
     "clave": "2-cursed-weapon-grado-2",
     "etiqueta": "Arma Maldita +2",
     "nombre": "+2 Cursed Weapon",
@@ -711,6 +750,19 @@ export const HERRAMIENTAS_MALDITAS = [
     "texto": "Comida triturada elaborada con los cuerpos molidos de maldiciones de grado medio. Un shikigami puede comerlo como acción para recuperar 8d4+8 puntos de golpe y obtener ventaja en su siguiente tirada de ataque o prueba de habilidad."
   },
   {
+    "clave": "cursed-tattoo-grado-2",
+    "etiqueta": "Tatuaje Maldito",
+    "nombre": "Cursed Tattoo",
+    "categoria": "Cursed Item",
+    "categoriaEtiqueta": "Objeto Maldito",
+    "objeto": "Tattoo",
+    "objetoEtiqueta": "Tatuaje",
+    "grado": "grado-2",
+    "rareza": "Raro",
+    "sintonizacion": true,
+    "texto": "Sintonización del tatuaje. Para sintonizarte con este objeto, apoyas la aguja en la piel donde quieres que aparezca el tatuaje y la mantienes ahí durante todo el proceso. Al terminar, la aguja se convierte en la tinta del tatuaje, que aparece en la piel.\nSi dejas de estar sintonizado con el tatuaje, este desaparece y la aguja reaparece en tu espacio.\nProtección. Mientras no lleves armadura, el tatuaje te da una Clase de Armadura de 16 + tu modificador de Destreza (máximo +2). Puedes usar un escudo y conservar este beneficio."
+  },
+  {
     "clave": "dragon-bone-grado-1",
     "etiqueta": "Hueso de Dragón",
     "nombre": "Dragon Bone",
@@ -841,6 +893,71 @@ export const HERRAMIENTAS_MALDITAS = [
     "texto": "Obtienes un bonificador de +2 a las tiradas de ataque y daño con esta arma. Con un golpe crítico, el objetivo pierde 1d4 puntos de energía maldita que son absorbidos por la espada. La espada puede absorber hasta 6 puntos de energía maldita. Una vez por turno, puedes gastar hasta 3 puntos de energía maldita para obtener un bonificador a una tirada de ataque hecha con esta arma igual a la energía maldita gastada."
   },
   {
+    "clave": "3-cursed-weapon-grado-1",
+    "etiqueta": "Arma Maldita +3",
+    "nombre": "+3 Cursed Weapon",
+    "categoria": "Weapon",
+    "categoriaEtiqueta": "Arma",
+    "objeto": "Any",
+    "objetoEtiqueta": "Cualquiera",
+    "grado": "grado-1",
+    "rareza": "Muy raro",
+    "sintonizacion": false,
+    "texto": "Cualquier arma que ha sido imbuida con una maldición, lo que le permite dañar a maldiciones y shikigami. Obtienes un bonificador de +3 a las tiradas de ataque y daño con esta arma."
+  },
+  {
+    "clave": "honoyagi-grado-1",
+    "etiqueta": "Honoyagi",
+    "nombre": "Honoyagi",
+    "categoria": "Weapon",
+    "categoriaEtiqueta": "Arma",
+    "objeto": "Katana",
+    "objetoEtiqueta": "Katana",
+    "grado": "grado-1",
+    "rareza": "Muy raro",
+    "sintonizacion": false,
+    "texto": "Obtienes un bonificador de +1 a las tiradas de ataque y daño con esta arma.\nEsta herramienta maldita puede guardar hasta 10 puntos de energía maldita, que solo sirven para el Dominio Simple o la Maculación."
+  },
+  {
+    "clave": "cursed-zipper-grado-1",
+    "etiqueta": "Cremallera Maldita",
+    "nombre": "Cursed Zipper",
+    "categoria": "Cursed Item",
+    "categoriaEtiqueta": "Objeto Maldito",
+    "objeto": null,
+    "objetoEtiqueta": null,
+    "grado": "grado-1",
+    "rareza": "Muy raro",
+    "sintonizacion": true,
+    "texto": "Como acción, puedes enganchar esta cremallera a un objeto o estructura no mágicos y abrirla o cerrarla para crear un agujero de 5 pies, que dura hasta que la quitas. Una criatura sintonizada con ella puede volver a unir temporalmente un miembro amputado."
+  },
+  {
+    "clave": "fuko-grado-1",
+    "etiqueta": "Fuko",
+    "nombre": "Fuko",
+    "categoria": "Weapon",
+    "categoriaEtiqueta": "Arma",
+    "objeto": "Katana",
+    "objetoEtiqueta": "Katana",
+    "grado": "grado-1",
+    "rareza": "Muy raro",
+    "sintonizacion": false,
+    "texto": "Obtienes un bonificador de +3 a las tiradas de ataque y daño con esta arma. Cuando haces una tirada de ataque o una salvación, puedes obtener ventaja en ella, porque los espíritus atormentados de la hoja te conceden su favor. Puedes usarlo tantas veces como tu bonificador de competencia por cada descanso largo."
+  },
+  {
+    "clave": "cursed-tattoo-grado-1",
+    "etiqueta": "Tatuaje Maldito",
+    "nombre": "Cursed Tattoo",
+    "categoria": "Cursed Item",
+    "categoriaEtiqueta": "Objeto Maldito",
+    "objeto": "Tattoo",
+    "objetoEtiqueta": "Tatuaje",
+    "grado": "grado-1",
+    "rareza": "Muy raro",
+    "sintonizacion": true,
+    "texto": "Sintonización del tatuaje. Para sintonizarte con este objeto, apoyas la aguja en la piel donde quieres que aparezca el tatuaje y la mantienes ahí durante todo el proceso. Al terminar, la aguja se convierte en la tinta del tatuaje, que aparece en la piel.\nSi dejas de estar sintonizado con el tatuaje, este desaparece y la aguja reaparece en tu espacio.\nProtección. Mientras no lleves armadura, el tatuaje te da una Clase de Armadura de 20. Puedes usar un escudo y conservar este beneficio."
+  },
+  {
     "clave": "chain-of-1000-miles-grado-especial",
     "etiqueta": "Cadena de las 1000 Millas",
     "nombre": "Chain of 1000 Miles",
@@ -938,7 +1055,7 @@ export const HERRAMIENTAS_MALDITAS = [
     "categoria": "Weapon",
     "categoriaEtiqueta": "Arma",
     "objeto": "Trident",
-    "objetoEtiqueta": "Trident",
+    "objetoEtiqueta": "Tridente",
     "grado": "grado-especial",
     "rareza": "Legendario",
     "sintonizacion": false,
@@ -969,5 +1086,18 @@ export const HERRAMIENTAS_MALDITAS = [
     "rareza": "Legendario",
     "sintonizacion": false,
     "texto": "Este melocotón, de una rareza inconcebible, permite a quien lo consume aumentar permanentemente su Energía Maldita. Si el fruto ha madurado durante 3 años, tu máximo de Energía Maldita aumenta en 2. Tras 6 años, aumenta en 3. Tras 9 años, comer este melocotón aumenta tu Energía Maldita en 5."
+  },
+  {
+    "clave": "ring-of-lost-love-grado-especial",
+    "etiqueta": "Anillo del Amor Perdido",
+    "nombre": "Ring of Lost Love",
+    "categoria": "Cursed Item",
+    "categoriaEtiqueta": "Objeto Maldito",
+    "objeto": "Ring",
+    "objetoEtiqueta": "Anillo",
+    "grado": "grado-especial",
+    "rareza": "Legendario",
+    "sintonizacion": true,
+    "texto": "Mientras estás sintonizado con este anillo, obtienes un bonificador de +2 a tu CD de salvación de Energía Maldita y a tus tiradas de ataque.\nPosesión Parcial. Como acción, dejas que la Reina de las Maldiciones habite un momento en tu cuerpo. Durante 1 minuto tu velocidad caminando aumenta en 30 pies, tu CA pasa a ser 20 + tu bonificador de competencia (salvo que la tuya sea mayor) y ganas 15 puntos temporales de Energía Maldita que desaparecen al terminar. Tras usar el anillo así, no puedes volver a hacerlo hasta que pasen 1d6 + 2 días."
   }
 ];

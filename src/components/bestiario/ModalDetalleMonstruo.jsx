@@ -1,7 +1,10 @@
 import { createPortal } from 'react-dom';
 import { X, Shield, Heart, Wind, Eye, Sparkles, Sword, AlertTriangle } from 'lucide-react';
 import { etiquetaTipo } from '../panel-master/criaturasDnd.js';
+import { HABILIDADES_INFO } from '../../datos/datosCreacion.js';
 import { modificadorCaracteristica } from '../../motor/caracteristicas.js';
+
+const NOMBRE_HABILIDAD = Object.fromEntries(HABILIDADES_INFO.map((h) => [h.clave, h.nombre]));
 
 function formatoBono(mod) {
   return mod >= 0 ? `+${mod}` : `${mod}`;
@@ -101,7 +104,10 @@ export function ModalDetalleMonstruo({ monstruo, alCerrar, onAgregarAIniciativa 
             <p><strong className="text-stone-400 uppercase">Tiradas de Salvación:</strong> {Object.entries(monstruo.salvaciones).map(([k, v]) => `${k.toUpperCase()} ${formatoBono(v)}`).join(', ')}</p>
           )}
           {monstruo.habilidades && Object.keys(monstruo.habilidades).length > 0 && (
-            <p><strong className="text-stone-400 uppercase">Habilidades:</strong> {Object.entries(monstruo.habilidades).map(([k, v]) => `${k} ${formatoBono(v)}`).join(', ')}</p>
+            <p><strong className="text-stone-400 uppercase">Habilidades:</strong> {Object.entries(monstruo.habilidades).map(([k, v]) => `${NOMBRE_HABILIDAD[k] || k} ${formatoBono(v)}`).join(', ')}</p>
+          )}
+          {monstruo.vulnerabilidades_dano?.length > 0 && (
+            <p><strong className="text-amber-400 uppercase">Vulnerabilidades:</strong> {monstruo.vulnerabilidades_dano.join(', ')}</p>
           )}
           {monstruo.resistencias_dano?.length > 0 && (
             <p><strong className="text-amber-400 uppercase">Resistencias:</strong> {monstruo.resistencias_dano.join(', ')}</p>
@@ -126,7 +132,7 @@ export function ModalDetalleMonstruo({ monstruo, alCerrar, onAgregarAIniciativa 
             <h3 className="text-sm font-bold uppercase tracking-wider text-amber-400 border-b border-amber-900/40 pb-1 mb-2">Rasgos Especiales</h3>
             <div className="space-y-2">
               {monstruo.habilidades_especiales.map((h, i) => (
-                <p key={i} className="text-xs text-stone-300 leading-relaxed">
+                <p key={i} className="whitespace-pre-line text-xs text-stone-300 leading-relaxed">
                   <strong className="text-stone-100 italic">{h.nombre}.</strong> {h.descripcion}
                 </p>
               ))}
@@ -140,8 +146,22 @@ export function ModalDetalleMonstruo({ monstruo, alCerrar, onAgregarAIniciativa 
             <h3 className="text-sm font-bold uppercase tracking-wider text-sangre-400 border-b border-sangre-900/40 pb-1 mb-2">Acciones</h3>
             <div className="space-y-2">
               {monstruo.acciones.map((a, i) => (
-                <p key={i} className="text-xs text-stone-300 leading-relaxed">
+                <p key={i} className="whitespace-pre-line text-xs text-stone-300 leading-relaxed">
                   <strong className="text-stone-100 italic">{a.nombre}.</strong> {a.descripcion}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Reacciones */}
+        {monstruo.reacciones?.length > 0 && (
+          <div className="mb-4">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-400 border-b border-emerald-900/40 pb-1 mb-2">Reacciones</h3>
+            <div className="space-y-2">
+              {monstruo.reacciones.map((r, i) => (
+                <p key={i} className="whitespace-pre-line text-xs text-stone-300 leading-relaxed">
+                  <strong className="text-stone-100 italic">{r.nombre}.</strong> {r.descripcion}
                 </p>
               ))}
             </div>
@@ -154,7 +174,7 @@ export function ModalDetalleMonstruo({ monstruo, alCerrar, onAgregarAIniciativa 
             <h3 className="text-sm font-bold uppercase tracking-wider text-purple-400 border-b border-purple-900/40 pb-1 mb-2">Acciones Legendarias</h3>
             <div className="space-y-2">
               {monstruo.acciones_legendarias.map((l, i) => (
-                <p key={i} className="text-xs text-stone-300 leading-relaxed">
+                <p key={i} className="whitespace-pre-line text-xs text-stone-300 leading-relaxed">
                   <strong className="text-stone-100 italic">{l.nombre}.</strong> {l.descripcion}
                 </p>
               ))}

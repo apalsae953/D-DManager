@@ -3,6 +3,14 @@ import { Plus, Trash2, Pencil, Search, Swords, PawPrint, Package, BookOpen } fro
 import { Placa, Campo, Chip, InsigniaGrado, ModalJujutsu, EstadoVacio } from '../ui.jsx';
 import { HERRAMIENTAS_MALDITAS } from '../../../datos/jujutsu/herramientasMalditas.js';
 import { GRADOS } from '../../../datos/jujutsu/grados.js';
+import { ARMAS } from '../../../datos/jujutsu/equipo.js';
+import { Pestanas } from '../../../components/comunes/Pestanas.jsx';
+import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
+import { juntarObjetos } from '../../../dominio/heroes.js';
+import { armaDeObjeto, cifrasDeHerramienta, propiedadesDe } from '../../motor/armas.js';
+import { herramientaParaFicha } from '../../motor/equipo.js';
+import { APARTADOS_EQUIPO, CatalogoEquipo } from '../CatalogoEquipo.jsx';
+import { CifrasHerramienta } from '../CifrasHerramienta.jsx';
 
 const HERRAMIENTA_VACIA = {
   nombre: '',
@@ -12,6 +20,8 @@ const HERRAMIENTA_VACIA = {
   efectos: '',
   estadisticas: '',
   requisitos: '',
+  arma: '',
+  bono: 0,
   sintonizacion: false,
   equipada: false,
   notas: '',
@@ -28,13 +38,27 @@ const SHIKIGAMI_VACIO = {
   activo: false,
 };
 
-const EQUIPO_VACIO = { nombre: '', tipo: 'Objeto', subtipo: '', ca_base: '', cantidad: 1, notas: '', equipado: false };
+const EQUIPO_VACIO = { nombre: '', tipo: 'Objeto', subtipo: '', danio: '', ca_base: '', cantidad: 1, notas: '', equipado: false };
 
 // Arsenal del hechicero: herramientas malditas, shikigami y equipo mundano.
-export function PanelArsenal({ hechicero, agregarA, actualizarEn, eliminarDe, soloLectura }) {
+export function PanelArsenal({ hechicero, actualizarCampo, agregarA, actualizarEn, eliminarDe, soloLectura }) {
+  const { avisar } = useAvisos();
   const [pestania, setPestania] = useState('herramientas');
   const [editando, setEditando] = useState(null);
   const [compendioAbierto, setCompendioAbierto] = useState(false);
+  const [catalogoAbierto, setCatalogoAbierto] = useState(false);
+
+  // Lo que se añade del catálogo: cada cosa por su lado, y lo repetido se suma.
+  const anadirDelCatalogo = ({ equipo, herramientas }, nombre) => {
+    actualizarCampo('equipo', juntarObjetos(hechicero.equipo || [], equipo.map((o) => ({ id: crypto.randomUUID(), ...o }))));
+    herramientas.forEach((h) => agregarA('herramientas', h));
+    const [regalo] = herramientas;
+    avisar.exito(
+      equipo.length > 1
+        ? `${equipo.length} cosas de «${nombre}» ya están sueltas en tu inventario${regalo ? `, y ${regalo.nombre} en tus herramientas malditas` : ''}.`
+        : `${nombre} ya está en tu inventario.`
+    );
+  };
 
   const pestanias = [
     { clave: 'herramientas', etiqueta: 'Herramientas Malditas', Icono: Swords, total: hechicero.herramientas?.length || 0 },
@@ -85,6 +109,11 @@ export function PanelArsenal({ hechicero, agregarA, actualizarEn, eliminarDe, so
               <BookOpen className="h-4 w-4" /> Compendio
             </button>
           )}
+          {pestania === 'equipo' && (
+            <button type="button" className="jj-btn" onClick={() => setCatalogoAbierto(true)}>
+              <BookOpen className="h-4 w-4" /> Catálogo
+            </button>
+          )}
           {!soloLectura && (
             <button type="button" className="jj-btn-primario" onClick={() => setEditando({ ...plantilla })}>
               <Plus className="h-4 w-4" /> Añadir
@@ -108,7 +137,7 @@ export function PanelArsenal({ hechicero, agregarA, actualizarEn, eliminarDe, so
               ? 'Las armas normales no dañan a los espíritus malditos: necesitas herramientas imbuidas con energía maldita.'
               : pestania === 'shikigami'
                 ? 'Los shikigami se crean canalizando energía maldita a través de un medio y solo pueden comandarse una vez por turno.'
-                : 'Añade el equipo mundano, la ropa de misión y el dinero del personaje.'
+                : 'En el catálogo tienes las armas, armaduras, paquetes y objetos del manual. También puedes apuntar lo tuyo a mano.'
           }
         />
       ) : (
@@ -122,6 +151,7 @@ export function PanelArsenal({ hechicero, agregarA, actualizarEn, eliminarDe, so
                 onEditar={() => setEditando(elemento)}
                 onEliminar={() => eliminarDe('herramientas', elemento.id)}
                 onAlternarEquipada={() => actualizarEn('herramientas', elemento.id, { equipada: !elemento.equipada })}
+                onElegirArma={(arma) => actualizarEn('herramientas', elemento.id, { arma })}
               />
             ) : pestania === 'shikigami' ? (
               <TarjetaShikigami
@@ -153,24 +183,14 @@ export function PanelArsenal({ hechicero, agregarA, actualizarEn, eliminarDe, so
         onGuardar={guardar}
       />
 
+      {catalogoAbierto && <CatalogoModal alCerrar={() => setCatalogoAbierto(false)} onAnadir={soloLectura ? undefined : anadirDelCatalogo} />}
+
       <CompendioHerramientasModal
         abierto={compendioAbierto}
         alCerrar={() => setCompendioAbierto(false)}
         soloLectura={soloLectura}
         onAnadir={(herramienta) => {
-          agregarA('herramientas', {
-            nombre: herramienta.etiqueta || herramienta.nombre,
-            nombreOriginal: herramienta.nombre,
-            grado: herramienta.grado,
-            categoria: herramienta.categoriaEtiqueta || herramienta.categoria,
-            descripcion: herramienta.texto,
-            efectos: '',
-            estadisticas: herramienta.objetoEtiqueta || herramienta.objeto || '',
-            requisitos: herramienta.sintonizacion ? 'Requiere sintonización' : '',
-            sintonizacion: herramienta.sintonizacion,
-            equipada: false,
-            notas: '',
-          });
+          agregarA('herramientas', herramientaParaFicha(herramienta));
           setCompendioAbierto(false);
         }}
       />
@@ -178,7 +198,27 @@ export function PanelArsenal({ hechicero, agregarA, actualizarEn, eliminarDe, so
   );
 }
 
-function TarjetaHerramienta({ herramienta, soloLectura, onEditar, onEliminar, onAlternarEquipada }) {
+// Armas de la tabla, para decir cuál es una herramienta que vale para varias.
+function ElegirArma({ valor, onCambiar, soloArrojadizas, vacio, ...resto }) {
+  const lista = soloArrojadizas ? ARMAS.filter((a) => a.arrojadiza) : ARMAS;
+  return (
+    <select value={valor || ''} onChange={(e) => onCambiar(e.target.value)} className="jj-input" {...resto}>
+      <option value="">{vacio}</option>
+      {[...new Set(lista.map((a) => a.grupo))].map((grupo) => (
+        <optgroup key={grupo} label={grupo}>
+          {lista.filter((a) => a.grupo === grupo).map((a) => (
+            <option key={a.nombre} value={a.nombre}>
+              {a.etiqueta} ({a.danio})
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
+
+function TarjetaHerramienta({ herramienta, soloLectura, onEditar, onEliminar, onAlternarEquipada, onElegirArma }) {
+  const cifras = cifrasDeHerramienta(herramienta);
   return (
     <Placa className={`group px-4 py-3.5 transition-all ${herramienta.equipada ? 'border-maldito-500/40' : ''}`}>
       <div className="flex items-start justify-between gap-2">
@@ -199,6 +239,18 @@ function TarjetaHerramienta({ herramienta, soloLectura, onEditar, onEliminar, on
         />
       </div>
 
+      <CifrasHerramienta herramienta={herramienta} />
+      {cifras?.elegir && !soloLectura && (
+        <div className="mt-2.5">
+          <ElegirArma
+            valor={herramienta.arma}
+            onCambiar={onElegirArma}
+            soloArrojadizas={cifras.elegir === 'arrojadizas'}
+            vacio="¿Qué arma es?"
+            aria-label={`Qué arma es ${herramienta.nombre}`}
+          />
+        </div>
+      )}
       {herramienta.descripcion && (
         <p className="mt-2 text-xs leading-relaxed text-[color:var(--jj-tinta-media)]">{herramienta.descripcion}</p>
       )}
@@ -266,6 +318,8 @@ function TarjetaShikigami({ shikigami, soloLectura, onEditar, onEliminar, onAlte
 }
 
 function TarjetaEquipo({ objeto, soloLectura, onEditar, onEliminar, onAlternarEquipado }) {
+  const arma = armaDeObjeto(objeto);
+  const seEquipa = objeto.equipado || objeto.tipo === 'Arma' || objeto.tipo === 'Armadura';
   return (
     <Placa className={`group px-4 py-3 transition-all ${objeto.equipado ? 'border-maldito-500/40' : ''}`}>
       <div className="flex items-start justify-between gap-2">
@@ -282,11 +336,19 @@ function TarjetaEquipo({ objeto, soloLectura, onEditar, onEliminar, onAlternarEq
             {objeto.ca_base && <Chip>CA base {objeto.ca_base}</Chip>}
             {objeto.equipado && <Chip tono="maldito">Equipado</Chip>}
           </div>
+          {arma && (
+            <p className="mt-2 text-sm">
+              <b className="text-maldito-200">
+                {arma.danio} {arma.tipo}
+              </b>
+              {propiedadesDe(arma).length > 0 && <span className="text-[color:var(--jj-tinta-media)]"> · {propiedadesDe(arma).join(', ')}</span>}
+            </p>
+          )}
         </div>
         <AccionesTarjeta soloLectura={soloLectura} nombre={objeto.nombre} onEditar={onEditar} onEliminar={onEliminar} />
       </div>
       {objeto.notas && <p className="mt-2 text-xs text-[color:var(--jj-tinta-media)]">{objeto.notas}</p>}
-      {!soloLectura && (
+      {!soloLectura && seEquipa && (
         <button type="button" onClick={onAlternarEquipado} className="jj-chip mt-2.5">
           {objeto.equipado ? 'Desequipar' : 'Equipar'}
         </button>
@@ -379,6 +441,18 @@ function EditorArsenal({ pestania, editando, setEditando, onGuardar }) {
                   />
                 </Campo>
               </div>
+              {!editando.clave && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Campo etiqueta="Qué arma es" ayuda="Al equiparla sale su ataque, listo para tirar.">
+                    <ElegirArma valor={editando.arma} onCambiar={(arma) => setEditando({ ...editando, arma })} vacio="No es un arma" />
+                  </Campo>
+                  {editando.arma && (
+                    <Campo etiqueta="Bonificador" ayuda="Se suma al ataque y al daño.">
+                      <input type="number" value={editando.bono ?? 0} onChange={(e) => setEditando({ ...editando, bono: Number(e.target.value) || 0 })} className="jj-input" />
+                    </Campo>
+                  )}
+                </div>
+              )}
               <Campo etiqueta="Descripción">
                 <textarea
                   rows={3}
@@ -502,6 +576,11 @@ function EditorArsenal({ pestania, editando, setEditando, onGuardar }) {
                   />
                 </Campo>
               </div>
+              {editando.tipo === 'Arma' && !editando.clave && (
+                <Campo etiqueta="Daño" ayuda="Por ejemplo, 1d8 cortante. Al equiparla sale su ataque, listo para tirar.">
+                  <input value={editando.danio || ''} onChange={(e) => setEditando({ ...editando, danio: e.target.value })} placeholder="1d8 cortante" className="jj-input" />
+                </Campo>
+              )}
               {editando.tipo === 'Armadura' && (
                 <Campo etiqueta="CA base" ayuda="Se usa para calcular la Clase de Armadura al equiparla.">
                   <input
@@ -524,6 +603,18 @@ function EditorArsenal({ pestania, editando, setEditando, onGuardar }) {
           )}
         </div>
       )}
+    </ModalJujutsu>
+  );
+}
+
+function CatalogoModal({ alCerrar, onAnadir }) {
+  const [apartado, setApartado] = useState('armas');
+  return (
+    <ModalJujutsu abierto alCerrar={alCerrar} titulo="Catálogo de equipo" kanji="荷" ancho="max-w-3xl">
+      <div className="mb-4">
+        <Pestanas pestanas={APARTADOS_EQUIPO} activa={apartado} onCambiar={setApartado} etiqueta="Apartados del catálogo" />
+      </div>
+      <CatalogoEquipo key={apartado} apartado={apartado} onAnadir={onAnadir} />
     </ModalJujutsu>
   );
 }
@@ -593,6 +684,7 @@ function CompendioHerramientasModal({ abierto, alCerrar, onAnadir, soloLectura }
                 </button>
               )}
             </div>
+            <CifrasHerramienta herramienta={herramienta} />
             <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-[color:var(--jj-tinta-media)]">
               {herramienta.texto}
             </p>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Users, Swords, Skull, Calculator, Scroll, BookOpen, Megaphone } from 'lucide-react';
 import { usePanelMaster } from '../../hooks/usePanelMaster.js';
+import { useFichaInspeccionada } from '../../hooks/useFichaAlDia.js';
 import { VistaGlobalPersonajes } from './VistaGlobalPersonajes.jsx';
 import { TrackerIniciativa } from './TrackerIniciativa.jsx';
 import { criaturasDnd, gruposDnd } from './criaturasDnd.js';
@@ -59,12 +60,13 @@ export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExp
   const [modalAgregarAbierto, setModalAgregarAbierto] = useState(false);
   const [personajeInspeccionadoId, setPersonajeInspeccionadoId] = useState(null);
 
-  const personajeInspeccionado = personajes.find(p => p.id === personajeInspeccionadoId);
+  const personajeInspeccionado = useFichaInspeccionada(personajes.find((p) => p.id === personajeInspeccionadoId));
 
   if (personajeInspeccionado) {
     return (
       <div className="h-full">
-        <FichaPersonaje 
+        <FichaPersonaje
+          key={personajeInspeccionado.id}
           personajeInicial={personajeInspeccionado} 
           onGuardar={() => {}} 
           onVolver={() => setPersonajeInspeccionadoId(null)}

@@ -148,7 +148,7 @@ export function DashboardJujutsu({
                   <>
                     <h2 className="jj-titulo mt-1 text-xl text-[color:var(--jj-tinta-media)]">Sin misión asignada</h2>
                     <p className="mt-1 text-sm text-[color:var(--jj-tinta-tenue)]">
-                      Crea una campaña desde Misiones o asigna un hechicero a una existente.
+                      Crea una campaña desde Campañas o asigna un hechicero a una existente.
                     </p>
                   </>
                 )}

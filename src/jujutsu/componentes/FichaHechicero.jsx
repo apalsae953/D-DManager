@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useFichaHechicero } from '../hooks/useFichaHechicero.js';
 import { useGuardadoAutomatico } from '../../hooks/useGuardadoAutomatico.js';
-import { conAjustes } from '../../dominio/vidaFicha.js';
+import { useFichaAlDia } from '../../hooks/useFichaAlDia.js';
 import { reducirImagen } from '../../servicios/imagenes.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { Placa, Chip, InsigniaGrado, ModalJujutsu } from './ui.jsx';
@@ -46,14 +46,9 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
   const ficha = useFichaHechicero(hechiceroInicial);
   const { hechicero, setHechicero, derivado } = ficha;
   const [pestania, setPestania] = useState('estadisticas');
-  const estadoGuardado = useGuardadoAutomatico(hechicero, onGuardar, { espera: 600, activo: !soloLectura });
+  const estadoGuardado = useGuardadoAutomatico(hechicero, onGuardar, { espera: 600, activo: !soloLectura, base: hechiceroInicial });
+  useFichaAlDia(hechiceroInicial, setHechicero, { soloLectura, estadoGuardado });
   const [retratoAbierto, setRetratoAbierto] = useState(false);
-
-  // Lo que cambia quien dirige llega con la ficha ya abierta: en la propia se
-  // suma encima de lo que haya sin guardar; al inspeccionar se ve tal cual.
-  useEffect(() => {
-    setHechicero((actual) => (soloLectura ? hechiceroInicial : conAjustes(actual, hechiceroInicial.ajustes_mesa)));
-  }, [hechiceroInicial, soloLectura, setHechicero]);
 
   // La pestaña de dominio solo se ofrece si el personaje puede tener uno.
   const pestaniasVisibles = PESTANIAS.filter((p) => {
@@ -235,6 +230,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
         {pestania === 'arsenal' && (
           <PanelArsenal
             hechicero={hechicero}
+            actualizarCampo={ficha.actualizarCampo}
             agregarA={ficha.agregarA}
             actualizarEn={ficha.actualizarEn}
             eliminarDe={ficha.eliminarDe}

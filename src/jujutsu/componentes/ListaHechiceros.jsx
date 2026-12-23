@@ -25,6 +25,7 @@ export function ListaHechiceros({
   alEliminar,
   onUnirsePartida,
   onAsignarPartida,
+  onSacarDePartida,
   onSalirPartida,
 }) {
   const [busqueda, setBusqueda] = useState('');
@@ -134,7 +135,7 @@ export function ListaHechiceros({
               onAbrir={() => alSeleccionar(ficha)}
               onEliminar={alEliminar}
               onVincular={() => setAVincular(ficha)}
-              onDesvincular={() => onAsignarPartida?.(ficha.id, null)}
+              onDesvincular={() => onSacarDePartida(ficha.id)}
             />
           ))}
         </div>
@@ -146,6 +147,7 @@ export function ListaHechiceros({
         session={session}
         onCerrar={() => setAVincular(null)}
         onVincular={onAsignarPartida}
+        onSacar={onSacarDePartida}
         onUnirse={onUnirsePartida}
         onSalir={onSalirPartida}
       />
@@ -330,14 +332,7 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
             </span>
             <button
               type="button"
-              onClick={async () => {
-                if (await confirmar({
-                  titulo: `¿Desvincular a ${hechicero.nombre}?`,
-                  mensaje: `Saldrá de «${partida.nombre}». El expediente no se borra.`,
-                  textoConfirmar: 'Desvincular',
-                  peligro: false,
-                })) onDesvincular();
-              }}
+              onClick={onDesvincular}
               className="shrink-0 text-[10px] font-bold text-[color:var(--jj-tinta-tenue)] underline transition-colors hover:text-maldicion-400"
             >
               Desvincular

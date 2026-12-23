@@ -4,6 +4,7 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { asistenciaDe, PREFIJO_NORMA, PREFIJO_NOTA } from '../../dominio/mesaCampana.js';
 import { ProximaSesion } from './ProximaSesion.jsx';
 import { Tablon } from './Tablon.jsx';
+import { TiradasCampana } from './TiradasCampana.jsx';
 
 function Jugadores({ mesa, fichas, palabra, onExpulsar }) {
   const { confirmar, avisar } = useAvisos();
@@ -84,6 +85,7 @@ export function MesaDireccion({ campana, mesa, fichas, palabra, onExpulsarJugado
         </section>
       </div>
       <div className="cp-columna">
+        <TiradasCampana campanaId={campana.id} />
         <Tablon
           mesa={mesa}
           titulo="Tablón"

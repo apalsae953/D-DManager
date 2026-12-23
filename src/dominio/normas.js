@@ -51,7 +51,7 @@ export function caminoDe(nodos, indice) {
   return camino;
 }
 
-const sinEtiquetas = (html) => String(html ?? '').replace(/<\/?[bi]>/g, '');
+export const sinEtiquetas = (html) => String(html ?? '').replace(/<\/?[bi]>/g, '');
 
 const TEXTO_DE = {
   q: ([, parrafos, titulo]) => [titulo, ...parrafos],
