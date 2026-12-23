@@ -46,7 +46,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - Las imágenes de Gojo, Higuruma y Nanami las aportó el dueño de la web.
 - Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`. Debe caber también con la letra «Muy grande».
 - Una clase que no aparezca escrita en un JSX va en `mejoras.css` o `piezas.css`, no en `index.css`: Tailwind la elimina.
-- Muchos archivos usan CRLF: ojo con los reemplazos por script.
+- Muchos archivos usan CRLF.
 
 ## 4. Estado actual
 - Funciona y está publicado todo lo del historial. Revisado con cuentas simuladas; falta probar con móvil y cuentas de verdad.
