@@ -21,7 +21,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - `src/datos/`: conjuros, monstruos, equipo, `paquetes`, héroes; `datos/jujutsu/` para el otro modo (`rasgosClase`).
 - `public/normas/{2024,2014}/`: reglamento oficial en español, un JSON por capítulo (formato en `dominio/normas.js`).
 - `src/estilos/`: `mejoras.css`, `piezas.css` y `creador.css` (prefijo `fj-`; `cr-` es de la iniciativa) y `taller.css` (`tl-`), con variables `--pz-*` por modo. `public/tema.js` aplica modo y ajustes antes de pintar.
-- `db/esquema.sql`: referencia. `db/migraciones/`: cambios por aplicar, en orden. `vercel.json`: cabeceras y CSP.
+- `db/esquema.sql`: referencia. `db/migraciones/`: cambios de la base, ya aplicados. `vercel.json`: cabeceras y CSP.
 
 ## 3. Decisiones y convenciones
 - Todo lo visible y los comentarios, en español de España. El inglés, solo como subtítulo pequeño.
@@ -46,18 +46,18 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 
 ## 4. Estado actual
 - Funciona y está publicado todo lo del historial. Revisado con cuentas simuladas; importar una ficha, también en una real. Falta probar con móvil.
-- Migraciones de `db/migraciones/` SIN aplicar en Supabase. Se aplican la 1 y después la 2. Sin ellas: no se sacan fichas ajenas (avisa), la bitácora se queda en el navegador y falla el registro con nombre repetido.
+- Migraciones 1 y 2 aplicadas en Supabase el 2026-12-23. A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
 - Una tarea diaria externa consulta `monstruos` para que Supabase no pause el proyecto.
 - Las criaturas «visibles» las ve toda la web, no solo la campaña.
 
 ## 5. Próximos pasos
-- Con el sí del dueño de la web: aplicar las migraciones 1 y 2.
 - Probar una partida real con varias cuentas y móviles.
 - Pasar las 16 fichas de shikigamis y compañeros del manual (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
 - Ideas: criaturas solo para la campaña; que los turnos de la ficha avancen solos con la iniciativa de la mesa.
 
 ## 6. Historial
+- 2026-12-23: migraciones 1 y 2 aplicadas en la base real.
 - 2026-12-23: rasgos de clase de Jujutsu por nivel, contador de turnos con guardar y cargar la vida, técnicas compartidas con visto bueno, maldiciones propias en la cuenta, y subclase y conjuros en el creador.
 - 2026-12-23: taller para crear técnicas, raza, clase, trasfondo y armas propias en Jujutsu; 79 técnicas del manual.
 - 2026-12-23: creador de personajes rehecho; monstruos de las normas al bestiario con un botón; todo al momento entre dispositivos.
