@@ -5,12 +5,13 @@ import { FichaHechicero } from './FichaHechicero.jsx';
 import { TrackerIniciativaJujutsu } from './mesa/TrackerIniciativaJujutsu.jsx';
 import { AmenazaMision } from './mesa/AmenazaMision.jsx';
 import { BitacoraMision } from './mesa/BitacoraMision.jsx';
+import { TecnicasMesa } from './mesa/TecnicasMesa.jsx';
 import { DetalleMaldicion } from './compendio/DetalleMaldicion.jsx';
 import { CifrasMaldicion } from './compendio/FichaMaldicion.jsx';
 import { normalizarHechicero } from '../hooks/useFichaHechicero.js';
-import { useMaldiciones } from '../hooks/useMaldiciones.js';
 import { recalcularHechicero } from '../motor/hechicero.js';
 import { combateDeMaldicion, desafioNumerico } from '../motor/maldiciones.js';
+import { porRevisar, tecnicaDeFicha } from '../motor/tecnicaCompartida.js';
 import { CLASIFICACION_POR_CLAVE, CLASIFICACIONES_MALDICION } from '../../datos/jujutsu/maldiciones.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
 import { CompartirIniciativa } from '../../components/campana/CompartirIniciativa.jsx';
@@ -123,6 +124,7 @@ export function PanelMisiones({ campanasDirigidas, campanas, campanaActiva, hech
         ejemplo="Incidente de Shibuya"
         conSesion={Boolean(session)}
         acciones={acciones}
+        extraSala={({ mesa, mios, ajenas }) => <TecnicasMesa mesa={mesa} mias={mios} fichas={ajenas} onGuardar={acciones.guardarPersonaje} />}
       >
         {campanaActiva && <PuestoDeMando key={campanaActiva.id} campanaActiva={campanaActiva} hechicerosCampana={hechicerosCampana} mesaCampana={mesaCampana} {...mando} />}
       </ZonaCampanas>
@@ -141,12 +143,12 @@ function PuestoDeMando({
   onExpulsarJugador,
   onGuardarHechicero,
   onAjustarVida,
+  maldiciones,
 }) {
   const { confirmar } = useAvisos();
   const [inspeccionadoId, setInspeccionadoId] = useState(null);
   const [pestana, setPestana] = useState('mesa');
   const [modalAgregar, setModalAgregar] = useState(false);
-  const { todas: maldiciones } = useMaldiciones();
   const criaturas = useMemo(() => criaturasJujutsu(maldiciones), [maldiciones]);
   const grupos = useMemo(
     () => CLASIFICACIONES_MALDICION.filter((c) => criaturas.some((m) => m.grupo === c.clave)).map((c) => [c.clave, c.etiqueta.replace(/^Espíritu Maldito (de )?/, '')]),
@@ -169,6 +171,11 @@ function PuestoDeMando({
     terminarCombate,
   } = usePanelMaster(hechicerosCampana, { resumir: resumenHechicero, prefijo: 'jujutsu', campanaId: campanaActiva.id, alAjustarVida: onAjustarVida });
 
+  const tecnicasPendientes = useMemo(
+    () => hechicerosCampana.filter((h) => porRevisar(tecnicaDeFicha(h, mesaCampana.tecnicas)?.estado)).length,
+    [hechicerosCampana, mesaCampana.tecnicas]
+  );
+
   const inspeccionado = useFichaInspeccionada(hechicerosCampana.find((h) => h.id === inspeccionadoId));
 
   if (inspeccionado) {
@@ -186,6 +193,14 @@ function PuestoDeMando({
   return (
     <div className="space-y-4">
       <Pestanas pestanas={PESTANAS} activa={pestana} onCambiar={setPestana} etiqueta="Secciones de la campaña" />
+      {tecnicasPendientes > 0 && pestana !== 'hechiceros' && (
+        <div className="tl-pendientes">
+          <p>{tecnicasPendientes === 1 ? 'Hay una técnica por revisar.' : `Hay ${tecnicasPendientes} técnicas por revisar.`}</p>
+          <button type="button" className="pz-btn" onClick={() => setPestana('hechiceros')}>
+            Revisar
+          </button>
+        </div>
+      )}
       <CompartirIniciativa mesa={mesaCampana} combate={{ participantes, ronda, turnoActivoId, combateIniciado }} visible={pestana === 'iniciativa'} />
 
       <div key={pestana} className="animate-jj-aparecer">
@@ -198,6 +213,11 @@ function PuestoDeMando({
             onExpulsarJugador={onExpulsarJugador}
             onGuardarDescripcion={onGuardarDescripcion}
           />
+        )}
+        {pestana === 'hechiceros' && resumenes.length > 0 && (
+          <div className="mb-4">
+            <TecnicasMesa mesa={mesaCampana} fichas={hechicerosCampana} />
+          </div>
         )}
         {pestana === 'hechiceros' &&
           (resumenes.length === 0 ? (

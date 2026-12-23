@@ -77,7 +77,8 @@ function avisar(nombre, tipo, id) {
 export const escucharMesa = (partidaId, oir) => escuchar(nombreMesa(partidaId), oir);
 export const avisarMesa = (partidaId, tipo, id) => avisar(nombreMesa(partidaId), tipo, id);
 
-// La misma cuenta en otro dispositivo. Tipos: 'ficha', 'campanas' y 'conexion'.
+// La misma cuenta en otro dispositivo. Tipos: 'ficha', 'campanas',
+// 'maldiciones' (las propias de Jujutsu) y 'conexion'.
 export const escucharCuenta = (usuarioId, oir) => escuchar(nombreCuenta(usuarioId), oir);
 export const avisarCuenta = (usuarioId, tipo, id) => avisar(nombreCuenta(usuarioId), tipo, id);
 

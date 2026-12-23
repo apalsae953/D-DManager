@@ -3,8 +3,8 @@ import { ListaCampanas } from './ListaCampanas.jsx';
 import { SalaJugador } from './SalaJugador.jsx';
 
 // Las campañas de un modo: la lista, la sala de quien juega o, con `children`, el
-// puesto de mando de quien dirige.
-export function ZonaCampanas({ campana, mesa, sistema, dirigidas, jugadas, personajes, fichas, resumir, palabra, ejemplo, conSesion, acciones, children }) {
+// puesto de mando de quien dirige. `extraSala` pinta lo propio del modo en la sala.
+export function ZonaCampanas({ campana, mesa, sistema, dirigidas, jugadas, personajes, fichas, resumir, palabra, ejemplo, conSesion, acciones, extraSala, children }) {
   if (!campana) {
     // En «Juegas» también salen las propias en las que se tiene un personaje.
     const dirijo = (c) => dirigidas.some((d) => d.id === c.id);
@@ -53,6 +53,7 @@ export function ZonaCampanas({ campana, mesa, sistema, dirigidas, jugadas, perso
           onSacar={acciones.sacar}
           onGuardarPersonaje={acciones.guardarPersonaje}
           onCrearPersonaje={acciones.crearPersonaje}
+          extra={extraSala}
         />
       )}
     </>

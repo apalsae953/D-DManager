@@ -11,7 +11,7 @@ import { avisarMesa, escucharMesa } from '../servicios/canalMesa.js';
 // entera porque lleva el retrato dentro y pesa mucho.
 const CAMPOS_VIVOS = [
   ...['nombre', 'clase', 'subclase', 'clase_jjk', 'grado', 'nivel', 'caracteristicas', 'clase_armadura'],
-  ...['puntos_vida', 'condiciones', 'ajustes_mesa', 'salvaciones_muerte', 'concentracion', 'energia_maldita', 'asistencia'],
+  ...['puntos_vida', 'condiciones', 'ajustes_mesa', 'salvaciones_muerte', 'concentracion', 'energia_maldita', 'asistencia', 'tecnica_compartida'],
 ];
 const SELECCION_VIVA = ['id', ...CAMPOS_VIVOS.map((c) => `${c}:datos_ficha->${c}`)].join(',');
 const INTENTOS = 5;
@@ -84,11 +84,15 @@ export function useVidaEnMesa({ session, partida, campanas, personajes, setPerso
       if (conocidas.length < ids.length) vivo.current.recargarPartida?.();
       if (!conocidas.length) return;
       const { data } = await supabase.from('personajes').select(SELECCION_VIVA).in('id', conocidas);
+      // La técnica pesa: solo se trae si se comparte con la mesa.
+      const compartidas = (data || []).filter((f) => f.tecnica_compartida && dirigidas.some((p) => p.id === f.id)).map((f) => f.id);
+      const { data: tecnicas } = compartidas.length ? await supabase.from('personajes').select('id, tecnica_innata:datos_ficha->tecnica_innata').in('id', compartidas) : {};
       (data || []).forEach((fila) => {
+        const tecnica = tecnicas?.find((t) => t.id === fila.id)?.tecnica_innata;
         recibirAjustes(fila.id, fila.ajustes_mesa);
         // Mientras quede un golpe por escribir, la mesa ya enseña lo correcto.
         if (colas.current.has(fila.id)) return;
-        setPersonajesPartida((previos) => previos.map((p) => (p.id === fila.id ? { ...p, ...soloVivos(fila) } : p)));
+        setPersonajesPartida((previos) => previos.map((p) => (p.id === fila.id ? { ...p, ...soloVivos(fila), ...(tecnica && { tecnica_innata: tecnica }) } : p)));
       });
     },
     [recibirAjustes, setPersonajesPartida]

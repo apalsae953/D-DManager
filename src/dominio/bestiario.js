@@ -1,3 +1,8 @@
+// Las maldiciones propias de Jujutsu comparten tabla con las criaturas de D&D, pero
+// no salen en su bestiario.
+export const FUENTE_JUJUTSU = 'jujutsu';
+export const esDeDnd = (fila) => Boolean(fila?.nombre) && fila.fuente !== FUENTE_JUJUTSU;
+
 const clave = (m) => m.nombre.trim().toLowerCase();
 
 // Une las criaturas oficiales con las creadas por la gente. Cada una se

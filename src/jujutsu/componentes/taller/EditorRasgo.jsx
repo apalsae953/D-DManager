@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { Campo, ModalJujutsu } from '../ui.jsx';
 import {
-  ACCIONES, ESTADOS_RASGO, ORIGENES_RASGO, RECUPERA, TIPOS_RASGO, USOS, dadosConNumeros, opcionNueva, rasgoParaGuardar,
+  ACCIONES, EFECTOS_RASGO, ESTADOS_RASGO, ORIGENES_RASGO, RECUPERA, TIPOS_RASGO, USOS, cifraDeFormula, dadosConNumeros, escalonNuevo, opcionNueva, rasgoParaGuardar,
 } from '../../motor/propias.js';
 
 const CARACTERISTICAS = ['fue', 'des', 'con', 'int', 'sab', 'car'];
@@ -63,6 +63,61 @@ function CamposTirada({ valor, cambiar, juego }) {
   );
 }
 
+const nivelEscrito = (v, vacio) => (v === '' ? vacio : Math.min(20, Math.max(1, Number(v) || 1)));
+
+// Lo que mejora un rasgo (o una de sus opciones) al llegar a ciertos niveles. Solo se
+// rellena lo que cambia; `con` son los campos que tiene sentido cambiar.
+function Escalones({ valor, cambiar, con }) {
+  const lista = valor.escalado || [];
+  const poner = (id, cambios) => cambiar({ escalado: lista.map((e) => (e.id === id ? { ...e, ...cambios } : e)) });
+  const siguiente = Math.min(20, (lista.at(-1)?.nivel || valor.nivel || 1) + (lista.length ? 5 : 2));
+  return (
+    <>
+      {lista.map((e) => (
+        <div key={e.id} className="tl-escalon">
+          <Campo etiqueta="Al nivel">
+            <input type="number" min="1" max="20" inputMode="numeric" value={e.nivel} onChange={(x) => poner(e.id, { nivel: nivelEscrito(x.target.value, 1) })} className="jj-input" />
+          </Campo>
+          <Campo etiqueta="Dados">
+            <input value={e.dados} onChange={(x) => poner(e.id, { dados: x.target.value })} placeholder="Igual" autoCapitalize="none" autoCorrect="off" className="jj-input" />
+          </Campo>
+          {con.turnos && (
+            <Campo etiqueta="Turnos">
+              <input type="number" min="1" max="100" inputMode="numeric" value={e.turnos || ''} placeholder="Igual" onChange={(x) => poner(e.id, { turnos: x.target.value })} className="jj-input" />
+            </Campo>
+          )}
+          {con.usos && (
+            <Campo etiqueta="Usos">
+              <select value={e.usos || ''} onChange={(x) => poner(e.id, { usos: x.target.value })} className="jj-input">
+                <option value="">Igual</option>
+                {USOS.slice(1).map((u) => (
+                  <option key={u.clave} value={u.clave}>
+                    {u.etiqueta}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+          )}
+          {con.ranuras && (
+            <Campo etiqueta="Ranuras">
+              <input type="number" min="1" max="4" inputMode="numeric" value={e.ranuras || ''} placeholder="Igual" onChange={(x) => poner(e.id, { ranuras: x.target.value })} className="jj-input" />
+            </Campo>
+          )}
+          <Campo etiqueta="Qué más cambia" className="es-ancho">
+            <textarea rows={2} value={e.texto} onChange={(x) => poner(e.id, { texto: x.target.value })} className="jj-input resize-y leading-relaxed" />
+          </Campo>
+          <button type="button" className="jj-btn" onClick={() => cambiar({ escalado: lista.filter((x) => x.id !== e.id) })}>
+            <Trash2 className="h-4 w-4" /> Quitar esta mejora
+          </button>
+        </div>
+      ))}
+      <button type="button" className="jj-btn" onClick={() => cambiar({ escalado: [...lista, escalonNuevo(siguiente)] })}>
+        <Plus className="h-4 w-4" /> Añadir mejora
+      </button>
+    </>
+  );
+}
+
 // Editor de un rasgo. `de` dice para qué se usa: 'tecnica' (con nivel), 'extra'
 // (técnicas sueltas) o 'rasgo' (raza, clase, dotes…).
 export function EditorRasgo({ inicial, de = 'tecnica', juego, onGuardar, alCerrar }) {
@@ -71,6 +126,8 @@ export function EditorRasgo({ inicial, de = 'tecnica', juego, onGuardar, alCerra
   const cambiarOpcion = (id, cambios) => cambiar({ opciones: rasgo.opciones.map((o) => (o.id === id ? { ...o, ...cambios } : o)) });
   const [otraAccion, setOtraAccion] = useState(Boolean(rasgo.accion) && !ACCIONES.includes(rasgo.accion));
   const listo = Boolean(rasgo.nombre.trim());
+  const votos = [...new Set([...(juego.hechicero.votos_vinculantes || []).map((v) => v.nombre), rasgo.voto].filter(Boolean))];
+  const tope = rasgo.tope && cifraDeFormula(rasgo.tope, juego.hechicero, juego.derivado);
 
   return (
     <ModalJujutsu
@@ -189,7 +246,71 @@ export function EditorRasgo({ inicial, de = 'tecnica', juego, onGuardar, alCerra
                 </select>
               </Campo>
             )}
+            {rasgo.usos && (
+              <Campo etiqueta="Sin usos, repetirlo cuesta" ayuda="En EM. Déjalo vacío si entonces no se puede.">
+                <input type="number" min="1" max="99" inputMode="numeric" value={rasgo.repetir} onChange={(e) => cambiar({ repetir: e.target.value })} className="jj-input" />
+              </Campo>
+            )}
           </div>
+        </Pliegue>
+
+        <Pliegue titulo="Turnos, Save y Load" resumen="Lo que la ficha hace sola al usarlo" abierto={Boolean(rasgo.turnos || rasgo.efecto)}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo etiqueta="Al usarlo">
+              <select value={rasgo.efecto} onChange={(e) => cambiar({ efecto: e.target.value })} className="jj-input">
+                {EFECTOS_RASGO.map((x) => (
+                  <option key={x.clave} value={x.clave}>
+                    {x.etiqueta}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+            <Campo etiqueta="Turnos que dura" ayuda="Se cuentan con «Siguiente turno». Vacío: no se cuentan.">
+              <input type="number" min="1" max="100" inputMode="numeric" value={rasgo.turnos === 'siempre' ? '' : rasgo.turnos} onChange={(e) => cambiar({ turnos: e.target.value })} className="jj-input" />
+            </Campo>
+            {rasgo.efecto === 'guardar' && (
+              <Campo etiqueta="Partidas a la vez" ayuda="Con más de una, se elige la ranura al guardar.">
+                <input type="number" min="1" max="4" inputMode="numeric" value={rasgo.ranuras} placeholder="1" onChange={(e) => cambiar({ ranuras: e.target.value })} className="jj-input" />
+              </Campo>
+            )}
+            {rasgo.efecto === 'cargar' && (
+              <Campo
+                etiqueta="Cura como mucho"
+                ayuda={!rasgo.tope ? 'Vacío: hasta la vida guardada. Puedes escribir 5 + NIVEL × 2.' : tope === null ? 'Solo valen sumas, restas y productos: 5 + NIVEL × 2.' : `Con tu ficha de ahora: ${tope}`}
+              >
+                <input value={rasgo.tope} onChange={(e) => cambiar({ tope: e.target.value })} autoCapitalize="none" autoCorrect="off" className="jj-input" />
+              </Campo>
+            )}
+          </div>
+          {rasgo.turnos && rasgo.efecto !== 'guardar' && (
+            <Campo etiqueta="Al terminar" ayuda="Se te recuerda cuando se acaban los turnos.">
+              <input value={rasgo.alAcabar} onChange={(e) => cambiar({ alAcabar: e.target.value })} placeholder="Sufres 1 nivel de agotamiento." className="jj-input" />
+            </Campo>
+          )}
+        </Pliegue>
+
+        {votos.length > 0 && (
+          <Pliegue titulo="Con un voto vinculante" resumen="Si el voto abarata el rasgo" abierto={Boolean(rasgo.voto)}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo etiqueta="Mientras esté activo">
+                <select value={rasgo.voto} onChange={(e) => cambiar({ voto: e.target.value })} className="jj-input">
+                  <option value="">Ninguno</option>
+                  {votos.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </Campo>
+              {rasgo.voto && (
+                <Campo etiqueta="Cuesta" ayuda="En EM. Con 0 sale gratis.">
+                  <input inputMode="numeric" value={rasgo.costeVoto} onChange={(e) => cambiar({ costeVoto: e.target.value })} className="jj-input" />
+                </Campo>
+              )}
+            </div>
+          </Pliegue>
+        )}
+
+        <Pliegue titulo="Mejora con el nivel" resumen="Más dados, más turnos o algo nuevo" abierto={rasgo.escalado.length > 0}>
+          <Escalones valor={rasgo} cambiar={cambiar} con={{ turnos: Boolean(rasgo.turnos), usos: Boolean(rasgo.usos), ranuras: rasgo.efecto === 'guardar' }} />
         </Pliegue>
 
         <Pliegue titulo="Opciones a elegir" resumen="Variantes de las que se usa una cada vez" abierto={rasgo.opciones.length > 0}>
@@ -207,6 +328,7 @@ export function EditorRasgo({ inicial, de = 'tecnica', juego, onGuardar, alCerra
                 <textarea rows={3} value={o.texto} onChange={(e) => cambiarOpcion(o.id, { texto: e.target.value })} className="jj-input resize-y leading-relaxed" />
               </Campo>
               <CamposTirada valor={o} cambiar={(cambios) => cambiarOpcion(o.id, cambios)} juego={juego} />
+              <Escalones valor={o} cambiar={(cambios) => cambiarOpcion(o.id, cambios)} con={{}} />
               <button type="button" className="jj-btn" onClick={() => cambiar({ opciones: rasgo.opciones.filter((x) => x.id !== o.id) })}>
                 <Trash2 className="h-4 w-4" /> Quitar esta opción
               </button>

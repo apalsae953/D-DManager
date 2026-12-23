@@ -4,6 +4,8 @@ import { modificadorCaracteristica, resolverValorCaracteristica, SRD } from '../
 import { MANIPULACION_EM, AVANCES } from '../../../datos/jujutsu/reglas.js';
 import { EstadoCombate } from '../../../components/combate/EstadoCombate.jsx';
 import { useTiradasFicha } from '../../../hooks/useTiradasFicha.js';
+import { dadosConNumeros } from '../../motor/propias.js';
+import { AccesosTurnos } from '../taller/Usar.jsx';
 import { PanelAtaques } from './PanelAtaques.jsx';
 
 const CARACTERISTICAS_JJK = [
@@ -47,6 +49,7 @@ export function PanelEstadisticas({
   gastarEM,
   recuperarEM,
   descansar,
+  usarRasgo,
   agregarA,
   actualizarEn,
   eliminarDe,
@@ -77,6 +80,8 @@ export function PanelEstadisticas({
             salvacionCon={derivado.salvaciones.con}
             alDescansoLargo={() => descansar(true)}
             alDescansoCorto={() => descansar(false)}
+            accesosTurnos={<AccesosTurnos juego={{ hechicero, derivado, usarRasgo }} />}
+            formula={(dados) => dadosConNumeros(dados, hechicero, derivado)}
             // El manual deja cambiar dados de golpe por EM en un descanso corto,
             // uno por punto y como mucho la mitad de los que tengas.
             recursoCorto={

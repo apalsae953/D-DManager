@@ -5,7 +5,7 @@ import { supabase } from '../supabaseClient.js';
 import { useAvisos } from '../contexto/ContextoAvisos.jsx';
 import { guardarLocal } from '../servicios/almacen.js';
 import { avisarBestiario, escucharBestiario } from '../servicios/canalMesa.js';
-import { bestiarioCompleto } from '../dominio/bestiario.js';
+import { bestiarioCompleto, esDeDnd } from '../dominio/bestiario.js';
 
 const CLAVE_LOCAL = 'dnd_bestiario_personalizados';
 
@@ -85,12 +85,12 @@ export function useBestiario(session) {
         if (primera) avisar.error('Solo verás las criaturas oficiales. Revisa la conexión y recarga la página.', { titulo: 'No se han podido cargar tus criaturas' });
         return;
       }
-      setPersonalizados(data.filter((m) => m?.nombre).map(desdeFila));
+      setPersonalizados(data.filter(esDeDnd).map(desdeFila));
     };
     // Si no llega ninguna fila es que se ha borrado o ya no se puede ver.
     const traer = async (id) => {
       const { data, error } = await supabase.from('monstruos').select('*').eq('id', id).maybeSingle();
-      if (!vivo || error) return;
+      if (!vivo || error || (data && !esDeDnd(data))) return;
       setPersonalizados((previas) => {
         if (!data) return previas.filter((m) => m.id !== id);
         const fila = desdeFila(data);

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Plus, Search, Skull, Trash2, Pencil } from 'lucide-react';
 import { CabeceraSeccion, Placa, Chip, InsigniaGrado, ModalJujutsu, Campo, EstadoVacio } from '../ui.jsx';
-import { useMaldiciones, crearMaldicionPorDefecto } from '../../hooks/useMaldiciones.js';
+import { crearMaldicionPorDefecto } from '../../hooks/useMaldiciones.js';
 import { GRADOS } from '../../../datos/jujutsu/grados.js';
 import { NOTAS_MALDICIONES } from '../../../datos/jujutsu/reglas.js';
 import { CLASIFICACIONES_MALDICION, CLASIFICACION_POR_CLAVE } from '../../../datos/jujutsu/maldiciones.js';
@@ -13,12 +13,13 @@ import { useRetrato } from '../../../contexto/ContextoAjustes.jsx';
 // Compendio de Maldiciones: entradas del documento más las que cree el DM.
 // La tarjeta se diferencia deliberadamente de la de un hechicero: marco rojizo,
 // clasificación en lugar de clase y ficha de amenaza en lugar de progresión.
-export function CompendioMaldiciones() {
-  const { todas, crear, actualizar, eliminar } = useMaldiciones();
+export function CompendioMaldiciones({ registro, conSesion }) {
+  const { todas, crear, actualizar, eliminar } = registro;
   const [busqueda, setBusqueda] = useState('');
   const [filtroGrado, setFiltroGrado] = useState('todos');
   const [filtroClase, setFiltroClase] = useState('todas');
   const [editando, setEditando] = useState(null);
+  const [guardando, setGuardando] = useState(false);
   const [detalle, setDetalle] = useState(null);
 
   const visibles = useMemo(() => {
@@ -35,11 +36,13 @@ export function CompendioMaldiciones() {
     });
   }, [todas, busqueda, filtroGrado, filtroClase]);
 
-  const guardar = () => {
-    if (!editando.nombre.trim()) return;
-    if (editando.id) actualizar(editando.id, editando);
-    else crear(editando);
-    setEditando(null);
+  // Si no se ha podido guardar, el formulario se queda abierto con todo puesto.
+  const guardar = async () => {
+    if (!editando.nombre.trim() || guardando) return;
+    setGuardando(true);
+    const hecho = editando.id ? await actualizar(editando.id, editando) : await crear(editando);
+    setGuardando(false);
+    if (hecho) setEditando(null);
   };
 
   return (
@@ -138,6 +141,8 @@ export function CompendioMaldiciones() {
         editando={editando}
         setEditando={setEditando}
         onGuardar={guardar}
+        guardando={guardando}
+        conSesion={conSesion}
       />
     </div>
   );
@@ -249,7 +254,7 @@ function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
   );
 }
 
-function EditorMaldicion({ editando, setEditando, onGuardar }) {
+function EditorMaldicion({ editando, setEditando, onGuardar, guardando, conSesion }) {
   return (
     <ModalJujutsu
       abierto={Boolean(editando)}
@@ -257,11 +262,14 @@ function EditorMaldicion({ editando, setEditando, onGuardar }) {
       titulo={editando?.id ? 'Editar maldición' : 'Catalogar maldición'}
       kanji="呪霊"
       pie={
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <p className="mr-auto text-xs text-[color:var(--jj-tinta-media)]">
+            {conSesion ? 'Se guarda en tu cuenta.' : 'Se guarda en este navegador. Si entras con tu cuenta, pasará a ella.'}
+          </p>
           <button type="button" className="jj-btn" onClick={() => setEditando(null)}>
             Cancelar
           </button>
-          <button type="button" className="jj-btn-primario" onClick={onGuardar} disabled={!editando?.nombre.trim()}>
+          <button type="button" className="jj-btn-primario" onClick={onGuardar} disabled={!editando?.nombre.trim() || guardando}>
             Guardar
           </button>
         </div>

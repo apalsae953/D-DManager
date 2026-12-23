@@ -16,8 +16,8 @@ const TAMANO_MAXIMO = 2 * 1024 * 1024;
 
 // La técnica innata, nivel a nivel: se elige del manual, se crea desde cero o se
 // trae de un archivo. La usan el creador y la ficha; en la ficha, además, se gasta
-// y se tira (`enJuego`).
-export function TallerTecnica({ juego, enJuego = false, soloLectura = false, onCambiar }) {
+// y se tira (`enJuego`). `conRepaso` enseña el repaso también a quien solo mira.
+export function TallerTecnica({ juego, enJuego = false, soloLectura = false, conRepaso = false, onCambiar }) {
   const { avisar, confirmar } = useAvisos();
   const [eligiendo, setEligiendo] = useState(false);
   const [cambiando, setCambiando] = useState(false); // se enseñan otra vez los tres caminos
@@ -129,7 +129,7 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, onC
   const filas = [...niveles, ...huecos.map((nivel) => ({ nivel, bloqueado: nivel > hechicero.nivel, rasgos: [] }))].sort((a, b) => a.nivel - b.nivel);
   const formula = FORMULAS_EM[claseDe(hechicero)?.formulaEM] || FORMULAS_EM['nivel-mod'];
   const energiaEnNivel = (nivel) => formula.maximo({ nivel, mod: derivado.energiaMaldita.modificador ?? 0, competencia: 2 + Math.floor((nivel - 1) / 4) });
-  const avisos = editable ? repasarTecnica(tecnica, energiaEnNivel) : [];
+  const avisos = editable || (propia && conRepaso) ? repasarTecnica(tecnica, energiaEnNivel) : [];
 
   return (
     <div className="tl">
@@ -162,6 +162,10 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, onC
           </div>
         )}
       </header>
+
+      {editable && hechicero.partida_id && !hechicero.tecnica_compartida && (
+        <p className="tl-aviso">Para enseñársela al grupo y que te la aprueben, entra en tu campaña y pulsa «Compartirla».</p>
+      )}
 
       {avisos.length > 0 && (
         <details className="tl-repaso">

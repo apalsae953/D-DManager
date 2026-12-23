@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { aplicarSubidaNivel } from '../../motor/index.js';
 import { recalcularHechicero, gastarEnergia, recuperarEnergia } from '../motor/hechicero.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
-import { claseDe, razaDe, usosTrasDescanso } from '../motor/propias.js';
+import { claseDe, razaDe } from '../motor/propias.js';
+import { usarEnFicha, usosTrasDescanso } from '../motor/enJuego.js';
 
 // Ficha de hechicero en blanco. Comparte con la ficha de D&D la forma de los
 // campos heredados de 5e (caracteristicas, puntos_vida, competencias...) para
@@ -77,6 +78,11 @@ export function crearHechiceroPorDefecto() {
     tecnicas: [],
     // Usos gastados de cada rasgo limitado, por su identificador.
     usos_rasgos: {},
+    // Lo elegido en los rasgos de clase que dan a elegir, por su identificador.
+    elecciones_clase: {},
+    // Lo que va por turnos: efectos en marcha y partidas guardadas (Save).
+    efectos: [],
+    guardados: [],
     tecnica_inversa: { desbloqueada: false, reserva: null, reversion: '' },
     avances: { total: 0, flashes_negros: 0, zona_activa: false, zona_cargas: 0 },
     ataques: [],
@@ -141,6 +147,9 @@ export function normalizarHechicero(ficha) {
     equipo: ficha.equipo || [],
     rasgos: ficha.rasgos || [],
     usos_rasgos: ficha.usos_rasgos || {},
+    elecciones_clase: ficha.elecciones_clase || {},
+    efectos: ficha.efectos || [],
+    guardados: ficha.guardados || [],
   });
 }
 
@@ -278,19 +287,9 @@ export function useFichaHechicero(hechiceroInicial) {
     }));
   }, []);
 
-  // Usar un rasgo gasta su EM y, si los tiene contados, uno de sus usos.
-  const usarRasgo = useCallback((id, coste) => {
-    setHechicero((anterior) => {
-      const { maximo } = recalcularHechicero(anterior).energiaMaldita;
-      const actual = anterior.energia_maldita.actual ?? maximo;
-      const gasto = coste ? gastarEnergia({ ...anterior.energia_maldita, actual }, coste) : null;
-      if (gasto && !gasto.suficiente) return anterior;
-      return {
-        ...anterior,
-        ...(gasto ? { energia_maldita: { ...anterior.energia_maldita, actual: gasto.actual, temporal: gasto.temporal } } : {}),
-        ...(id ? { usos_rasgos: { ...anterior.usos_rasgos, [id]: (anterior.usos_rasgos?.[id] || 0) + 1 } } : {}),
-      };
-    });
+  // Usar un rasgo gasta su EM y sus usos y pone en marcha lo que haga.
+  const usarRasgo = useCallback((rasgo, opciones) => {
+    setHechicero((anterior) => usarEnFicha(anterior, rasgo, opciones).ficha || anterior);
   }, []);
 
   // --- Expansión de Dominio --------------------------------------------------

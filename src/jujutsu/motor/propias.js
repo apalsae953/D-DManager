@@ -102,6 +102,15 @@ export const USOS = [
   ...[1, 2, 3, 4, 5, 6].map((n) => ({ clave: String(n), etiqueta: n === 1 ? '1 uso' : `${n} usos` })),
   { clave: 'comp', etiqueta: 'Tantos como tu competencia' },
   { clave: 'em', etiqueta: 'Tantos como tu mod. de EM' },
+  { clave: 'medio', etiqueta: 'Tantos como la mitad de tu nivel' },
+];
+
+// Lo que la ficha hace sola al usar un rasgo, además de gastar su energía.
+export const EFECTOS_RASGO = [
+  { clave: '', etiqueta: 'Nada más' },
+  { clave: 'guardar', etiqueta: 'Guarda cómo estás (Save)' },
+  { clave: 'cargar', etiqueta: 'Vuelve a lo guardado (Load)' },
+  { clave: 'energia', etiqueta: 'Te devuelve 1 EM' },
 ];
 
 export const RECUPERA = [
@@ -112,11 +121,27 @@ export const RECUPERA = [
 const RASGO_VACIO = {
   nombre: '', nivel: 1, tipo: 'lapse', accion: 'Acción', costeCE: '', alcance: '', duracion: '', texto: '',
   dados: '', tipoDados: '', ataque: false, salvaciones: [], usos: '', recupera: 'largo', opciones: [], estado: 'activo', nota: '',
+  turnos: '', alAcabar: '', efecto: '', ranuras: '', tope: '', repetir: '', voto: '', costeVoto: '', escalado: [],
 };
 
 export const rasgoNuevo = (cambios) => ({ ...RASGO_VACIO, ...cambios });
-export const opcionNueva = () => ({ id: nuevoId(), nombre: '', nivel: '', dados: '', tipoDados: '', ataque: false, salvaciones: [], texto: '' });
+export const opcionNueva = () => ({ id: nuevoId(), nombre: '', nivel: '', dados: '', tipoDados: '', ataque: false, salvaciones: [], texto: '', escalado: [] });
+export const escalonNuevo = (nivel) => ({ id: nuevoId(), nivel, dados: '', texto: '' });
 
+// Turnos que dura: un número, 'siempre' (hasta que se quite) o nada que contar.
+const turnosLimpios = (v) => (v === 'siempre' ? v : v ? entero(v, 1, 100, 1) : '');
+const usosLimpios = (v) => (USOS.some((u) => u.clave === texto(v)) ? texto(v) : '');
+const escalonLimpio = (e) => ({
+  id: texto(e?.id, 60) || nuevoId(),
+  nivel: entero(e?.nivel, 1, 20, 1),
+  dados: texto(e?.dados, 80),
+  texto: texto(e?.texto, 1500),
+  duracion: texto(e?.duracion, 120),
+  turnos: turnosLimpios(e?.turnos),
+  usos: usosLimpios(e?.usos),
+  ranuras: e?.ranuras ? entero(e.ranuras, 1, 4, 1) : '',
+  tope: texto(e?.tope, 60),
+});
 const CARACTERISTICAS = ['fue', 'des', 'con', 'int', 'sab', 'car'];
 const opcionLimpia = (o) => ({
   id: texto(o?.id, 60) || nuevoId(),
@@ -127,6 +152,7 @@ const opcionLimpia = (o) => ({
   ataque: o?.ataque === true,
   salvaciones: (Array.isArray(o?.salvaciones) ? o.salvaciones : []).filter((s) => CARACTERISTICAS.includes(s)),
   texto: texto(o?.texto),
+  escalado: (Array.isArray(o?.escalado) ? o.escalado : []).slice(0, 20).map(escalonLimpio).sort((a, b) => a.nivel - b.nivel),
 });
 
 // Deja cualquier rasgo con la misma forma: los del manual, los de antes (que
@@ -151,8 +177,16 @@ export function completarRasgo(r = {}) {
     costeCE: texto(r.costeCE, 40).trim(),
     alcance: texto(r.alcance, 120),
     duracion: texto(r.duracion, 120),
-    usos: USOS.some((u) => u.clave === texto(r.usos)) ? texto(r.usos) : '',
+    usos: usosLimpios(r.usos),
     recupera: r.recupera === 'corto' ? 'corto' : 'largo',
+    turnos: turnosLimpios(r.turnos),
+    alAcabar: texto(r.alAcabar, 400),
+    efecto: EFECTOS_RASGO.some((e) => e.clave === r.efecto) ? r.efecto : '',
+    ranuras: r.ranuras ? entero(r.ranuras, 1, 4, 1) : '',
+    tope: texto(r.tope, 60),
+    repetir: r.repetir ? String(entero(r.repetir, 1, 99, 1)) : '',
+    voto: texto(r.voto, 120),
+    costeVoto: texto(r.costeVoto, 40).trim(),
     opciones: (Array.isArray(r.opciones) ? r.opciones : []).slice(0, 30).map(opcionLimpia),
     estado: ESTADOS_RASGO.some((e) => e.clave === r.estado) ? r.estado : 'activo',
     nota: texto(r.nota, 1500),
@@ -160,9 +194,43 @@ export function completarRasgo(r = {}) {
 }
 
 // Al guardar uno de los de antes, su texto ya va todo junto: los campos sueltos sobran.
+// Las cifras del editor llegan como texto y las mejoras, en el orden en que se añaden.
 export const rasgoParaGuardar = (rasgo) => ({
-  ...rasgo, descripcion: undefined, dano: undefined, requisitos: undefined, extensiones: undefined, mejoras: undefined, notas: undefined,
+  ...rasgo, ...completarRasgo(rasgo), id: rasgo.id, descripcion: undefined, dano: undefined, requisitos: undefined, extensiones: undefined, mejoras: undefined, notas: undefined,
 });
+
+// Un rasgo tal como está en un nivel: con los dados, los usos o los turnos de la
+// última mejora que ya se tiene. Sus opciones mejoran igual.
+const MEJORABLE = ['dados', 'usos', 'turnos', 'ranuras', 'tope', 'duracion'];
+export function rasgoEnNivel(rasgo, nivel) {
+  const ahora = { ...rasgo };
+  for (const escalon of rasgo.escalado || []) {
+    if (escalon.nivel > nivel) continue;
+    for (const campo of MEJORABLE) if (escalon[campo]) ahora[campo] = escalon[campo];
+  }
+  if (rasgo.opciones) ahora.opciones = rasgo.opciones.map((o) => rasgoEnNivel(o, nivel));
+  return ahora;
+}
+
+// Lo que cambia en una de esas mejoras, en una frase.
+export function describirEscalon(e) {
+  const usos = USOS.find((u) => u.clave === e.usos)?.etiqueta;
+  return [
+    e.dados && `Los dados pasan a ${e.dados}.`,
+    e.usos && `Usos: ${usos[0].toLowerCase()}${usos.slice(1)}.`,
+    e.turnos && (e.turnos === 'siempre' ? 'Ya no se acaba con los turnos.' : `Dura ${e.turnos} ${e.turnos === 1 ? 'turno' : 'turnos'}.`),
+    e.ranuras && `Puedes tener ${e.ranuras} ${e.ranuras === 1 ? 'partida guardada' : 'partidas guardadas'} a la vez.`,
+    e.tope && `Curas como mucho ${e.tope}.`,
+    e.texto,
+  ].filter(Boolean).join(' ');
+}
+
+// Lo que cuesta ahora mismo: con su voto vinculante activo puede ser menos.
+const igual = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export function costeDe(rasgo, hechicero) {
+  const rebajado = rasgo.voto && rasgo.costeVoto !== '' && (hechicero.votos_vinculantes || []).some((v) => v.estado === 'activo' && igual(v.nombre || '', rasgo.voto));
+  return rebajado ? rasgo.costeVoto : rasgo.costeCE;
+}
 
 // Coste escrito a mano: «2» es fijo; «X» o «1 por aliado» se pregunta al usarlo.
 export function leerCoste(coste) {
@@ -174,32 +242,35 @@ export function leerCoste(coste) {
 
 const mod = (hechicero, clave) => modificadorCaracteristica(resolverValorCaracteristica(hechicero.caracteristicas?.[clave]));
 
-// «1d8 + EM» → «1d8 + 3». Vale cualquier característica, COMP y NIVEL.
-export function dadosConNumeros(dados, hechicero, derivado) {
+// «EM» → «3». Vale cualquier característica, COMP y NIVEL.
+function conNumeros(formula, hechicero, derivado) {
   const valores = { em: derivado.energiaMaldita.modificador, comp: derivado.bonoCompetencia.valor, nivel: hechicero.nivel };
-  const notacion = texto(dados, 80).replace(/\b(em|fue|des|con|int|sab|car|comp|nivel)\b/gi, (clave) => {
+  return texto(formula, 80).replace(/\b(em|fue|des|con|int|sab|car|comp|nivel)\b/gi, (clave) => {
     const c = clave.toLowerCase();
     return valores[c] ?? mod(hechicero, c);
   }).replace(/\+\s*-/g, '- ');
+}
+
+// «1d8 + EM» → «1d8 + 3».
+export function dadosConNumeros(dados, hechicero, derivado) {
+  const notacion = conNumeros(dados, hechicero, derivado);
   return analizarNotacion(notacion) ? notacion.trim() : null;
 }
 
-export function usosMaximos(rasgo, derivado) {
+// «5 + NIVEL × 2» → 11 en el nivel 3. Sumas, restas y productos, sin dados.
+export function cifraDeFormula(formula, hechicero, derivado) {
+  const cuenta = conNumeros(formula, hechicero, derivado).toLowerCase().replace(/[−–]/g, '-').replace(/[×x]/g, '*').replace(/\s+/g, '');
+  if (!/^-?\d+(\*-?\d+)*([+-]\d+(\*-?\d+)*)*$/.test(cuenta)) return null;
+  return cuenta.match(/[+-]?\d+(\*-?\d+)*/g).reduce((suma, t) => suma + t.split('*').reduce((a, b) => a * Number(b), 1), 0);
+}
+
+export function usosMaximos(rasgo, derivado, nivel = 1) {
   if (!rasgo.usos) return 0;
+  if (rasgo.usos === 'medio') return Math.ceil(nivel / 2);
   if (rasgo.usos === 'comp') return derivado.bonoCompetencia.valor;
   if (rasgo.usos === 'em') return Math.max(1, derivado.energiaMaldita.modificador);
   return Number(rasgo.usos) || 0;
 }
-
-// Lo que se guarda tras un descanso: los usos que no han vuelto.
-export function usosTrasDescanso(hechicero, largo) {
-  const gastados = hechicero.usos_rasgos || {};
-  if (largo) return {};
-  const vuelven = new Set(todosLosRasgos(hechicero).filter((r) => r.recupera === 'corto').map((r) => r.id));
-  return Object.fromEntries(Object.entries(gastados).filter(([id]) => !vuelven.has(id)));
-}
-
-const todosLosRasgos = (h) => [...(h.tecnica_innata?.rasgos || []), ...(h.tecnicas || []), ...(h.rasgos || [])];
 
 // -----------------------------------------------------------------------------
 // Técnica innata
@@ -264,9 +335,6 @@ export function nivelesDeTecnica(tecnica, nivel) {
   return [...porNivel].sort(([a], [b]) => a - b).map(([n, rasgos]) => ({ nivel: n, bloqueado: n > nivel, rasgos }));
 }
 
-export const rasgosDelNivel = (tecnica, nivel) =>
-  nivelesDeTecnica(tecnica, 20).find((g) => g.nivel === nivel)?.rasgos.filter((r) => r.estado !== 'apartado') || [];
-
 // -----------------------------------------------------------------------------
 // Repaso con el manual
 // -----------------------------------------------------------------------------
@@ -308,6 +376,9 @@ export function repasarTecnica(tecnica, energiaEnNivel) {
     if (coste > tendra) avisar(`«${r.nombre}» no se puede pagar al conseguirlo`, `Cuesta ${coste} EM y en el nivel ${r.nivel} tendrás ${tendra}.`);
     else if (coste > tope) avisar(`«${r.nombre}» es cara para su nivel`, `Cuesta ${coste} EM. En las técnicas del manual, lo normal a ese nivel es no pasar de ${tope}.`);
   }
+
+  const sinTope = rasgos.filter((r) => r.efecto === 'cargar' && !r.tope);
+  if (sinTope.length) avisar(`Cura sin tope: ${nombres(sinTope)}`, 'Para comparar: la técnica inversa del manual da 10 puntos de golpe por EM, y con una reserva que se agota. Puedes ponerle un máximo en «Turnos, Save y Load».');
 
   const prontas = rasgos.filter((r) => r.tipo === 'maximum' && r.nivel < 11);
   if (prontas.length) avisar(`Técnica máxima antes de tiempo: ${nombres(prontas)}`, 'El manual la reserva para el nivel 11.');

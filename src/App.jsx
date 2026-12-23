@@ -431,7 +431,7 @@ export default function App() {
     const baja = escucharCuenta(usuarioId, ({ tipo }) => {
       if (tipo === 'ficha') traerFichas();
       else if (tipo === 'campanas') cargarCampanas({ callado: true });
-      else repasar();
+      else if (tipo === 'conexion') repasar();
     });
     const alVolver = () => document.visibilityState === 'visible' && repasar();
     document.addEventListener('visibilitychange', alVolver);

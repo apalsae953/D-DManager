@@ -23,7 +23,7 @@ export function PasoRaza({ datos, cambiar, raza, personalizados }) {
   const { nodos, fallo } = useCapitulo(RAZAS_HEROE[raza.clave] && '2014/razas');
   const reglas = RAZAS_HEROE[raza.clave];
 
-  const elegir = (r) => cambiar({ raza: r.nombre, subraza: r.subrazas[0] || '', libres: [], habilidadesRaza: [] });
+  const elegir = (r) => cambiar({ raza: r.nombre, subraza: r.subrazas[0] || '', libres: [], habilidadesRaza: [], trucosRaza: [] });
 
   const eliminarRaza = async (r) => {
     if (!(await confirmar({ titulo: `¿Eliminar la raza ${r.nombre}?`, ...SIN_DESHACER }))) return;
@@ -135,7 +135,7 @@ export function PasoClase({ datos, cambiar, raza, clase, personalizados }) {
   const { nodos, fallo } = useCapitulo(reglas && `2014/${clase.clave}`);
 
   // El equipo de partida y las habilidades dependen de la clase.
-  const elegir = (nombre) => nombre !== datos.clase && cambiar({ clase: nombre, equipo: {}, habilidadesClase: [] });
+  const elegir = (nombre) => nombre !== datos.clase && cambiar({ clase: nombre, equipo: {}, habilidadesClase: [], subclase: '', trucos: [], trucosRaza: [], conjuros: [] });
 
   const eliminar = async (c) => {
     if (!(await confirmar({ titulo: `¿Eliminar la clase ${c.nombre}?`, ...SIN_DESHACER }))) return;
@@ -169,6 +169,23 @@ export function PasoClase({ datos, cambiar, raza, clase, personalizados }) {
         ))}
         <CartaNueva onClick={() => setEditando('nueva')}>Crear clase</CartaNueva>
       </ul>
+
+      {clase.subclases?.length > 0 && (
+        <section>
+          <h3>{clase.nombreSubclase}</h3>
+          {clase.nivelSubclase === 1 ? (
+            <>
+              <p className="fj-nota">Es la subclase de {clase.nombre.toLowerCase()}, y la tuya se elige ya a nivel 1.</p>
+              <Fichas opciones={clase.subclases.map((s) => [s, s])} cuantas={1} elegidas={datos.subclase ? [datos.subclase] : []} onCambiar={([subclase = '']) => cambiar({ subclase })} />
+              {datos.subclase && reglas?.subclase !== datos.subclase && <p className="fj-nota">«{datos.subclase}» no viene en el reglamento libre: lo que te da se escribe luego en la ficha, en la pestaña «Rasgos».</p>}
+            </>
+          ) : (
+            <p className="fj-nota">
+              La subclase se elige al llegar al nivel {clase.nivelSubclase}, y la ficha te la pedirá sola. Podrás ser: {clase.subclases.join(', ')}.
+            </p>
+          )}
+        </section>
+      )}
 
       {reglas && (
         <section>

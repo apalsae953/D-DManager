@@ -60,7 +60,8 @@ export function AppJujutsu({
   const [eligiendoHeroe, setEligiendoHeroe] = useState(false); // ventana de hechiceros ya hechos y al azar
   // A dónde se vuelve desde la ficha o el creador: a la lista o a la campaña.
   const [origen, setOrigen] = useState('hechiceros');
-  const { todas: maldiciones } = useMaldiciones();
+  const registroMaldiciones = useMaldiciones(session);
+  const maldiciones = registroMaldiciones.todas;
 
   // La sección se recuerda entre recargas, igual que el sistema activo.
   useEffect(() => {
@@ -218,10 +219,11 @@ export function AppJujutsu({
             onExpulsarHechicero={(id) => onAsignarCampana(id, null)}
             onGuardarHechicero={onGuardarHechicero}
             onAjustarVida={onAjustarVida}
+            maldiciones={maldiciones}
           />
         )}
 
-        {vista === 'maldiciones' && <CompendioMaldiciones />}
+        {vista === 'maldiciones' && <CompendioMaldiciones registro={registroMaldiciones} conSesion={Boolean(session)} />}
         {vista === 'tecnicas' && <CompendioTecnicas />}
         {vista === 'herramientas' && <CompendioHerramientas />}
         {vista === 'grados' && <CompendioGrados />}

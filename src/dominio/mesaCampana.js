@@ -6,6 +6,8 @@ export const CLAVE_COMBATE = 'mesa:combate';
 export const CLAVE_SESION = 'mesa:sesion';
 export const PREFIJO_NOTA = 'mesa:nota:';
 export const PREFIJO_NORMA = 'mesa:norma:';
+// Lo que se contesta a la técnica propia de una ficha (solo en Jujutsu).
+export const PREFIJO_TECNICA = 'mesa:tecnica:';
 // La imagen de una nota va en su propia fila: pesa, y solo se pide al enseñarla.
 export const PREFIJO_IMAGEN = 'mesa:imagen:';
 
@@ -30,6 +32,11 @@ export function leerMesa(filas) {
     normas: con(PREFIJO_NORMA).reverse(),
     sesion: sesion?.valor_regla?.fecha ? { fecha: sesion.valor_regla.fecha, nota: sesion.descripcion || '' } : null,
     combate: combate?.esta_activa ? combate.valor_regla : null,
+    tecnicas: Object.fromEntries(
+      filas
+        .filter((f) => f.clave_regla.startsWith(PREFIJO_TECNICA))
+        .map((f) => [f.clave_regla.slice(PREFIJO_TECNICA.length), { estado: f.valor_regla?.estado, huella: f.valor_regla?.huella, nota: f.descripcion || '' }])
+    ),
   };
 }
 

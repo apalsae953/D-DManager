@@ -2,6 +2,7 @@
 // la ficha y devuelven solo los cambios, para que valgan en los dos sistemas.
 
 import { calcularEspaciosConjuro } from './lanzamientoConjuros.js';
+import { efectosTrasDescanso } from './efectos.js';
 
 const entero = (v) => Math.max(0, Math.floor(Number(v) || 0));
 
@@ -64,6 +65,7 @@ export function descansoCorto(ficha, { dadosGastados = 0, curacion = 0, vida }) 
       actual: curar(vida, curacion),
       dados_golpe_usados: Math.min(total, usados + entero(dadosGastados)),
     },
+    ...efectosTrasDescanso(ficha, false),
   };
 
   const conjuros = calcularEspaciosConjuro(ficha);
@@ -95,5 +97,6 @@ export function descansoLargo(ficha) {
     salvaciones_muerte: { ...SALVACIONES_MUERTE_VACIAS },
     agotamiento: Math.max(0, entero(ficha.agotamiento) - 1),
     concentracion: '',
+    ...efectosTrasDescanso(ficha, true),
   };
 }

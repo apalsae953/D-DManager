@@ -2,7 +2,7 @@ import { CLASES_HEROE, HABILIDADES_TRASFONDO, RAZAS_HEROE } from '../datos/heroe
 import { CONTENIDO_PAQUETES } from '../datos/paquetes.js';
 import { modificadorCaracteristica } from '../motor/caracteristicas.js';
 import { ARREGLO_ESTANDAR, COMPETENCIAS_SALVACION_POR_CLASE } from '../motor/datos/tablasSRD.js';
-import { equipar, nombresDeEquipo, objetosIniciales, rasgosDeRaza } from './heroes.js';
+import { conjuro, conjurosDe, equipar, hechizosParaFicha, nombresDeEquipo, objetosIniciales, preparablesDe, rasgosDeRaza } from './heroes.js';
 import { sinEtiquetas, textoDeBloque } from './normas.js';
 
 // Lo que calcula el creador paso a paso de D&D. `datos` es lo elegido hasta ahora;
@@ -24,6 +24,10 @@ export const DATOS_INICIALES = {
   libres: [], // dónde pone el semielfo sus dos +1
   habilidadesRaza: [],
   habilidadesClase: [],
+  subclase: '', // solo en las clases que la eligen a nivel 1
+  trucos: [],
+  trucosRaza: [],
+  conjuros: [],
   equipo: {}, // qué opción se coge en cada elección de EQUIPO_INICIAL
 };
 
@@ -54,11 +58,67 @@ export function habilidadesDe(datos, raza) {
   return [...new Set([...(HABILIDADES_TRASFONDO[datos.trasfondo] || []), ...(RAZAS_HEROE[raza.clave]?.habilidades || []), ...datos.habilidadesRaza, ...datos.habilidadesClase])];
 }
 
+// --- Subclase y conjuros de nivel 1 ------------------------------------------
+
+export const subclaseDe = (datos, clase) => (clase.nivelSubclase === 1 && clase.subclases?.includes(datos.subclase) ? datos.subclase : '');
+
+// Lo que da la subclase del reglamento libre: vida de más y conjuros que siempre
+// están preparados. De las otras no se sabe.
+const deSubclase = (datos, clase) => {
+  const reglas = CLASES_HEROE[clase.clave];
+  return reglas?.subclase && reglas.subclase === subclaseDe(datos, clase) ? { siempre: reglas.siempre || [], vida: reglas.vidaPorNivel || 0 } : { siempre: [], vida: 0 };
+};
+
+// Cada cosa que hay que elegir, con sus opciones. Vacío si a nivel 1 no lanza nada.
+export function conjurosPorElegir(datos, raza, clase, caracteristicas) {
+  const reglas = CLASES_HEROE[clase.clave] || {};
+  const origen = RAZAS_HEROE[raza.clave] || {};
+  const { siempre } = deSubclase(datos, clase);
+  const preparables = preparablesDe(reglas, caracteristicas);
+  const nombres = (lista, quitar) => lista.filter((n) => !quitar.includes(n)).map(conjuro);
+  const deRaza = origen.truco && datos.subraza === origen.subraza ? conjurosDe(origen.truco, 0) : [];
+  const grupos = [
+    { campo: 'trucos', titulo: 'Trucos', cuantos: reglas.trucos || 0, nota: 'Los lanzas siempre que quieras, sin gastar espacios.', opciones: nombres(conjurosDe(clase.nombre, 0), [...(origen.conjuros || []), ...datos.trucosRaza]) },
+    { campo: 'trucosRaza', titulo: `Truco de ${(datos.subraza || datos.raza).toLowerCase()}`, cuantos: deRaza.length ? 1 : 0, nota: 'Te lo da tu raza, además de los de tu clase.', opciones: nombres(deRaza, datos.trucos) },
+    {
+      campo: 'conjuros',
+      titulo: 'Conjuros de nivel 1',
+      cuantos: reglas.conjuros ?? preparables,
+      nota: [
+        reglas.conjuros && reglas.prepara && `Son los de tu libro. Los ${preparables} primeros que elijas saldrán preparados.`,
+        !reglas.conjuros && 'Son los que preparas hoy. Cada día, tras un descanso largo, puedes cambiarlos por otros de tu clase.',
+        siempre.length > 0 && `Además, ${datos.subclase} te da siempre ${siempre.join(' y ')}.`,
+      ].filter(Boolean).join(' '),
+      opciones: nombres(conjurosDe(clase.nombre, 1), siempre),
+    },
+  ];
+  return grupos.filter((g) => g.cuantos > 0 && g.opciones.length > 0);
+}
+
+export const conjurosQueFaltan = (grupos, datos) => grupos.reduce((suma, g) => suma + Math.max(0, g.cuantos - g.opciones.filter((h) => datos[g.campo].includes(h.nombre)).length), 0);
+
+function hechizosIniciales(datos, raza, clase, caracteristicas) {
+  const grupos = conjurosPorElegir(datos, raza, clase, caracteristicas);
+  // Solo cuenta lo que sigue valiendo: la raza o las características pueden cambiar
+  // después de haber elegido.
+  const elegidos = (campo) => {
+    const g = grupos.find((x) => x.campo === campo);
+    return g ? datos[campo].filter((n) => g.opciones.some((h) => h.nombre === n)).slice(0, g.cuantos) : [];
+  };
+  return hechizosParaFicha({
+    trucos: [...elegidos('trucos'), ...elegidos('trucosRaza'), ...(RAZAS_HEROE[raza.clave]?.conjuros || [])],
+    siempre: deSubclase(datos, clase).siempre,
+    conjuros: elegidos('conjuros'),
+    preparables: preparablesDe(CLASES_HEROE[clase.clave], caracteristicas),
+  });
+}
+
 // La ficha tal como se guarda. Con ella salen también la vida y la CA en directo.
 export function fichaDelCreador(datos, raza, clase, nuevoId) {
   const reglas = RAZAS_HEROE[raza.clave];
   const caracteristicas = caracteristicasTotales(datos, raza);
   const esLaDelSrd = !reglas?.subraza || reglas.subraza === datos.subraza;
+  const subclase = subclaseDe(datos, clase).toLowerCase();
   return {
     nombre: datos.nombre.trim(),
     avatar: datos.avatar,
@@ -67,15 +127,18 @@ export function fichaDelCreador(datos, raza, clase, nuevoId) {
     raza: datos.raza,
     subraza: datos.subraza,
     clase: datos.clase,
+    subclase,
+    ...(subclase && { subclase_original: subclase }),
     trasfondo: datos.trasfondo,
     nivel: 1,
     dadoGolpe: clase.dadoGolpe,
     caracteristicas: Object.fromEntries(CARACTERISTICAS.map((c) => [c, { base: caracteristicas[c], anulacion: null }])),
-    puntos_vida: { extra_por_nivel: (esLaDelSrd && reglas?.vidaPorNivel) || 0 },
+    puntos_vida: { extra_por_nivel: ((esLaDelSrd && reglas?.vidaPorNivel) || 0) + deSubclase(datos, clase).vida },
     velocidad: reglas?.velocidad || 30,
     competencias_salvacion: COMPETENCIAS_SALVACION_POR_CLASE[clase.clave] || [],
     competencias_habilidad: { competente: habilidadesDe(datos, raza), pericia: [] },
     equipo: equipar(objetosIniciales(nombresDeEquipo(clase.clave, datos.equipo), nuevoId)),
+    hechizos: hechizosIniciales(datos, raza, clase, caracteristicas),
   };
 }
 

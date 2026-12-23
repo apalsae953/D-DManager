@@ -11,6 +11,7 @@ import { GRADOS, gradoSugeridoPorNivel, ASCENSO_DE_GRADO } from '../../../datos/
 import { HABILIDADES_INFO } from '../../../datos/datosCreacion.js';
 import { PROPIA, claseDe, razaDe, trasfondoDe } from '../../motor/propias.js';
 import { ListaRasgos } from '../taller/ListaRasgos.jsx';
+import { RasgosClase } from '../taller/RasgosClase.jsx';
 import { ClasePropia, RazaPropia, TrasfondoPropio } from '../taller/OrigenPropio.jsx';
 
 // Expediente del hechicero: identidad, grado, origen y rasgos narrativos.
@@ -22,6 +23,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, usarRasg
   const mentalidad = MENTALIDADES_JJK.find((m) => m.clave === hechicero.mentalidad);
   const restriccion = RESTRICCIONES_CELESTIALES.find((r) => r.clave === hechicero.restriccion_celestial);
   const gradoSugerido = gradoSugeridoPorNivel(hechicero.nivel);
+  const juego = { hechicero, derivado, actualizarCampo, usarRasgo };
 
   return (
     <div className="space-y-5">
@@ -265,7 +267,8 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, usarRasg
               </Chip>
             </div>
             <ul className="space-y-1.5">
-              {clase.rasgosClave.map((rasgo) => (
+              {/* Los del manual salen completos más abajo, en «Rasgos de…». */}
+              {(clase.propia ? clase.rasgosClave : []).map((rasgo) => (
                 <li key={rasgo} className="flex gap-2 text-xs leading-relaxed text-[color:var(--jj-tinta-media)]">
                   <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-maldito-500" />
                   {rasgo}
@@ -326,13 +329,14 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, usarRasg
       </Placa>
 
       {/* --- Rasgos ------------------------------------------------------------- */}
+      {clase && <RasgosClase key={clase.clave} clase={clase} juego={juego} soloLectura={soloLectura} />}
       <ListaRasgos
         titulo="Rasgos, dotes y mejoras"
-        vacio="Apunta aquí lo que te dan tu raza, tu clase, tu trasfondo y tus dotes. Lo que gaste energía o tenga usos sale con su botón."
+        vacio={`Apunta aquí lo que te dan tu raza, ${clase?.propia ? 'tu clase, ' : ''}tu trasfondo y tus dotes. Lo que gaste energía o tenga usos sale con su botón.`}
         boton="Añadir rasgo"
         coleccion="rasgos"
         de="rasgo"
-        juego={{ hechicero, derivado, actualizarCampo, usarRasgo }}
+        juego={juego}
         agregarA={agregarA}
         actualizarEn={actualizarEn}
         eliminarDe={eliminarDe}

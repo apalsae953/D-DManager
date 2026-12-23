@@ -8,11 +8,13 @@ import { CONDICIONES_INFO, NIVELES_AGOTAMIENTO } from '../../datos/condiciones.j
 import {
   aplicarDanio, cdConcentracion, curar, descansoCorto, descansoLargo, ganarTemporales, resolverSalvacionMuerte, SALVACIONES_MUERTE_VACIAS,
 } from '../../motor/estadoCombate.js';
+import { Turnos } from './Turnos.jsx';
 
 // Todo lo que cambia durante una partida: vida, muerte, condiciones,
 // concentración y descansos. Lo comparten la ficha de D&D y la de Jujutsu, que
-// solo aportan lo suyo (`alDescansoLargo`, `alDescansoCorto`, `recursoCorto`).
-export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, salvacionCon = 0, alDescansoLargo, alDescansoCorto, recursoCorto }) {
+// solo aportan lo suyo (`alDescansoLargo`, `alDescansoCorto`, `recursoCorto`,
+// `accesosTurnos` y `formula`, que pone los números de la ficha en unos dados).
+export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, salvacionCon = 0, alDescansoLargo, alDescansoCorto, recursoCorto, accesosTurnos, formula }) {
   const { avisar, confirmar } = useAvisos();
   const { salvacion, tirarPrueba } = useTiradasFicha(ficha);
   const [cantidad, setCantidad] = useState('');
@@ -166,6 +168,10 @@ export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, sa
           </button>
         </section>
       )}
+
+      <Turnos ficha={ficha} actualizarCampo={actualizarCampo} formula={formula}>
+        {accesosTurnos}
+      </Turnos>
 
       {/* --- Concentración ----------------------------------------------------- */}
       <section className="ec-linea">

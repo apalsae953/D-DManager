@@ -25,8 +25,8 @@ const tirada = (azar) => {
 };
 export const tirarCaracteristicas = (cuantas, azar = Math.random) => Array.from({ length: cuantas }, () => tirada(azar)).sort((a, b) => b - a);
 
-const conjuro = (nombre) => HECHIZOS.find((h) => h.nombre === nombre);
-const conjurosDe = (clase, nivel) => HECHIZOS.filter((h) => h.nivel === nivel && h.clases.includes(clase)).map((h) => h.nombre);
+export const conjuro = (nombre) => HECHIZOS.find((h) => h.nombre === nombre);
+export const conjurosDe = (clase, nivel) => HECHIZOS.filter((h) => h.nivel === nivel && h.clases.includes(clase)).map((h) => h.nombre);
 const nombreDe = (lista, clave) => lista.find((x) => x.clave === clave).nombre;
 
 // Convierte nombres del catálogo en objetos de la ficha y junta los repetidos en
@@ -97,15 +97,26 @@ function caracteristicasDe({ raza, clase, valores = ARREGLO_ESTANDAR }) {
   );
 }
 
+// Cuántos conjuros prepara a nivel 1 quien los prepara, según su característica.
+export const preparablesDe = (reglas, caracteristicas) => (reglas?.prepara ? Math.max(1, 1 + modificadorCaracteristica(caracteristicas[reglas.prepara])) : 0);
+
+// Los conjuros como los guarda la ficha: los de `siempre` y los primeros elegidos,
+// ya preparados.
+export function hechizosParaFicha({ trucos = [], siempre = [], conjuros = [], preparables = 0 }) {
+  return [...new Set([...trucos, ...siempre, ...conjuros])].map((nombre) => {
+    const orden = conjuros.indexOf(nombre);
+    return { ...conjuro(nombre), preparado: siempre.includes(nombre) || (orden >= 0 && orden < preparables) };
+  });
+}
+
 function hechizosDe(plan, caracteristicas) {
   const reglas = CLASES_HEROE[plan.clase];
-  const raza = RAZAS_HEROE[plan.raza];
-  const preparables = reglas.prepara ? Math.max(1, 1 + modificadorCaracteristica(caracteristicas[reglas.prepara].base)) : 0;
-  const conjuros = plan.conjuros || [];
-  const nombres = [...new Set([...(plan.trucos || []), ...(raza.conjuros || []), ...(reglas.siempre || []), ...conjuros])];
-  return nombres.map((nombre) => {
-    const orden = conjuros.indexOf(nombre);
-    return { ...conjuro(nombre), preparado: Boolean(reglas.siempre?.includes(nombre) || (orden >= 0 && orden < preparables)) };
+  const valores = Object.fromEntries(Object.entries(caracteristicas).map(([c, v]) => [c, v.base]));
+  return hechizosParaFicha({
+    trucos: [...(plan.trucos || []), ...(RAZAS_HEROE[plan.raza].conjuros || [])],
+    siempre: reglas.siempre,
+    conjuros: plan.conjuros,
+    preparables: preparablesDe(reglas, valores),
   });
 }
 

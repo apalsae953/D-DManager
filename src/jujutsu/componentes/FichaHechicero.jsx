@@ -190,6 +190,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
             gastarEM={ficha.gastarEM}
             recuperarEM={ficha.recuperarEM}
             descansar={ficha.descansar}
+            usarRasgo={ficha.usarRasgo}
             agregarA={ficha.agregarA}
             actualizarEn={ficha.actualizarEn}
             eliminarDe={ficha.eliminarDe}

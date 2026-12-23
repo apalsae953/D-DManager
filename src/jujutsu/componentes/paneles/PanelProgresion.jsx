@@ -14,7 +14,8 @@ import {
   progresoExperiencia,
 } from '../../../datos/jujutsu/progresion.js';
 import { GRADOS, gradoSugeridoPorNivel } from '../../../datos/jujutsu/grados.js';
-import { completarRasgo, rasgosDelNivel } from '../../motor/propias.js';
+import { completarRasgo } from '../../motor/propias.js';
+import { novedadesDelNivel, pendientesDe, rasgosDeClase } from '../../motor/clase.js';
 import { Rasgo } from '../taller/Rasgo.jsx';
 
 // Progresión del hechicero: subida de nivel (por PX o por hitos) y ascenso de
@@ -47,12 +48,14 @@ export function PanelProgresion({
   const requisitosCumplidos = hechicero.ascenso_grado?.requisitos || [];
   const todosCumplidos = REQUISITOS_ASCENSO.every((r) => requisitosCumplidos.includes(r.clave));
 
-  // Lo que llega con el nivel siguiente: de la técnica y de lo apuntado con nivel.
+  // Lo que llega con el nivel siguiente: de la técnica, de la clase y de lo apuntado
+  // con nivel.
   const siguiente = hechicero.nivel + 1;
   const dominioNuevo = hechicero.tecnica_innata?.dominio;
+  const { nuevos, mejoras } = novedadesDelNivel(hechicero, siguiente);
+  const porElegir = rasgosDeClase(hechicero).filter((r) => pendientesDe(r, hechicero) > 0);
   const novedades = [
-    ...rasgosDelNivel(hechicero.tecnica_innata, siguiente),
-    ...[...(hechicero.tecnicas || []), ...(hechicero.rasgos || [])].filter((r) => Number(r.nivel) === siguiente).map((r) => ({ ...completarRasgo(r), id: r.id })),
+    ...nuevos,
     ...(dominioNuevo && Number(dominioNuevo.nivel) === siguiente
       ? [{ ...completarRasgo({ ...dominioNuevo, texto: [dominioNuevo.descripcion, dominioNuevo.texto].filter(Boolean).join('\n\n'), accion: 'Turno completo' }), id: 'dominio' }]
       : []),
@@ -111,6 +114,11 @@ export function PanelProgresion({
           )}
         </div>
 
+        {porElegir.length > 0 && (
+          <p className="relative mt-3 text-sm text-sello-300">
+            Te falta elegir algo de tu clase, en Expediente: {porElegir.map((r) => r.nombre).join(', ')}.
+          </p>
+        )}
         {puedeSubirPorPx && (
           <p className="relative mt-3 flex items-center gap-2 rounded border border-inversa-500/40 bg-inversa-500/[0.08] px-3 py-2 text-xs text-inversa-300">
             <TrendingUp className="h-3.5 w-3.5 shrink-0" />
@@ -435,9 +443,21 @@ export function PanelProgresion({
             <h4 className="jj-titulo mb-2 text-base">Lo que ganas</h4>
             <div className="tl-rasgos">
               {novedades.map((r) => (
-                <Rasgo key={r.id} rasgo={r} juego={{ hechicero, derivado }} soloVer />
+                <Rasgo key={r.id} rasgo={r} juego={{ hechicero, derivado }} soloVer etiqueta={r.elige ? 'Lo eliges en Expediente' : undefined} />
               ))}
             </div>
+          </div>
+        )}
+        {mejoras.length > 0 && (
+          <div className="mt-5">
+            <h4 className="jj-titulo mb-2 text-base">Lo que mejora</h4>
+            <ul className="tl-escalones">
+              {mejoras.map((m) => (
+                <li key={m.id} data-alcanzado>
+                  <b>{m.nombre}.</b> {m.texto}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </ModalJujutsu>

@@ -1,46 +1,28 @@
 import { useState } from 'react';
-import { ChevronDown, Dices, Lock, Minus, Pencil, Plus, RotateCcw, Swords, Trash2, Zap } from 'lucide-react';
-import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
+import { ChevronDown, Dices, Lock, Pencil, RotateCcw, Swords, Trash2 } from 'lucide-react';
 import { useTiradasFicha } from '../../../hooks/useTiradasFicha.js';
-import { ESTADOS_RASGO, TIPOS_RASGO, dadosConNumeros, leerCoste, usosMaximos } from '../../motor/propias.js';
+import { plural } from '../../../motor/efectos.js';
+import { ESTADOS_RASGO, TIPOS_RASGO, costeDe, dadosConNumeros, describirEscalon, rasgoEnNivel } from '../../motor/propias.js';
+import { usosDe } from '../../motor/enJuego.js';
+import { Usar } from './Usar.jsx';
 import '../../../estilos/taller.css';
 
 const conSigno = (v) => (v >= 0 ? `+${v}` : `${v}`);
 
 // Un rasgo de técnica, de clase o de dote: lo que hace y los botones para usarlo.
 // `juego` es { hechicero, derivado, usarRasgo, actualizarCampo }; con `soloVer` no
-// se gasta ni se tira.
-export function Rasgo({ rasgo, juego, soloVer = false, bloqueado = false, etiqueta, onEditar, onEliminar }) {
-  const [abierto, setAbierto] = useState(false);
-  const [cuanta, setCuanta] = useState(null); // EM elegida en los costes sin cifra fija
-  const { avisar } = useAvisos();
-
+// se gasta ni se tira. Se enseña con lo que tiene en el nivel de la ficha o, si aún no
+// ha llegado, con lo que tendrá al conseguirlo.
+export function Rasgo({ rasgo: escrito, juego, soloVer = false, bloqueado = false, etiqueta, abiertoAlEmpezar = false, onEditar, onEliminar, children }) {
+  const [abierto, setAbierto] = useState(abiertoAlEmpezar);
   const { hechicero, derivado } = juego;
-  const apartado = rasgo.estado === 'apartado';
-  const coste = leerCoste(rasgo.costeCE);
-  const maximo = usosMaximos(rasgo, derivado);
-  const gastados = soloVer ? 0 : Math.min(maximo, hechicero.usos_rasgos?.[rasgo.id] || 0);
-  const parado = soloVer || bloqueado || apartado;
+  const rasgo = rasgoEnNivel(escrito, Math.max(hechicero.nivel, escrito.nivel || 1));
+  const coste = costeDe(rasgo, hechicero);
+  const { maximo, gastados: usados } = usosDe(rasgo, hechicero, derivado);
+  const gastados = soloVer ? 0 : usados;
+  const parado = soloVer || bloqueado || rasgo.estado === 'apartado';
   const estado = ESTADOS_RASGO.find((e) => e.clave === rasgo.estado);
   const tipo = TIPOS_RASGO.find((t) => t.clave === rasgo.tipo);
-  const seUsa = !parado && (coste || maximo > 0);
-  const disponible = derivado.energiaMaldita.actual + derivado.energiaMaldita.temporal;
-
-  const usar = (em) => {
-    if (maximo && gastados >= maximo) return;
-    if (em > disponible) {
-      avisar.aviso(`«${rasgo.nombre}» cuesta ${em} EM y te quedan ${disponible}.`, { titulo: 'No te llega la energía' });
-      return;
-    }
-    juego.usarRasgo(maximo ? rasgo.id : null, em);
-    setCuanta(null);
-    setAbierto(true);
-    const quedan = maximo - gastados - 1;
-    avisar.exito(
-      [em ? `Gastas ${em} EM y te quedan ${disponible - em}.` : '', maximo ? (quedan ? `Le ${quedan === 1 ? 'queda 1 uso' : `quedan ${quedan} usos`}.` : 'Era su último uso.') : ''].filter(Boolean).join(' '),
-      { titulo: rasgo.nombre }
-    );
-  };
 
   return (
     <article className="tl-rasgo" data-estado={rasgo.estado} data-bloqueado={bloqueado || undefined}>
@@ -56,52 +38,29 @@ export function Rasgo({ rasgo, juego, soloVer = false, bloqueado = false, etique
             </span>
             {rasgo.original && <span className="tl-original">{rasgo.original}</span>}
             <span className="tl-datos">
-              {rasgo.costeCE && <b>{rasgo.costeCE} EM</b>}
+              {coste && <b>{coste === '0' ? 'Gratis' : `${coste} EM`}</b>}
+              {coste !== rasgo.costeCE && <span>con {rasgo.voto}</span>}
               {rasgo.accion && <span>{rasgo.accion}</span>}
               {rasgo.alcance && <span>{rasgo.alcance}</span>}
               {rasgo.duracion && <span>{rasgo.duracion}</span>}
               {maximo > 0 && (
                 <span>
-                  {maximo - gastados} de {maximo} {maximo === 1 ? 'uso' : 'usos'}
+                  {maximo - gastados} de {plural(maximo, 'uso', 'usos')}
                 </span>
               )}
               {tipo && !['lapse', 'otra'].includes(tipo.clave) && <span>{tipo.etiqueta}</span>}
             </span>
           </span>
         </button>
-        {seUsa && (
-          <button
-            type="button"
-            className="jj-btn-primario tl-usar"
-            disabled={maximo > 0 && gastados >= maximo}
-            aria-label={`Usar ${rasgo.nombre}`}
-            onClick={() => (coste?.variable ? setCuanta(cuanta === null ? Math.max(1, coste.minimo) : null) : usar(coste?.fijo || 0))}
-          >
-            <Zap aria-hidden="true" /> {maximo > 0 && gastados >= maximo ? 'Gastado' : 'Usar'}
-          </button>
-        )}
+        {!parado && <Usar rasgo={rasgo} juego={juego} alUsar={() => setAbierto(true)} />}
       </div>
-
-      {cuanta !== null && (
-        <div className="tl-cuanta" role="group" aria-label={`Energía para ${rasgo.nombre}`}>
-          <span>¿Cuánta energía gastas?</span>
-          <button type="button" className="jj-btn" aria-label="Menos EM" disabled={cuanta <= 1} onClick={() => setCuanta(cuanta - 1)}>
-            <Minus aria-hidden="true" />
-          </button>
-          <output>{cuanta}</output>
-          <button type="button" className="jj-btn" aria-label="Más EM" disabled={cuanta >= disponible} onClick={() => setCuanta(cuanta + 1)}>
-            <Plus aria-hidden="true" />
-          </button>
-          <button type="button" className="jj-btn-primario" onClick={() => usar(cuanta)}>
-            Gastar {cuanta} EM
-          </button>
-        </div>
-      )}
 
       {abierto && (
         <div className="tl-cuerpo">
           {rasgo.texto && <p className="tl-texto">{rasgo.texto}</p>}
           <Tiradas de={rasgo} juego={juego} titulo={rasgo.nombre} parado={parado} />
+          <Mejoras de={rasgo} nivel={hechicero.nivel} />
+          {children}
 
           {rasgo.opciones.length > 0 && (
             <ul className="tl-opciones">
@@ -113,8 +72,10 @@ export function Rasgo({ rasgo, juego, soloVer = false, bloqueado = false, etique
                       {o.nombre || 'Sin nombre'}
                       {o.nivel && <small>Nivel {o.nivel}</small>}
                     </h5>
+                    {o.original && <p className="tl-original">{o.original}</p>}
                     {o.texto && <p className="tl-texto">{o.texto}</p>}
                     <Tiradas de={o} juego={juego} titulo={o.nombre} parado={parado || lejos} />
+                    <Mejoras de={o} nivel={hechicero.nivel} />
                   </li>
                 );
               })}
@@ -149,6 +110,20 @@ export function Rasgo({ rasgo, juego, soloVer = false, bloqueado = false, etique
         </div>
       )}
     </article>
+  );
+}
+
+// Lo que gana en niveles más altos; lo que ya se tiene sale encendido.
+function Mejoras({ de, nivel }) {
+  if (!de.escalado.length) return null;
+  return (
+    <ul className="tl-escalones">
+      {de.escalado.map((e) => (
+        <li key={e.id} data-alcanzado={e.nivel <= nivel || undefined}>
+          <b>Nivel {e.nivel}</b> {describirEscalon(e)}
+        </li>
+      ))}
+    </ul>
   );
 }
 

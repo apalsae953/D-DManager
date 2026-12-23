@@ -182,18 +182,27 @@ export function PasoEquipo({ datos, cambiar, clase }) {
   );
 }
 
-export function PasoResumen({ datos, raza, clase, totales, objetos, campanas, irA }) {
+export function PasoResumen({ datos, raza, clase, totales, objetos, hechizos, porElegir, campanas, irA }) {
   const reglas = CLASES_HEROE[clase.clave];
   const habilidades = habilidadesDe(datos, raza);
   const deOtroLado = habilidadesDe({ ...datos, habilidadesClase: [] }, raza);
   const faltan = (reglas?.eligeHabilidades || 0) - datos.habilidadesClase.filter((h) => !deOtroLado.includes(h)).length;
   const campana = campanas.find((c) => c.id === datos.partida_id)?.nombre;
 
+  const sinSubclase = clase.nivelSubclase === 1 && clase.subclases?.length > 0 && !datos.subclase;
+  const pendiente = [
+    sinSubclase && `Te falta elegir: ${clase.nombreSubclase}`,
+    faltan > 0 && `Te ${faltan > 1 ? 'quedan' : 'queda'} ${faltan} ${faltan > 1 ? 'habilidades' : 'habilidad'} por elegir`,
+  ].filter(Boolean).join('. ');
+
   const filas = [
     ['identidad', 'Identidad', datos.nombre.trim() || 'Aún no tiene nombre', [datos.alineamiento, campana && `en ${campana}`].filter(Boolean).join(', ')],
     ['raza', 'Raza', datos.subraza || datos.raza, datos.subraza ? datos.raza : ''],
-    ['clase', 'Clase', `${datos.clase} de nivel 1`, faltan > 0 && `Te ${faltan > 1 ? 'quedan' : 'queda'} ${faltan} ${faltan > 1 ? 'habilidades' : 'habilidad'} por elegir`],
+    ['clase', 'Clase', `${datos.clase} de nivel 1`, [datos.subclase, pendiente].filter(Boolean).join('. ')],
     ['caracteristicas', 'Características', CARACTERISTICAS.map((c) => `${c.toUpperCase()} ${totales[c]}`).join('  '), datos.sumarRaza && RAZAS_HEROE[raza.clave] ? 'Con los aumentos de tu raza ya sumados' : ''],
+    ...(hechizos
+      ? [['conjuros', 'Conjuros', hechizos.map((h) => h.nombre).join(', ') || 'Ninguno todavía', porElegir > 0 && `Te ${porElegir > 1 ? 'quedan' : 'queda'} ${porElegir} por elegir`]]
+      : []),
     ['trasfondo', 'Trasfondo', datos.trasfondo || 'Ninguno', habilidades.length > 0 && `Se le da bien: ${habilidades.map((h) => NOMBRE_HABILIDAD[h]).join(', ')}`],
     ['equipo', 'Equipo', `${objetos.length} ${objetos.length === 1 ? 'cosa' : 'cosas'}`, objetos.map((o) => (o.cantidad > 1 ? `${o.nombre} (${o.cantidad})` : o.nombre)).join(', ')],
   ];

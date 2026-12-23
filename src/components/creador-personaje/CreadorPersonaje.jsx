@@ -1,24 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Backpack, Check, ChevronLeft, ChevronRight, Dices, Scroll, Shield, Swords, User } from 'lucide-react';
+import { Backpack, Check, ChevronLeft, ChevronRight, Dices, Scroll, Shield, Sparkles, Swords, User } from 'lucide-react';
 import '../../estilos/creador.css';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
-import { CARACTERISTICAS, caracteristicasTotales, DATOS_INICIALES, fichaDelCreador } from '../../dominio/creador.js';
+import { CARACTERISTICAS, caracteristicasTotales, conjurosPorElegir, conjurosQueFaltan, DATOS_INICIALES, fichaDelCreador } from '../../dominio/creador.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
 import { recalcularPersonaje } from '../../motor/index.js';
 import { LaminaHeroe } from './LaminaHeroe.jsx';
+import { PasoConjuros } from './PasoConjuros.jsx';
 import { PasoCaracteristicas, PasoEquipo, PasoIdentidad, PasoResumen } from './PasosFicha.jsx';
 import { PasoClase, PasoRaza, PasoTrasfondo } from './PasosOrigen.jsx';
 
-const PASOS = [
+// El de conjuros solo sale si a nivel 1 hay alguno que elegir.
+const TODOS = [
   { id: 'identidad', etiqueta: 'Identidad', titulo: '¿Quién es?', Icono: User, Contenido: PasoIdentidad },
   { id: 'raza', etiqueta: 'Raza', titulo: '¿De qué linaje viene?', Icono: Shield, Contenido: PasoRaza },
   { id: 'clase', etiqueta: 'Clase', titulo: '¿A qué se dedica?', Icono: Swords, Contenido: PasoClase },
   { id: 'caracteristicas', etiqueta: 'Características', titulo: '¿Qué se le da bien?', Icono: Dices, Contenido: PasoCaracteristicas },
+  { id: 'conjuros', etiqueta: 'Conjuros', titulo: '¿Qué magia conoce?', Icono: Sparkles, Contenido: PasoConjuros },
   { id: 'trasfondo', etiqueta: 'Trasfondo', titulo: '¿Qué hacía antes?', Icono: Scroll, Contenido: PasoTrasfondo },
   { id: 'equipo', etiqueta: 'Equipo', titulo: '¿Qué lleva encima?', Icono: Backpack, Contenido: PasoEquipo },
   { id: 'resumen', etiqueta: 'Revisión', titulo: 'Tu héroe está listo', Icono: Check, Contenido: PasoResumen },
 ];
-const ULTIMO = PASOS.length - 1;
 
 export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [], partidaActual = null }) {
   const { avisar, confirmar } = useAvisos();
@@ -35,6 +37,10 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
   // La ficha se rehace con cada cambio: de ahí salen las cifras de la lámina.
   const totales = caracteristicasTotales(datos, raza);
   const ficha = useMemo(() => fichaDelCreador(datos, raza, clase), [datos, raza, clase]);
+  const grupos = conjurosPorElegir(datos, raza, clase, totales);
+  const porElegir = conjurosQueFaltan(grupos, datos);
+  const PASOS = grupos.length ? TODOS : TODOS.filter((p) => p.id !== 'conjuros');
+  const ULTIMO = PASOS.length - 1;
   const { puntosVida, claseArmadura } = useMemo(() => recalcularPersonaje({ ...ficha, dado_golpe_personalizado: clase.dadoGolpe }), [ficha, clase]);
 
   // Cada paso empieza por arriba y con el lector de pantalla en su título.
@@ -79,6 +85,7 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
     raza: datos.subraza || datos.raza,
     clase: datos.clase,
     caracteristicas: `${mejor.toUpperCase()} ${totales[mejor]}`,
+    conjuros: porElegir ? `Faltan ${porElegir}` : `${ficha.hechizos.length} elegidos`,
     trasfondo: datos.trasfondo,
     equipo: `${ficha.equipo.length} cosas`,
   };
@@ -92,7 +99,7 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
           <button type="button" className="pz-btn" onClick={cancelar}>Cancelar</button>
         </header>
 
-        <nav className="fj-pasos" aria-label="Pasos" style={{ '--hecho': masLejos / ULTIMO }}>
+        <nav className="fj-pasos" aria-label="Pasos" style={{ '--hecho': Math.min(1, masLejos / ULTIMO), '--pasos': PASOS.length }}>
           <ol>
             {PASOS.map((p, i) => (
               <li key={p.id} className={i <= masLejos ? 'esta-visto' : undefined}>
@@ -118,7 +125,7 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
           />
           <main key={id} className="fj-paso">
             <h2 ref={titulo} tabIndex={-1}>{pregunta}</h2>
-            <Contenido datos={datos} cambiar={cambiar} raza={raza} clase={clase} totales={totales} objetos={ficha.equipo} personalizados={personalizados} campanas={misPartidasJugador} irA={irA} />
+            <Contenido datos={datos} cambiar={cambiar} raza={raza} clase={clase} totales={totales} objetos={ficha.equipo} hechizos={grupos.length ? ficha.hechizos : null} porElegir={porElegir} personalizados={personalizados} campanas={misPartidasJugador} irA={irA} />
           </main>
         </div>
       </div>

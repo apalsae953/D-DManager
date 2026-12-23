@@ -15,6 +15,20 @@
 .tl-cabecera .tl-texto { margin-top: 0.6rem; }
 .tl-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
+.tl-aviso { max-width: 72ch; font-size: 0.86rem; line-height: 1.55; color: var(--jj-tinta-media); }
+
+/* --- Técnicas compartidas en la campaña -------------------------------------- */
+
+.tl-compartir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
+.tl-compartir p { flex: 1 1 15rem; font-size: 0.9rem; line-height: 1.5; color: var(--jj-tinta-media); overflow-wrap: anywhere; }
+.tl-compartir b, .tl-compartida b { color: var(--jj-tinta); }
+.tl-compartida { display: grid; gap: 0.15rem; overflow-wrap: anywhere; }
+.tl-compartida small { font-size: 0.8rem; color: var(--jj-tinta-media); }
+.tl-compartida span { font-size: 0.85rem; font-weight: 600; color: #fcd34d; }
+.tl-compartida span[data-estado='aprobada'] { color: #6ee7b7; }
+.tl-compartida span[data-estado='cambios'] { color: #fca5a5; }
+.tl-pendientes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.7rem 1rem; font-size: 0.92rem; background: rgba(139, 79, 240, 0.12); border: 1px solid rgba(139, 79, 240, 0.45); border-radius: var(--pz-radio); }
+
 /* --- Los tres caminos ------------------------------------------------------- */
 
 .tl-caminos { display: grid; gap: 0.6rem; }
@@ -68,8 +82,19 @@
 .tl-datos { display: flex; flex-wrap: wrap; gap: 0.1rem 0.85rem; font-size: 0.8rem; line-height: 1.5; color: var(--jj-tinta-media); }
 .tl-datos b { color: var(--jj-maldito-suave); }
 .tl-usar { margin-block: 0.4rem; padding-inline: 0.9rem; }
-.tl-cuanta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; border-top: 1px solid var(--jj-borde); }
+.tl-accesos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tl-accesos .tl-usar { margin: 0; padding-block: 0.45rem; text-align: left; line-height: 1.3; }
+.tl-accesos .tl-usar svg { width: 1rem; height: 1rem; flex: none; color: var(--jj-maldito-suave); }
+.tl-accesos .tl-usar small { font-size: 0.78rem; white-space: nowrap; color: var(--jj-maldito-suave); }
+.tl-accesos .tl-cuanta { border: 1px solid var(--jj-borde-fuerte); border-radius: 0.4rem; }
+.tl-cuanta { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; border-top: 1px solid var(--jj-borde); }
+.tl-fila > .tl-cuanta { margin-right: -0.6rem; }
 .tl-cuanta .jj-btn { padding-inline: 0.8rem; }
+.tl-escalones { display: grid; gap: 0.35rem; max-width: 72ch; font-size: 0.86rem; line-height: 1.55; color: var(--jj-tinta-tenue); }
+.tl-escalones li { padding-left: 0.8rem; border-left: 2px solid var(--jj-borde-fuerte); overflow-wrap: anywhere; }
+.tl-escalones li[data-alcanzado] { color: var(--jj-tinta-media); border-left-color: var(--jj-maldito-suave); }
+.tl-escalones li[data-alcanzado] b { color: var(--jj-tinta); }
+.tl-elegir { justify-self: start; }
 .tl-cuanta output { min-width: 1.6rem; text-align: center; font-family: var(--pz-titular); font-size: 1.3rem; font-weight: 700; }
 .tl-cuerpo { display: grid; gap: 0.9rem; padding: 0.2rem 0.9rem 1rem; }
 @media (min-width: 640px) { .tl-cuerpo { padding-left: 2.3rem; } }
@@ -111,6 +136,9 @@
 .tl-opcion { display: grid; gap: 1rem; justify-items: start; padding-bottom: 1.1rem; border-bottom: 1px solid var(--jj-borde); }
 .tl-opcion > * { width: 100%; }
 .tl-opcion > .jj-btn { width: auto; }
+.tl-escalon { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.8rem; align-items: start; width: 100%; padding-bottom: 1rem; border-bottom: 1px solid var(--jj-borde); }
+.tl-escalon > .es-ancho, .tl-escalon > .jj-btn { grid-column: 1 / -1; }
+.tl-escalon > .jj-btn { justify-self: start; }
 
 .tl-lista { display: grid; gap: 0.5rem; }
 @media (min-width: 640px) { .tl-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -120,6 +148,8 @@
 .tl-lista i { font-size: 0.75rem; color: var(--jj-tinta-tenue); }
 .tl-lista span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 0.82rem; line-height: 1.5; color: var(--jj-tinta-media); }
 .tl-lista small { font-size: 0.78rem; color: var(--jj-maldito-suave); }
+.tl-lista.es-entera span { display: block; }
+.tl-lista b svg { display: inline; width: 0.95rem; height: 0.95rem; color: var(--jj-maldito-suave); }
 @media (hover: hover) { .tl-lista button:hover { border-color: rgba(139, 79, 240, 0.55); } }
 
 @media (prefers-reduced-motion: reduce) { .tl-flecha { transition: none; } }

@@ -3,6 +3,8 @@ import { Placa, Campo } from '../ui.jsx';
 import { AVANCES } from '../../../datos/jujutsu/reglas.js';
 import { ListaRasgos } from '../taller/ListaRasgos.jsx';
 import { TallerTecnica } from '../taller/TallerTecnica.jsx';
+import { Turnos } from '../../../components/combate/Turnos.jsx';
+import { dadosConNumeros } from '../../motor/propias.js';
 
 // Sección de Técnicas Malditas: la innata, la inversa y las que se hayan aprendido
 // aparte.
@@ -10,6 +12,11 @@ export function PanelTecnicas({ hechicero, derivado, actualizarCampo, usarRasgo,
   const juego = { hechicero, derivado, actualizarCampo, usarRasgo };
   return (
     <div className="space-y-8">
+      {!soloLectura && (hechicero.efectos.length > 0 || hechicero.guardados.length > 0) && (
+        <Placa className="ec px-4 py-4">
+          <Turnos ficha={hechicero} actualizarCampo={actualizarCampo} formula={(dados) => dadosConNumeros(dados, hechicero, derivado)} soloActivo />
+        </Placa>
+      )}
       {derivado.energiaMaldita.disponible || hechicero.tecnica_innata ? (
         <TallerTecnica juego={juego} enJuego soloLectura={soloLectura} onCambiar={(tecnica) => actualizarCampo('tecnica_innata', tecnica)} />
       ) : (

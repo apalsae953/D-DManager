@@ -41,7 +41,7 @@ function Ficha({ resumen, detalle, children }) {
 
 // La campaña vista por quien juega: qué pasa ahora, su personaje, quién más hay y
 // lo que comparte quien dirige. Nada de aquí cambia la partida de los demás.
-export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabra, onAbrirPersonaje, onAsignar, onSacar, onGuardarPersonaje, onCrearPersonaje }) {
+export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabra, onAbrirPersonaje, onAsignar, onSacar, onGuardarPersonaje, onCrearPersonaje, extra }) {
   const [elegido, setElegido] = useState('');
   const [anadiendo, setAnadiendo] = useState(false);
   const { combate, tablon, normas, sesion, miembros, conectados, usuarioId, fallo, cargada } = mesa;
@@ -132,6 +132,7 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
           </ul>
           {sinPersonaje.length > 0 && <p className="cp-vacio">Aún sin {palabra}: {sinPersonaje.map((m) => m.nombre).join(', ')}.</p>}
         </section>
+        {extra?.({ mesa, mios, ajenas })}
       </div>
 
       <div className="cp-columna">
