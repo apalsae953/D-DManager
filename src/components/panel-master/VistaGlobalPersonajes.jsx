@@ -1,9 +1,10 @@
 import { Heart, Shield, Eye, UserMinus } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { RetratoMesa } from '../comunes/FotoRetrato.jsx';
 
 // En pantallas grandes cada personaje ocupa una fila con las columnas alineadas;
 // en el móvil la misma fila se reparte en varias líneas, sin scroll lateral.
-const COLUMNAS = 'md:grid-cols-[minmax(0,1.5fr)_11rem_4rem_4rem_minmax(0,1fr)_2.5rem]';
+const COLUMNAS = 'md:grid-cols-[minmax(0,2.4fr)_9.5rem_3.5rem_3.5rem_minmax(0,1fr)_2.5rem]';
 
 // Vista global en tiempo real de los personajes vinculados a la partida:
 // vida actual/maxima, CA, percepcion pasiva y estado (condiciones activas).
@@ -33,10 +34,13 @@ export function VistaGlobalPersonajes({ resumenesPersonajes, onExpulsarPersonaje
             onClick={() => onInspeccionarPersonaje?.(p.id)}
           >
             {/* El clic del botón lo recoge la fila; está para poder llegar con el teclado. */}
-            <button type="button" className="sin-minimo-tactil block text-left">
-              <span className="texto-entero block font-cinzel font-bold text-stone-200">{p.nombre || 'Sin nombre'}</span>
-              <span className="block text-xs text-stone-400">
-                Nivel {p.nivel}, <span className="capitalize">{p.clase}</span>
+            <button type="button" className="sin-minimo-tactil flex items-center gap-3 text-left">
+              <RetratoMesa resumen={p} />
+              <span className="min-w-0">
+                <span className="texto-entero block font-cinzel font-bold text-stone-200">{p.nombre || 'Sin nombre'}</span>
+                <span className="block text-xs text-stone-400">
+                  Nivel {p.nivel}, <span className="capitalize">{p.clase}</span>
+                </span>
               </span>
             </button>
 

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Check, Dices, User, Sparkles, Gauge, ScrollText, ImagePlus, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Dices, User, Sparkles, Gauge, ScrollText, ImagePlus } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
-import { reducirImagen } from '../../servicios/imagenes.js';
+import { FotoRetrato } from '../../components/comunes/FotoRetrato.jsx';
+import { VentanaRetrato } from '../../components/comunes/VentanaRetrato.jsx';
 import { CabeceraSeccion, Placa, Campo, Chip, InsigniaGrado } from './ui.jsx';
 import { crearHechiceroPorDefecto, sincronizarEspejo } from '../hooks/useFichaHechicero.js';
 import { recalcularHechicero } from '../motor/hechicero.js';
@@ -177,19 +178,7 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
 }
 
 function PasoIdentidad({ borrador, actualizar }) {
-  const { avisar } = useAvisos();
-  const deArchivo = String(borrador.avatar || '').startsWith('data:');
-
-  const elegirFoto = async ({ target }) => {
-    const archivo = target.files[0];
-    target.value = '';
-    if (!archivo) return;
-    try {
-      actualizar({ avatar: await reducirImagen(archivo) });
-    } catch (error) {
-      avisar.error(error.message, { titulo: 'No se ha podido usar esa foto' });
-    }
-  };
+  const [eligiendo, setEligiendo] = useState(false);
 
   return (
     <Placa className="px-4 py-4 sm:px-5">
@@ -223,26 +212,10 @@ function PasoIdentidad({ borrador, actualizar }) {
         </Campo>
         <div className="sm:col-span-2">
           <span className="jj-etiqueta mb-1.5 block">Retrato</span>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="jj-btn relative cursor-pointer">
-              <ImagePlus className="h-4 w-4" /> {borrador.avatar ? 'Cambiar foto' : 'Subir foto'}
-              <input type="file" accept="image/*" onChange={elegirFoto} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-            </label>
-            {borrador.avatar && (
-              <button type="button" className="jj-btn" onClick={() => actualizar({ avatar: null })}>
-                <Trash2 className="h-4 w-4" /> Quitar
-              </button>
-            )}
-            {!deArchivo && (
-              <input
-                value={borrador.avatar || ''}
-                onChange={(e) => actualizar({ avatar: e.target.value || null })}
-                placeholder="o pega la dirección: https://…"
-                aria-label="Dirección de la imagen"
-                className="jj-input min-w-0 flex-1 basis-56"
-              />
-            )}
-          </div>
+          <button type="button" className="jj-btn" onClick={() => setEligiendo(true)}>
+            <ImagePlus className="h-4 w-4" /> {borrador.avatar ? 'Cambiar retrato' : 'Poner retrato'}
+          </button>
+          {eligiendo && <VentanaRetrato ficha={borrador} onCambiar={actualizar} onCerrar={() => setEligiendo(false)} />}
         </div>
       </div>
     </Placa>
@@ -570,7 +543,7 @@ function VistaPrevia({ borrador, derivado, campanas, actualizar }) {
         <div className="relative mt-3 flex items-center gap-3">
           <div className="h-14 w-14 shrink-0 overflow-hidden rounded border border-maldito-500/30">
             {borrador.avatar ? (
-              <img src={borrador.avatar} alt="" className="h-full w-full object-cover" />
+              <FotoRetrato de={borrador} />
             ) : (
               <span className="flex h-full w-full items-center justify-center bg-vacio-400">
                 <User className="h-6 w-6 text-[color:var(--jj-tinta-tenue)]" />

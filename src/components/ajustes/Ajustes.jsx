@@ -7,7 +7,8 @@ import { useDados } from '../../contexto/ContextoDados.jsx';
 import { descargarFichas } from '../../dominio/copiaFicha.js';
 import { entradaDnd, ESCENAS_DND } from '../../escenasDnd/preferencia.js';
 import { entradaJujutsu, ESCENAS } from '../../jujutsu/escenas/preferencia.js';
-import { SubirImagenEntrada } from '../comunes/ElegirEscena.jsx';
+import { EncuadreEntrada, SubirImagenEntrada } from '../comunes/ElegirEscena.jsx';
+import { medidaDeEstaPantalla, textoMedida } from '../../dominio/medidasImagen.js';
 import { Ventana } from '../comunes/Ventana.jsx';
 
 const APARTADOS = [
@@ -67,8 +68,8 @@ function Lista({ titulo, valor, opciones, onCambiar, disabled }) {
 }
 
 // La entrada de un modo: si se ve, con qué escena y la imagen propia.
-function AjustesEntrada({ modo, preferencia, escenas, visibles, animadas }) {
-  const { elegida, imagen, entrada } = preferencia.usePreferencia();
+function AjustesEntrada({ modo, sistema, preferencia, escenas, visibles, animadas }) {
+  const { elegida, imagen, foco, entrada } = preferencia.usePreferencia();
   const opciones = [['azar', 'Una distinta cada vez'], ...escenas.map((e) => [e.clave, e.nombre]), ...(imagen ? [['imagen', 'Tu imagen']] : [])];
   return (
     <>
@@ -81,6 +82,8 @@ function AjustesEntrada({ modo, preferencia, escenas, visibles, animadas }) {
           </button>
         )}
       </SubirImagenEntrada>
+      <p className="im-nota">Ideal para esta pantalla: {textoMedida(medidaDeEstaPantalla().medida)}. Lo importante, en la mitad de arriba.</p>
+      {visibles && elegida === 'imagen' && <EncuadreEntrada key={imagen.length} preferencia={preferencia} imagen={imagen} foco={foco} sistema={sistema} />}
     </>
   );
 }
@@ -134,8 +137,8 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
             <Interruptor titulo="Más contraste" texto="Textos más claros y bordes más marcados." valor={ajustes.contraste} onCambiar={poner('contraste')} />
             <h3>Al abrir la web</h3>
             <Opciones titulo="Modo" valor={ajustes.modoInicial} onCambiar={poner('modoInicial')} opciones={[['ultimo', 'El último que usé'], ['dnd', 'D&D'], ['jujutsu', 'Jujutsu']]} />
-            <AjustesEntrada modo="D&D" preferencia={entradaDnd} escenas={ESCENAS_DND} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
-            <AjustesEntrada modo="Jujutsu" preferencia={entradaJujutsu} escenas={ESCENAS} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
+            <AjustesEntrada modo="D&D" sistema="dnd" preferencia={entradaDnd} escenas={ESCENAS_DND} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
+            <AjustesEntrada modo="Jujutsu" sistema="jujutsu" preferencia={entradaJujutsu} escenas={ESCENAS} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
           </>
         )}
 
@@ -152,6 +155,7 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
         {apartado === 'partida' && (
           <>
             <Interruptor titulo="Avisarme cuando sea mi turno" texto="Funciona si quien dirige comparte la iniciativa." valor={ajustes.avisosTurno} onCambiar={poner('avisosTurno')} />
+            <Interruptor titulo="Contar los turnos de mi ficha" texto="Lo que dura unos turnos baja solo cuando te toca en la iniciativa compartida." valor={ajustes.turnosSolos} onCambiar={poner('turnosSolos')} />
             <Interruptor titulo="Vibrar" texto="En el móvil, al llegar tu turno." valor={ajustes.vibracion} onCambiar={poner('vibracion')} />
             <Interruptor titulo="Que no se apague la pantalla" texto="Mientras tengas la web abierta. Gasta más batería." valor={ajustes.pantallaEncendida} onCambiar={poner('pantallaEncendida')} />
           </>

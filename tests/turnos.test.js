@@ -1,7 +1,8 @@
 // Rasgos de clase por nivel, contador de turnos y partidas guardadas (Save y Load).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { efectosTrasDescanso, hayTurnos, pasarTurno, ponerEfecto } from '../src/motor/efectos.js';
+import { ajustesPendientes, aplicarAjuste, crearTurno, ponerAlDia } from '../src/dominio/ajustesMesa.js';
+import { avisosDeFin, efectosTrasDescanso, hayTurnos, pasarTurno, ponerEfecto } from '../src/motor/efectos.js';
 import { descansoCorto, descansoLargo } from '../src/motor/estadoCombate.js';
 import { normalizarHechicero } from '../src/jujutsu/hooks/useFichaHechicero.js';
 import { recalcularHechicero } from '../src/jujutsu/motor/hechicero.js';
@@ -165,4 +166,26 @@ test('una maldición propia va y vuelve de la cuenta entera y no sale en el best
   assert.deepEqual([vuelta.id, vuelta.clave, vuelta.puntosGolpe, vuelta.lore, vuelta.propia], ['a1', 'a1', '45', 'Vive en el metro.', true]);
   assert.equal(deFilaAMaldicion({ id: 'x', caracteristicas: { fue: 10 } }), null);
   assert.deepEqual([esDeDnd(fila), esDeDnd({ nombre: 'Ogro', fuente: 'oculto' }), esDeDnd({ nombre: 'Ogro' })], [false, true, true]);
+});
+
+test('el turno de la iniciativa baja los contadores una sola vez', () => {
+  const ficha = { id: 'p', puntos_vida: { actual: 9 }, efectos: [{ id: '1', nombre: 'Bendición', turnos: 2 }, { id: '2', nombre: 'Postura', turnos: null }] };
+  const primero = crearTurno('camp:1:1:mirna');
+  const tras = ponerAlDia(ficha, [primero], 20);
+  assert.deepEqual(tras.efectos.map((e) => e.turnos), [1, null]);
+  assert.equal(tras.puntos_vida.actual, 9);
+  // El mismo turno, llegado desde otro dispositivo o al volver atrás la iniciativa.
+  assert.deepEqual(ajustesPendientes(tras, [crearTurno('camp:1:1:mirna')]), []);
+  const final = ponerAlDia(tras, [primero, crearTurno('camp:1:2:mirna')], 20);
+  assert.deepEqual(final.efectos.map((e) => e.nombre), ['Postura']);
+  assert.deepEqual(avisosDeFin(pasarTurno(tras)), [['Se han acabado sus turnos.', 'Termina Bendición']]);
+});
+
+test('lo que ya se olvidó para hacer sitio no se vuelve a aplicar', () => {
+  const golpes = Array.from({ length: 20 }, (_, i) => crearTurno(`c:${i}`));
+  const llena = golpes.reduce((f, g) => aplicarAjuste(f, g, 10), { efectos: [{ id: '1', nombre: 'Largo', turnos: 60 }] });
+  assert.equal(llena.efectos[0].turnos, 40);
+  // Otra copia más atrasada conserva los primeros: no son nuevos.
+  assert.deepEqual(ajustesPendientes(llena, golpes.slice(3, 18)), []);
+  assert.deepEqual(ajustesPendientes(llena, [...golpes.slice(8), crearTurno('c:nuevo')]).map((a) => a.id), ['turno:c:nuevo']);
 });

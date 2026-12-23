@@ -13,7 +13,8 @@ import { PanelHabilidades } from './PanelHabilidades.jsx';
 import { PanelInventario } from './PanelInventario.jsx';
 import { PanelRasgos } from './PanelRasgos.jsx';
 import { MiniBarraXP } from './MiniBarraXP.jsx';
-import { ModalFotoPersonaje } from './ModalFotoPersonaje.jsx';
+import { FotoRetrato } from '../comunes/FotoRetrato.jsx';
+import { VentanaRetrato } from '../comunes/VentanaRetrato.jsx';
 import { claveDe, obtenerDadoGolpe } from '../../motor/index.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
@@ -89,23 +90,24 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
           </button>
           
           {/* Avatar con clic para abrir modal ampliado */}
-          <div 
+          <button
+            type="button"
             onClick={() => setModalFotoAbierto(true)}
+            aria-label={modoLectura ? 'Ver el retrato' : 'Ver o cambiar el retrato'}
             className="group relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-sangre-600 shadow-neon transition-transform hover:scale-105 sm:h-16 sm:w-16"
-            title="Ver o editar retrato"
           >
             {verRetrato(personaje.avatar) ? (
-              <img src={personaje.avatar} alt="Avatar" className="w-full h-full object-cover" />
+              <FotoRetrato de={personaje} />
             ) : (
               <EmblemaClase clase={personaje.clase} tamano="h-1/2 w-1/2" />
             )}
             <div className="sin-tactil absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
               <span className="text-[10px] text-white font-bold">Ver</span>
             </div>
-          </div>
+          </button>
 
           <div className="min-w-0 flex-1">
-            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-cinzel text-xl font-bold leading-tight text-sangre-100 drop-shadow-md sm:text-3xl">
+            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-cinzel text-xl [overflow-wrap:anywhere] font-bold leading-tight text-sangre-100 drop-shadow-md sm:text-3xl">
               {personaje.nombre || 'Héroe Anónimo'}
               {modoLectura && <span className="text-xs bg-indigo-900/50 text-indigo-300 px-2 py-1 rounded font-sans uppercase tracking-widest border border-indigo-500/30">Modo DM</span>}
             </h1>
@@ -296,21 +298,13 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
         document.body
       )}
 
-      <ModalFotoPersonaje
-        abierto={modalFotoAbierto}
-        alCerrar={() => setModalFotoAbierto(false)}
-        avatar={personaje.avatar}
-        nombrePersonaje={personaje.nombre}
-        clasePersonaje={personaje.clase}
-        nivelPersonaje={personaje.nivel}
-        onCambiarFoto={(nuevaFoto) => {
-          actualizarCampo('avatar', nuevaFoto);
-        }}
-        onQuitarFoto={() => {
-          actualizarCampo('avatar', null);
-        }}
-        modoLectura={modoLectura}
-      />
+      {modalFotoAbierto && (
+        <VentanaRetrato
+          ficha={personaje}
+          onCambiar={modoLectura ? null : (cambios) => Object.entries(cambios).forEach(([campo, valor]) => actualizarCampo(campo, valor))}
+          onCerrar={() => setModalFotoAbierto(false)}
+        />
+      )}
     </div>
   );
 }

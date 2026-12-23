@@ -122,6 +122,7 @@ export function fichaDelCreador(datos, raza, clase, nuevoId) {
   return {
     nombre: datos.nombre.trim(),
     avatar: datos.avatar,
+    ...(datos.avatar && { avatar_foco: datos.avatar_foco, avatar_fecha: datos.avatar_fecha }),
     partida_id: datos.partida_id,
     alineamiento: datos.alineamiento,
     raza: datos.raza,

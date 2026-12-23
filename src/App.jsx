@@ -499,7 +499,7 @@ export default function App() {
   }, [huerfanas, comprobarPertenencia]);
 
   // La vida que se cambia en la iniciativa y la de las fichas van a una.
-  const { ajustarVida, recibirAjustes } = useVidaEnMesa({
+  const { ajustarVida, recibirAjustes, contarTurno } = useVidaEnMesa({
     session,
     partida,
     campanas: [...misPartidasMaster, ...misPartidasJugador],
@@ -1014,7 +1014,7 @@ export default function App() {
     alCambiarCampana: cargarCampanas,
   });
   refMesa.current = mesaCampana;
-  useAvisosMesa(mesaCampana, personajes);
+  useAvisosMesa(mesaCampana, personajes, contarTurno);
 
   // Fichas separadas por sistema: cada modo solo ve las suyas.
   const personajesDnd = personajes.filter(esFichaDe(SISTEMA_DND));

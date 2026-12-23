@@ -52,10 +52,11 @@ export const TEXTO_ESTADO = { ileso: 'Ileso', herido: 'Herido', malherido: 'Malh
 
 // Iniciativa tal como la pueden ver los jugadores: sin criaturas ocultas, sin
 // cifras de las que se ven y sin decir de quién es un turno que no ven.
-export function combateParaJugadores({ participantes, ronda, turnoActivoId, combateIniciado }) {
+export function combateParaJugadores({ participantes, ronda, turnoActivoId, combateIniciado, inicio }) {
   const visibles = participantes.filter((p) => p.visible_para_jugadores);
   return {
     iniciado: Boolean(combateIniciado),
+    inicio: inicio || null, // distingue la ronda 1 de este combate de la del anterior
     ronda,
     turno: visibles.some((p) => p.id === turnoActivoId) ? turnoActivoId : null,
     lista: visibles.map((p) => ({

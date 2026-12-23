@@ -18,6 +18,7 @@ export const AJUSTES_BASE = {
   resultado: 'normal', // corto | normal | fijo
   tiradasAjenas: true,
   avisosTurno: true,
+  turnosSolos: true,
   vibracion: true,
   pantallaEncendida: false,
 };

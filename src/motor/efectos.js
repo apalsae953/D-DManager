@@ -31,6 +31,12 @@ export function pasarTurno(ficha) {
   return { efectos, guardados, acabados, perdidos };
 }
 
+// Lo que hay que contar cuando algo se acaba: [texto, título] de cada aviso.
+export const avisosDeFin = ({ acabados, perdidos }) => [
+  ...acabados.map((e) => [e.alAcabar || 'Se han acabado sus turnos.', `Termina ${e.nombre}`]),
+  ...perdidos.map((g) => ['Se han acabado sus turnos: hay que volver a guardar.', `Se pierde la partida ${g.ranura}`]),
+];
+
 export const hayTurnos = (ficha) => [...(ficha.efectos || []), ...(ficha.guardados || [])].some((e) => e.turnos > 0);
 
 // Un descanso acaba con todo lo que iba por turnos; el largo, también con lo demás.

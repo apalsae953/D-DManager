@@ -47,10 +47,10 @@ const ESTILOS = {
 // La escena elegida para Jujutsu preside también el acceso, muy atenuada para
 // que el formulario se lea sin esfuerzo.
 function FondoEscena() {
-  const { escena, imagen } = usePreferenciaEscena();
+  const { escena, imagen, encuadre } = usePreferenciaEscena();
   return (
     <div className="fondo-escena" aria-hidden="true">
-      <Escena escena={escena} imagen={imagen} fps={30} />
+      <Escena escena={escena} imagen={imagen} encuadre={encuadre} fps={30} />
     </div>
   );
 }

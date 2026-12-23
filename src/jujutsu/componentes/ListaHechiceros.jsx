@@ -9,6 +9,7 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { BotonImportar } from '../../components/comunes/BotonImportar.jsx';
 import { descargarFicha } from '../../dominio/copiaFicha.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+import { FotoRetrato } from '../../components/comunes/FotoRetrato.jsx';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 const comprobarFicha = (ficha) => recalcularHechicero(normalizarHechicero(ficha));
@@ -196,9 +197,8 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
         aria-label={`Abrir el expediente de ${hechicero.nombre || 'hechicero sin nombre'}`}
       >
         {verRetrato(hechicero.avatar) ? (
-          <img
-            src={hechicero.avatar}
-            alt=""
+          <FotoRetrato
+            de={hechicero}
             className="h-full w-full object-cover opacity-85 transition-all duration-500 group-hover:scale-[1.04] group-hover:opacity-100"
           />
         ) : (

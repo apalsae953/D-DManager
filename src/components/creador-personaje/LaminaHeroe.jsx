@@ -1,35 +1,25 @@
+import { useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { EmblemaClase } from '../comunes/EmblemaClase.jsx';
-import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
-import { reducirImagen } from '../../servicios/imagenes.js';
+import { FotoRetrato } from '../comunes/FotoRetrato.jsx';
+import { VentanaRetrato } from '../comunes/VentanaRetrato.jsx';
 import { CARACTERISTICAS } from '../../dominio/creador.js';
 import { NOMBRE_CARACTERISTICA } from '../../datos/datosCreacion.js';
 
 // El personaje según va quedando: retrato, nombre y cifras, siempre a la vista. En
 // el móvil es una tira, salvo en el primer paso y en el último (`amplia`).
 export function LaminaHeroe({ datos, linea, vida, armadura, totales, amplia, onRetrato }) {
-  const { avisar } = useAvisos();
-
-  const elegir = async ({ target }) => {
-    const archivo = target.files[0];
-    target.value = '';
-    if (!archivo) return;
-    try {
-      onRetrato(await reducirImagen(archivo));
-    } catch (error) {
-      avisar.error(error.message, { titulo: 'No se ha podido usar esa foto' });
-    }
-  };
+  const [eligiendo, setEligiendo] = useState(false);
 
   return (
     <aside className={`fj-lamina ${amplia ? 'es-amplia' : ''}`} aria-label="Así va tu personaje">
-      <label className="fj-retrato" title={datos.avatar ? 'Cambiar retrato' : 'Poner retrato'}>
-        {datos.avatar ? <img src={datos.avatar} alt="" /> : <EmblemaClase clase={datos.clase} tamano="h-2/5 w-2/5" tinta="text-white/70" />}
+      <button type="button" className="fj-retrato" aria-label={datos.avatar ? 'Cambiar retrato' : 'Poner retrato'} onClick={() => setEligiendo(true)}>
+        {datos.avatar ? <FotoRetrato de={datos} /> : <EmblemaClase clase={datos.clase} tamano="h-2/5 w-2/5" tinta="text-white/70" />}
         <span className="fj-subir">
           <ImagePlus aria-hidden="true" /> {datos.avatar ? 'Cambiar retrato' : 'Poner retrato'}
         </span>
-        <input type="file" accept="image/*" onChange={elegir} />
-      </label>
+      </button>
+      {eligiendo && <VentanaRetrato ficha={datos} onCambiar={onRetrato} onCerrar={() => setEligiendo(false)} />}
       <div className="fj-placa">
         <p className="fj-placa-nombre">{datos.nombre.trim() || 'Sin nombre todavía'}</p>
         <p>{linea}</p>

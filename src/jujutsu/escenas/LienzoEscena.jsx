@@ -26,11 +26,12 @@ const INSTANTE_FIJO = 8.15; // fotograma de las miniaturas: las tres escenas luc
 
 // Escena completa: el fondo animado y, si es de un personaje, su figura delante.
 // Quien la usa le da el encuadre con una clase (`.entrada-modo`, `.portada-jj`…).
-export function Escena({ escena, imagen, foco, ...resto }) {
+// `encuadre` es el `object-position` de la imagen propia.
+export function Escena({ escena, imagen, encuadre, foco, ...resto }) {
   const { ilustraciones } = useAjustes().ajustes;
   // Las miniaturas de los selectores se ven siempre.
   if (!ilustraciones && !resto.quieta) return null;
-  if (escena === 'imagen') return <img src={imagen} alt="" className="escena-foto" />;
+  if (escena === 'imagen') return <img src={imagen} alt="" className="escena-foto" style={{ objectPosition: encuadre }} />;
   const personaje = PERSONAJE_POR_CLAVE[escena];
   return (
     <>

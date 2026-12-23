@@ -24,6 +24,7 @@ export function resumenPersonaje(personaje) {
     id: personaje.id,
     nombre: personaje.nombre,
     avatar: personaje.avatar,
+    avatar_foco: personaje.avatar_foco,
     clase: nombreClase(personaje.clase),
     nivel: personaje.nivel,
     pvActual: derivado.puntosVida.actual,
@@ -36,21 +37,21 @@ export function resumenPersonaje(personaje) {
   };
 }
 
-const CAMPOS = ['participantes', 'ronda', 'turno', 'iniciado'];
+const CAMPOS = ['participantes', 'ronda', 'turno', 'iniciado', 'inicio'];
 
 // El combate de una campaña, tal como quedó en este navegador. Antes había uno solo
 // por modo: lo hereda la primera campaña que se abre.
 function leerCombate(prefijo, campanaId) {
   const leer = (sufijo) => {
     try {
-      const [participantes, ronda, turno, iniciado] = CAMPOS.map((campo) => localStorage.getItem(`${prefijo}_combate_${campo}${sufijo}`));
+      const [participantes, ronda, turno, iniciado, inicio] = CAMPOS.map((campo) => localStorage.getItem(`${prefijo}_combate_${campo}${sufijo}`));
       if (participantes === null) return null;
-      return { participantes: JSON.parse(participantes) || [], ronda: Number(ronda) || 1, turno: turno || null, iniciado: iniciado === 'true' };
+      return { participantes: JSON.parse(participantes) || [], ronda: Number(ronda) || 1, turno: turno || null, iniciado: iniciado === 'true', inicio };
     } catch {
       return null;
     }
   };
-  return leer(`_${campanaId}`) || leer('') || { participantes: [], ronda: 1, turno: null, iniciado: false };
+  return leer(`_${campanaId}`) || leer('') || { participantes: [], ronda: 1, turno: null, iniciado: false, inicio: null };
 }
 
 // Iniciativa de una campaña. Al cambiar de campaña hay que montarlo de nuevo.
@@ -67,13 +68,14 @@ export function usePanelMaster(personajes = [], opciones = {}) {
   const [ronda, setRonda] = useState(inicial.current.ronda);
   const [turnoActivoId, setTurnoActivoId] = useState(inicial.current.turno);
   const [combateIniciado, setCombateIniciado] = useState(inicial.current.iniciado);
+  const [inicio, setInicio] = useState(inicial.current.inicio); // cuándo empezó
 
   useEffect(() => {
-    [participantes, ronda, turnoActivoId || null, combateIniciado].forEach((valor, i) => {
+    [participantes, ronda, turnoActivoId || null, combateIniciado, inicio].forEach((valor, i) => {
       guardarLocal(`${prefijo}_combate_${CAMPOS[i]}_${campanaId}`, valor);
       guardarLocal(`${prefijo}_combate_${CAMPOS[i]}`, null);
     });
-  }, [prefijo, campanaId, participantes, ronda, turnoActivoId, combateIniciado]);
+  }, [prefijo, campanaId, participantes, ronda, turnoActivoId, combateIniciado, inicio]);
 
   // La vida de un personaje vive en su ficha: la iniciativa solo la enseña. Así
   // no hay dos cifras distintas para la misma persona.
@@ -141,6 +143,7 @@ export function usePanelMaster(personajes = [], opciones = {}) {
     setRonda(1);
     setTurnoActivoId(ordenados[0].id);
     setCombateIniciado(true);
+    setInicio(String(Date.now()));
   }, [participantes]);
 
   const siguienteTurno = useCallback(() => {
@@ -172,6 +175,7 @@ export function usePanelMaster(personajes = [], opciones = {}) {
     setRonda(1);
     setTurnoActivoId(null);
     setCombateIniciado(false);
+    setInicio(null);
   }, []);
 
   return {
@@ -180,6 +184,7 @@ export function usePanelMaster(personajes = [], opciones = {}) {
     ronda,
     turnoActivoId,
     combateIniciado,
+    inicio,
     agregarParticipante,
     quitarParticipante,
     actualizarParticipante,

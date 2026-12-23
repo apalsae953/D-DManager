@@ -10,6 +10,7 @@ import { descargarFicha } from '../dominio/copiaFicha.js';
 import { normalizar } from '../dominio/busqueda.js';
 import { SISTEMA_DND } from '../dominio/sistemas.js';
 import { SelectorEscenaDnd } from '../escenasDnd/SelectorEscenaDnd.jsx';
+import { FotoRetrato } from './comunes/FotoRetrato.jsx';
 import { useRetrato } from '../contexto/ContextoAjustes.jsx';
 
 const comprobarFicha = (ficha) => recalcularPersonaje({ ...crearPersonajePorDefecto(), ...ficha });
@@ -108,7 +109,7 @@ export function ListaPersonajes({
               >
                 <div className="relative flex min-h-36 flex-col justify-end overflow-hidden bg-dndoscuro-400 sm:min-h-40">
                   {verRetrato(p.avatar) ? (
-                    <img src={p.avatar} alt={p.nombre} className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                    <FotoRetrato de={p} alt={p.nombre} className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
                   ) : (
                     <div className="absolute inset-0"><EmblemaClase clase={p.clase} posicion="items-start justify-end p-4 pr-14" tamano="h-16 w-16" tinta="text-white/45" /></div>
                   )}

@@ -22,6 +22,7 @@ import { Pestanas } from '../../components/comunes/Pestanas.jsx';
 import { usePanelMaster } from '../../hooks/usePanelMaster.js';
 import { useFichaInspeccionada } from '../../hooks/useFichaAlDia.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { FotoRetrato } from '../../components/comunes/FotoRetrato.jsx';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 const PESTANAS = [
@@ -46,6 +47,7 @@ function resumenHechicero(ficha) {
     nivel: hechicero.nivel,
     grado: hechicero.grado,
     avatar: hechicero.avatar,
+    avatar_foco: hechicero.avatar_foco,
     pvActual: derivado.puntosVida.actual,
     pvMaximo: derivado.puntosVida.maximo,
     pvTemporales: hechicero.puntos_vida?.temporales || 0,
@@ -161,6 +163,7 @@ function PuestoDeMando({
     ronda,
     turnoActivoId,
     combateIniciado,
+    inicio,
     agregarParticipante,
     quitarParticipante,
     actualizarParticipante,
@@ -201,7 +204,7 @@ function PuestoDeMando({
           </button>
         </div>
       )}
-      <CompartirIniciativa mesa={mesaCampana} combate={{ participantes, ronda, turnoActivoId, combateIniciado }} visible={pestana === 'iniciativa'} />
+      <CompartirIniciativa mesa={mesaCampana} combate={{ participantes, ronda, turnoActivoId, combateIniciado, inicio }} visible={pestana === 'iniciativa'} />
 
       <div key={pestana} className="animate-jj-aparecer">
         {pestana === 'mesa' && (
@@ -383,7 +386,7 @@ function TarjetaHechiceroMision({ resumen, onInspeccionar, onExpulsar }) {
       <div className="flex items-start gap-3">
         <div className="h-11 w-11 shrink-0 overflow-hidden rounded border border-white/[0.08]">
           {verRetrato(resumen.avatar) ? (
-            <img src={resumen.avatar} alt="" className="h-full w-full object-cover" />
+            <FotoRetrato de={resumen} />
           ) : (
             <span className="flex h-full w-full items-center justify-center bg-vacio-400">
               <Users className="h-4 w-4 text-white/15" />

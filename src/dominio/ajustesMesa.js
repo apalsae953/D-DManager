@@ -1,3 +1,4 @@
+import { hayTurnos, pasarTurno } from '../motor/efectos.js';
 import { aplicarDanio, curar, SALVACIONES_MUERTE_VACIAS } from '../motor/estadoCombate.js';
 
 // Vida que cambia quien dirige desde la iniciativa. Cada golpe viaja como un
@@ -10,14 +11,31 @@ export function crearAjuste(tipo, cantidad) {
   return { id: crypto.randomUUID(), tipo, cantidad: Math.max(0, Math.floor(Number(cantidad) || 0)) };
 }
 
+// Ha llegado el turno de esa ficha: baja lo que dura unos turnos. El identificador
+// sale del propio turno, así que dos dispositivos con la misma cuenta lo cuentan
+// una sola vez.
+export const crearTurno = (clave) => ({ id: `turno:${clave}`, tipo: 'turno', cantidad: 0 });
+
 export function ajustesPendientes(ficha, ajustes) {
-  const aplicados = new Set((ficha?.ajustes_mesa || []).map((a) => a.id));
-  return (Array.isArray(ajustes) ? ajustes : []).filter((a) => a?.id && !aplicados.has(a.id));
+  const propios = ficha?.ajustes_mesa || [];
+  const aplicados = new Set(propios.map((a) => a.id));
+  const lista = Array.isArray(ajustes) ? ajustes : [];
+  // Con la lista llena, lo anterior al primero conocido ya se aplicó en su día y
+  // se ha olvidado para hacer sitio: no es nuevo.
+  const desde = propios.length >= MAX_AJUSTES ? lista.findIndex((a) => aplicados.has(a?.id)) : 0;
+  return lista.slice(Math.max(0, desde)).filter((a) => a?.id && !aplicados.has(a.id));
 }
 
-// Tipos: 'danio' (gasta antes los temporales), 'cura' y 'fijar' (cifra exacta).
+// Tipos: 'danio' (gasta antes los temporales), 'cura', 'fijar' (cifra exacta) y 'turno'.
 // `actual: null` en la ficha significa «al máximo», por eso hace falta el máximo.
 export function aplicarAjuste(ficha, ajuste, maximo) {
+  const ajustes_mesa = [...(ficha.ajustes_mesa || []), ajuste].slice(-MAX_AJUSTES);
+  if (ajuste.tipo === 'turno') {
+    if (!hayTurnos(ficha)) return { ...ficha, ajustes_mesa };
+    const { efectos, guardados } = pasarTurno(ficha);
+    return { ...ficha, efectos, ...(ficha.guardados && { guardados }), ajustes_mesa };
+  }
+
   const vida = ficha.puntos_vida || {};
   const antes = vida.actual ?? maximo;
   let actual = antes;
@@ -31,7 +49,7 @@ export function aplicarAjuste(ficha, ajuste, maximo) {
   const siguiente = {
     ...ficha,
     puntos_vida: { ...vida, actual, temporales },
-    ajustes_mesa: [...(ficha.ajustes_mesa || []), ajuste].slice(-MAX_AJUSTES),
+    ajustes_mesa,
   };
 
   if (antes > 0 && actual === 0) {

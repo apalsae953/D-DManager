@@ -25,9 +25,9 @@ export function EntradaSistema() {
 function Entrada({ origen, modo, alTerminar }) {
   const { titulo, escenas, preferencia, cargar } = MODOS[modo];
   const [saliendo, setSaliendo] = useState(false);
-  const [{ escena, imagen }] = useState(() => {
+  const [{ escena, imagen, encuadre }] = useState(() => {
     const leida = preferencia.leer();
-    return { escena: preferencia.resolver(leida), imagen: leida.imagen };
+    return { escena: preferencia.resolver(leida), imagen: leida.imagen, encuadre: leida.encuadre };
   });
   const refTerminar = useRef(alTerminar);
   refTerminar.current = alTerminar;
@@ -64,7 +64,7 @@ function Entrada({ origen, modo, alTerminar }) {
   return (
     <div className={`entrada-modo de-${modo} desde-${origen} ${saliendo ? 'esta-saliendo' : ''}`} onPointerDown={() => setSaliendo(true)} role="status">
       <div className="entrada-modo-escena">
-        <Escena escena={escena} imagen={imagen} entrada={DURACION / 1000} />
+        <Escena escena={escena} imagen={imagen} encuadre={encuadre} entrada={DURACION / 1000} />
       </div>
       <div className="entrada-modo-rotulo">
         <p className="entrada-modo-titulo">{titulo}</p>

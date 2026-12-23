@@ -1,24 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { asistenciaDe, PREFIJO_NORMA, PREFIJO_NOTA } from '../../dominio/mesaCampana.js';
-import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
+import { RetratoMesa } from '../comunes/FotoRetrato.jsx';
 import { IniciativaEnVivo } from './IniciativaEnVivo.jsx';
 import { ProximaSesion } from './ProximaSesion.jsx';
 import { Tablon } from './Tablon.jsx';
 import { TiradasCampana } from './TiradasCampana.jsx';
-
-function Retrato({ resumen }) {
-  const verRetrato = useRetrato();
-  const foto = verRetrato(resumen.avatar);
-  return <span className="cp-retrato">{foto ? <img src={foto} alt="" /> : (resumen.nombre || '?').trim().charAt(0).toUpperCase()}</span>;
-}
 
 function Ficha({ resumen, detalle, children }) {
   const { nombre, clase, nivel, pvActual, pvMaximo, condiciones } = resumen;
   const parte = pvMaximo > 0 ? Math.min(1, Math.max(0, pvActual / pvMaximo)) : 0;
   return (
     <li className="cp-ficha">
-      <Retrato resumen={resumen} />
+      <RetratoMesa resumen={resumen} />
       <div className="cp-ficha-datos">
         <b>{nombre || 'Sin nombre'}</b>
         <small>

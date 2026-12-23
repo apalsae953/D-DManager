@@ -44,6 +44,7 @@ export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExp
     ronda,
     turnoActivoId,
     combateIniciado,
+    inicio,
     agregarParticipante,
     quitarParticipante,
     actualizarParticipante,
@@ -96,7 +97,7 @@ export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExp
   return (
     <div className="space-y-4">
       <Pestanas pestanas={PESTANIAS} activa={pestaniaActiva} onCambiar={setPestaniaActiva} etiqueta="Secciones de la campaña" />
-      <CompartirIniciativa mesa={mesaCampana} combate={{ participantes, ronda, turnoActivoId, combateIniciado }} visible={pestaniaActiva === 'combate'} />
+      <CompartirIniciativa mesa={mesaCampana} combate={{ participantes, ronda, turnoActivoId, combateIniciado, inicio }} visible={pestaniaActiva === 'combate'} />
 
       {pestaniaActiva === 'mesa' ? (
         <MesaDireccion

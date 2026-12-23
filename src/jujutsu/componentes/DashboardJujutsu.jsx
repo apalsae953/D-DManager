@@ -9,6 +9,7 @@ import { recalcularHechicero } from '../motor/hechicero.js';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
 import { HERRAMIENTAS_MALDITAS } from '../../datos/jujutsu/herramientasMalditas.js';
 import { GRADOS } from '../../datos/jujutsu/grados.js';
+import { FotoRetrato } from '../../components/comunes/FotoRetrato.jsx';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 // En pantallas anchas la escena se aparta a la derecha para dejar sitio al texto.
@@ -27,7 +28,7 @@ export function DashboardJujutsu({
   onAbrirHechicero,
 }) {
   const verRetrato = useRetrato();
-  const { escena, imagen } = usePreferenciaEscena();
+  const { escena, imagen, encuadre } = usePreferenciaEscena();
   const [eligiendoEscena, setEligiendoEscena] = useState(false);
   const [esEstrecha] = useState(() => window.innerWidth < 768);
 
@@ -75,7 +76,7 @@ export function DashboardJujutsu({
     <div className="animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
       {/* --- Cabecera con la escena elegida ------------------------------------ */}
       <header className="portada-jj">
-        <Escena escena={escena} imagen={imagen} foco={esEstrecha ? FOCO_ESTRECHO : FOCO_ANCHO} fps={30} />
+        <Escena escena={escena} imagen={imagen} encuadre={encuadre} foco={esEstrecha ? FOCO_ESTRECHO : FOCO_ANCHO} fps={30} />
         <div className="portada-jj-texto">
           <h1>{usuario ? `Bienvenido, ${usuario}` : 'Bienvenido al archivo'}</h1>
           <p>Hechiceros, maldiciones, técnicas y herramientas de tu campaña.</p>
@@ -195,7 +196,7 @@ export function DashboardJujutsu({
                     <div className="flex items-center gap-3">
                       <div className="h-11 w-11 shrink-0 overflow-hidden rounded border border-white/[0.08]">
                         {verRetrato(hechicero.avatar) ? (
-                          <img src={hechicero.avatar} alt="" className="h-full w-full object-cover" />
+                          <FotoRetrato de={hechicero} />
                         ) : (
                           <span className="flex h-full w-full items-center justify-center bg-vacio-400">
                             <Users className="h-4 w-4 text-white/15" />

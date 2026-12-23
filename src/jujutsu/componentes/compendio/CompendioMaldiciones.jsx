@@ -285,7 +285,7 @@ function EditorMaldicion({ editando, setEditando, onGuardar, guardando, conSesio
                 className="jj-input"
               />
             </Campo>
-            <Campo etiqueta="Imagen (URL)">
+            <Campo etiqueta="Imagen (dirección)" ayuda="Cuadrada, desde 512 × 512 px, con la criatura centrada.">
               <input
                 value={editando.avatar || ''}
                 onChange={(e) => setEditando({ ...editando, avatar: e.target.value || null })}

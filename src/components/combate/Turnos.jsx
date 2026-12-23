@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Dices, FastForward, Plus, Save, Timer, X } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { useTiradasFicha } from '../../hooks/useTiradasFicha.js';
-import { hayTurnos, pasarTurno, plural, ponerEfecto, TURNOS_MAXIMOS } from '../../motor/efectos.js';
+import { avisosDeFin, hayTurnos, pasarTurno, plural, ponerEfecto, TURNOS_MAXIMOS } from '../../motor/efectos.js';
+import { useEnCombate } from '../../servicios/enCombate.js';
 
 // Las muescas que quedan: se leen de un vistazo hasta diez; con más, solo la cifra.
 function Cuenta({ turnos, total }) {
@@ -29,16 +30,16 @@ export function Turnos({ ficha, actualizarCampo, formula, soloActivo = false, ch
   const { avisar } = useAvisos();
   const { tirarDados } = useTiradasFicha(ficha);
   const [nuevo, setNuevo] = useState(null); // { nombre, turnos } mientras se escribe
+  const seCuentaSolo = useEnCombate(ficha.id);
   const efectos = ficha.efectos || [];
   const guardados = ficha.guardados || [];
   if (soloActivo && !efectos.length && !guardados.length) return null;
 
   const siguiente = () => {
-    const { acabados, perdidos, ...quedan } = pasarTurno(ficha);
-    actualizarCampo('efectos', quedan.efectos);
-    if (guardados.length) actualizarCampo('guardados', quedan.guardados);
-    for (const e of acabados) avisar.aviso(e.alAcabar || 'Se han acabado sus turnos.', { titulo: `Termina ${e.nombre}` });
-    for (const g of perdidos) avisar.aviso('Se han acabado sus turnos: hay que volver a guardar.', { titulo: `Se pierde la partida ${g.ranura}` });
+    const pasado = pasarTurno(ficha);
+    actualizarCampo('efectos', pasado.efectos);
+    if (guardados.length) actualizarCampo('guardados', pasado.guardados);
+    avisosDeFin(pasado).forEach(([texto, titulo]) => avisar.aviso(texto, { titulo }));
   };
 
   const anadir = (e) => {
@@ -59,10 +60,12 @@ export function Turnos({ ficha, actualizarCampo, formula, soloActivo = false, ch
             <Plus className="h-4 w-4" aria-hidden="true" /> Añadir efecto
           </button>
         )}
-        <button type="button" className="es-turno" disabled={!hayTurnos(ficha)} onClick={siguiente}>
+        <button type="button" className={seCuentaSolo ? undefined : 'es-turno'} disabled={!hayTurnos(ficha)} onClick={siguiente}>
           <FastForward className="h-4 w-4" aria-hidden="true" /> Siguiente turno
         </button>
       </div>
+
+      {seCuentaSolo && hayTurnos(ficha) && <p className="ec-solo">En este combate bajan solos cuando te toca.</p>}
 
       {children}
 

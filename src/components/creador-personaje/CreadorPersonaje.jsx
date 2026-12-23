@@ -121,7 +121,7 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
             armadura={claseArmadura.valor}
             totales={totales}
             amplia={paso === 0 || paso === ULTIMO}
-            onRetrato={(avatar) => cambiar({ avatar })}
+            onRetrato={cambiar}
           />
           <main key={id} className="fj-paso">
             <h2 ref={titulo} tabIndex={-1}>{pregunta}</h2>

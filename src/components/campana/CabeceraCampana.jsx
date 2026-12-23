@@ -1,27 +1,18 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, Copy, Crown, LogOut, Share2, UserPlus, UserRound } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { useCopiar } from '../../hooks/useCopiar.js';
 import { enlaceInvitacion } from '../../servicios/invitacion.js';
 import { Ventana } from '../comunes/Ventana.jsx';
 
 function Copiable({ titulo, texto, children }) {
-  const { avisar } = useAvisos();
-  const [copiado, setCopiado] = useState(false);
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(texto);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 1800);
-    } catch {
-      avisar.aviso('Tu navegador no deja copiar. Selecciónalo y cópialo a mano.');
-    }
-  };
+  const [copiado, copiar] = useCopiar();
   return (
     <div className="cp-copiable">
       <span>{titulo}</span>
       <div>
         <output>{children || texto}</output>
-        <button type="button" className="pz-btn" onClick={copiar}>
+        <button type="button" className="pz-btn" onClick={() => copiar(texto)}>
           {copiado ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} {copiado ? 'Copiado' : 'Copiar'}
         </button>
       </div>

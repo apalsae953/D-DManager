@@ -1,4 +1,4 @@
-import { Dices, ListOrdered, Minus, Pencil, Plus, Shield, Trash2 } from 'lucide-react';
+import { Dices, ListOrdered, Minus, Pencil, Plus, Shield } from 'lucide-react';
 import { ALINEAMIENTOS, HABILIDADES_INFO, NOMBRE_CARACTERISTICA } from '../../datos/datosCreacion.js';
 import { EQUIPO_INICIAL } from '../../datos/equipoInicial.js';
 import { CLASES_HEROE, NOMBRES_HEROE, RAZAS_HEROE } from '../../datos/heroes.js';
@@ -46,12 +46,6 @@ export function PasoIdentidad({ datos, cambiar, raza, campanas }) {
             ))}
           </select>
         </section>
-      )}
-
-      {datos.avatar && (
-        <button type="button" className="pz-btn" onClick={() => cambiar({ avatar: '' })}>
-          <Trash2 aria-hidden="true" /> Quitar el retrato
-        </button>
       )}
     </>
   );

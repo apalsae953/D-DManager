@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ChevronLeft,
   User,
@@ -15,9 +15,9 @@ import {
 import { useFichaHechicero } from '../hooks/useFichaHechicero.js';
 import { useGuardadoAutomatico } from '../../hooks/useGuardadoAutomatico.js';
 import { useFichaAlDia } from '../../hooks/useFichaAlDia.js';
-import { reducirImagen } from '../../servicios/imagenes.js';
-import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
-import { Placa, Chip, InsigniaGrado, ModalJujutsu } from './ui.jsx';
+import { FotoRetrato } from '../../components/comunes/FotoRetrato.jsx';
+import { VentanaRetrato } from '../../components/comunes/VentanaRetrato.jsx';
+import { Placa, Chip, InsigniaGrado } from './ui.jsx';
 import { PanelEstadisticas } from './paneles/PanelEstadisticas.jsx';
 import { PanelTecnicas } from './paneles/PanelTecnicas.jsx';
 import { PanelDominio } from './paneles/PanelDominio.jsx';
@@ -84,7 +84,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
               className="group relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-maldito-500/35 sm:h-20 sm:w-20"
             >
               {verRetrato(hechicero.avatar) ? (
-                <img src={hechicero.avatar} alt="" className="h-full w-full object-cover" />
+                <FotoRetrato de={hechicero} />
               ) : (
                 <span className="flex h-full w-full items-center justify-center bg-vacio-400">
                   <User className="h-7 w-7 text-[color:var(--jj-tinta-tenue)]" />
@@ -265,88 +265,13 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
         )}
       </div>
 
-      <ModalRetrato
-        abierto={retratoAbierto}
-        alCerrar={() => setRetratoAbierto(false)}
-        avatar={hechicero.avatar}
-        nombre={hechicero.nombre}
-        soloLectura={soloLectura}
-        onCambiar={(valor) => ficha.actualizarCampo('avatar', valor)}
-      />
-    </div>
-  );
-}
-
-function ModalRetrato({ abierto, alCerrar, avatar, nombre, soloLectura, onCambiar }) {
-  const { avisar } = useAvisos();
-  const [url, setUrl] = useState(avatar || '');
-
-  useEffect(() => {
-    if (abierto) setUrl(avatar || '');
-  }, [abierto, avatar]);
-
-  const cargarArchivo = async ({ target }) => {
-    const archivo = target.files?.[0];
-    target.value = '';
-    if (!archivo) return;
-    try {
-      onCambiar(await reducirImagen(archivo));
-      alCerrar();
-    } catch (error) {
-      avisar.error(error.message, { titulo: 'No se ha podido usar esa foto' });
-    }
-  };
-
-  return (
-    <ModalJujutsu abierto={abierto} alCerrar={alCerrar} titulo="Retrato del hechicero" kanji="肖像" ancho="max-w-lg">
-      <div className="mb-4 flex justify-center">
-        <div className="relative h-56 w-56 overflow-hidden rounded-md border border-maldito-500/30">
-          {avatar ? (
-            <img src={avatar} alt={nombre || 'Retrato'} className="h-full w-full object-cover" />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center bg-vacio-400">
-              <User className="h-16 w-16 text-[color:var(--jj-tinta-tenue)]" />
-            </span>
-          )}
-        </div>
-      </div>
-
-      {!soloLectura && (
-        <div className="space-y-3">
-          <label className="block">
-            <span className="jj-etiqueta mb-1.5 block">URL de la imagen</span>
-            <div className="flex gap-2">
-              <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className="jj-input" />
-              <button type="button" className="jj-btn shrink-0" onClick={() => onCambiar(url || null)}>
-                Aplicar
-              </button>
-            </div>
-          </label>
-
-          <label className="block">
-            <span className="jj-etiqueta mb-1.5 block">O subir un archivo</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={cargarArchivo}
-              className="jj-input file:mr-3 file:rounded file:border-0 file:bg-maldito-600 file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
-            />
-          </label>
-
-          {avatar && (
-            <button
-              type="button"
-              className="jj-btn w-full"
-              onClick={() => {
-                onCambiar(null);
-                alCerrar();
-              }}
-            >
-              Quitar retrato
-            </button>
-          )}
-        </div>
+      {retratoAbierto && (
+        <VentanaRetrato
+          ficha={hechicero}
+          onCambiar={soloLectura ? null : (cambios) => Object.entries(cambios).forEach(([campo, valor]) => ficha.actualizarCampo(campo, valor))}
+          onCerrar={() => setRetratoAbierto(false)}
+        />
       )}
-    </ModalJujutsu>
+    </div>
   );
 }

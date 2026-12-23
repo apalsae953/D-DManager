@@ -6,12 +6,12 @@ const ESPERA = 500;
 // Lleva la iniciativa de quien dirige a los jugadores, si ha elegido compartirla.
 // Un cambio que ellos no pueden ver (la vida exacta de un ogro) no se envía.
 export function useCompartirCombate(mesa, combate) {
-  const { participantes, ronda, turnoActivoId, combateIniciado } = combate;
+  const { participantes, ronda, turnoActivoId, combateIniciado, inicio } = combate;
   const compartida = Boolean(mesa.combate);
   const enviado = useRef(null);
   const { guardar } = mesa;
   const puede = mesa.dirijo && Boolean(mesa.usuarioId);
-  const contenido = puede ? JSON.stringify(combateParaJugadores({ participantes, ronda, turnoActivoId, combateIniciado })) : '';
+  const contenido = puede ? JSON.stringify(combateParaJugadores({ participantes, ronda, turnoActivoId, combateIniciado, inicio })) : '';
 
   const enviar = useCallback(
     (activa) => {
