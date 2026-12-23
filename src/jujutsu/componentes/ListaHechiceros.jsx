@@ -311,7 +311,7 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
             </Chip>
           )}
           {(hechicero.votos_vinculantes || []).length > 0 && (
-            <Chip>{hechicero.votos_vinculantes.length} votos</Chip>
+            <Chip>{hechicero.votos_vinculantes.length === 1 ? '1 voto' : `${hechicero.votos_vinculantes.length} votos`}</Chip>
           )}
           <button
             type="button"

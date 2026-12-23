@@ -49,7 +49,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - Muchos archivos usan CRLF.
 
 ## 4. Estado actual
-- Funciona y está publicado todo lo del historial. Revisado con cuentas simuladas; falta probar con móvil y cuentas de verdad.
+- Funciona y está publicado todo lo del historial. Revisado con cuentas simuladas; importar una ficha, también en una real. Falta probar con móvil.
 - Migraciones de `db/migraciones/` SIN aplicar en Supabase. Se aplican la 1 y después la 2. Sin ellas: no se sacan fichas ajenas (avisa), la bitácora se queda en el navegador y falla el registro con nombre repetido.
 - Una tarea diaria externa consulta `monstruos` para que Supabase no pause el proyecto.
 - Las criaturas «visibles» las ve toda la web, no solo la campaña; las maldiciones propias viven solo en el navegador.
@@ -57,7 +57,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 ## 5. Próximos pasos
 - Con el sí del dueño de la web: aplicar las migraciones 1 y 2.
 - Probar una partida real con varias cuentas y móviles.
-- Importar las 16 fichas de shikigamis y compañeros del manual de Jujutsu (son imágenes).
+- Pasar las 16 fichas de shikigamis y compañeros del manual (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
 - Ideas: rasgos de cada clase de Jujutsu por niveles, compartir técnicas en la campaña, subclase y conjuros en el creador, criaturas solo para la campaña, maldiciones propias en la cuenta.
 
