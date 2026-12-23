@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Check, Search, Dices, User, Sparkles, Gauge, ScrollText, ImagePlus, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Dices, User, Sparkles, Gauge, ScrollText, ImagePlus, Trash2 } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { reducirImagen } from '../../servicios/imagenes.js';
 import { CabeceraSeccion, Placa, Campo, Chip, InsigniaGrado } from './ui.jsx';
 import { crearHechiceroPorDefecto, sincronizarEspejo } from '../hooks/useFichaHechicero.js';
 import { recalcularHechicero } from '../motor/hechicero.js';
+import { PROPIA, claseDe, habilidadesDeTrasfondo, razaDe, trasfondoDe } from '../motor/propias.js';
+import { ClasePropia, RazaPropia, TrasfondoPropio } from './taller/OrigenPropio.jsx';
+import { TallerTecnica } from './taller/TallerTecnica.jsx';
 import {
+  FORMULAS_EM,
   RAZAS_JJK,
-  RAZA_POR_CLAVE,
   CLASES_JJK,
-  CLASE_POR_CLAVE,
   TRASFONDOS_JJK,
   MENTALIDADES_JJK,
   RESTRICCIONES_CELESTIALES,
 } from '../../datos/jujutsu/creacion.js';
-import { HABILIDADES_TRASFONDO_JJK } from '../../datos/jujutsu/heroes.js';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
 import { gradoSugeridoPorNivel } from '../../datos/jujutsu/grados.js';
 
@@ -59,8 +60,8 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
   }));
 
   const derivado = useMemo(() => recalcularHechicero(borrador), [borrador]);
-  const raza = RAZA_POR_CLAVE[borrador.raza_jjk];
-  const clase = CLASE_POR_CLAVE[borrador.clase_jjk];
+  const raza = razaDe(borrador);
+  const clase = claseDe(borrador);
 
   const actualizar = (cambios) => setBorrador((anterior) => sincronizarEspejo({ ...anterior, ...cambios }));
 
@@ -85,7 +86,6 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
       return;
     }
     const grado = borrador.grado || gradoSugeridoPorNivel(borrador.nivel);
-    const trasfondo = HABILIDADES_TRASFONDO_JJK[borrador.trasfondo_jjk] || [];
     setGuardando(true);
     try {
       await alGuardar(
@@ -93,7 +93,7 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
           ...borrador,
           grado,
           competencias_salvacion: clase?.salvaciones || [],
-          competencias_habilidad: { competente: trasfondo, pericia: [] },
+          competencias_habilidad: { competente: habilidadesDeTrasfondo(borrador), pericia: [] },
         })
       );
     } finally {
@@ -148,7 +148,7 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
               sinEM={!derivado.energiaMaldita.disponible}
             />
           )}
-          {paso === 3 && <PasoTecnica borrador={borrador} actualizar={actualizar} />}
+          {paso === 3 && <PasoTecnica borrador={borrador} derivado={derivado} actualizar={actualizar} />}
 
           <div className="flex items-center justify-between gap-2 pt-2">
             <button
@@ -266,7 +266,15 @@ function PasoOrigen({ borrador, actualizar, raza, clase }) {
               onClick={() => actualizar({ raza_jjk: r.clave, subraza_jjk: '' })}
             />
           ))}
+          <OpcionTarjeta
+            activa={borrador.raza_jjk === PROPIA}
+            titulo="Crear la mía"
+            kanji="創"
+            descripcion="Una raza que no está en el manual, con el nombre y los rasgos que tú digas."
+            onClick={() => actualizar({ raza_jjk: PROPIA, subraza_jjk: '' })}
+          />
         </div>
+        {raza?.propia && <RazaPropia valor={borrador.raza_propia} onCambiar={(raza_propia) => actualizar({ raza_propia })} />}
 
         {raza?.subrazas?.length > 0 && (
           <>
@@ -302,15 +310,23 @@ function PasoOrigen({ borrador, actualizar, raza, clase }) {
                 <>
                   <Chip>d{c.dadoGolpe}</Chip>
                   <Chip tono={c.sinEnergiaMaldita ? 'maldicion' : 'maldito'}>
-                    {c.sinEnergiaMaldita ? 'Sin EM' : c.formulaEM === 'nivel-mod-comp' ? 'EM ampliada' : 'EM estándar'}
+                    {FORMULAS_EM[c.formulaEM].corto}
                   </Chip>
                 </>
               }
               onClick={() => actualizar({ clase_jjk: c.clave })}
             />
           ))}
+          <OpcionTarjeta
+            activa={borrador.clase_jjk === PROPIA}
+            titulo="Crear la mía"
+            kanji="創"
+            descripcion="Eliges su dado de golpe, su energía, sus salvaciones, su defensa y sus armas, y la ficha lo calcula todo con eso."
+            onClick={() => actualizar({ clase_jjk: PROPIA })}
+          />
         </div>
-        {clase && (
+        {clase?.propia && <ClasePropia valor={borrador.clase_propia} onCambiar={(clase_propia) => actualizar({ clase_propia })} />}
+        {clase && !clase.propia && (
           <p className="mt-3 text-xs text-[color:var(--jj-tinta-tenue)]">
             Salvaciones: {clase.salvaciones.map((s) => s.toUpperCase()).join(' y ')} · Armaduras: {clase.armaduras}
           </p>
@@ -331,10 +347,12 @@ function PasoOrigen({ borrador, actualizar, raza, clase }) {
                   {t.etiqueta} · {t.nombre}
                 </option>
               ))}
+              <option value={PROPIA}>Crear el mío…</option>
             </select>
           </Campo>
           {(() => {
-            const t = TRASFONDOS_JJK.find((x) => x.clave === borrador.trasfondo_jjk);
+            const t = trasfondoDe(borrador);
+            if (t?.propia) return <TrasfondoPropio valor={borrador.trasfondo_propio} onCambiar={(trasfondo_propio) => actualizar({ trasfondo_propio })} />;
             return t ? <p className="mt-2 text-xs leading-relaxed text-[color:var(--jj-tinta-media)]">{t.descripcion}</p> : null;
           })()}
         </Placa>
@@ -480,23 +498,8 @@ function PasoCaracteristicas({ borrador, actualizar, actualizarCaracteristica, s
   );
 }
 
-function PasoTecnica({ borrador, actualizar }) {
-  const [busqueda, setBusqueda] = useState('');
-  const sinEM = borrador.clase_jjk === 'heavenly-restriction' || borrador.energia_maldita.forzar_sin_em;
-
-  const resultados = useMemo(() => {
-    const termino = busqueda.trim().toLowerCase();
-    if (!termino) return TECNICAS_INNATAS.slice(0, 24);
-    return TECNICAS_INNATAS.filter(
-      (t) =>
-        (t.etiqueta || '').toLowerCase().includes(termino) ||
-        t.nombre.toLowerCase().includes(termino) ||
-        (t.dominio?.etiqueta || '').toLowerCase().includes(termino) ||
-        (t.dominio?.nombre || '').toLowerCase().includes(termino)
-    );
-  }, [busqueda]);
-
-  if (sinEM) {
+function PasoTecnica({ borrador, derivado, actualizar }) {
+  if (!derivado.energiaMaldita.disponible) {
     return (
       <Placa className="px-4 py-6 text-center sm:px-5">
         <span aria-hidden="true" className="jj-kanji mb-3 block text-5xl font-bold text-white/[0.07]">
@@ -504,79 +507,22 @@ function PasoTecnica({ borrador, actualizar }) {
         </span>
         <h3 className="jj-titulo text-lg">Sin técnica innata</h3>
         <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--jj-tinta-media)]">
-          Un cuerpo bajo Restricción Celestial no posee energía maldita y, por tanto, tampoco técnica innata. Su fuerza
-          está en el cuerpo y en las herramientas malditas.
+          Quien no tiene energía maldita tampoco tiene técnica innata. Su fuerza está en el cuerpo y en las herramientas
+          malditas.
         </p>
       </Placa>
     );
   }
 
   return (
-    <Placa className="px-4 py-4 sm:px-5">
-      <h3 className="jj-titulo mb-1 text-lg">Técnica Innata</h3>
-      <p className="mb-4 text-xs text-[color:var(--jj-tinta-tenue)]">
-        Puedes elegir una de las {TECNICAS_INNATAS.length} técnicas del compendio o dejarlo en blanco y crear la tuya
-        más adelante desde la ficha.
+    <section>
+      <h3 className="jj-titulo text-lg">Técnica innata</h3>
+      <p className="mb-4 mt-1 max-w-prose text-sm text-[color:var(--jj-tinta-media)]">
+        El manual tiene {TECNICAS_INNATAS.length}, y también puedes inventarte la tuya. Si aún no lo tienes claro, sigue
+        adelante: se puede poner y cambiar cuando quieras desde la ficha.
       </p>
-
-      <div className="relative mb-3">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--jj-tinta-tenue)]" />
-        <input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar técnica o dominio…"
-          aria-label="Buscar técnica innata"
-          className="jj-input pl-9"
-        />
-      </div>
-
-      <div className="jj-scroll grid max-h-[420px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={() => actualizar({ tecnica_innata: null })}
-          className={`rounded border px-3 py-2.5 text-left transition-all ${
-            !borrador.tecnica_innata ? 'border-maldito-500/60 bg-maldito-500/10' : 'border-white/[0.07] hover:border-white/[0.16]'
-          }`}
-        >
-          <span className="block font-gotica text-sm font-bold">Sin técnica por ahora</span>
-          <span className="mt-1 block text-xs text-[color:var(--jj-tinta-tenue)]">
-            La definirás desde la ficha del hechicero.
-          </span>
-        </button>
-
-        {resultados.map((tecnica) => (
-          <button
-            key={tecnica.clave}
-            type="button"
-            onClick={() => actualizar({ tecnica_innata: tecnica })}
-            className={`rounded border px-3 py-2.5 text-left transition-all ${
-              borrador.tecnica_innata?.clave === tecnica.clave
-                ? 'border-maldito-500/60 bg-maldito-500/10'
-                : 'border-white/[0.07] hover:border-maldito-500/40 hover:bg-maldito-500/[0.06]'
-            }`}
-          >
-            <span className="block texto-entero font-gotica text-sm font-bold">
-              {tecnica.etiqueta || tecnica.nombre}
-            </span>
-            {tecnica.etiqueta && tecnica.etiqueta !== tecnica.nombre && (
-              <span className="block texto-entero text-[10px] italic text-[color:var(--jj-tinta-tenue)]">
-                {tecnica.nombre}
-              </span>
-            )}
-            {tecnica.dominio && (
-              <span className="mt-1 block texto-entero text-[10px] uppercase tracking-widest text-maldito-400">
-                {tecnica.dominio.etiqueta || tecnica.dominio.nombre}
-              </span>
-            )}
-            {tecnica.descripcion && (
-              <span className="mt-1 block line-clamp-2 text-xs text-[color:var(--jj-tinta-tenue)]">
-                {tecnica.descripcion}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-    </Placa>
+      <TallerTecnica juego={{ hechicero: borrador, derivado }} onCambiar={(tecnica) => actualizar({ tecnica_innata: tecnica })} />
+    </section>
   );
 }
 
@@ -658,7 +604,7 @@ function VistaPrevia({ borrador, derivado, campanas, actualizar }) {
           <div className="relative mt-4 rounded border border-maldito-500/25 bg-maldito-500/[0.07] px-3 py-2">
             <span className="jj-etiqueta text-maldito-400">Técnica innata</span>
             <p className="mt-0.5 texto-entero font-gotica text-sm font-bold">
-              {borrador.tecnica_innata.etiqueta || borrador.tecnica_innata.nombre}
+              {borrador.tecnica_innata.etiqueta || borrador.tecnica_innata.nombre || 'Sin nombre todavía'}
             </p>
             {borrador.tecnica_innata.dominio && (
               <p className="mt-0.5 texto-entero text-[11px] text-[color:var(--jj-tinta-tenue)]">

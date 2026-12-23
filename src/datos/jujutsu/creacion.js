@@ -31,7 +31,7 @@ export const RAZAS_JJK = [
         rasgos: [
           'Mejora de característica: una +2 y otra +1.',
           'Competencia con armas marciales.',
-          'Trained Cursed Energy: obtienes un dote de Energía Maldita.',
+          'Energía maldita entrenada: obtienes un dote de Energía Maldita.',
         ],
       },
       {
@@ -41,10 +41,10 @@ export const RAZAS_JJK = [
         descripcion: 'Excepcionalmente, algunos humanos son muchísimo más fuertes que el resto.',
         rasgos: [
           'Fuerza, Destreza o Constitución +2 y las otras dos +1.',
-          'Natural Athlete: competencia (o pericia) en Atletismo.',
-          'Record Breaker: distancia de salto duplicada.',
-          'Uncanny Endurance: reacción para tirar 1d12 + mod. CON y reducir daño (1/descanso).',
-          'Powerful Build: cuentas como una talla mayor para capacidad de carga.',
+          'Atleta natural: competencia (o pericia) en Atletismo.',
+          'Rompe récords: distancia de salto duplicada.',
+          'Aguante asombroso: reacción para tirar 1d12 + mod. CON y reducir daño (1/descanso).',
+          'Complexión poderosa: cuentas como una talla mayor para capacidad de carga.',
           'Velocidad 35 pies.',
         ],
       },
@@ -59,7 +59,7 @@ export const RAZAS_JJK = [
     velocidad: null,
     tamano: 'Depende del cuerpo poseído',
     rasgos: [
-      'This Body Is Mine: ventaja en salvaciones contra efectos que alteren tu forma.',
+      'Este cuerpo es mío: ventaja en salvaciones contra efectos que alteren tu forma.',
       'Tamaño, velocidad y esperanza de vida dependen del cuerpo poseído.',
       'Idiomas: Común y otro a elección.',
     ],
@@ -71,8 +71,8 @@ export const RAZAS_JJK = [
         descripcion: 'Un hechicero de una era pasada viviendo su segunda vida.',
         rasgos: [
           'Mejora de característica: dos características +2.',
-          'Life Experience: competencia en dos habilidades, o una habilidad y una herramienta.',
-          'Cling to Life: al caer a 0 PG puedes quedarte en 1 (1/descanso largo).',
+          'Experiencia vital: competencia en dos habilidades, o una habilidad y una herramienta.',
+          'Aferrarse a la vida: al caer a 0 PG puedes quedarte en 1 (1/descanso largo).',
         ],
       },
       {
@@ -82,8 +82,8 @@ export const RAZAS_JJK = [
         descripcion: 'Mezcla desastrosa de maldición y hombre creada por un científico maligno.',
         rasgos: [
           'Mejora de característica: +3 a tu puntuación de Energía Maldita (máximo 20).',
-          'Durable Body: +2 PG máximos y +2 adicionales por cada nivel.',
-          'Poisonous Blood: reacción al recibir daño perforante o cortante para infligir daño de veneno.',
+          'Cuerpo resistente: +2 PG máximos y +2 adicionales por cada nivel.',
+          'Sangre venenosa: reacción al recibir daño perforante o cortante para infligir daño de veneno.',
         ],
       },
     ],
@@ -135,11 +135,11 @@ export const RAZAS_JJK = [
     tamano: 'Pequeño o Mediano',
     rasgos: [
       'Mejora de característica: una +2 y otra +1. Tipo de criatura: No Muerto.',
-      'Spiritual Nature: no comes, bebes, respiras ni duermes (4 h inactivo para el descanso largo).',
+      'Naturaleza espiritual: no comes, bebes, respiras ni duermes (4 h inactivo para el descanso largo).',
       'Ventaja contra enfermedad y envenenamiento; resistencia al daño de veneno.',
       'Inmunidad al daño contundente, perforante y cortante no mágico.',
       'Invisible para criaturas sin energía maldita.',
-      'Cursed Energy Affinity: no puedes usar Técnica Maldita Inversa. Desde nivel 5 gastas EM hasta tu mod. EM para recuperar 5 PG por punto (acción, 1/turno).',
+      'Afinidad con la energía maldita: no puedes usar Técnica Maldita Inversa. Desde nivel 5 gastas EM hasta tu mod. EM para recuperar 5 PG por punto (acción, 1/turno).',
     ],
     subrazas: [
       {
@@ -178,7 +178,7 @@ export const RAZAS_JJK = [
         etiqueta: 'Útero Maldito',
         descripcion: 'Eres un espíritu maldito joven que todavía no se ha desarrollado.',
         rasgos: [
-          'Hard Shell: CA = 14 + mod. CON sin armadura.',
+          'Caparazón duro: CA = 14 + mod. CON sin armadura.',
           'Strong Constitution: PG máximos +nivel, y +1 adicional cada vez que subes de nivel.',
         ],
       },
@@ -192,10 +192,14 @@ export const RAZA_POR_CLAVE = Object.fromEntries(RAZAS_JJK.map((r) => [r.clave, 
 // CLASES
 // ---------------------------------------------------------------------------
 
-// `formulaEM` describe cómo se calcula el máximo de Energía Maldita:
-//   'nivel-mod'       -> nivel + modificador de EM
-//   'nivel-mod-comp'  -> nivel + modificador de EM + bono de competencia
-//   'ninguna'         -> la clase no manipula energía maldita
+// Cómo se calcula el máximo de Energía Maldita de cada clase, según su tabla.
+export const FORMULAS_EM = {
+  'nivel-mod': { corto: 'EM estándar', etiqueta: 'nivel + mod. de EM', maximo: ({ nivel, mod }) => nivel + mod },
+  'nivel-doble-mod': { corto: 'EM doble', etiqueta: '2 × nivel + mod. de EM', maximo: ({ nivel, mod }) => 2 * nivel + mod },
+  'nivel-mod-comp': { corto: 'EM ampliada', etiqueta: 'nivel + mod. de EM + competencia', maximo: ({ nivel, mod, competencia }) => nivel + mod + competencia },
+  ninguna: { corto: 'Sin EM', etiqueta: 'sin energía maldita', maximo: () => 0 },
+};
+
 export const CLASES_JJK = [
   {
     clave: 'juggernaut',
@@ -212,11 +216,11 @@ export const CLASES_JJK = [
     armas: 'Simples y marciales',
     habilidades: 'Elige dos: Trato con Animales, Atletismo, Intimidación, Naturaleza, Percepción y Supervivencia',
     rasgosClave: [
-      'Innate Technique (nivel 1, con rasgos en 3, 6, 11 y 18).',
-      'Combat Prowess: dado de daño propio (d6 → d12) con golpes sin armas y armas Juggernaut.',
-      'Unarmored Defense: CA = 10 + mod. DES + mod. CON.',
-      'Focus (nivel 2): ventaja en pruebas de FUE, resistencia a contundente/perforante/cortante.',
-      'Brutal Blows, Curse Resistance, Endless Focus, Unstoppable.',
+      'Técnica innata en el nivel 1, con rasgos en el 3, 6, 11 y 18.',
+      'Destreza en combate: dado de daño propio (de d6 a d12) con golpes sin armas y armas de Juggernaut.',
+      'Defensa sin armadura: CA = 10 + mod. DES + mod. CON.',
+      'Concentración (nivel 2): ventaja en pruebas de FUE, resistencia a contundente/perforante/cortante.',
+      'Más adelante: golpes brutales, resistencia a maldiciones, concentración sin fin e imparable.',
     ],
   },
   {
@@ -233,7 +237,7 @@ export const CLASES_JJK = [
     armaduras: 'Ligera',
     armas: 'Simples, pistolas, espadas largas, estoques y espadas cortas',
     habilidades: 'Elige dos: Acrobacias, Trato con Animales, Atletismo, Historia, Perspicacia, Intimidación, Percepción y Supervivencia',
-    rasgosClave: ['Innate Technique (1, 3, 6, 11, 18).', 'Alta movilidad y detección.', 'Golpes precisos y evasión.'],
+    rasgosClave: ['Técnica innata en los niveles 1, 3, 6, 11 y 18.', 'Alta movilidad y detección.', 'Golpes precisos y evasión.'],
   },
   {
     clave: 'strategist',
@@ -241,7 +245,7 @@ export const CLASES_JJK = [
     etiqueta: 'Estratega',
     kanji: '軍師',
     dadoGolpe: 6,
-    formulaEM: 'nivel-mod',
+    formulaEM: 'nivel-doble-mod',
     salvaciones: ['int', 'sab'],
     caracteristicaMulticlase: { clave: 'int', minimo: 13 },
     descripcion:
@@ -249,7 +253,13 @@ export const CLASES_JJK = [
     armaduras: 'Ninguna',
     armas: 'Dagas, dardos, hondas, bastones y pistolas',
     habilidades: 'Elige dos: Arcanos, Historia, Perspicacia, Investigación, Medicina y Religión',
-    rasgosClave: ['Innate Technique (1, 3, 6, 11, 18).', 'Análisis y control del campo de batalla.'],
+    rasgosClave: [
+      'Técnica innata en los niveles 1, 3, 6, 11 y 18.',
+      'La mayor reserva de EM: el doble de tu nivel + mod. EM.',
+      'Recuperación rápida: recuperas en total medio nivel en EM (redondeado arriba) entre descansos largos.',
+      'Creatividad técnica (nivel 2, y más en 10 y 17): formas de retocar tus técnicas pagando EM extra.',
+      'Mejora de característica también en los niveles 6 y 10.',
+    ],
   },
   {
     clave: 'shikigami-user',
@@ -267,9 +277,9 @@ export const CLASES_JJK = [
     habilidades: 'Elige dos: Arcanos, Historia, Perspicacia, Investigación, Medicina y Religión',
     usaShikigami: true,
     rasgosClave: [
-      'Innate Technique (1, 3, 6, 11, 18).',
-      'Shikigami Companion y Martial Arts (d4 → escalado).',
-      'Shared Technique (nivel 2).',
+      'Técnica innata en los niveles 1, 3, 6, 11 y 18.',
+      'Shikigami compañero y artes marciales (d4, y crece con el nivel).',
+      'Técnica compartida (nivel 2).',
     ],
   },
   {
@@ -287,8 +297,8 @@ export const CLASES_JJK = [
     armas: 'Dagas, dardos, hondas, bastones y pistolas',
     habilidades: 'Elige dos: Arcanos, Historia, Perspicacia, Investigación, Medicina y Religión',
     rasgosClave: [
-      'Innate Technique y Curtain (nivel 1).',
-      'Barrier Techniques (nivel 2).',
+      'Técnica innata y cortina (nivel 1).',
+      'Técnicas de barrera (nivel 2).',
       'Reserva de EM ampliada: nivel + mod. EM + bono de competencia.',
     ],
   },
@@ -307,9 +317,9 @@ export const CLASES_JJK = [
     armas: 'Simples y marciales',
     habilidades: 'Elige dos: Acrobacias, Trato con Animales, Atletismo, Historia, Perspicacia, Intimidación, Percepción y Supervivencia',
     rasgosClave: [
-      'Innate Technique (1, 3, 6, 11, 18).',
-      'Unarmored Defence y Combat Prowess.',
-      'Undaunted (nivel 2).',
+      'Técnica innata en los niveles 1, 3, 6, 11 y 18.',
+      'Defensa sin armadura y destreza en combate.',
+      'Impávido (nivel 2).',
     ],
   },
   {
@@ -323,16 +333,16 @@ export const CLASES_JJK = [
     salvaciones: ['fue', 'con'],
     caracteristicaMulticlase: null,
     descripcion:
-      'Un voto vinculante impuesto al cuerpo desde el nacimiento: cero energía maldita a cambio de una physicalidad sobrehumana.',
+      'Un voto vinculante impuesto al cuerpo desde el nacimiento: cero energía maldita a cambio de una fuerza física sobrehumana.',
     armaduras: 'Ninguna',
     armas: 'Todas',
     habilidades: 'Elige dos: Acrobacias, Atletismo, Perspicacia, Intimidación, Percepción, Sigilo, Supervivencia',
     rasgosClave: [
-      'Restrained Body: +2 a FUE, DES y CON (y +1 en niveles 5, 9, 13 y 17). Límite de característica 25 (hasta 40).',
-      'Supernatural Resilience: CA sin armadura = 10 + mod. CON + mod. DES.',
-      'Pure Body: no puedes multiclasear, usar energía maldita, magia, Flash Negro ni TMI.',
-      'Unarmored Movement (+20 pies) y Martial Arts.',
-      'Body Improvements: puntos de cuerpo iguales a tu nivel.',
+      'Cuerpo restringido: +2 a FUE, DES y CON (y +1 en niveles 5, 9, 13 y 17). Límite de característica 25 (hasta 40).',
+      'Resiliencia sobrenatural: CA sin armadura = 10 + mod. CON + mod. DES.',
+      'Cuerpo puro: no puedes multiclasear, usar energía maldita, magia, Flash Negro ni Técnica Maldita Inversa.',
+      'Movimiento sin armadura (+20 pies) y artes marciales.',
+      'Mejoras corporales: puntos de cuerpo iguales a tu nivel.',
     ],
   },
 ];

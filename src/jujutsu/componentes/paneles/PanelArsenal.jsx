@@ -7,7 +7,8 @@ import { ARMAS } from '../../../datos/jujutsu/equipo.js';
 import { Pestanas } from '../../../components/comunes/Pestanas.jsx';
 import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
 import { juntarObjetos } from '../../../dominio/heroes.js';
-import { armaDeObjeto, cifrasDeHerramienta, propiedadesDe } from '../../motor/armas.js';
+import { ARMA_PROPIA, ARMA_PROPIA_VACIA, armaDeObjeto, cifrasDeHerramienta, propiedadesDe } from '../../motor/armas.js';
+import { analizarNotacion } from '../../../motor/dados.js';
 import { herramientaParaFicha } from '../../motor/equipo.js';
 import { APARTADOS_EQUIPO, CatalogoEquipo } from '../CatalogoEquipo.jsx';
 import { CifrasHerramienta } from '../CifrasHerramienta.jsx';
@@ -199,11 +200,12 @@ export function PanelArsenal({ hechicero, actualizarCampo, agregarA, actualizarE
 }
 
 // Armas de la tabla, para decir cuál es una herramienta que vale para varias.
-function ElegirArma({ valor, onCambiar, soloArrojadizas, vacio, ...resto }) {
+function ElegirArma({ valor, onCambiar, soloArrojadizas, vacio, conPropia, ...resto }) {
   const lista = soloArrojadizas ? ARMAS.filter((a) => a.arrojadiza) : ARMAS;
   return (
     <select value={valor || ''} onChange={(e) => onCambiar(e.target.value)} className="jj-input" {...resto}>
       <option value="">{vacio}</option>
+      {conPropia && <option value={ARMA_PROPIA}>Una que diseño yo…</option>}
       {[...new Set(lista.map((a) => a.grupo))].map((grupo) => (
         <optgroup key={grupo} label={grupo}>
           {lista.filter((a) => a.grupo === grupo).map((a) => (
@@ -214,6 +216,43 @@ function ElegirArma({ valor, onCambiar, soloArrojadizas, vacio, ...resto }) {
         </optgroup>
       ))}
     </select>
+  );
+}
+
+// Cifras de un arma inventada: con ellas sale su ataque al equiparla.
+function ArmaPropia({ valor, onCambiar }) {
+  const cambiar = (cambios) => onCambiar({ ...valor, ...cambios });
+  const fallo = (dados) => dados && !analizarNotacion(dados) && 'Escribe dados, por ejemplo 1d8.';
+  return (
+    <>
+      <Campo etiqueta="Daño a una mano" ayuda={fallo(valor.danio) || (!valor.danio && 'Hace falta para poder atacar.')}>
+        <input value={valor.danio} onChange={(e) => cambiar({ danio: e.target.value })} placeholder="1d8" autoCapitalize="none" className="jj-input" />
+      </Campo>
+      <Campo etiqueta="A dos manos" ayuda={fallo(valor.dosManos) || 'Déjalo vacío si no cambia.'}>
+        <input value={valor.dosManos} onChange={(e) => cambiar({ dosManos: e.target.value })} placeholder="1d10" autoCapitalize="none" className="jj-input" />
+      </Campo>
+      <Campo etiqueta="Tipo de daño">
+        <input value={valor.tipo} onChange={(e) => cambiar({ tipo: e.target.value })} placeholder="cortante" className="jj-input" />
+      </Campo>
+      <Campo etiqueta="Se usa con">
+        <select value={valor.caracteristica} onChange={(e) => cambiar({ caracteristica: e.target.value })} className="jj-input">
+          <option value="mejor">Fuerza o Destreza, la mejor</option>
+          <option value="fue">Fuerza</option>
+          <option value="des">Destreza</option>
+          <option value="em">Energía Maldita</option>
+        </select>
+      </Campo>
+      <Campo etiqueta="Alcance">
+        <select value={valor.alcance} onChange={(e) => cambiar({ alcance: e.target.value })} className="jj-input">
+          <option value="cuerpo">Cuerpo a cuerpo</option>
+          <option value="distancia">A distancia</option>
+        </select>
+      </Campo>
+      <label className="flex items-center gap-2 self-end pb-2 text-sm text-[color:var(--jj-tinta-media)]">
+        <input type="checkbox" checked={valor.competente} onChange={(e) => cambiar({ competente: e.target.checked })} className="h-4 w-4 accent-[#8b4ff0]" />
+        Eres competente con ella
+      </label>
+    </>
   );
 }
 
@@ -444,12 +483,15 @@ function EditorArsenal({ pestania, editando, setEditando, onGuardar }) {
               {!editando.clave && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Campo etiqueta="Qué arma es" ayuda="Al equiparla sale su ataque, listo para tirar.">
-                    <ElegirArma valor={editando.arma} onCambiar={(arma) => setEditando({ ...editando, arma })} vacio="No es un arma" />
+                    <ElegirArma valor={editando.arma} onCambiar={(arma) => setEditando({ ...editando, arma })} vacio="No es un arma" conPropia />
                   </Campo>
                   {editando.arma && (
                     <Campo etiqueta="Bonificador" ayuda="Se suma al ataque y al daño.">
                       <input type="number" value={editando.bono ?? 0} onChange={(e) => setEditando({ ...editando, bono: Number(e.target.value) || 0 })} className="jj-input" />
                     </Campo>
+                  )}
+                  {editando.arma === ARMA_PROPIA && (
+                    <ArmaPropia valor={{ ...ARMA_PROPIA_VACIA, ...editando.arma_propia }} onCambiar={(arma_propia) => setEditando({ ...editando, arma_propia })} />
                   )}
                 </div>
               )}

@@ -11,8 +11,8 @@ import {
 
 // Todo lo que cambia durante una partida: vida, muerte, condiciones,
 // concentración y descansos. Lo comparten la ficha de D&D y la de Jujutsu, que
-// solo aportan lo suyo (`alDescansoLargo`, `recursoCorto`).
-export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, salvacionCon = 0, alDescansoLargo, recursoCorto }) {
+// solo aportan lo suyo (`alDescansoLargo`, `alDescansoCorto`, `recursoCorto`).
+export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, salvacionCon = 0, alDescansoLargo, alDescansoCorto, recursoCorto }) {
   const { avisar, confirmar } = useAvisos();
   const { salvacion, tirarPrueba } = useTiradasFicha(ficha);
   const [cantidad, setCantidad] = useState('');
@@ -92,7 +92,7 @@ export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, sa
   const descansarLargo = async () => {
     const seguir = await confirmar({
       titulo: '¿Descanso largo?',
-      mensaje: 'Recuperas toda la vida, la mitad de los dados de golpe, los espacios de conjuro y un nivel de agotamiento.',
+      mensaje: `Recuperas toda la vida, la mitad de los dados de golpe, ${alDescansoLargo ? 'la energía maldita, los usos de tus rasgos' : 'los espacios de conjuro'} y un nivel de agotamiento.`,
       textoConfirmar: 'Descansar',
       peligro: false,
     });
@@ -236,6 +236,7 @@ export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, sa
           modCon={modCon}
           recurso={recursoCorto}
           guardar={guardar}
+          alTerminar={alDescansoCorto}
           onCerrar={() => setDescansando(false)}
         />
       )}
@@ -263,7 +264,7 @@ function Marcas({ etiqueta, total, esFallo = false, onCambiar }) {
 
 // Descanso corto: cada dado de golpe se tira y se aplica al momento, como en la
 // mesa. Al terminar vuelve la Magia de Pacto de quien la tenga.
-function DescansoCorto({ ficha, vida, modCon, recurso, guardar, onCerrar }) {
+function DescansoCorto({ ficha, vida, modCon, recurso, guardar, alTerminar, onCerrar }) {
   const { tirarDados } = useTiradasFicha(ficha);
   const libres = vida.dadosGolpe.total - vida.dadosGolpe.usados;
   const lleno = vida.actual >= vida.maximo;
@@ -282,6 +283,7 @@ function DescansoCorto({ ficha, vida, modCon, recurso, guardar, onCerrar }) {
 
   const terminar = () => {
     guardar(descansoCorto(ficha, { vida }));
+    alTerminar?.();
     onCerrar();
   };
 

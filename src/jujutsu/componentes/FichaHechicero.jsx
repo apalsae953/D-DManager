@@ -189,7 +189,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
             alternarAnulacion={ficha.alternarAnulacion}
             gastarEM={ficha.gastarEM}
             recuperarEM={ficha.recuperarEM}
-            restaurarEM={ficha.restaurarEM}
+            descansar={ficha.descansar}
             agregarA={ficha.agregarA}
             actualizarEn={ficha.actualizarEn}
             eliminarDe={ficha.eliminarDe}
@@ -201,6 +201,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
             hechicero={hechicero}
             derivado={derivado}
             actualizarCampo={ficha.actualizarCampo}
+            usarRasgo={ficha.usarRasgo}
             agregarA={ficha.agregarA}
             actualizarEn={ficha.actualizarEn}
             eliminarDe={ficha.eliminarDe}
@@ -254,6 +255,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
             hechicero={hechicero}
             derivado={derivado}
             actualizarCampo={ficha.actualizarCampo}
+            usarRasgo={ficha.usarRasgo}
             agregarA={ficha.agregarA}
             actualizarEn={ficha.actualizarEn}
             eliminarDe={ficha.eliminarDe}

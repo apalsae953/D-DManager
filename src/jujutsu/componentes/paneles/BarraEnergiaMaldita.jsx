@@ -172,10 +172,10 @@ export function BarraEnergiaMaldita({
             type="button"
             onClick={onRestaurar}
             className="jj-btn ml-auto px-2 py-1 text-xs"
-            title="Descanso largo: recupera toda la energía maldita gastada"
+            title="Recupera toda la energía maldita gastada"
           >
             <RotateCcw className="h-3 w-3" />
-            Descanso
+            Llenar
           </button>
         </div>
       )}

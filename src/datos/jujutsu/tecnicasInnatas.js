@@ -231,8 +231,17 @@ export const TECNICAS_INNATAS = [
         "costeCE": 3,
         "accion": "Acción adicional",
         "alcance": "10 pies",
-        "texto": "A partir del nivel 1, tu técnica te permite prender en llamas tu arma, aumentando tu potencia de fuego. Puedes gastar hasta tu modificador de EM (mínimo 1) como acción adicional mientras sostienes un arma cuerpo a cuerpo, prendiéndola en llamas durante 1 minuto. Durante ese tiempo, el arma inflige 1d6 de daño de fuego al impactar por cada punto de EM gastado, y emite luz brillante en 5 pies y luz tenue otros 10 pies.\nEsto aumenta a 1d8 por punto de EM gastado en el nivel 6, a 1d10 en el nivel 11 y a 1d12 en el nivel 18.\nManto de Coraje. A partir del nivel 3 puedes fortalecerte a ti mismo y a tu arma. Cuando usas Ignición, ignoras cualquier perjuicio o penalización del arma, o puedes usarla sobre ti mismo para tus golpes sin armas, pudiendo recrear un miembro perdido durante la duración.\nMientras Ignición está activa, puedes gastar 3 EM como acción libre en tu turno. Emites un aura de llamas en 10 pies a tu alrededor durante 1 minuto, lo que te da resistencia al daño de fuego y de frío. Un enemigo que entre en tu manto o comience su turno en él debe hacer una salvación de Constitución, recibiendo el daño de tu Ignición si falla o la mitad si tiene éxito.",
+        "texto": "A partir del nivel 1, tu técnica te permite prender en llamas tu arma, aumentando tu potencia de fuego. Puedes gastar hasta tu modificador de EM (mínimo 1) como acción adicional mientras sostienes un arma cuerpo a cuerpo, prendiéndola en llamas durante 1 minuto. Durante ese tiempo, el arma inflige 1d6 de daño de fuego al impactar por cada punto de EM gastado, y emite luz brillante en 5 pies y luz tenue otros 10 pies.\nEsto aumenta a 1d8 por punto de EM gastado en el nivel 6, a 1d10 en el nivel 11 y a 1d12 en el nivel 18.",
         "etiqueta": "Ignición"
+      },
+      {
+        "nombre": "Mantle of Courage",
+        "nivel": 3,
+        "costeCE": 3,
+        "accion": "Acción libre",
+        "alcance": "10 pies",
+        "texto": "A partir del nivel 3 puedes fortalecerte a ti mismo y a tu arma. Cuando usas Ignición, ignoras cualquier perjuicio o penalización del arma, o puedes usarla sobre ti mismo para tus golpes sin armas, pudiendo recrear un miembro perdido durante la duración.\nMientras Ignición está activa, puedes gastar 3 EM como acción libre en tu turno. Emites un aura de llamas en 10 pies a tu alrededor durante 1 minuto, lo que te da resistencia al daño de fuego y de frío. Un enemigo que entre en tu manto o comience su turno en él debe hacer una salvación de Constitución, recibiendo el daño de tu Ignición si falla o la mitad si tiene éxito.",
+        "etiqueta": "Manto de Coraje"
       },
       {
         "nombre": "Eternal Flames",
@@ -414,8 +423,17 @@ export const TECNICAS_INNATAS = [
         "costeCE": null,
         "accion": null,
         "alcance": null,
-        "texto": "A partir del nivel 3 aumenta tu control sobre el cuerpo que ocupas. Puedes quedarte con dos rasgos de Técnica Innata, rasgos de Energía Maldita o competencias de un cuerpo que hayas habitado en el pasado. No puedes usar rasgos de técnicas innatas distintas al mismo tiempo: si lo intentas, uno de ellos se desactiva hasta que solo estés usando una técnica innata. Puedes elegir dos rasgos más en los niveles 6, 11 y 18.\nInmortalidad. En el nivel 18, tu edad es la misma que la del cuerpo que ocupas, lo que te hace inmortal mientras sigas cambiando de cuerpo.",
+        "texto": "A partir del nivel 3 aumenta tu control sobre el cuerpo que ocupas. Puedes quedarte con dos rasgos de Técnica Innata, rasgos de Energía Maldita o competencias de un cuerpo que hayas habitado en el pasado. No puedes usar rasgos de técnicas innatas distintas al mismo tiempo: si lo intentas, uno de ellos se desactiva hasta que solo estés usando una técnica innata. Puedes elegir dos rasgos más en los niveles 6, 11 y 18.",
         "etiqueta": "Robo de Habilidades"
+      },
+      {
+        "nombre": "Immortality",
+        "nivel": 18,
+        "costeCE": null,
+        "accion": null,
+        "alcance": null,
+        "texto": "En el nivel 18, tu edad es la misma que la del cuerpo que ocupas, lo que te hace inmortal mientras sigas cambiando de cuerpo.",
+        "etiqueta": "Inmortalidad"
       }
     ],
     "etiqueta": "Manipulación Corporal"
@@ -810,13 +828,7 @@ export const TECNICAS_INNATAS = [
     "clave": "cursed-corpse-creation",
     "nombre": "Cursed Corpse Creation",
     "descripcion": "Creas cadáveres malditos avanzados capaces de funcionar por su cuenta.",
-    "dominio": {
-      "nombre": "Echo Chamber",
-      "nivel": 18,
-      "texto": "Si alcanzas el nivel 18, has afinado tu técnica hasta el extremo y obtienes tu expansión de dominio. Dentro de ella, en iniciativa 20, puedes hacer que todas las criaturas queden bajo el efecto de una palabra a tu elección sin coste alguno.",
-      "costeCE": 20,
-      "etiqueta": "Cámara de Ecos"
-    },
+    "dominio": null,
     "rasgos": [
       {
         "nombre": "Cursed Corpse Creation",
@@ -916,25 +928,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 18 puedes ordenar a todos los Cadáveres Malditos bajo tu control con una acción adicional en tu turno, sea cual sea su número o distancia. Además, tus Cadáveres Malditos pueden seguir funcionando una semana después de quedarse sin energía maldita.",
         "etiqueta": "Creaciones Perfectas"
-      },
-      {
-        "nombre": "Cursed Speech",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Este poder se considera a la vez una bendición y una maldición: puedes imponer tu voluntad a la realidad con solo hablar.",
-        "etiqueta": "Habla Maldita"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "En el nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.\nRecuperas toda la energía maldita gastada en un descanso largo.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Creación de Cadáveres Malditos"
+  },
+  {
+    "clave": "cursed-speech",
+    "nombre": "Cursed Speech",
+    "descripcion": "Este poder se considera a la vez una bendición y una maldición: puedes imponer tu voluntad a la realidad con solo hablar.",
+    "dominio": {
+      "nombre": "Echo Chamber",
+      "nivel": 18,
+      "texto": "Si alcanzas el nivel 18, has afinado tu técnica hasta el extremo y obtienes tu expansión de dominio. Dentro de ella, en iniciativa 20, puedes hacer que todas las criaturas queden bajo el efecto de una palabra a tu elección sin coste alguno.",
+      "costeCE": 20,
+      "etiqueta": "Cámara de Ecos"
+    },
+    "rasgos": [
       {
         "nombre": "Power of Words",
         "nivel": 1,
@@ -972,7 +981,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Voz Resonante"
       }
     ],
-    "etiqueta": "Creación de Cadáveres Malditos"
+    "etiqueta": "Habla Maldita"
   },
   {
     "clave": "cursed-spirit-manipulation",
@@ -1339,25 +1348,22 @@ export const TECNICAS_INNATAS = [
         "alcance": "300 pies",
         "texto": "En el nivel 11 has aprendido a amplificar enormemente tus tormentas. Como acción por 10 puntos de energía maldita, llenas una esfera de 100 pies situada a 300 pies o menos que puedas ver con una tormenta densa. La esfera se considera terreno difícil y está muy oscurecida para todas las criaturas salvo para ti. Además de los efectos de Creación de Tormentas, todas las criaturas salvo tú que empiecen su turno dentro del alcance reciben 3d10 de daño de relámpago. Cuando realizas la acción de Atacar, puedes gastar 2 puntos de energía maldita para sustituir uno de tus ataques por un uso de Relámpago, apuntando a una criatura dentro de la esfera de tormenta con un ataque de energía maldita a distancia aunque no puedas verla.",
         "etiqueta": "Máximo: Soberano de la Tormenta Divina"
-      },
-      {
-        "nombre": "Disaster Tides",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Naciste con un gran poder, con enormes posibilidades y un potencial asombroso: la manipulación del agua.",
-        "etiqueta": "Mareas del Desastre"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Tormentas del Desastre"
+  },
+  {
+    "clave": "disaster-tides",
+    "nombre": "Disaster Tides",
+    "descripcion": "Naciste con un gran poder, con enormes posibilidades y un potencial asombroso: la manipulación del agua.",
+    "dominio": {
+      "nombre": "Horizon of Captivating Skhanda",
+      "nivel": 3,
+      "texto": "En el nivel 3, como prodigio que eres, ya has aprendido a expandir tu dominio con la forma de una playa tranquila. Puedes abrirlo gratis dos veces por descanso largo; si no, cuesta 20 puntos de Energía Maldita. Si no atrapas a ninguna criatura hostil en él, dura indefinidamente.\nEnjambre de Muerte. Mientras estés en tu dominio puedes usar Enjambre de Muerte. Como acción por X puntos de Energía Maldita, invocas dentro de tu alcance de visión tantos shikigamis marinos como tu modificador de Energía Maldita, como máximo. Al ser invocados hacen un ataque con acierto garantizado. En el nivel 18, todos los ataques de los shikigamis de Enjambre de Muerte tienen acierto garantizado. Estos shikigamis pueden usar su velocidad de nado como velocidad de vuelo, y puedes tener en tu dominio a la vez tantos como tu puntuación de Energía Maldita.\nShikigami — Coste\nAnguila Marina Gigante — 1 punto de Energía Maldita\nEnjambre de Pirañas — 2 puntos de Energía Maldita\nSerpiente de Río — 4 puntos de Energía Maldita\nOrca — 6 puntos de Energía Maldita\nCachalote — 12 puntos de Energía Maldita",
+      "costeCE": 20,
+      "etiqueta": "Horizonte del Skandha Cautivador"
+    },
+    "rasgos": [
       {
         "nombre": "Tides of Disaster",
         "nivel": 1,
@@ -1395,7 +1401,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Máximo: Tsunami"
       }
     ],
-    "etiqueta": "Tormentas del Desastre"
+    "etiqueta": "Mareas del Desastre"
   },
   {
     "clave": "disaster-verdure",
@@ -1702,25 +1708,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 11, cuando tengas al menos 3 Colmillos de Orochi invocados, puedes ordenarles como acción por 6 puntos de energía maldita que se muevan hasta 40 pies, rodeen a una criatura y se claven en el suelo en un área desocupada. Se forma una barrera que conecta los colmillos como un cilindro con forma de trigrama, atrapando a quien esté dentro.\nLa barrera mide 20 pies de alto y puede tener un diámetro máximo de 15 pies. Tiene CA 20 y sus puntos de golpe son la suma de los de todos los Colmillos de Orochi usados para crearla. Una criatura atrapada debe hacer una salvación de energía maldita al comienzo de sus turnos, recibiendo 10d4 de daño necrótico si falla o la mitad si tiene éxito.\nSi ese daño reduce a un humanoide a 0 puntos de golpe, la criatura muere y tú recuperas una vida. Tras recuperar una vida así, no puedes volver a hacerlo durante 1 semana.",
         "etiqueta": "Máximo: Sacrificio"
-      },
-      {
-        "nombre": "Esoteric Art",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Naciste con la capacidad de crear pinturas malditas que conducen a subespacios únicos.",
-        "etiqueta": "Arte Esotérico"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Ocho Cabezas"
+  },
+  {
+    "clave": "esoteric-art",
+    "nombre": "Esoteric Art",
+    "descripcion": "Naciste con la capacidad de crear pinturas malditas que conducen a subespacios únicos.",
+    "dominio": {
+      "nombre": "Magnum Opus",
+      "nivel": 18,
+      "texto": "En el nivel 18 has aprendido a expandir tu dominio. Su interior cuenta como el subespacio de tu pintura: se expande hasta el mismo tamaño que tu subespacio y sigue las mismas reglas, salvo que tus Shikigamis de Tinta y tus Trampas están imbuidos con tu acierto garantizado. En iniciativa 20 se producen dos efectos distintos de Lienzo de Empaste que elijas (si eliges Shikigami de Tinta, sigue costando Energía Maldita).",
+      "costeCE": 20,
+      "etiqueta": "Obra Maestra"
+    },
+    "rasgos": [
       {
         "nombre": "Cursed Painting",
         "nivel": 1,
@@ -1767,7 +1770,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Composición Panorámica"
       }
     ],
-    "etiqueta": "Ocho Cabezas"
+    "etiqueta": "Arte Esotérico"
   },
   {
     "clave": "explosive-flesh",
@@ -1869,22 +1872,31 @@ export const TECNICAS_INNATAS = [
     },
     "rasgos": [
       {
+        "nombre": "Store and Release",
+        "nivel": 1,
+        "costeCE": 1,
+        "accion": null,
+        "alcance": null,
+        "etiqueta": "Almacenar y Liberar",
+        "texto": "A partir del nivel 1 puedes almacenar y liberar energía. Cuando fallas un ataque cuerpo a cuerpo, obtienes una carga Jin. Puedes tener tantas cargas Jin como tu bonificador de competencia + tu nivel.\nPuedes gastar una carga Jin o 1 punto de Energía Maldita para obtener +2 a una tirada de ataque cuerpo a cuerpo o de energía maldita, o para infligir un dado de daño adicional, por cada carga gastada.\nDebes declarar cuántas cargas Jin usas antes de hacer el ataque o usar la técnica, y puedes usar a la vez tantas como tu bonificador de competencia. Si fallas, desperdicias las cargas. Pierdes todas las cargas Jin sin usar con un descanso largo."
+      },
+      {
+        "nombre": "Instantaneous Movement",
+        "nivel": 3,
+        "costeCE": 1,
+        "accion": null,
+        "alcance": null,
+        "etiqueta": "Movimiento Instantáneo",
+        "texto": "En el nivel 3 usas tu Fa Jin con más flexibilidad. Al comienzo de tu turno puedes renunciar a tu movimiento o gastar 1 punto de energía maldita para obtener una carga Jin. Ahora también puedes usar una carga Jin para aumentar tu velocidad de movimiento 10 pies y triplicar tu distancia de salto hasta el final de tu turno, o para moverte al instante 10 pies por carga en cualquier dirección, como reacción y sin provocar ataques de oportunidad."
+      },
+      {
         "nombre": "Fist of Explosive Power",
         "nivel": 6,
         "costeCE": 3,
         "accion": "Acción",
         "alcance": null,
-        "texto": "En el nivel 6 has aprendido a usar tu energía maldita para amplificar tu Fa Jin. Puedes gastar 3 puntos de energía maldita como acción para lanzar una descarga de aire comprimido usando cargas Jin, con efectos distintos según cómo ataques.\nAtaque — Efecto\nSin armas o",
+        "texto": "En el nivel 6 has aprendido a usar tu energía maldita para amplificar tu Fa Jin. Puedes gastar 3 puntos de energía maldita como acción para lanzar una descarga de aire comprimido usando cargas Jin, con efectos distintos según cómo ataques.\nAtaque — Efecto\nSin armas o contundente — Cono de 15 pies, salvación de Constitución, 2d6 de daño contundente por carga Jin, derribado si falla.\nCortante o perforante — Línea de 30 pies, salvación de Destreza, 2d10 de daño cortante por carga Jin.",
         "etiqueta": "Puño de Poder Explosivo"
-      },
-      {
-        "nombre": "Bludgeoning",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": "15 pies",
-        "texto": "Contundente.\nCono de 15 pies, salvación de Constitución, 2d6 de daño contundente por carga Jin, derribado si falla.\nCortante o perforante.\nLínea de 30 pies, salvación de Destreza, 2d10 de daño cortante por carga Jin.",
-        "etiqueta": "Contundente"
       },
       {
         "nombre": "Maximize Potential Energy",
@@ -1894,25 +1906,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 11 no solo has aprendido a evitar desperdiciar la energía almacenada, sino a usarla con más eficacia, lo que te otorga los siguientes beneficios:\nCuando gastas cargas Jin para potenciar un ataque y fallas, puedes conservar tantas cargas Jin como tu modificador de Energía Maldita en lugar de perderlas.\nCuando gastas al menos 3 cargas Jin en Poder Explosivo, puedes aumentar el alcance de tu descarga de aire comprimido en 30 pies, y esta pasa a infligir daño de trueno.\nCuando gastas EM para obtener una carga Jin, ahora obtienes 2 cargas por cada punto gastado.\nComo acción mientras tocas a una criatura, puedes cederle tantas cargas Jin tuyas como tu modificador de EM.",
         "etiqueta": "Maximizar la Energía Potencial"
-      },
-      {
-        "nombre": "Faceless God",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Basta con una mirada en tu dirección para que la corrupción mental empiece a extenderse.",
-        "etiqueta": "Dios sin Rostro"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Fa Jin"
+  },
+  {
+    "clave": "faceless-god",
+    "nombre": "Faceless God",
+    "descripcion": "Basta con una mirada en tu dirección para que la corrupción mental empiece a extenderse.",
+    "dominio": {
+      "nombre": "Theia Mania",
+      "nivel": 18,
+      "texto": "Por fin, en el nivel 18, has aprendido a expandir tu dominio. En iniciativa 20, todas las criaturas que elijas dentro de tu dominio ganan un 5 % de Corrupción Mental. Mientras estén en él, las criaturas sufren −1 a todas las tiradas por cada 10 % de Corrupción Mental que tengan.",
+      "costeCE": 20,
+      "etiqueta": "Theia Mania"
+    },
+    "rasgos": [
       {
         "nombre": "Madness Inducement",
         "nivel": 1,
@@ -1959,7 +1968,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Máximo: Rumiación"
       }
     ],
-    "etiqueta": "Fa Jin"
+    "etiqueta": "Dios sin Rostro"
   },
   {
     "clave": "fate",
@@ -2071,16 +2080,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 11 has aprendido a enredar de forma permanente a las personas en la red del destino. A lo largo de un periodo ininterrumpido de 8 horas, entrelazas de forma permanente los destinos de dos o más criaturas, que quedan predestinadas a encontrarse. Puedes ligarlo a algo profundamente singular de una de ellas, como una Técnica Heredada, los Seis Ojos o una constitución única como los Recipientes de Plasma Estelar, para que se transmita incluso tras la muerte de los objetivos. Solo puedes tener tantas criaturas con el destino entrelazado de forma permanente como tu bonificador de competencia (incluyéndote a ti).\nComo efecto secundario de tu técnica, tu destino ha quedado fijado: no puedes morir de vejez, pero sigues envejeciendo. Cada 500 años debes asimilarte con un humano genéticamente similar para reiniciar tu cuerpo y tu apariencia. De lo contrario, empiezas a evolucionar más allá de la humanidad y te asemejas cada vez más a un Espíritu Maldito.",
         "etiqueta": "Enredo Kármico"
-      },
-      {
-        "nombre": "G Warstaff",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Puedes conjurar una herramienta maldita con forma de bolígrafo que te permite ver el futuro.",
-        "etiqueta": "Bastón de Guerra G"
-      },
+      }
+    ],
+    "etiqueta": "Destino"
+  },
+  {
+    "clave": "g-warstaff",
+    "nombre": "G Warstaff",
+    "descripcion": "Puedes conjurar una herramienta maldita con forma de bolígrafo que te permite ver el futuro.",
+    "dominio": {
+      "nombre": "Storyboard Dominion",
+      "nivel": 18,
+      "texto": "En el nivel 18 has dominado tu técnica, lo que te permite expandir tu dominio. Todas las criaturas de tu dominio cuentan como si tuvieran marcados 6 segundos y, en iniciativa 20, puedes ver 6 segundos del futuro de todas ellas.",
+      "costeCE": 20,
+      "etiqueta": "Dominio del Guion Gráfico"
+    },
+    "rasgos": [
       {
         "nombre": "Warstaff",
         "nivel": 1,
@@ -2154,7 +2169,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Precognición"
       }
     ],
-    "etiqueta": "Destino"
+    "etiqueta": "Bastón de Guerra G"
   },
   {
     "clave": "golden-hour",
@@ -2254,16 +2269,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 11, tu pelo se ha vuelto casi indestructible, lo que te permite hacerlo crecer más y activar tus técnicas con mayor libertad. El alcance cuerpo a cuerpo de tus técnicas aumenta 5 pies y tu pelo cuenta como una Herramienta Maldita de Grado 1. En el nivel 18 cuenta como Herramienta Maldita de Grado Especial.\nUna vez por turno puedes gastar 2 EM adicionales para activar como acción adicional uno de tus rasgos de técnica que requiera tirada de ataque. Esa tirada se hace con ventaja. Como alternativa, una vez por turno puedes gastar 4 EM para activar como acción adicional uno de tus rasgos que requiera salvación. Esa salvación se hace con desventaja.",
         "etiqueta": "Laca Capilar"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Manipulación del Cabello"
+  },
+  {
+    "clave": "heart-catch",
+    "nombre": "Heart Catch",
+    "descripcion": "Una técnica sencilla pero eficaz, alimentada por el corazón.",
+    "dominio": {
+      "nombre": "Lover’s Grasp",
+      "nivel": 18,
+      "texto": "En el nivel 18 has aprendido el verdadero significado del amor. En iniciativa 20, todas las criaturas del dominio quedan apresadas y hechizadas hasta el final de su siguiente turno. Además, tus Manos del Amor aciertan automáticamente todas las tiradas de ataque, y las criaturas fallan automáticamente las pruebas contra sus agarres y empujones y las salvaciones que provoquen las manos.",
+      "costeCE": 20,
+      "etiqueta": "Abrazo del Amante"
+    },
+    "rasgos": [
       {
         "nombre": "Hands of Love",
         "nivel": 1,
@@ -2301,7 +2322,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Cutie Honey"
       }
     ],
-    "etiqueta": "Manipulación del Cabello"
+    "etiqueta": "Atrapacorazones"
   },
   {
     "clave": "ice-formation",
@@ -2491,15 +2512,30 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "A partir del nivel 11 puedes usar Autoalteración como acción libre en tu turno. Como acción por 5 puntos de Energía Maldita puedes gastar 2 o más Criaturas Transfiguradas y fusionarlas para lograr uno de estos efectos:\nRepulsión Corporal. Creas una andanada de criaturas transfiguradas lanzadas a gran velocidad. Haces un ataque de Energía Maldita a distancia con un alcance de 60/120 pies que inflige 4d8 de daño necrótico al impactar. Por cada Criatura Transfigurada adicional infliges otro 1d8 de daño necrótico y puedes repartir los dados de daño entre distintos objetivos para hacer varios ataques.\nIsómero Polimórfico del Alma. Creas un Isómero Polimórfico del Alma durante 1 minuto. Al usar esta técnica puedes añadir otra Criatura Transfigurada a la fusión. Cada criatura transfigurada cuenta como un alma.",
         "etiqueta": "Multiplicidad del Alma"
-      },
+      }
+    ],
+    "etiqueta": "Transfiguración Ociosa"
+  },
+  {
+    "clave": "illusive-mirage",
+    "nombre": "Illusive Mirage",
+    "descripcion": "Tu técnica te permite maldecir a la gente y hacer que vea ilusiones.",
+    "dominio": {
+      "nombre": "House of Mirrors",
+      "nivel": 18,
+      "texto": "En el nivel 18 has dominado tu técnica, lo que te permite abrir tu dominio. En iniciativa 20 puedes hacer que todas las criaturas caigan en una ilusión que elijas. Además, puedes usar tu reacción para engañar a una criatura que te ataque y que su objetivo pase a ser una criatura al azar dentro del alcance. Debe tirar un dado para ver quién es el objetivo; el dado depende del número de criaturas dentro del alcance. Con un 1, el objetivo sigues siendo tú. Con un resultado mayor, lo es otra criatura. Si no hay más criaturas dentro del alcance, tira 1d2: con un 2, el ataque va en una dirección al azar y falla por completo.",
+      "costeCE": 20,
+      "etiqueta": "Casa de los Espejos"
+    },
+    "rasgos": [
       {
-        "nombre": "Illusive Mirage",
+        "nombre": "Cursed Illusion",
         "nivel": 1,
         "costeCE": 2,
         "accion": "Acción",
         "alcance": "60 pies",
-        "texto": "Tu técnica te permite maldecir a la gente y hacer que vea ilusiones.\nIlusión Maldita. En el nivel 1, tu técnica te permite maldecir a las criaturas para que vean distorsionados los rostros de los demás. También puedes rastrear a quienes has maldecido. Como acción por 2 puntos de energía maldita, puedes maldecir a una criatura a 60 pies o menos. El objetivo debe hacer una salvación de Carisma. Si falla, la siguiente persona que vea tendrá el rostro distorsionado. Al ver esa distorsión por primera vez, la criatura debe hacer una salvación de Inteligencia. Si falla, queda confundida y sufre desventaja en las tiradas de ataque y en las pruebas de Inteligencia, Sabiduría y Carisma hasta el final de su siguiente turno. Un hechicero puede repetir la salvación de Carisma al final de sus turnos para terminar la maldición.\nCuando una criatura falla su salvación de Carisma, obtienes la capacidad de rastrearla hasta a 400 pies de distancia. Mientras esté maldita, conoces su ubicación general. La criatura maldita sigue viendo el rostro distorsionado hasta que supere la salvación o salga de tu alcance de rastreo.\nEn el nivel 6 puedes elegir como objetivo a tantas criaturas como tu modificador de Energía Maldita con una acción, gastando 2 EM por cada una. Además, una criatura que falle su salvación sufre también desventaja en las salvaciones de Inteligencia, Sabiduría y Carisma y pierde la concentración en cualquier técnica o rasgo que estuviera concentrando.",
-        "etiqueta": "Espejismo Ilusorio"
+        "texto": "En el nivel 1, tu técnica te permite maldecir a las criaturas para que vean distorsionados los rostros de los demás. También puedes rastrear a quienes has maldecido. Como acción por 2 puntos de energía maldita, puedes maldecir a una criatura a 60 pies o menos. El objetivo debe hacer una salvación de Carisma. Si falla, la siguiente persona que vea tendrá el rostro distorsionado. Al ver esa distorsión por primera vez, la criatura debe hacer una salvación de Inteligencia. Si falla, queda confundida y sufre desventaja en las tiradas de ataque y en las pruebas de Inteligencia, Sabiduría y Carisma hasta el final de su siguiente turno. Un hechicero puede repetir la salvación de Carisma al final de sus turnos para terminar la maldición.\nCuando una criatura falla su salvación de Carisma, obtienes la capacidad de rastrearla hasta a 400 pies de distancia. Mientras esté maldita, conoces su ubicación general. La criatura maldita sigue viendo el rostro distorsionado hasta que supere la salvación o salga de tu alcance de rastreo.\nEn el nivel 6 puedes elegir como objetivo a tantas criaturas como tu modificador de Energía Maldita con una acción, gastando 2 EM por cada una. Además, una criatura que falle su salvación sufre también desventaja en las salvaciones de Inteligencia, Sabiduría y Carisma y pierde la concentración en cualquier técnica o rasgo que estuviera concentrando.",
+        "etiqueta": "Ilusión Maldita"
       },
       {
         "nombre": "Self Distortion",
@@ -2529,7 +2565,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Terreno Ilusorio"
       }
     ],
-    "etiqueta": "Transfiguración Ociosa"
+    "etiqueta": "Espejismo Ilusorio"
   },
   {
     "clave": "inverse",
@@ -2836,25 +2872,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 11 comprendes que para ti no hay futuro malo, ¡solo un camino hacia la fortuna empedrado de milagros! Si sacas 20 o más usando Desenlace Milagroso, se considera un éxito crítico como si hubieras sacado un 20 natural (no puedes tirar para Flash Negro ni obtener un Milagro).",
         "etiqueta": "Predestinado a la Fortuna"
-      },
-      {
-        "nombre": "Missile Fist",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Puedes lanzar una andanada de puños gigantes contra tus oponentes.",
-        "etiqueta": "Puño Misil"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Milagro"
+  },
+  {
+    "clave": "missile-fist",
+    "nombre": "Missile Fist",
+    "descripcion": "Puedes lanzar una andanada de puños gigantes contra tus oponentes.",
+    "dominio": {
+      "nombre": "Unrelenting Ring of Spirit",
+      "nivel": 18,
+      "texto": "En el nivel 18 has aprendido a expandir tu dominio. En iniciativa 20, unos Puños Misil gigantes hacen 8d8 de daño necrótico a todas las criaturas y las derriban. Como acción, puedes elegir a cualquier criatura de tu dominio como objetivo de un solo Puño Misil sin gastar energía maldita.",
+      "costeCE": 20,
+      "etiqueta": "Anillo Implacable del Espíritu"
+    },
+    "rasgos": [
       {
         "nombre": "Missile Impact",
         "nivel": 1,
@@ -2892,7 +2925,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Máximo: Bombardeo Brutal"
       }
     ],
-    "etiqueta": "Milagro"
+    "etiqueta": "Puño Misil"
   },
   {
     "clave": "moon-dregs",
@@ -3262,25 +3295,22 @@ export const TECNICAS_INNATAS = [
         "alcance": "120 pies",
         "texto": "En el nivel 11 has aprendido a paralizar por completo a tus objetivos con tu técnica. Los puntos de golpe de tus ojos aumentan a 1/2 de tus puntos de golpe máximos (redondeando hacia arriba). Como acción por 6 puntos de energía maldita, fuerzas a una criatura que puedas ver a 120 pies o menos a hacer una salvación de Destreza. Si falla, queda paralizada y su CA se reduce en tu modificador de Energía Maldita. Debes mantener la concentración en la técnica como si concentraras un conjuro, y además gastar 2 EM como acción adicional al comienzo de tu turno. Sin embargo, concentrar tu poder hasta ese punto te deja vulnerable: el objetivo puede hacer una prueba de Fuerza (Atletismo) al final de su turno y, si tiene éxito, tus ojos reciben 2 puntos de daño por cada 1 que sacara por encima de tu CD de salvación de Energía Maldita (el daño a tus ojos no obliga a hacer prueba de concentración). Una criatura paralizada por esta técnica no puede ser desplazada físicamente, e incluso queda suspendida en el aire.",
         "etiqueta": "Máximo: Mirada Paralizante"
-      },
-      {
-        "nombre": "Prayer Song",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Mediante la danza y el ritmo grabado en tu cuerpo, obtienes la capacidad de potenciarte a ti mismo y debilitar a tu oponente incluso sin un dominio.",
-        "etiqueta": "Canto de Plegaria"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Mirada Paralizante"
+  },
+  {
+    "clave": "prayer-song",
+    "nombre": "Prayer Song",
+    "descripcion": "Mediante la danza y el ritmo grabado en tu cuerpo, obtienes la capacidad de potenciarte a ti mismo y debilitar a tu oponente incluso sin un dominio.",
+    "dominio": {
+      "nombre": "Dance Dance Revolution",
+      "nivel": 18,
+      "texto": "En el nivel 18 alcanzas la cima de tu técnica. Dentro de tu dominio siempre cuentas como si hubieran pasado diez turnos con Plegaria activada.",
+      "costeCE": 20,
+      "etiqueta": "Revolución de la Danza"
+    },
+    "rasgos": [
       {
         "nombre": "Prayer",
         "nivel": 1,
@@ -3381,7 +3411,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "10"
       }
     ],
-    "etiqueta": "Mirada Paralizante"
+    "etiqueta": "Canto de Plegaria"
   },
   {
     "clave": "projection-sorcery",
@@ -3701,8 +3731,17 @@ export const TECNICAS_INNATAS = [
         "costeCE": 1,
         "accion": "Acción",
         "alcance": "15 pies",
-        "texto": "En el nivel 3, cuando usas tu acción para lanzar una Descarga Sónica, puedes lanzar hasta dos, gastando 1 punto de Energía Maldita por cada una. En el nivel 11 puedes hacer hasta tres Descargas Sónicas como parte de tu acción.\nMúsica Resonante. En el nivel 6 has aprendido a aplicar tu Descarga Sónica a un área. Como acción por 5 puntos de energía maldita, puedes lanzar una Onda Sónica en un cono de 15 pies. Todas las criaturas dentro del alcance deben hacer una salvación de Constitución o recibir el daño de tu Descarga Sónica + tantos d10 adicionales como tu bonificador de competencia, ser empujadas 20 pies hacia atrás y quedar ensordecidas hasta el final de su siguiente turno si fallan, o la mitad del daño si tienen éxito.\nEl alcance de tu Descarga Sónica aumenta ahora a 60 pies. El de tu Onda Sónica aumenta a 30 pies en el nivel 11.",
+        "texto": "En el nivel 3, cuando usas tu acción para lanzar una Descarga Sónica, puedes lanzar hasta dos, gastando 1 punto de Energía Maldita por cada una. En el nivel 11 puedes hacer hasta tres Descargas Sónicas como parte de tu acción.",
         "etiqueta": "Audio a Tope"
+      },
+      {
+        "nombre": "Resonating Music",
+        "nivel": 6,
+        "costeCE": 5,
+        "accion": "Acción",
+        "alcance": null,
+        "texto": "En el nivel 6 has aprendido a aplicar tu Descarga Sónica a un área. Como acción por 5 puntos de energía maldita, puedes lanzar una Onda Sónica en un cono de 15 pies. Todas las criaturas dentro del alcance deben hacer una salvación de Constitución o recibir el daño de tu Descarga Sónica + tantos d10 adicionales como tu bonificador de competencia, ser empujadas 20 pies hacia atrás y quedar ensordecidas hasta el final de su siguiente turno si fallan, o la mitad del daño si tienen éxito.\nEl alcance de tu Descarga Sónica aumenta ahora a 60 pies. El de tu Onda Sónica aumenta a 30 pies en el nivel 11.",
+        "etiqueta": "Música Resonante"
       },
       {
         "nombre": "Maximum: Epic Solo",
@@ -3803,8 +3842,17 @@ export const TECNICAS_INNATAS = [
         "costeCE": 1,
         "accion": "Acción",
         "alcance": null,
-        "texto": "A partir del nivel 1 tienes una marca maldita en alguna parte de tu cuerpo que moldea tu energía maldita de forma automática. Cuando hagas un ataque a distancia con arma, puedes optar por usar tu modificador de Energía Maldita para las tiradas de ataque o de daño. Al hacer un ataque a distancia, puedes gastar 1 EM para ignorar la cobertura atravesando un objeto sólido. Solo puedes perforar 5 pies de un objeto. Pasa a dos objetos en el nivel 3, tres en el nivel 6 y cuatro en el nivel 11.\nDisparo del Eje X. En el nivel 3, tu técnica ha evolucionado y se forma un sello maldito en tu ojo que te da una precisión casi perfecta. Como acción por 3 puntos de energía maldita, impactas automáticamente a una criatura dentro del alcance con un ataque a distancia con arma sin tirar, e infliges 2d6 de daño necrótico adicional. Aumenta a 3d6 en el nivel 6, 5d6 en el nivel 11 y 7d6 en el nivel 18.\nSolo puedes usar esta técnica si no te has movido en el turno y, tras usarla, tu velocidad es 0 hasta el final del turno actual.",
+        "texto": "A partir del nivel 1 tienes una marca maldita en alguna parte de tu cuerpo que moldea tu energía maldita de forma automática. Cuando hagas un ataque a distancia con arma, puedes optar por usar tu modificador de Energía Maldita para las tiradas de ataque o de daño. Al hacer un ataque a distancia, puedes gastar 1 EM para ignorar la cobertura atravesando un objeto sólido. Solo puedes perforar 5 pies de un objeto. Pasa a dos objetos en el nivel 3, tres en el nivel 6 y cuatro en el nivel 11.",
         "etiqueta": "Schrift Perforante"
+      },
+      {
+        "nombre": "X-Axis Shot",
+        "nivel": 3,
+        "costeCE": 3,
+        "accion": "Acción",
+        "alcance": null,
+        "texto": "En el nivel 3, tu técnica ha evolucionado y se forma un sello maldito en tu ojo que te da una precisión casi perfecta. Como acción por 3 puntos de energía maldita, impactas automáticamente a una criatura dentro del alcance con un ataque a distancia con arma sin tirar, e infliges 2d6 de daño necrótico adicional. Aumenta a 3d6 en el nivel 6, 5d6 en el nivel 11 y 7d6 en el nivel 18.\nSolo puedes usar esta técnica si no te has movido en el turno y, tras usarla, tu velocidad es 0 hasta el final del turno actual.",
+        "etiqueta": "Disparo del Eje X"
       },
       {
         "nombre": "Cursed Mark",
@@ -3845,8 +3893,26 @@ export const TECNICAS_INNATAS = [
         "costeCE": 2,
         "accion": "Turno completo",
         "alcance": "15 pies",
-        "texto": "A partir del nivel 1 posees una técnica muy poderosa y peligrosa, y empiezas a aprender sus fundamentos. Como acción de turno completo puedes gastar 2 EM por cada información que invoques. Puedes elegirte a ti mismo o a otra criatura voluntaria a 15 pies o menos para la sesión de un humanoide muerto con un CR o nivel no superior en más de 1 a tu nivel. Debes disponer de una pequeña parte del cuerpo, como un dedo, del humanoide fallecido, que tú o el participante voluntario debéis consumir.\nTú o el objetivo de la sesión debéis gastar 1 punto de energía maldita al comienzo de sus turnos mientras la técnica esté activa para mantener su forma; la técnica termina cuando se agota la energía maldita. No puedes usar una fuente alternativa de energía maldita, ni siquiera con un voto vinculante. Pierdes el acceso a los rasgos de tu Técnica Innata mientras estés afectado por esta técnica.\nInformación Física. El objetivo de la sesión adquiere la apariencia, los rasgos raciales, los rasgos, las competencias y las puntuaciones de Fuerza, Destreza y Constitución del humanoide fallecido, además de puntos de golpe temporales iguales a tu bonificador de competencia.\nInformación del Alma. El objetivo obtiene acceso a toda la información del cuerpo, incluidos todos sus recuerdos y uno de sus rasgos de Técnica Maldita o Técnica Innata. Aunque es útil, también es un método peligroso de usar esta técnica. Al comienzo de sus turnos, el objetivo debe hacer una salvación de Carisma contra la persona fallecida (CD 8 + su bonificador de competencia + su modificador de Carisma). Si falla, el humanoide muerto toma el control hasta que se agote la energía maldita del objetivo.\nBendición de los Muertos Agradecidos. En el nivel 3 has aumentado la potencia de tu sesión.\nAl canalizar Información Física, el objetivo obtiene puntos de golpe temporales iguales a tu nivel + tu bonificador de competencia.\nAl canalizar Información del Alma, el objetivo obtiene acceso a dos rasgos de Técnica Maldita o Técnica Innata a tu elección y no pierde el acceso a los rasgos de su propia Técnica Innata. El objetivo no puede usar rasgos de técnicas innatas distintas al mismo tiempo.\nRitual de Resurrección. En el nivel 6 has aprendido a crear un ritual prolongado que hace más poderosa tu técnica. Cuando uses tu técnica, puedes iniciar un ritual en lugar de transformarte de inmediato. Debes emplear una acción de turno completo (acción + acción adicional + movimiento) cada turno durante 1 minuto para realizar el ritual, manteniendo la concentración. Si la pierdes, el ritual se detiene y debes empezar de nuevo. Al terminarlo, tú o una criatura voluntaria a 30 pies o menos podéis transformaros en el humanoide muerto si su CR o nivel es igual o inferior a tu nivel + tu bonificador de competencia.",
+        "texto": "A partir del nivel 1 posees una técnica muy poderosa y peligrosa, y empiezas a aprender sus fundamentos. Como acción de turno completo puedes gastar 2 EM por cada información que invoques. Puedes elegirte a ti mismo o a otra criatura voluntaria a 15 pies o menos para la sesión de un humanoide muerto con un CR o nivel no superior en más de 1 a tu nivel. Debes disponer de una pequeña parte del cuerpo, como un dedo, del humanoide fallecido, que tú o el participante voluntario debéis consumir.\nTú o el objetivo de la sesión debéis gastar 1 punto de energía maldita al comienzo de sus turnos mientras la técnica esté activa para mantener su forma; la técnica termina cuando se agota la energía maldita. No puedes usar una fuente alternativa de energía maldita, ni siquiera con un voto vinculante. Pierdes el acceso a los rasgos de tu Técnica Innata mientras estés afectado por esta técnica.\nInformación Física. El objetivo de la sesión adquiere la apariencia, los rasgos raciales, los rasgos, las competencias y las puntuaciones de Fuerza, Destreza y Constitución del humanoide fallecido, además de puntos de golpe temporales iguales a tu bonificador de competencia.\nInformación del Alma. El objetivo obtiene acceso a toda la información del cuerpo, incluidos todos sus recuerdos y uno de sus rasgos de Técnica Maldita o Técnica Innata. Aunque es útil, también es un método peligroso de usar esta técnica. Al comienzo de sus turnos, el objetivo debe hacer una salvación de Carisma contra la persona fallecida (CD 8 + su bonificador de competencia + su modificador de Carisma). Si falla, el humanoide muerto toma el control hasta que se agote la energía maldita del objetivo.",
         "etiqueta": "Sesión de Espiritismo"
+      },
+      {
+        "nombre": "Blessing of the Grateful Dead",
+        "nivel": 3,
+        "costeCE": null,
+        "accion": null,
+        "alcance": null,
+        "texto": "En el nivel 3 has aumentado la potencia de tu sesión.\nAl canalizar Información Física, el objetivo obtiene puntos de golpe temporales iguales a tu nivel + tu bonificador de competencia.\nAl canalizar Información del Alma, el objetivo obtiene acceso a dos rasgos de Técnica Maldita o Técnica Innata a tu elección y no pierde el acceso a los rasgos de su propia Técnica Innata. El objetivo no puede usar rasgos de técnicas innatas distintas al mismo tiempo.",
+        "etiqueta": "Bendición de los Muertos Agradecidos"
+      },
+      {
+        "nombre": "Ritual of Resurrection",
+        "nivel": 6,
+        "costeCE": null,
+        "accion": "Acción de turno completo",
+        "alcance": "30 pies",
+        "texto": "En el nivel 6 has aprendido a crear un ritual prolongado que hace más poderosa tu técnica. Cuando uses tu técnica, puedes iniciar un ritual en lugar de transformarte de inmediato. Debes emplear una acción de turno completo (acción + acción adicional + movimiento) cada turno durante 1 minuto para realizar el ritual, manteniendo la concentración. Si la pierdes, el ritual se detiene y debes empezar de nuevo. Al terminarlo, tú o una criatura voluntaria a 30 pies o menos podéis transformaros en el humanoide muerto si su CR o nivel es igual o inferior a tu nivel + tu bonificador de competencia.",
+        "etiqueta": "Ritual de Resurrección"
       },
       {
         "nombre": "Maximum: Black Seance",
@@ -3907,25 +3973,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 11 has dominado el arte de la eliminación sin ser visto. Puedes usar Golpe Sombrío como acción libre una vez por turno por 1 EM. Este ataque especial inflige daño crítico al impactar si el objetivo aún no ha tenido su turno en combate o está sorprendido. No puedes tirar para conseguir un flash negro de esta forma.",
         "etiqueta": "Sombras de la Mortalidad"
-      },
-      {
-        "nombre": "Shrine",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "Diseccionar y filetear, preparando tu horno. Cosas simples como esas son tu técnica maldita.",
-        "etiqueta": "Santuario"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Asesino de Sombras"
+  },
+  {
+    "clave": "shrine",
+    "nombre": "Shrine",
+    "descripcion": "Diseccionar y filetear, preparando tu horno. Cosas simples como esas son tu técnica maldita.",
+    "dominio": {
+      "nombre": "Malevolent Shrine",
+      "nivel": 18,
+      "texto": "Por fin, en el nivel 18, has alcanzado la cima de tu técnica innata, lo que te permite expandir tu dominio.\nEn iniciativa 20, el dominio lo corta todo y hace que los objetivos sufran los efectos de Hendidura y Desmantelar. Hendidura afecta a las criaturas con energía maldita y Desmantelar a todo lo que haya en el dominio, objetos incluidos. Las dos se tratan como si se hubiera usado la cantidad máxima de Energía Maldita.",
+      "costeCE": 20,
+      "etiqueta": "Santuario Malévolo"
+    },
+    "rasgos": [
       {
         "nombre": "Dismantle",
         "nivel": 1,
@@ -3963,7 +4026,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Cortar y Seccionar"
       }
     ],
-    "etiqueta": "Asesino de Sombras"
+    "etiqueta": "Santuario"
   },
   {
     "clave": "sky-manipulation",
@@ -4012,16 +4075,22 @@ export const TECNICAS_INNATAS = [
         "alcance": "30 pies",
         "texto": "En el nivel 11 has creado una técnica derivada de tu manipulación del cielo: romperlo literalmente como si fuera hielo. Como acción por 5 puntos de Energía Maldita, puedes forzar a todas las criaturas en una línea de 30 pies a hacer una salvación de Destreza. Si fallan, reciben tantos d10 de daño de fuerza como el doble de tu modificador de Energía Maldita y quedan derribadas; si tienen éxito, reciben la mitad del daño y no caen. Mientras vuelas, todas las criaturas hacen la salvación con desventaja.",
         "etiqueta": "Rompehielos Fino"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Manipulación del Cielo"
+  },
+  {
+    "clave": "solo-forbidden-zone",
+    "nombre": "Solo Forbidden Zone",
+    "descripcion": "Mediante cánticos y danza sacas el máximo potencial de quienes te rodean.",
+    "dominio": {
+      "nombre": "Hallowed Zone",
+      "nivel": 18,
+      "texto": "En el nivel 18 alcanzas la cima de tu técnica, lo que te permite abrir tu dominio. Todos los aliados que estén en él se encuentran bajo tu Zona Ritual, y sus técnicas aciertan siempre, como si el dominio lo hubieran lanzado ellos.",
+      "costeCE": 20,
+      "etiqueta": "Zona Sagrada"
+    },
+    "rasgos": [
       {
         "nombre": "Forbidden Zone",
         "nivel": 1,
@@ -4059,7 +4128,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Maximizar la Producción"
       }
     ],
-    "etiqueta": "Manipulación del Cielo"
+    "etiqueta": "Zona Prohibida en Solitario"
   },
   {
     "clave": "star-dictator",
@@ -4555,25 +4624,22 @@ export const TECNICAS_INNATAS = [
         "alcance": null,
         "texto": "En el nivel 11 has dominado tu estilo correspondiente, lo que te otorga lo siguiente:\nMaestría de Herramienta Flotante. Puedes ordenar a dos Herramientas Flotantes usando tu acción adicional, o a una como acción libre en tu turno. Tú y otras criaturas obtenéis además ventaja en las salvaciones de Destreza mientras montáis una Herramienta Flotante.\nMaestría de Herramienta de Combate. Tu dominio de las herramientas imbuidas te permite manipular el flujo del combate con una precisión excepcional. Cuando usas Mejora de Herramienta de Combate, el bonificador a la CA que otorga aumenta en 1 y la reducción de daño aumenta en un dado adicional. Además, obtienes una reacción extra por ronda que solo puede usarse para activar Mejora de Herramienta de Combate.\nCuando tú o una criatura que puedas ver hacéis un ataque usando tu herramienta imbuida, puedes usar tu reacción para dar ventaja a esa tirada de ataque.",
         "etiqueta": "Maestría de Herramientas"
-      },
-      {
-        "nombre": "Triple Core",
-        "nivel": null,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "3 núcleos, 1 cuerpo: tienes distintas formas con poderes separados.",
-        "etiqueta": "Triple Núcleo"
-      },
-      {
-        "nombre": "Cursed Energy",
-        "nivel": 1,
-        "costeCE": null,
-        "accion": null,
-        "alcance": null,
-        "texto": "A partir del nivel 1 puedes canalizar tus sentimientos negativos en una fuente de energía utilizable, llamada energía maldita. Esos sentimientos pueden aprovecharse en ataques o habilidades. La cantidad de energía maldita que posees depende de tu clase; algunas clases usan un modificador, que es Carisma o Sabiduría (a elección del jugador).\nTu CD de energía maldita es 8 + el modificador de la característica de energía maldita del usuario + su bonificador de competencia.",
-        "etiqueta": "Energía Maldita"
-      },
+      }
+    ],
+    "etiqueta": "Manipulación de Herramientas"
+  },
+  {
+    "clave": "triple-core",
+    "nombre": "Triple Core",
+    "descripcion": "3 núcleos, 1 cuerpo: tienes distintas formas con poderes separados.",
+    "dominio": {
+      "nombre": "Rule of Three",
+      "nivel": 18,
+      "texto": "En el nivel 18 comprendes de verdad tus núcleos. Dentro de tu dominio estás bajo el efecto de los tres a la vez.",
+      "costeCE": 20,
+      "etiqueta": "Regla de Tres"
+    },
+    "rasgos": [
       {
         "nombre": "First Core",
         "nivel": 1,
@@ -4611,7 +4677,7 @@ export const TECNICAS_INNATAS = [
         "etiqueta": "Agotamiento del Núcleo"
       }
     ],
-    "etiqueta": "Manipulación de Herramientas"
+    "etiqueta": "Triple Núcleo"
   },
   {
     "clave": "vengeful-spirit-manipulation",

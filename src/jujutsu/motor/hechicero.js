@@ -10,6 +10,7 @@
 // para permitir el modo manual/homebrew.
 
 import { defensasDeEquipo } from './armas.js';
+import { claseDe } from './propias.js';
 import {
   modificadorCaracteristica,
   resolverValorCaracteristica,
@@ -22,7 +23,7 @@ import {
   calcularReservaDadosGolpe,
   SRD,
 } from '../../motor/index.js';
-import { CLASE_POR_CLAVE } from '../../datos/jujutsu/creacion.js';
+import { FORMULAS_EM } from '../../datos/jujutsu/creacion.js';
 import { REFINAMIENTO_DOMINIO, REFINAMIENTO_MAXIMO, DOMINIO } from '../../datos/jujutsu/reglas.js';
 import { gradoSugeridoPorNivel } from '../../datos/jujutsu/grados.js';
 
@@ -53,13 +54,10 @@ export function modificadorEM(hechicero) {
 // Restricción Celestial completa lo impiden por completo.
 export function usaEnergiaMaldita(hechicero) {
   if (hechicero?.energia_maldita?.forzar_sin_em) return false;
-  const clase = CLASE_POR_CLAVE[hechicero?.clase_jjk];
-  if (clase?.sinEnergiaMaldita) return false;
-  return true;
+  return !claseDe(hechicero)?.sinEnergiaMaldita;
 }
 
-// Máximo de EM según la fórmula de la clase. Support Specialist suma además el
-// bono de competencia; el resto de clases usan nivel + modificador de EM.
+// Máximo de EM según la fórmula de la clase.
 export function calcularEnergiaMaldita(hechicero, bonoCompetencia) {
   const em = hechicero?.energia_maldita || {};
 
@@ -74,11 +72,9 @@ export function calcularEnergiaMaldita(hechicero, bonoCompetencia) {
     return { maximo, actual: acotarActual(em.actual, maximo), temporal, anulado: true, disponible: true };
   }
 
-  const clase = CLASE_POR_CLAVE[hechicero?.clase_jjk];
+  const formula = FORMULAS_EM[claseDe(hechicero)?.formulaEM] || FORMULAS_EM['nivel-mod'];
   const nivel = Math.max(1, Number(hechicero?.nivel) || 1);
-  const mod = modificadorEM(hechicero);
-  const base = clase?.formulaEM === 'nivel-mod-comp' ? nivel + mod + bonoCompetencia : nivel + mod;
-  const maximo = Math.max(0, base);
+  const maximo = Math.max(0, formula.maximo({ nivel, mod: modificadorEM(hechicero), competencia: bonoCompetencia }));
 
   return { maximo, actual: acotarActual(em.actual, maximo), temporal, anulado: false, disponible: true };
 }
@@ -240,10 +236,13 @@ export function calcularClaseArmaduraJJK(hechicero) {
 
   // Sin armadura hay varias maneras de calcularla: se usa la mejor.
   const defensa = DEFENSAS_SIN_ARMADURA[hechicero.clase_jjk];
+  const propia = claseDe(hechicero)?.propia ? claseDe(hechicero) : null;
+  const modPropio = propia?.defensa === 'em' ? modificadorEM(hechicero) : modificadorCaracteristica(resolverValorCaracteristica(hechicero.caracteristicas?.[propia?.defensa]));
   const opciones = [
     { base: 10 + mods.des, detalle: `10 + Des (${mods.des})` },
     hechicero.subraza_jjk === 'cursed-womb' && { base: 14 + mods.con, detalle: `Caparazón duro (Cursed Womb): 14 + Con (${mods.con})` },
     defensa && { base: defensa.formula(mods), detalle: `${defensa.etiqueta}: 10 + Des (${mods.des}) + Con (${mods.con})` },
+    propia?.defensa && { base: 10 + mods.des + modPropio, detalle: `Defensa sin armadura (${propia.etiqueta}): 10 + Des (${mods.des}) + ${propia.defensa.toUpperCase()} (${modPropio})` },
     ...defensas.sinArmadura.map(({ nombre, base, tope }) => {
       const des = tope === null ? mods.des : Math.min(mods.des, tope);
       return { base: base + des, detalle: `${nombre}: ${base} + Des (${des})` };
@@ -280,7 +279,9 @@ export function estadoVotos(hechicero, bonoCompetencia) {
 
 export function recalcularHechicero(hechicero) {
   const bonoCompetencia = calcularBonoCompetencia(hechicero);
-  const puntosVida = calcularPuntosVidaMaximos(hechicero);
+  const clase = claseDe(hechicero);
+  const dadoGolpe = clase?.dadoGolpe ?? hechicero.dado_golpe_personalizado ?? 8;
+  const puntosVida = calcularPuntosVidaMaximos(hechicero, dadoGolpe);
   const claseArmadura = calcularClaseArmaduraJJK(hechicero);
   const salvaciones = calcularTodasSalvaciones(hechicero, bonoCompetencia.valor);
   const habilidades = calcularTodasHabilidades(hechicero, bonoCompetencia.valor);
@@ -295,7 +296,6 @@ export function recalcularHechicero(hechicero) {
 
   const modEM = modificadorEM(hechicero);
   const energiaMaldita = calcularEnergiaMaldita(hechicero, bonoCompetencia.valor);
-  const clase = CLASE_POR_CLAVE[hechicero.clase_jjk] || null;
 
   return {
     clase,
@@ -306,7 +306,7 @@ export function recalcularHechicero(hechicero) {
       actual: Math.min(hechicero.puntos_vida?.actual ?? puntosVida.valor, puntosVida.valor),
       temporales: hechicero.puntos_vida?.temporales ?? 0,
       dadosGolpe: calcularReservaDadosGolpe(hechicero.nivel, hechicero.puntos_vida?.dados_golpe_usados),
-      tamanoDadoGolpe: clase?.dadoGolpe ?? hechicero.dado_golpe_personalizado ?? 8,
+      tamanoDadoGolpe: dadoGolpe,
     },
     claseArmadura,
     modificadorIniciativa: calcularModificadorIniciativa(hechicero),

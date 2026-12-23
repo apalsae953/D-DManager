@@ -75,7 +75,7 @@ export const DOCUMENTOS = [
           'Juggernaut, Explorador, Estratega, Usuario de Shikigami, Especialista de Apoyo y Guerrero.',
           'Técnicas Innatas: las 67 técnicas del sistema, cada una con sus rasgos por nivel y su Expansión de Dominio.',
           'Restricción Celestial: la alternativa a la técnica innata para quien nace con el cuerpo alterado.',
-          'La progresión de Energía Maldita es común a todas: EM máxima = nivel + modificador de EM, y el Especialista de Apoyo suma además su bonificador de competencia.',
+          'La EM máxima es nivel + modificador de EM en casi todas. El Estratega cuenta el doble de su nivel y el Especialista de Apoyo suma además su bonificador de competencia.',
         ],
         cobertura: 'parcial',
         enlace: { vista: 'tecnicas', etiqueta: 'Compendio de técnicas' },

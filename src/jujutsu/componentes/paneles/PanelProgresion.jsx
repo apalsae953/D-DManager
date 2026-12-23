@@ -14,6 +14,8 @@ import {
   progresoExperiencia,
 } from '../../../datos/jujutsu/progresion.js';
 import { GRADOS, gradoSugeridoPorNivel } from '../../../datos/jujutsu/grados.js';
+import { completarRasgo, rasgosDelNivel } from '../../motor/propias.js';
+import { Rasgo } from '../taller/Rasgo.jsx';
 
 // Progresión del hechicero: subida de nivel (por PX o por hitos) y ascenso de
 // grado, que en este sistema son dos cosas independientes. El nivel mide poder;
@@ -44,6 +46,17 @@ export function PanelProgresion({
   const gradoSiguiente = GRADOS.find((g) => g.orden === gradoActual.orden + 1) || null;
   const requisitosCumplidos = hechicero.ascenso_grado?.requisitos || [];
   const todosCumplidos = REQUISITOS_ASCENSO.every((r) => requisitosCumplidos.includes(r.clave));
+
+  // Lo que llega con el nivel siguiente: de la técnica y de lo apuntado con nivel.
+  const siguiente = hechicero.nivel + 1;
+  const dominioNuevo = hechicero.tecnica_innata?.dominio;
+  const novedades = [
+    ...rasgosDelNivel(hechicero.tecnica_innata, siguiente),
+    ...[...(hechicero.tecnicas || []), ...(hechicero.rasgos || [])].filter((r) => Number(r.nivel) === siguiente).map((r) => ({ ...completarRasgo(r), id: r.id })),
+    ...(dominioNuevo && Number(dominioNuevo.nivel) === siguiente
+      ? [{ ...completarRasgo({ ...dominioNuevo, texto: [dominioNuevo.descripcion, dominioNuevo.texto].filter(Boolean).join('\n\n'), accion: 'Turno completo' }), id: 'dominio' }]
+      : []),
+  ];
 
   const confirmarSubida = () => {
     const entrada = { modo };
@@ -356,7 +369,7 @@ export function PanelProgresion({
         alCerrar={() => setModalNivel(false)}
         titulo={`Subir al nivel ${hechicero.nivel + 1}`}
         kanji="成長"
-        ancho="max-w-md"
+        ancho="max-w-2xl"
         pie={
           <div className="flex justify-end gap-2">
             <button type="button" className="jj-btn" onClick={() => setModalNivel(false)}>
@@ -415,6 +428,17 @@ export function PanelProgresion({
           <p className="mt-4 rounded border border-white/[0.08] px-3 py-2 text-xs text-[color:var(--jj-tinta-media)]">
             Ganarás {Math.floor(dado / 2) + 1} + tu modificador de Constitución en puntos de golpe (mínimo 1).
           </p>
+        )}
+
+        {novedades.length > 0 && (
+          <div className="mt-5">
+            <h4 className="jj-titulo mb-2 text-base">Lo que ganas</h4>
+            <div className="tl-rasgos">
+              {novedades.map((r) => (
+                <Rasgo key={r.id} rasgo={r} juego={{ hechicero, derivado }} soloVer />
+              ))}
+            </div>
+          </div>
         )}
       </ModalJujutsu>
     </div>

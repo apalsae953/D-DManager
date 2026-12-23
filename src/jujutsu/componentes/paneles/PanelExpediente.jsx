@@ -1,37 +1,27 @@
-import { useState } from 'react';
-import { Plus, Trash2, Pencil } from 'lucide-react';
-import { Placa, Campo, Chip, InsigniaGrado, ModalJujutsu } from '../ui.jsx';
+import { Placa, Campo, Chip, InsigniaGrado } from '../ui.jsx';
 import {
+  FORMULAS_EM,
   RAZAS_JJK,
-  RAZA_POR_CLAVE,
   CLASES_JJK,
-  CLASE_POR_CLAVE,
   TRASFONDOS_JJK,
   MENTALIDADES_JJK,
   RESTRICCIONES_CELESTIALES,
 } from '../../../datos/jujutsu/creacion.js';
 import { GRADOS, gradoSugeridoPorNivel, ASCENSO_DE_GRADO } from '../../../datos/jujutsu/grados.js';
-
-const RASGO_VACIO = { nombre: '', descripcion: '', origen: 'clase' };
+import { HABILIDADES_INFO } from '../../../datos/datosCreacion.js';
+import { PROPIA, claseDe, razaDe, trasfondoDe } from '../../motor/propias.js';
+import { ListaRasgos } from '../taller/ListaRasgos.jsx';
+import { ClasePropia, RazaPropia, TrasfondoPropio } from '../taller/OrigenPropio.jsx';
 
 // Expediente del hechicero: identidad, grado, origen y rasgos narrativos.
-export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA, actualizarEn, eliminarDe, soloLectura }) {
-  const raza = RAZA_POR_CLAVE[hechicero.raza_jjk];
-  const clase = CLASE_POR_CLAVE[hechicero.clase_jjk];
+export function PanelExpediente({ hechicero, derivado, actualizarCampo, usarRasgo, agregarA, actualizarEn, eliminarDe, soloLectura }) {
+  const raza = razaDe(hechicero);
+  const clase = claseDe(hechicero);
   const subraza = raza?.subrazas?.find((s) => s.clave === hechicero.subraza_jjk);
-  const trasfondo = TRASFONDOS_JJK.find((t) => t.clave === hechicero.trasfondo_jjk);
+  const trasfondo = trasfondoDe(hechicero);
   const mentalidad = MENTALIDADES_JJK.find((m) => m.clave === hechicero.mentalidad);
   const restriccion = RESTRICCIONES_CELESTIALES.find((r) => r.clave === hechicero.restriccion_celestial);
   const gradoSugerido = gradoSugeridoPorNivel(hechicero.nivel);
-
-  const [editandoRasgo, setEditandoRasgo] = useState(null);
-
-  const guardarRasgo = () => {
-    if (!editandoRasgo.nombre.trim()) return;
-    if (editandoRasgo.id) actualizarEn('rasgos', editandoRasgo.id, editandoRasgo);
-    else agregarA('rasgos', editandoRasgo);
-    setEditandoRasgo(null);
-  };
 
   return (
     <div className="space-y-5">
@@ -90,6 +80,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
                   {r.etiqueta} · {r.nombre}
                 </option>
               ))}
+              <option value={PROPIA}>Una propia…</option>
             </select>
           </Campo>
 
@@ -121,6 +112,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
                   {c.etiqueta} · {c.nombre}
                 </option>
               ))}
+              <option value={PROPIA}>Una propia…</option>
             </select>
           </Campo>
 
@@ -137,6 +129,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
                   {t.etiqueta} · {t.nombre}
                 </option>
               ))}
+              <option value={PROPIA}>Uno propio…</option>
             </select>
           </Campo>
 
@@ -201,9 +194,36 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
         )}
       </Placa>
 
+      {/* --- Lo inventado: se escribe aquí mismo -------------------------------- */}
+      {!soloLectura && raza?.propia && (
+        <Placa className="px-4 py-4">
+          <h4 className="jj-titulo text-lg">Tu raza</h4>
+          <RazaPropia valor={hechicero.raza_propia} onCambiar={(v) => actualizarCampo('raza_propia', v)} />
+        </Placa>
+      )}
+      {!soloLectura && clase?.propia && (
+        <Placa className="px-4 py-4">
+          <h4 className="jj-titulo text-lg">Tu clase</h4>
+          <ClasePropia
+            valor={hechicero.clase_propia}
+            onCambiar={(v) => {
+              actualizarCampo('clase_propia', v);
+              actualizarCampo('competencias_salvacion', v.salvaciones);
+            }}
+          />
+        </Placa>
+      )}
+      {!soloLectura && trasfondo?.propia && (
+        <Placa className="px-4 py-4">
+          <h4 className="jj-titulo text-lg">Tu trasfondo</h4>
+          <TrasfondoPropio valor={hechicero.trasfondo_propio} onCambiar={(v) => actualizarCampo('trasfondo_propio', v)} />
+          <p className="mt-3 text-xs text-[color:var(--jj-tinta-tenue)]">Las habilidades en las que eres competente se marcan en Estadísticas.</p>
+        </Placa>
+      )}
+
       {/* --- Detalle de raza, clase, trasfondo y mentalidad --------------------- */}
       <div className="grid gap-4 lg:grid-cols-2">
-        {raza && (
+        {raza && !(raza.propia && !soloLectura) && (
           <FichaReferencia titulo={raza.etiqueta} subtitulo={raza.nombre} kanji={raza.kanji} descripcion={raza.descripcion}>
             <ul className="space-y-1.5">
               {raza.rasgos.map((rasgo) => (
@@ -233,19 +253,15 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
           </FichaReferencia>
         )}
 
-        {clase && (
+        {clase && !(clase.propia && !soloLectura) && (
           <FichaReferencia titulo={clase.etiqueta} subtitulo={clase.nombre} kanji={clase.kanji} descripcion={clase.descripcion}>
             <div className="mb-3 flex flex-wrap gap-1.5">
               <Chip>d{clase.dadoGolpe} de golpe</Chip>
               <Chip>
-                Salvaciones: {clase.salvaciones.map((s) => s.toUpperCase()).join(' / ')}
+                Salvaciones: {clase.salvaciones.map((s) => s.toUpperCase()).join(' / ') || 'ninguna'}
               </Chip>
               <Chip tono={clase.sinEnergiaMaldita ? 'maldicion' : 'maldito'}>
-                {clase.formulaEM === 'nivel-mod-comp'
-                  ? 'EM: nivel + mod. + competencia'
-                  : clase.sinEnergiaMaldita
-                    ? 'Sin energía maldita'
-                    : 'EM: nivel + mod.'}
+                {clase.sinEnergiaMaldita ? 'Sin energía maldita' : `EM: ${FORMULAS_EM[clase.formulaEM].etiqueta}`}
               </Chip>
             </div>
             <ul className="space-y-1.5">
@@ -262,7 +278,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
           </FichaReferencia>
         )}
 
-        {trasfondo && (
+        {trasfondo && !(trasfondo.propia && !soloLectura) && (
           <FichaReferencia titulo={trasfondo.etiqueta} subtitulo={trasfondo.nombre} kanji="経" descripcion={trasfondo.descripcion}>
             <div className="space-y-1.5 text-xs text-[color:var(--jj-tinta-media)]">
               <p>
@@ -271,7 +287,7 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
               </p>
               <p>
                 <span className="jj-etiqueta">Competencias · </span>
-                {trasfondo.competencias}
+                {trasfondo.propia ? trasfondo.habilidades.map((h) => HABILIDADES_INFO.find((x) => x.clave === h)?.nombre).join(', ') : trasfondo.competencias}
               </p>
               <p className="leading-relaxed">
                 <span className="jj-etiqueta">Rasgo · </span>
@@ -310,55 +326,18 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
       </Placa>
 
       {/* --- Rasgos ------------------------------------------------------------- */}
-      <Placa className="px-4 py-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h4 className="jj-etiqueta">Rasgos, dotes y mejoras</h4>
-          {!soloLectura && (
-            <button type="button" className="jj-btn px-2 py-1 text-xs" onClick={() => setEditandoRasgo({ ...RASGO_VACIO })}>
-              <Plus className="h-3 w-3" /> Añadir
-            </button>
-          )}
-        </div>
-        {(hechicero.rasgos || []).length === 0 ? (
-          <p className="text-xs italic text-[color:var(--jj-tinta-tenue)]">Ningún rasgo registrado todavía.</p>
-        ) : (
-          <div className="space-y-2">
-            {hechicero.rasgos.map((rasgo) => (
-              <div key={rasgo.id} className="group rounded border border-white/[0.06] px-3 py-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="block texto-entero font-gotica text-sm font-bold">{rasgo.nombre}</span>
-                    {rasgo.origen && <Chip className="mt-1">{rasgo.origen}</Chip>}
-                  </div>
-                  {!soloLectura && (
-                    <div className="flex shrink-0 gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-                      <button
-                        type="button"
-                        onClick={() => setEditandoRasgo(rasgo)}
-                        aria-label={`Editar ${rasgo.nombre}`}
-                        className="rounded p-1.5 text-[color:var(--jj-tinta-tenue)] hover:bg-white/5 hover:text-white"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => eliminarDe('rasgos', rasgo.id)}
-                        aria-label={`Eliminar ${rasgo.nombre}`}
-                        className="rounded p-1.5 text-[color:var(--jj-tinta-tenue)] hover:bg-white/5 hover:text-maldicion-400"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-                {rasgo.descripcion && (
-                  <p className="mt-1.5 text-xs leading-relaxed text-[color:var(--jj-tinta-media)]">{rasgo.descripcion}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </Placa>
+      <ListaRasgos
+        titulo="Rasgos, dotes y mejoras"
+        vacio="Apunta aquí lo que te dan tu raza, tu clase, tu trasfondo y tus dotes. Lo que gaste energía o tenga usos sale con su botón."
+        boton="Añadir rasgo"
+        coleccion="rasgos"
+        de="rasgo"
+        juego={{ hechicero, derivado, actualizarCampo, usarRasgo }}
+        agregarA={agregarA}
+        actualizarEn={actualizarEn}
+        eliminarDe={eliminarDe}
+        soloLectura={soloLectura}
+      />
 
       {/* --- Historia y notas ---------------------------------------------------- */}
       <div className="grid gap-4 lg:grid-cols-2">
@@ -388,56 +367,6 @@ export function PanelExpediente({ hechicero, derivado, actualizarCampo, agregarA
         </Placa>
       </div>
 
-      <ModalJujutsu
-        abierto={Boolean(editandoRasgo)}
-        alCerrar={() => setEditandoRasgo(null)}
-        titulo={editandoRasgo?.id ? 'Editar rasgo' : 'Nuevo rasgo'}
-        kanji="特性"
-        ancho="max-w-lg"
-        pie={
-          <div className="flex justify-end gap-2">
-            <button type="button" className="jj-btn" onClick={() => setEditandoRasgo(null)}>
-              Cancelar
-            </button>
-            <button type="button" className="jj-btn-primario" onClick={guardarRasgo} disabled={!editandoRasgo?.nombre.trim()}>
-              Guardar
-            </button>
-          </div>
-        }
-      >
-        {editandoRasgo && (
-          <div className="space-y-4">
-            <Campo etiqueta="Nombre">
-              <input
-                value={editandoRasgo.nombre}
-                onChange={(e) => setEditandoRasgo({ ...editandoRasgo, nombre: e.target.value })}
-                className="jj-input"
-              />
-            </Campo>
-            <Campo etiqueta="Origen">
-              <select
-                value={editandoRasgo.origen}
-                onChange={(e) => setEditandoRasgo({ ...editandoRasgo, origen: e.target.value })}
-                className="jj-input"
-              >
-                <option value="clase">Clase</option>
-                <option value="raza">Raza</option>
-                <option value="trasfondo">Trasfondo</option>
-                <option value="dote">Dote</option>
-                <option value="otro">Otro</option>
-              </select>
-            </Campo>
-            <Campo etiqueta="Descripción">
-              <textarea
-                rows={5}
-                value={editandoRasgo.descripcion}
-                onChange={(e) => setEditandoRasgo({ ...editandoRasgo, descripcion: e.target.value })}
-                className="jj-input resize-y"
-              />
-            </Campo>
-          </div>
-        )}
-      </ModalJujutsu>
     </div>
   );
 }

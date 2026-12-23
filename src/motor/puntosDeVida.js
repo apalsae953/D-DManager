@@ -37,15 +37,16 @@ export function puntosVidaPorNivel({ tamanoDado, modificadorCon, modo, valorTira
 
 // puntos_vida.por_nivel puede incluir, por nivel, un `dado_golpe` propio
 // (relevante en multiclase, donde cada nivel usa el dado de golpe de la
-// clase tomada en ese nivel).
-export function calcularPuntosVidaMaximos(personaje) {
+// clase tomada en ese nivel). `dadoGolpe` manda sobre la tabla de 5e: el otro modo
+// tiene clases que se llaman igual y usan otro dado.
+export function calcularPuntosVidaMaximos(personaje, dadoGolpe) {
   const pv = personaje.puntos_vida || {};
 
   if (pv.anulacion?.activada) {
     return { valor: pv.anulacion.valor, anulado: true };
   }
 
-  const dadoPrincipal = obtenerDadoGolpe(personaje.clase, personaje.dado_golpe_personalizado);
+  const dadoPrincipal = dadoGolpe ?? obtenerDadoGolpe(personaje.clase, personaje.dado_golpe_personalizado);
   const modCon = modificadorCaracteristica(resolverValorCaracteristica(personaje.caracteristicas.con));
   const porNivel = pv.por_nivel || [];
 

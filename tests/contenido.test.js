@@ -25,7 +25,13 @@ import { recalcularPersonaje } from '../src/motor/index.js';
 import { CLASES_HEROE_JJK } from '../src/datos/jujutsu/heroes.js';
 import { ataquesDeArmas, cifrasDeHerramienta } from '../src/jujutsu/motor/armas.js';
 import { cosasDePaquete, equipoInicial, OBJETOS } from '../src/jujutsu/motor/equipo.js';
-import { calcularClaseArmaduraJJK } from '../src/jujutsu/motor/hechicero.js';
+import { calcularClaseArmaduraJJK, recalcularHechicero } from '../src/jujutsu/motor/hechicero.js';
+import { crearHechiceroPorDefecto } from '../src/jujutsu/hooks/useFichaHechicero.js';
+import { TECNICAS_INNATAS } from '../src/datos/jujutsu/tecnicasInnatas.js';
+import {
+  completarRasgo, dadosConNumeros, habilidadesDeTrasfondo, hacerPropia, leerCoste, leerTecnica, nivelesDeTecnica, prepararTecnica, rasgoNuevo, rasgosDelNivel, repasarTecnica, tecnicaNueva, usosMaximos,
+  usosTrasDescanso,
+} from '../src/jujutsu/motor/propias.js';
 
 const leer = (ruta) => JSON.parse(readFileSync(new URL(`../public/normas/${ruta}.json`, import.meta.url), 'utf8'));
 const capitulosDe = (version) => leer(`${version}/indice`).map((c) => ({ ...c, nodos: leer(`${version}/${c.id}`) }));
@@ -266,4 +272,124 @@ test('la ficha del creador de D&D sale con sus cuentas hechas', () => {
 
   const propia = { clave: 'clase_propia', nombre: 'Titiritero', dadoGolpe: 8 };
   assert.deepEqual(fichaDelCreador({ ...datos, clase: 'Titiritero' }, { clave: 'raza_propia' }, propia, () => 'x').equipo, []);
+});
+
+// --- Lo que se inventa cada mesa de Jujutsu ---------------------------------
+
+const hechicero = (cambios, puntuaciones = {}) => {
+  const base = crearHechiceroPorDefecto();
+  const puestas = Object.fromEntries(Object.entries(puntuaciones).map(([k, base_]) => [k, { base: base_, anulacion: null }]));
+  return normalizarHechicero({ ...base, ...cambios, caracteristicas: { ...base.caracteristicas, ...puestas } });
+};
+
+test('la vida y la energía salen de la clase de Jujutsu, no de su tocaya de D&D', () => {
+  // «Explorador» es d10 en 5e y d8 aquí.
+  const explorador = recalcularHechicero(hechicero({ clase_jjk: 'scout', nivel: 5 }, { con: 14, em: 16 }));
+  assert.equal(explorador.puntosVida.maximo, 10 + 4 * 7);
+  assert.equal(explorador.energiaMaldita.maximo, 8);
+  assert.equal(recalcularHechicero(hechicero({ clase_jjk: 'strategist', nivel: 5 }, { em: 16 })).energiaMaldita.maximo, 13);
+});
+
+test('raza, clase y trasfondo propios cuentan en la ficha', () => {
+  const propio = hechicero(
+    {
+      nivel: 3,
+      raza_jjk: 'propia', raza_propia: { nombre: 'Muñeco de feria', rasgos: 'Relleno de paja\nNo duerme' },
+      // Un nombre que en 5e lleva un d12: manda lo que diga la clase propia.
+      clase_jjk: 'propia', clase_propia: { nombre: 'Bárbaro', dadoGolpe: 6, formulaEM: 'nivel-mod-comp', salvaciones: ['fue', 'car'], defensa: 'con', armas: ['sencilla', 'marcial'] },
+      trasfondo_jjk: 'propia', trasfondo_propio: { nombre: 'Feriante', habilidades: ['sigilo', 'engano'] },
+    },
+    { des: 14, con: 16, em: 14 },
+  );
+  const d = recalcularHechicero(propio);
+  assert.equal(propio.raza, 'Muñeco de feria');
+  assert.equal(propio.clase, 'Bárbaro');
+  assert.equal(d.puntosVida.maximo, 9 + 2 * 7);
+  assert.equal(d.energiaMaldita.maximo, 3 + 2 + 2);
+  assert.equal(d.claseArmadura.valor, 10 + 2 + 3);
+  assert.deepEqual(habilidadesDeTrasfondo(propio), ['sigilo', 'engano']);
+});
+
+test('un arma diseñada en la mesa ataca con sus cifras', () => {
+  const arma = { id: 'a', nombre: 'Velo Lunar', arma: 'propia', bono: 1, equipada: true, arma_propia: { danio: '1d8', dosManos: '1d10', tipo: 'cortante', caracteristica: 'des', alcance: 'cuerpo', competente: true } };
+  const [ataque] = ataquesDeArmas(hechicero({ clase_jjk: 'scout', herramientas: [arma] }, { fue: 18, des: 16 }));
+  assert.deepEqual([ataque.nombre, ataque.danio, ataque.dosManos, ataque.caracteristica, ataque.bono, ataque.competente], ['Velo Lunar', '1d8', '1d10', 'des', 1, true]);
+  assert.equal(ataquesDeArmas(hechicero({ herramientas: [{ ...arma, arma_propia: { ...arma.arma_propia, danio: '' } }] })).length, 0);
+});
+
+test('costes, dados y usos de un rasgo', () => {
+  assert.equal(leerCoste('0'), null);
+  assert.equal(leerCoste(''), null);
+  assert.deepEqual(leerCoste('3'), { fijo: 3 });
+  assert.deepEqual(leerCoste('2+'), { variable: true, minimo: 2 });
+  assert.deepEqual(leerCoste('X'), { variable: true, minimo: 1 });
+
+  const ficha = hechicero({ clase_jjk: 'scout', nivel: 5 }, { des: 8, em: 16 });
+  const d = recalcularHechicero(ficha);
+  assert.equal(dadosConNumeros('1d8 + EM', ficha, d), '1d8 + 3');
+  assert.equal(dadosConNumeros('1d8 + DES', ficha, d), '1d8 - 1');
+  assert.equal(dadosConNumeros('un montón', ficha, d), null);
+  assert.deepEqual(['2', 'comp', 'em', ''].map((usos) => usosMaximos({ usos }, d)), [2, 3, 3, 0]);
+});
+
+test('el descanso corto solo devuelve los usos que vuelven con él', () => {
+  const ficha = hechicero({
+    tecnica_innata: { ...tecnicaNueva(), rasgos: [{ ...rasgoNuevo(), id: 'corto', nombre: 'A', usos: '1', recupera: 'corto' }, { ...rasgoNuevo(), id: 'largo', nombre: 'B', usos: '1', recupera: 'largo' }] },
+    usos_rasgos: { corto: 1, largo: 1 },
+  });
+  assert.deepEqual(usosTrasDescanso(ficha, false), { largo: 1 });
+  assert.deepEqual(usosTrasDescanso(ficha, true), {});
+});
+
+test('todas las técnicas del manual se ven por niveles y se pueden adaptar sin perder nada', () => {
+  for (const t of TECNICAS_INNATAS) {
+    const niveles = nivelesDeTecnica(t, 1);
+    const antes = niveles.flatMap((g) => g.rasgos);
+    assert.ok(antes.length, t.nombre);
+    assert.ok(antes.every((r) => r.id && r.nombre), `${t.nombre}: rasgo sin nombre`);
+    assert.ok(niveles.every((g) => g.bloqueado === g.nivel > 1), t.nombre);
+
+    const propia = hacerPropia(t);
+    const despues = nivelesDeTecnica(propia, 1).flatMap((g) => g.rasgos);
+    assert.ok(propia.propia && propia.basadaEn && propia.clave !== t.clave, t.nombre);
+    assert.deepEqual(despues.map((r) => [r.nivel, r.nombre, r.texto, String(r.costeCE)]), antes.map((r) => [r.nivel, r.nombre, r.texto, String(r.costeCE)]), t.nombre);
+    assert.equal(Boolean(propia.dominio), Boolean(t.dominio), t.nombre);
+  }
+});
+
+test('el catálogo tiene las 79 técnicas del manual, cada una con lo suyo', () => {
+  assert.equal(TECNICAS_INNATAS.length, 79);
+  assert.equal(new Set(TECNICAS_INNATAS.map((t) => t.clave)).size, 79);
+  const de = (nombre) => TECNICAS_INNATAS.find((t) => t.nombre === nombre);
+  assert.deepEqual([de('Shrine').dominio.nombre, de('Shadow Killer').dominio.nombre, de('Cursed Speech').dominio.nombre], ['Malevolent Shrine', 'Zero Hour', 'Echo Chamber']);
+  for (const t of TECNICAS_INNATAS) {
+    // Si el nivel baja a mitad de la lista, lleva otra técnica pegada detrás.
+    const niveles = t.rasgos.map((r) => r.nivel).filter(Boolean);
+    assert.deepEqual(niveles, [...niveles].sort((a, b) => a - b), t.nombre);
+    assert.equal(nivelesDeTecnica(t, 20)[0].nivel, 1, `${t.nombre}: sin nada en el nivel 1`);
+  }
+});
+
+test('una técnica propia se descarga y se vuelve a traer', () => {
+  const mia = { ...tecnicaNueva(), nombre: 'Hilos invisibles', rasgos: [{ ...rasgoNuevo({ nivel: 1, nombre: 'Tirón', costeCE: '1', texto: 'Acercas a una criatura.' }), id: 'x' }] };
+  const vuelta = leerTecnica(JSON.stringify(prepararTecnica(mia)));
+  assert.equal(vuelta.nombre, 'Hilos invisibles');
+  assert.deepEqual(rasgosDelNivel(vuelta, 1).map((r) => [r.nombre, String(r.costeCE), r.texto]), [['Tirón', '1', 'Acercas a una criatura.']]);
+  assert.throws(() => leerTecnica('{"formato":"otra-cosa"}'), /técnica/i);
+  assert.throws(() => leerTecnica('esto no es json'));
+});
+
+test('el repaso con el manual avisa de lo que se sale y calla con lo que cumple', () => {
+  const energia = (nivel) => nivel + 3;
+  const con = (rasgos, dominio = { nombre: 'D', nivel: 18, estado: 'activo' }) => repasarTecnica({ ...tecnicaNueva(), rasgos: rasgos.map((r, i) => ({ ...rasgoNuevo(r), id: String(i) })), dominio }, energia).map((a) => a.titulo).join(' | ');
+  const bien = [{ nivel: 1, nombre: 'a' }, { nivel: 3, nombre: 'b', costeCE: '2' }, { nivel: 6, nombre: 'c', costeCE: '3' }, { nivel: 11, nombre: 'd', costeCE: '8', tipo: 'maximum' }];
+  assert.equal(con(bien), '');
+  assert.match(con([...bien, { nivel: 5, nombre: 'Boss Rush', costeCE: '6', tipo: 'maximum' }]), /nivel 5.*Boss Rush.*antes de tiempo/);
+  assert.match(con([...bien, { nivel: 3, nombre: 'Parry', accion: 'Reacción' }]), /Gratis y sin límite: «Parry»/);
+  assert.match(con(bien, null), /Sin Expansión de Dominio/);
+});
+
+test('las técnicas y rasgos de las fichas antiguas conservan su texto', () => {
+  const vieja = completarRasgo({ id: '1', nombre: 'Cortina', descripcion: 'Oculta la zona.', dano: '2d6', requisitos: 'Nivel 3', extensiones: 'Más radio.', mejoras: '', notas: 'Apunte mío' });
+  for (const trozo of ['Oculta la zona.', '2d6', 'Nivel 3', 'Más radio.', 'Apunte mío']) assert.ok(JSON.stringify(vieja).includes(trozo), trozo);
 });

@@ -18,7 +18,7 @@ export function prepararCopia(ficha) {
   return { formato: FORMATO, version: 1, sistema: sistemaDeFicha(ficha), ficha: limpia };
 }
 
-function descargar(contenido, nombre) {
+export function descargarJson(contenido, nombre) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(contenido, null, 2)], { type: 'application/json' }));
   const enlace = document.createElement('a');
   enlace.href = url;
@@ -27,10 +27,10 @@ function descargar(contenido, nombre) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export const descargarFicha = (ficha) => descargar(prepararCopia(ficha), ficha.nombre || 'ficha');
+export const descargarFicha = (ficha) => descargarJson(prepararCopia(ficha), ficha.nombre || 'ficha');
 
 export const prepararCopias = (fichas) => ({ formato: FORMATO_VARIAS, version: 1, fichas: fichas.map(prepararCopia) });
-export const descargarFichas = (fichas) => descargar(prepararCopias(fichas), 'Mis fichas');
+export const descargarFichas = (fichas) => descargarJson(prepararCopias(fichas), 'Mis fichas');
 
 // Valida el contenido antes de aceptarlo. Lanza un error con el motivo escrito
 // para quien usa la aplicación.

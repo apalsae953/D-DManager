@@ -1,0 +1,125 @@
+/* Taller de Jujutsu: la técnica innata nivel a nivel y los formularios de lo que
+   se inventa cada mesa. Los niveles cuelgan de un cordón, como las tablillas de un
+   templo: los que ya se tienen, encendidos. */
+
+.tl { display: grid; gap: 1.25rem; min-width: 0; }
+.tl svg { width: 1rem; height: 1rem; flex: none; }
+.tl-texto { max-width: 72ch; font-size: 0.9rem; line-height: 1.65; color: var(--jj-tinta-media); white-space: pre-line; overflow-wrap: anywhere; }
+.tl-original { font-size: 0.75rem; font-style: italic; color: var(--jj-tinta-tenue); }
+.tl-vacio { padding-block: 2rem; text-align: center; font-size: 0.9rem; color: var(--jj-tinta-media); }
+.tl-flecha { width: 0.9rem; height: 0.9rem; flex: none; color: var(--jj-tinta-tenue); transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+[aria-expanded='true'] > .tl-flecha, details[open] > summary > .tl-flecha { transform: rotate(180deg); }
+
+.tl-cabecera { display: grid; gap: 1rem; }
+.tl-cabecera h3 { font-family: var(--pz-titular); font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.1rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.tl-cabecera .tl-texto { margin-top: 0.6rem; }
+.tl-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* --- Los tres caminos ------------------------------------------------------- */
+
+.tl-caminos { display: grid; gap: 0.6rem; }
+@media (min-width: 760px) { .tl-caminos { grid-template-columns: 1.25fr 1fr 1fr; } }
+.tl-caminos > * { position: relative; display: grid; align-content: start; gap: 0.35rem; padding: 1.1rem 1rem; text-align: left; border: 1px solid var(--jj-borde-fuerte); border-radius: 0.5rem; cursor: pointer; transition: border-color 200ms, background-color 200ms; }
+.tl-caminos > :first-child { border-color: rgba(139, 79, 240, 0.55); background: linear-gradient(160deg, rgba(139, 79, 240, 0.2), rgba(139, 79, 240, 0.05)); }
+.tl-caminos svg { width: 1.35rem; height: 1.35rem; color: var(--jj-maldito-suave); }
+.tl-caminos b { font-size: 1rem; }
+.tl-caminos span { font-size: 0.85rem; line-height: 1.5; color: var(--jj-tinta-media); }
+.tl-caminos input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.tl-caminos > :focus-within { outline: 2px solid var(--jj-maldito-suave); outline-offset: 2px; }
+.tl-caminos > :active { background: rgba(139, 79, 240, 0.16); }
+@media (hover: hover) { .tl-caminos > :hover { border-color: var(--jj-maldito-suave); } }
+
+/* --- Niveles ---------------------------------------------------------------- */
+
+.tl-niveles { display: grid; gap: 1.5rem; min-width: 0; }
+.tl-niveles > li { position: relative; display: grid; gap: 0.6rem; min-width: 0; }
+.tl-niveles > li > div { display: grid; gap: 0.5rem; min-width: 0; }
+.tl-niveles h4 { display: flex; align-items: baseline; gap: 0.4rem; font-family: var(--pz-titular); font-size: 1.3rem; font-weight: 700; line-height: 1; color: var(--jj-maldito-suave); }
+.tl-niveles h4 small { font-family: var(--pz-texto, inherit); font-size: 0.8rem; font-weight: 600; color: var(--jj-tinta-media); }
+.tl-niveles > li[data-bloqueado] h4 { color: var(--jj-tinta-tenue); }
+@media (min-width: 640px) {
+  .tl-niveles > li { grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1.1rem; }
+  .tl-niveles > li::before { content: ''; position: absolute; top: 0; bottom: -1.5rem; left: 1.6rem; width: 1px; background: rgba(139, 79, 240, 0.4); }
+  .tl-niveles > li[data-bloqueado]::before { background: var(--jj-borde-fuerte); }
+  .tl-niveles > li:last-child::before { bottom: 0; }
+  .tl-niveles h4 { position: relative; flex-direction: column; align-items: center; align-self: start; gap: 0.2rem; padding: 0.55rem 0.2rem 0.65rem; background: var(--jj-carbon); border: 1px solid rgba(139, 79, 240, 0.55); border-radius: 0.3rem; }
+  .tl-niveles h4 small { font-size: 0.7rem; }
+  .tl-niveles > li[data-bloqueado] h4 { border-color: var(--jj-borde-fuerte); }
+}
+
+.tl-anadir { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.tl-anadir button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding-inline: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--jj-maldito-suave); border-radius: 0.3rem; }
+@media (hover: hover) { .tl-anadir button:hover { color: #fff; } }
+
+/* --- Un rasgo --------------------------------------------------------------- */
+
+.tl-rasgos { display: grid; gap: 0.5rem; min-width: 0; }
+.tl-rasgo { min-width: 0; background: var(--jj-superficie); border: 1px solid var(--jj-borde); border-radius: 0.5rem; }
+.tl-rasgo[data-bloqueado] { background: transparent; }
+.tl-rasgo[data-bloqueado] .tl-nombre, .tl-rasgo[data-estado='apartado'] .tl-nombre { color: var(--jj-tinta-media); }
+.tl-rasgo[data-estado='apartado'] { border-style: dashed; border-color: var(--jj-borde-fuerte); }
+.tl-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; padding-right: 0.6rem; }
+.tl-abrir { display: flex; flex: 1 1 13rem; align-items: baseline; gap: 0.6rem; min-width: 0; min-height: 3rem; padding: 0.7rem 0.3rem 0.7rem 0.8rem; text-align: left; border-radius: 0.5rem; }
+.tl-abrir > .tl-flecha { align-self: center; }
+.tl-titular { display: grid; gap: 0.2rem; min-width: 0; }
+.tl-nombre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.55rem; font-size: 0.98rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.tl-nombre svg { width: 0.8rem; height: 0.8rem; align-self: center; color: var(--jj-tinta-tenue); }
+.tl-nombre em { font-size: 0.75rem; font-style: normal; font-weight: 600; color: var(--jj-sello); }
+.tl-datos { display: flex; flex-wrap: wrap; gap: 0.1rem 0.85rem; font-size: 0.8rem; line-height: 1.5; color: var(--jj-tinta-media); }
+.tl-datos b { color: var(--jj-maldito-suave); }
+.tl-usar { margin-block: 0.4rem; padding-inline: 0.9rem; }
+.tl-cuanta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; border-top: 1px solid var(--jj-borde); }
+.tl-cuanta .jj-btn { padding-inline: 0.8rem; }
+.tl-cuanta output { min-width: 1.6rem; text-align: center; font-family: var(--pz-titular); font-size: 1.3rem; font-weight: 700; }
+.tl-cuerpo { display: grid; gap: 0.9rem; padding: 0.2rem 0.9rem 1rem; }
+@media (min-width: 640px) { .tl-cuerpo { padding-left: 2.3rem; } }
+.tl-tiradas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; font-size: 0.88rem; color: var(--jj-tinta-media); }
+.tl-tiradas b { color: var(--jj-tinta); }
+.tl-tiradas .jj-btn { color: var(--jj-tinta); }
+.tl-opciones { display: grid; gap: 1rem; padding-top: 0.2rem; }
+@media (min-width: 900px) { .tl-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.75rem; } }
+.tl-opciones li { display: grid; align-content: start; gap: 0.4rem; min-width: 0; padding-top: 0.7rem; border-top: 1px solid var(--jj-borde-fuerte); }
+.tl-opciones h5 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; font-size: 0.92rem; font-weight: 700; }
+.tl-opciones h5 small { font-size: 0.75rem; font-weight: 600; color: var(--jj-sello); }
+.tl-opciones li[data-bloqueado] h5 { color: var(--jj-tinta-media); }
+.tl-nota { max-width: 72ch; font-size: 0.86rem; line-height: 1.6; color: var(--jj-sello); white-space: pre-line; overflow-wrap: anywhere; }
+.tl-pie { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* --- Repaso con el manual --------------------------------------------------- */
+
+.tl-repaso { border-block: 1px solid var(--jj-borde-fuerte); }
+.tl-repaso summary { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding-block: 0.6rem; font-size: 0.92rem; cursor: pointer; list-style: none; }
+.tl-repaso summary::-webkit-details-marker, .tl-pliegue summary::-webkit-details-marker { display: none; }
+.tl-repaso summary b { color: var(--jj-sello); }
+.tl-repaso p, .tl-repaso li { max-width: 78ch; font-size: 0.88rem; line-height: 1.6; color: var(--jj-tinta-media); }
+.tl-repaso ul { display: grid; gap: 0.7rem; padding-block: 0.8rem 1.1rem; }
+.tl-repaso li b { color: var(--jj-tinta); }
+
+/* --- Formularios ------------------------------------------------------------ */
+
+.tl-propio { display: grid; gap: 1rem; margin-top: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--jj-borde-fuerte); }
+.tl-varias { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
+.tl-varias legend { margin-bottom: 0.4rem; }
+.tl-varias button { min-height: 2.5rem; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; color: var(--jj-tinta-media); border: 1px solid var(--jj-borde-fuerte); border-radius: 0.35rem; }
+.tl-varias button[aria-pressed='true'] { color: #fff; background: rgba(139, 79, 240, 0.28); border-color: var(--jj-maldito-suave); }
+.tl-casilla { display: flex; align-items: center; gap: 0.6rem; min-height: 2.5rem; font-size: 0.9rem; color: var(--jj-tinta-media); }
+.tl-casilla input { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--jj-maldito); }
+.tl-pliegue { border-top: 1px solid var(--jj-borde-fuerte); }
+.tl-pliegue summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.6rem; min-height: 3rem; padding-block: 0.6rem; font-size: 0.92rem; cursor: pointer; list-style: none; }
+.tl-pliegue summary span { font-size: 0.8rem; color: var(--jj-tinta-tenue); }
+.tl-pliegue > div { padding-bottom: 1.1rem; }
+.tl-opcion { display: grid; gap: 1rem; justify-items: start; padding-bottom: 1.1rem; border-bottom: 1px solid var(--jj-borde); }
+.tl-opcion > * { width: 100%; }
+.tl-opcion > .jj-btn { width: auto; }
+
+.tl-lista { display: grid; gap: 0.5rem; }
+@media (min-width: 640px) { .tl-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tl-lista button { display: grid; align-content: start; gap: 0.2rem; min-width: 0; padding: 0.75rem 0.85rem; text-align: left; border: 1px solid var(--jj-borde); border-radius: 0.4rem; overflow-wrap: anywhere; }
+.tl-lista button[aria-pressed='true'] { background: rgba(139, 79, 240, 0.14); border-color: var(--jj-maldito-suave); }
+.tl-lista b { font-size: 0.95rem; }
+.tl-lista i { font-size: 0.75rem; color: var(--jj-tinta-tenue); }
+.tl-lista span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 0.82rem; line-height: 1.5; color: var(--jj-tinta-media); }
+.tl-lista small { font-size: 0.78rem; color: var(--jj-maldito-suave); }
+@media (hover: hover) { .tl-lista button:hover { border-color: rgba(139, 79, 240, 0.55); } }
+
+@media (prefers-reduced-motion: reduce) { .tl-flecha { transition: none; } }

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { aplicarSubidaNivel } from '../../motor/index.js';
 import { recalcularHechicero, gastarEnergia, recuperarEnergia } from '../motor/hechicero.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
-import { CLASE_POR_CLAVE, RAZA_POR_CLAVE } from '../../datos/jujutsu/creacion.js';
+import { claseDe, razaDe, usosTrasDescanso } from '../motor/propias.js';
 
 // Ficha de hechicero en blanco. Comparte con la ficha de D&D la forma de los
 // campos heredados de 5e (caracteristicas, puntos_vida, competencias...) para
@@ -17,6 +17,10 @@ export function crearHechiceroPorDefecto() {
     subraza_jjk: '',
     clase_jjk: 'warrior',
     trasfondo_jjk: '',
+    // Lo inventado por el jugador cuando la clave de arriba es 'propia'.
+    raza_propia: null,
+    clase_propia: null,
+    trasfondo_propio: null,
     mentalidad: '',
     restriccion_celestial: 'ninguna',
     grado: 'grado-4',
@@ -71,6 +75,8 @@ export function crearHechiceroPorDefecto() {
 
     tecnica_innata: null,
     tecnicas: [],
+    // Usos gastados de cada rasgo limitado, por su identificador.
+    usos_rasgos: {},
     tecnica_inversa: { desbloqueada: false, reserva: null, reversion: '' },
     avances: { total: 0, flashes_negros: 0, zona_activa: false, zona_cargas: 0 },
     ataques: [],
@@ -134,14 +140,15 @@ export function normalizarHechicero(ficha) {
     tecnicas: ficha.tecnicas || [],
     equipo: ficha.equipo || [],
     rasgos: ficha.rasgos || [],
+    usos_rasgos: ficha.usos_rasgos || {},
   });
 }
 
 // Mantiene sincronizados los campos espejo que consumen las columnas de la
 // tabla `personajes` (que son obligatorias y de texto plano).
 export function sincronizarEspejo(hechicero) {
-  const clase = CLASE_POR_CLAVE[hechicero.clase_jjk];
-  const raza = RAZA_POR_CLAVE[hechicero.raza_jjk];
+  const clase = claseDe(hechicero);
+  const raza = razaDe(hechicero);
   const subraza = raza?.subrazas?.find((s) => s.clave === hechicero.subraza_jjk);
 
   return {
@@ -172,7 +179,7 @@ export function useFichaHechicero(hechiceroInicial) {
     setHechicero((anterior) => {
       const siguiente = establecerEnRuta(anterior, ruta, valor);
       // Raza y clase cambian los campos espejo y el dado de golpe.
-      return ruta === 'clase_jjk' || ruta === 'raza_jjk' || ruta === 'subraza_jjk'
+      return /^(clase|raza|subraza)_/.test(ruta)
         ? sincronizarEspejo(siguiente)
         : siguiente;
     });
@@ -262,6 +269,30 @@ export function useFichaHechicero(hechiceroInicial) {
     }));
   }, []);
 
+  // Un descanso devuelve los usos de los rasgos y, si es largo, toda la EM.
+  const descansar = useCallback((largo) => {
+    setHechicero((anterior) => ({
+      ...anterior,
+      usos_rasgos: usosTrasDescanso(anterior, largo),
+      ...(largo ? { energia_maldita: { ...anterior.energia_maldita, actual: null, temporal: 0 } } : {}),
+    }));
+  }, []);
+
+  // Usar un rasgo gasta su EM y, si los tiene contados, uno de sus usos.
+  const usarRasgo = useCallback((id, coste) => {
+    setHechicero((anterior) => {
+      const { maximo } = recalcularHechicero(anterior).energiaMaldita;
+      const actual = anterior.energia_maldita.actual ?? maximo;
+      const gasto = coste ? gastarEnergia({ ...anterior.energia_maldita, actual }, coste) : null;
+      if (gasto && !gasto.suficiente) return anterior;
+      return {
+        ...anterior,
+        ...(gasto ? { energia_maldita: { ...anterior.energia_maldita, actual: gasto.actual, temporal: gasto.temporal } } : {}),
+        ...(id ? { usos_rasgos: { ...anterior.usos_rasgos, [id]: (anterior.usos_rasgos?.[id] || 0) + 1 } } : {}),
+      };
+    });
+  }, []);
+
   // --- Expansión de Dominio --------------------------------------------------
 
   // Activar el dominio gasta su coste de energía maldita y lo marca como activo.
@@ -347,6 +378,8 @@ export function useFichaHechicero(hechiceroInicial) {
     gastarEM,
     recuperarEM,
     restaurarEM,
+    descansar,
+    usarRasgo,
     subirNivel,
     bajarNivel,
     alternarRequisitoAscenso,

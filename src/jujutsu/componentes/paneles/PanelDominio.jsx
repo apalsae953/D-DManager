@@ -27,6 +27,18 @@ export function PanelDominio({ hechicero, derivado, actualizarCampo, activarDomi
     }
   };
 
+  // El de la técnica innata llega ya escrito, salvo que la ficha tenga otro.
+  const desbloquear = () => {
+    const suyo = hechicero.tecnica_innata?.dominio;
+    actualizarCampo('dominio', {
+      ...hechicero.dominio,
+      desbloqueado: true,
+      ...(suyo && !hechicero.dominio.nombre
+        ? { nombre: suyo.etiqueta || suyo.nombre || '', descripcion: suyo.descripcion || '', efectos: suyo.texto || '', letal: suyo.letal !== false }
+        : {}),
+    });
+  };
+
   if (!dominio.desbloqueado) {
     return (
       <div className="space-y-4">
@@ -36,7 +48,7 @@ export function PanelDominio({ hechicero, derivado, actualizarCampo, activarDomi
           descripcion="La Expansión de Dominio es la técnica suprema de cualquier usuario de jujutsu. La mayoría de técnicas innatas la conceden a nivel 18."
           accion={
             !soloLectura && (
-              <button type="button" className="jj-btn-primario" onClick={() => actualizarCampo('dominio.desbloqueado', true)}>
+              <button type="button" className="jj-btn-primario" onClick={desbloquear}>
                 <Sparkles className="h-4 w-4" /> Desbloquear dominio
               </button>
             )

@@ -46,7 +46,7 @@ export function PanelEstadisticas({
   alternarAnulacion,
   gastarEM,
   recuperarEM,
-  restaurarEM,
+  descansar,
   agregarA,
   actualizarEn,
   eliminarDe,
@@ -75,7 +75,8 @@ export function PanelEstadisticas({
             actualizarCampo={actualizarCampo}
             modCon={modificadorCaracteristica(resolverValorCaracteristica(hechicero.caracteristicas.con))}
             salvacionCon={derivado.salvaciones.con}
-            alDescansoLargo={restaurarEM}
+            alDescansoLargo={() => descansar(true)}
+            alDescansoCorto={() => descansar(false)}
             // El manual deja cambiar dados de golpe por EM en un descanso corto,
             // uno por punto y como mucho la mitad de los que tengas.
             recursoCorto={

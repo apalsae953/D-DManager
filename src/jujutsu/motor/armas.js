@@ -1,6 +1,8 @@
 import { ARMAS, CIFRAS_HERRAMIENTAS, COMPETENCIA_ARMAS, DESTREZA_CON_ARMAS, PROPIEDADES_ARMA } from '../../datos/jujutsu/equipo.js';
 import { HERRAMIENTAS_MALDITAS } from '../../datos/jujutsu/herramientasMalditas.js';
 import { modificadorCaracteristica, resolverValorCaracteristica } from '../../motor/index.js';
+import { analizarNotacion } from '../../motor/dados.js';
+import { claseDe } from './propias.js';
 
 // Cifras de las armas de Jujutsu: junta la tabla del manual con lo que cambia cada
 // herramienta maldita.
@@ -24,7 +26,30 @@ function claveDeHerramienta(h) {
   return HERRAMIENTAS_MALDITAS.find((x) => x.nombre === original && x.grado === h.grado)?.clave;
 }
 
+// Un arma inventada: el daño, el tipo y cómo se usa los pone quien la crea.
+export const ARMA_PROPIA = 'propia';
+export const ARMA_PROPIA_VACIA = { danio: '1d8', dosManos: '', tipo: 'cortante', caracteristica: 'mejor', alcance: 'cuerpo', competente: true };
+function armaPropia({ nombre, arma_propia }) {
+  const a = { ...ARMA_PROPIA_VACIA, ...arma_propia };
+  if (!analizarNotacion(a.danio)) return null;
+  return {
+    propia: true,
+    etiqueta: nombre,
+    grupo: a.alcance === 'distancia' ? 'A distancia' : 'Cuerpo a cuerpo',
+    danio: a.danio.trim(),
+    tipo: a.tipo.trim(),
+    props: [],
+    caracteristica: a.caracteristica,
+    competente: a.competente,
+    ...(analizarNotacion(a.dosManos) ? { versatil: a.dosManos.trim() } : {}),
+  };
+}
+
 export function cifrasDeHerramienta(herramienta) {
+  if (herramienta.arma === ARMA_PROPIA) {
+    const arma = armaPropia(herramienta);
+    return arma && { bono: Number(herramienta.bono) || 0, arma, propiedades: propiedadesDe(arma) };
+  }
   // Una hecha a mano puede decir qué arma es (`arma`) y cuánto suma (`bono`). En
   // las que valen para varias, `arma` es la elegida.
   const propia = herramienta.arma ? { elegir: 'todas', bono: Number(herramienta.bono) || 0 } : null;
@@ -49,8 +74,10 @@ export function armaDeObjeto(objeto) {
 const aDistancia = (arma) => /distancia/i.test(arma.grupo);
 const sencillaCerca = (arma) => /^sencilla cuerpo/i.test(arma.grupo);
 
-export function esCompetente({ clase_jjk: clase, subraza_jjk: subraza }, arma) {
-  const { grupos = [], armas = [] } = COMPETENCIA_ARMAS[clase] || {};
+export function esCompetente(hechicero, arma) {
+  if (arma.propia) return arma.competente !== false;
+  const { clase_jjk: clase, subraza_jjk: subraza } = hechicero;
+  const { grupos = [], armas = [] } = COMPETENCIA_ARMAS[clase] || { grupos: claseDe(hechicero)?.gruposArmas };
   if (subraza === 'jujutsu-sorcerer' && /^marcial/i.test(arma.grupo)) return true;
   // De un arma propia no se sabe el grupo: cuenta lo que se le haya escrito.
   return grupos.some((g) => arma.grupo.toLowerCase().startsWith(g)) || armas.includes(arma.nombre) || (!arma.nombre && grupos.length > 1);
@@ -60,7 +87,8 @@ const modificador = (hechicero, clave) => modificadorCaracteristica(resolverValo
 
 function caracteristicaDe(hechicero, arma) {
   const mejor = modificador(hechicero, 'des') > modificador(hechicero, 'fue') ? 'des' : 'fue';
-  if (arma.props.includes('sutil')) return mejor;
+  if (arma.propia && arma.caracteristica !== 'mejor') return arma.caracteristica;
+  if (arma.propia || arma.props.includes('sutil')) return mejor;
   if (aDistancia(arma)) return 'des';
   const deArtesMarciales = arma.nombre === 'Shortsword' || (sencillaCerca(arma) && !arma.props.some((p) => p === 'dosManos' || p === 'pesada'));
   return DESTREZA_CON_ARMAS.includes(hechicero.clase_jjk) && deArtesMarciales ? mejor : 'fue';
