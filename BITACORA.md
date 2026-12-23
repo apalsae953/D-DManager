@@ -45,7 +45,9 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - Muchos archivos usan CRLF: ojo con los reemplazos por script.
 
 ## 4. Estado actual
+- Todo está subido y publicado (2026-12-23), sin nada pendiente de subir. En la web real se ha comprobado sin cuenta: normas, héroes, ajustes y maldiciones, sin errores.
 - Funcionan los dos modos enteros. Revisado con cuentas simuladas y de 320 a 2560 px; falta probar con móvil y cuentas de verdad.
+- Quien tuviera la web abierta de antes debe recargarla: la versión vieja aún saca a los jugadores de la campaña al guardar.
 - Migraciones de `db/migraciones/` SIN aplicar en Supabase. La web que las necesita ya está publicada (2026-12-23): se aplican la 1 y después la 2. La web funciona sin ellas, con límites: no se pueden sacar fichas ajenas (avisa), la bitácora se queda en el navegador y el registro falla con un nombre repetido.
 - Una tarea diaria externa consulta `monstruos` para que Supabase no pause el proyecto.
 - Las criaturas «visibles» las ve toda la web, no solo la campaña; las maldiciones propias viven solo en el navegador.
