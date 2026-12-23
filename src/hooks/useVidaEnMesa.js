@@ -8,7 +8,10 @@ import { avisarMesa, escucharMesa } from '../servicios/canalMesa.js';
 
 // Lo que quien dirige necesita ver cambiar al momento. No se pide la ficha
 // entera porque lleva el retrato dentro y pesa mucho.
-const CAMPOS_VIVOS = ['puntos_vida', 'condiciones', 'ajustes_mesa', 'salvaciones_muerte', 'concentracion', 'energia_maldita', 'nivel', 'caracteristicas'];
+const CAMPOS_VIVOS = [
+  ...['nombre', 'clase', 'subclase', 'clase_jjk', 'grado', 'nivel', 'caracteristicas', 'clase_armadura'],
+  ...['puntos_vida', 'condiciones', 'ajustes_mesa', 'salvaciones_muerte', 'concentracion', 'energia_maldita', 'asistencia'],
+];
 const SELECCION_VIVA = ['id', ...CAMPOS_VIVOS.map((c) => `${c}:datos_ficha->${c}`)].join(',');
 const INTENTOS = 5;
 
@@ -46,12 +49,12 @@ const soloVivos = (fila) => Object.fromEntries(CAMPOS_VIVOS.filter((c) => fila[c
 // Une la vida de la iniciativa con la de las fichas, en los dos sentidos: el
 // daño del máster baja a la ficha del jugador y lo que el jugador se apunta
 // sube a la mesa. `campanas` son las que hay que escuchar.
-export function useVidaEnMesa({ session, partida, campanas, personajes, setPersonajes, personajesPartida, setPersonajesPartida, recargarPartida, rehidratar }) {
+export function useVidaEnMesa({ session, partida, campanas, personajes, setPersonajes, personajesPartida, setPersonajesPartida, recargarPartida, rehidratar, alSerExpulsado }) {
   const { avisar } = useAvisos();
   const colas = useRef(new Map());
   const notificados = useRef(new Set());
   const vivo = useRef({});
-  vivo.current = { personajes, personajesPartida, partidaId: partida?.id, recargarPartida };
+  vivo.current = { personajes, personajesPartida, partidaId: partida?.id, recargarPartida, alSerExpulsado };
 
   // Ajustes que han llegado para una ficha propia.
   const recibirAjustes = useCallback(
@@ -90,6 +93,21 @@ export function useVidaEnMesa({ session, partida, campanas, personajes, setPerso
     [recibirAjustes, setPersonajesPartida]
   );
 
+  // Alguien ha salido de la mesa. Si es una ficha propia, la ha sacado quien dirige.
+  const alSalir = useCallback(
+    async (idCampana, id) => {
+      if (idCampana === vivo.current.partidaId) vivo.current.recargarPartida?.();
+      const ficha = vivo.current.personajes.find((p) => p.id === id && p.partida_id === idCampana);
+      if (!ficha) return;
+      const { data } = await supabase.from('personajes').select('partida_id').eq('id', id).maybeSingle();
+      if (!data || data.partida_id) return;
+      setPersonajes((previos) => previos.map((p) => (p.id === id ? { ...p, partida_id: null } : p)));
+      avisar.aviso(`${ficha.nombre || 'Tu personaje'} ya no está en la campaña: el máster ha sacado su ficha.`);
+    },
+    [avisar, setPersonajes]
+  );
+
+  const usuarioId = session?.user?.id;
   const idsCampanas = session ? [...new Set(campanas.map((c) => c.id))].sort().join(' ') : '';
   useEffect(() => {
     if (!idsCampanas) return undefined;
@@ -97,10 +115,15 @@ export function useVidaEnMesa({ session, partida, campanas, personajes, setPerso
     const bajas = idsCampanas.split(' ').map((id) =>
       escucharMesa(id, (aviso) => {
         if (aviso.tipo === 'ficha') refrescar([aviso.id]);
+        if (aviso.tipo === 'salida') alSalir(id, aviso.id);
+        if (aviso.tipo === 'expulsion' && aviso.id === usuarioId) vivo.current.alSerExpulsado?.(id);
         if (aviso.tipo === 'conexion') {
           if (id === vivo.current.partidaId) vivo.current.recargarPartida?.();
           const propias = vivo.current.personajes.filter((p) => p.partida_id === id).map((p) => p.id);
           if (propias.length) refrescar(propias);
+          // Quien dirige se entera de quién ha entrado y de que su ficha ya está.
+          avisarMesa(id, 'miembro', usuarioId);
+          propias.forEach((propia) => avisarMesa(id, 'ficha', propia));
         }
       })
     );
@@ -114,7 +137,7 @@ export function useVidaEnMesa({ session, partida, campanas, personajes, setPerso
       bajas.forEach((baja) => baja());
       document.removeEventListener('visibilitychange', alVolver);
     };
-  }, [idsCampanas, refrescar]);
+  }, [idsCampanas, usuarioId, refrescar, alSalir]);
 
   // Daño, cura o cifra exacta desde la iniciativa. Se ve al instante y se
   // escribe en orden, un golpe detrás de otro.

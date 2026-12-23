@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Users, Shield, Skull, LogOut, LogIn, Menu, X } from 'lucide-react';
+import { BookOpen, Users, Settings, Shield, Skull, LogOut, LogIn, Menu, X } from 'lucide-react';
 import { LogoSistema } from './LogoSistema.jsx';
 import { BotonBuscar } from './Buscador.jsx';
+import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 
 export const SECCIONES_DND = [
   { clave: 'listaPersonajes', etiqueta: 'Mis Personajes', corta: 'Personajes', Icono: Users },
-  { clave: 'master', etiqueta: 'Dungeon Master', corta: 'Master', Icono: Shield },
+  { clave: 'master', etiqueta: 'Campañas', corta: 'Campañas', Icono: Shield },
   { clave: 'bestiario', etiqueta: 'Bestiario', corta: 'Bestiario', Icono: Skull },
+  { clave: 'normas', etiqueta: 'Normas', corta: 'Normas', Icono: BookOpen },
 ];
 
 // Las vistas de detalle no salen en el menú pero marcan su sección como activa.
@@ -16,6 +18,7 @@ const SECCION_DE_VISTA = { ficha: 'listaPersonajes', creadorPersonaje: 'listaPer
 // reduce a una sola línea con un cajón lateral, para no comerse la pantalla.
 export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, onCerrarSesion, onSalirModoLocal }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const { abrir: abrirAjustes } = useAjustes();
   const seccionActiva = SECCION_DE_VISTA[vista] || vista;
 
   // Con «Modo local» e «Iniciar sesión» a la derecha, las secciones no caben en una
@@ -48,15 +51,15 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
                 type="button"
                 onClick={() => navegar(clave)}
                 aria-current={seccionActiva === clave ? 'page' : undefined}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 font-cinzel text-sm font-semibold transition-all lg:px-4 ${
+                className={`flex items-center gap-2 rounded-lg px-2 py-2 font-cinzel text-[13px] font-semibold transition-all xl:px-4 xl:text-sm ${
                   seccionActiva === clave
                     ? 'bg-sangre-700 text-white shadow-md'
                     : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
                 }`}
               >
-                <Icono className="h-4 w-4 shrink-0" />
-                {/* En pantallas medianas el rótulo se acorta para que las tres secciones
-                    quepan en una sola línea junto al logotipo. */}
+                {/* En pantallas medianas, sin icono y con el rótulo corto: así las
+                    secciones caben en una sola línea junto al logotipo. */}
+                <Icono className="hidden h-4 w-4 shrink-0 xl:block" />
                 <span className="xl:hidden">{corta}</span>
                 <span className="hidden xl:inline">{etiqueta}</span>
               </button>
@@ -65,6 +68,15 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
 
           <div className={`ml-auto flex items-center gap-2 ${sinMargen}`}>
             <BotonBuscar onClick={onBuscar} />
+            <button
+              type="button"
+              onClick={abrirAjustes}
+              aria-label="Ajustes"
+              title="Ajustes"
+              className={`hidden rounded-lg p-2 text-stone-400 transition-colors hover:bg-white/10 hover:text-white ${barra}`}
+            >
+              <Settings className="h-5 w-5" />
+            </button>
             {modoLocal ? (
               <>
                 <span className="hidden rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-500 sm:inline-block sm:text-xs">
@@ -82,7 +94,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
               </>
             ) : (
               <>
-                <span className="hidden max-w-[160px] truncate text-sm text-stone-400 sm:inline md:hidden min-[840px]:inline">{nombreUsuario}</span>
+                <span className="nav-nombre hidden max-w-[10rem] truncate text-sm text-stone-400 sm:inline md:hidden lg:inline">{nombreUsuario}</span>
                 <button
                   type="button"
                   onClick={onCerrarSesion}
@@ -142,6 +154,16 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
                   {etiqueta}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuAbierto(false);
+                  abrirAjustes();
+                }}
+                className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3.5 text-left font-cinzel text-base font-semibold text-stone-300 transition-all hover:bg-white/[0.06]"
+              >
+                <Settings className="h-5 w-5 shrink-0" /> Ajustes
+              </button>
             </nav>
 
             {modoLocal ? (

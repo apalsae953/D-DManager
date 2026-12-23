@@ -9,6 +9,7 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { BotonImportar } from '../../components/comunes/BotonImportar.jsx';
 import { descargarFicha } from '../../dominio/copiaFicha.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 const comprobarFicha = (ficha) => recalcularHechicero(normalizarHechicero(ficha));
 
@@ -175,6 +176,7 @@ function BotonGrado({ activo, color, onClick, children }) {
 }
 
 function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onEliminar, onVincular, onDesvincular }) {
+  const verRetrato = useRetrato();
   const { confirmar } = useAvisos();
   const em = derivado.energiaMaldita;
   const porcentajeEM = em.maximo ? (em.actual / em.maximo) * 100 : 0;
@@ -191,7 +193,7 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
         className="relative block h-40 w-full overflow-hidden text-left"
         aria-label={`Abrir el expediente de ${hechicero.nombre || 'hechicero sin nombre'}`}
       >
-        {hechicero.avatar ? (
+        {verRetrato(hechicero.avatar) ? (
           <img
             src={hechicero.avatar}
             alt=""

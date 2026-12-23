@@ -1,4 +1,4 @@
-/* Dados, paleta de comandos, estado de combate y entrada de Jujutsu.
+/* Dados, paleta de comandos, estado de combate y entrada de cada modo.
    Las piezas comunes a los dos modos toman sus colores de estas variables. */
 
 [data-sistema='dnd'] {
@@ -27,8 +27,10 @@
   --pz-radio: 0.4rem;
 }
 
-/* Los avisos van arriba: abajo a la derecha viven los dados. */
+/* Los avisos no pueden tapar botones: abajo a la derecha viven los dados y arriba,
+   las acciones de cada pantalla. En el móvil no hay hueco abajo y van arriba. */
 .app-avisos { top: 4.5rem; bottom: auto; }
+@media (min-width: 640px) { .app-avisos { top: auto; right: auto; bottom: 0; left: 0; } }
 
 /* --- Botón y bandeja ------------------------------------------------------- */
 
@@ -151,7 +153,9 @@
 .mesa3d-fila .bandeja-tirar[aria-disabled='true'] { opacity: 0.5; }
 .mesa3d-resumen { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.35rem 0.85rem; font-weight: 600; line-height: 1.25; background: var(--pz-fondo-2); border-radius: var(--pz-radio); }
 .mesa3d-resumen button { align-self: stretch; flex-shrink: 0; font-size: 0.85rem; color: var(--pz-tinta-2); text-decoration: underline; text-underline-offset: 3px; }
-.mesa3d-todos { padding: 0 0.85rem; font-weight: 600; background: var(--pz-fondo-2); border-radius: var(--pz-radio); }
+.mesa3d-elegir { display: grid; grid-template-columns: auto auto; gap: 0.4rem; }
+.mesa3d-elegir button { padding: 0.35rem 0.3rem; font-size: 0.875rem; font-weight: 600; line-height: 1.2; background: var(--pz-fondo-2); border: 1px solid transparent; border-radius: var(--pz-radio); }
+.mesa3d-elegir button[aria-pressed='true'] { border-color: var(--pz-acento); }
 /* Lo que ha sacado cada dado: también sirve para marcar los que se repiten. */
 .mesa3d-sueltos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem; margin: 0.3rem -2.75rem 0; }
 .mesa3d-sueltos button { width: 2.35rem; pointer-events: auto; padding: 0.1rem; color: var(--pz-tinta); border-radius: var(--pz-radio); }
@@ -340,21 +344,24 @@
 .buscador-detalle dd { font-weight: 600; line-height: 1.35; }
 .buscador-detalle h3 { font-family: var(--pz-titular); font-weight: 700; color: var(--pz-acento-2); }
 
-/* --- Entrada de Jujutsu ---------------------------------------------------- */
+/* --- Entrada de cada modo -------------------------------------------------- */
 
-.entrada-jj { position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: #050409; color: #f6ead0; cursor: pointer; transition: opacity 480ms ease-in; }
-.entrada-jj.desde-cambio { animation: entrada-jj-velo 340ms ease-out; }
-@keyframes entrada-jj-velo { from { opacity: 0; } }
-.entrada-jj.esta-saliendo { opacity: 0; pointer-events: none; }
-.entrada-jj-escena { position: absolute; inset: 0; transition: transform 520ms cubic-bezier(0.5, 0, 0.9, 0.4); }
-.esta-saliendo .entrada-jj-escena { transform: scale(1.14); }
-.entrada-jj .escena-foto { height: 100%; width: 100%; object-fit: cover; animation: entrada-jj-imagen 3.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
-@keyframes entrada-jj-imagen { from { opacity: 0; transform: scale(1.18); } }
-.entrada-jj-rotulo { isolation: isolate; position: absolute; inset-inline: 0; bottom: max(11vh, 5.5rem); text-align: center; text-shadow: 0 2px 24px rgba(5, 4, 9, 0.95), 0 0 3px rgba(5, 4, 9, 0.9); }
-.entrada-jj-titulo { font-family: 'Shippori Mincho B1', serif; font-size: clamp(2.3rem, 7.5vw, 5.4rem); font-weight: 800; line-height: 1.05; animation: entrada-jj-titulo 1.3s 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-@keyframes entrada-jj-titulo { from { opacity: 0; clip-path: inset(0 50% 0 50%); } to { opacity: 1; clip-path: inset(-20% -5% -20% -5%); } }
-.entrada-jj-nombre { margin-top: 0.5rem; font-size: 1.05rem; color: #e9b765; animation: entrada-jj-velo 700ms 1.7s ease-out both; }
-.entrada-jj-saltar { position: absolute; inset-inline: 0; bottom: calc(1.6rem + env(safe-area-inset-bottom)); text-align: center; font-size: 0.82rem; color: rgba(246, 234, 208, 0.72); text-shadow: 0 1px 6px #050409; animation: entrada-jj-velo 500ms 700ms ease-out both; }
+.con-entrada { overflow: hidden; }
+.entrada-modo { --pie-rotulo: max(11vh, 5.5rem); position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: #050409; color: #f6ead0; cursor: pointer; transition: opacity 480ms ease-in; }
+.entrada-modo.de-dnd { background: #0a0506; }
+.de-dnd .entrada-modo-titulo { font-family: 'Cinzel', serif; letter-spacing: 0.02em; }
+.entrada-modo.desde-cambio { animation: entrada-modo-velo 340ms ease-out; }
+@keyframes entrada-modo-velo { from { opacity: 0; } }
+.entrada-modo.esta-saliendo { opacity: 0; pointer-events: none; }
+.entrada-modo-escena { position: absolute; inset: 0; transition: transform 520ms cubic-bezier(0.5, 0, 0.9, 0.4); }
+.esta-saliendo .entrada-modo-escena { transform: scale(1.14); }
+.entrada-modo .escena-foto { height: 100%; width: 100%; object-fit: cover; animation: entrada-modo-imagen 3.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes entrada-modo-imagen { from { opacity: 0; transform: scale(1.18); } }
+.entrada-modo-rotulo { isolation: isolate; position: absolute; inset-inline: 0; bottom: var(--pie-rotulo); text-align: center; text-shadow: 0 2px 24px rgba(5, 4, 9, 0.95), 0 0 3px rgba(5, 4, 9, 0.9); }
+.entrada-modo-titulo { font-family: 'Shippori Mincho B1', serif; font-size: clamp(2.3rem, 7.5vw, 5.4rem); font-weight: 800; line-height: 1.05; animation: entrada-modo-titulo 1.3s 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes entrada-modo-titulo { from { opacity: 0; clip-path: inset(0 50% 0 50%); } to { opacity: 1; clip-path: inset(-20% -5% -20% -5%); } }
+.entrada-modo-nombre { margin-top: 0.5rem; font-size: 1.05rem; color: #e9b765; animation: entrada-modo-velo 700ms 1.7s ease-out both; }
+.entrada-modo-saltar { position: absolute; inset-inline: 0; bottom: calc(1.6rem + env(safe-area-inset-bottom)); text-align: center; font-size: 0.82rem; color: rgba(246, 234, 208, 0.72); text-shadow: 0 1px 6px #050409; animation: entrada-modo-velo 500ms 700ms ease-out both; }
 
 /* Figuras. El fondo del lienzo golpea a los 1,2 s: hasta entonces solo se ve la
    silueta, y ahí la luz la descubre. Los bordes rectos de cada foto se funden. */
@@ -362,7 +369,7 @@
 .pj-gojo { height: min(122%, 168vw); bottom: max(-28%, -34vw); -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 .pj-nanami { height: min(112%, 165vw); bottom: max(-14%, -20vw); -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 84%, transparent); }
 .pj-higuruma { height: min(112%, 150vw); bottom: -6%; -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 46%, #000 60%, transparent 98%); mask-image: radial-gradient(ellipse 50% 58% at 50% 46%, #000 60%, transparent 98%); }
-.entrada-jj .pj { transform-origin: 50% 40%; animation: pj-entrada 3s both; }
+.entrada-modo .pj { transform-origin: 50% 40%; animation: pj-entrada 3s both; }
 @keyframes pj-entrada {
   0% { opacity: 0; transform: scale(1.16); filter: brightness(0); }
   24% { opacity: 1; }
@@ -370,8 +377,9 @@
   41% { transform: scale(1.11); filter: brightness(2.6) saturate(0.6); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
   100% { opacity: 1; transform: scale(1); filter: none; }
 }
-/* Con figura delante, el rótulo se apoya en una sombra para leerse siempre. */
-.entrada-jj-rotulo::before { content: ''; position: absolute; z-index: -1; inset: -9rem 0 max(-11vh, -5.5rem); background: linear-gradient(0deg, rgba(5, 4, 9, 0.94) 18%, rgba(5, 4, 9, 0.6) 55%, transparent); }
+/* Con figura delante, el rótulo se apoya en una sombra para leerse siempre. Baja
+   hasta el borde: lo mismo que el rótulo está separado de él. */
+.entrada-modo-rotulo::before { content: ''; position: absolute; z-index: -1; inset: -9rem 0 calc(var(--pie-rotulo) * -1); background: linear-gradient(0deg, rgba(5, 4, 9, 0.94) 18%, rgba(5, 4, 9, 0.6) 55%, transparent); }
 
 /* --- Portada e imagen de Jujutsu ------------------------------------------- */
 
@@ -399,6 +407,9 @@
 .selector-escena strong { display: block; font-family: 'Shippori Mincho B1', serif; font-size: 1.05rem; color: #f6ead0; }
 .selector-escena[aria-pressed='true'] { outline-color: #a678f7; }
 .selector-escena:focus-visible { outline-color: #f6ead0; }
+[data-sistema='dnd'] .selector-escena { background: #12090a; }
+[data-sistema='dnd'] .selector-escena strong { font-family: 'Cinzel', serif; }
+[data-sistema='dnd'] .selector-escena[aria-pressed='true'] { outline-color: #c12b33; }
 
 /* --- Personajes en las secciones ------------------------------------------- */
 
@@ -513,3 +524,12 @@
 /* En monitores muy anchos crece todo a la vez: si no, la página se queda pequeña en el centro. */
 @media (min-width: 2200px) { html { font-size: 19px; } }
 @media (min-width: 3000px) { html { font-size: 24px; } }
+
+/* Listas que se ordenan arrastrando un asa. */
+.orden-asa { display: grid; place-items: center; flex-shrink: 0; align-self: stretch; width: 2rem; min-height: 2.25rem; margin: -0.4rem 0 -0.4rem -0.5rem; color: var(--pz-tinta-2); border-radius: var(--pz-radio); cursor: grab; touch-action: none; }
+.orden-asa:active { cursor: grabbing; }
+.orden-cogido { opacity: 0.5; outline: 2px dashed var(--pz-acento); outline-offset: -2px; }
+.orden-encima, .orden-debajo { position: relative; }
+.orden-encima::before, .orden-debajo::after { content: ''; position: absolute; z-index: 2; left: 0; right: 0; height: 3px; background: var(--pz-acento-2); border-radius: 3px; }
+.orden-encima::before { top: -0.3rem; }
+.orden-debajo::after { bottom: -0.3rem; }

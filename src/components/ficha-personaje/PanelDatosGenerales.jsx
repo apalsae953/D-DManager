@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ALINEAMIENTOS } from '../../datos/datosCreacion.js';
+import { claveDe } from '../../motor/claves.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
 
 function Campo({ etiqueta, ayuda, children }) {
@@ -14,11 +15,10 @@ function Campo({ etiqueta, ayuda, children }) {
 
 export function PanelDatosGenerales({ personaje, actualizarCampo, soloLectura = false }) {
   const { razas, clases, trasfondos } = useDatosPersonalizados();
-  const razaNormalizada = personaje.raza?.toLowerCase() || '';
-  const claseNormalizada = personaje.clase?.toLowerCase() || '';
-
-  const razaSeleccionada = razas.find((r) => r.clave === razaNormalizada);
-  const claseSeleccionada = clases.find((c) => c.clave === claseNormalizada);
+  const razaSeleccionada = razas.find((r) => claveDe(r.clave) === claveDe(personaje.raza));
+  const claseSeleccionada = clases.find((c) => claveDe(c.clave) === claveDe(personaje.clase));
+  const razaNormalizada = razaSeleccionada?.clave || personaje.raza || '';
+  const claseNormalizada = claseSeleccionada?.clave || personaje.clase || '';
 
   return (
     <div className="space-y-4">

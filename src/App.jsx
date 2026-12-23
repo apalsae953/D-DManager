@@ -3,8 +3,8 @@ import { supabase } from './supabaseClient.js';
 import { Login } from './components/auth/Login.jsx';
 import { FichaPersonaje } from './components/ficha-personaje/FichaPersonaje.jsx';
 import { PanelMaster } from './components/panel-master/PanelMaster.jsx';
+import { ZonaCampanas } from './components/campana/ZonaCampanas.jsx';
 import { ListaPersonajes } from './components/ListaPersonajes.jsx';
-import { CreadorPersonaje } from './components/creador-personaje/CreadorPersonaje.jsx';
 import { PARTIDA_DEMO, PERSONAJES_DEMO } from './datos/datosDemo.js';
 
 import { crearPersonajePorDefecto } from './hooks/useFichaPersonaje.js';
@@ -24,16 +24,24 @@ import {
 } from './dominio/sistemas.js';
 import { crearHechiceroPorDefecto, normalizarHechicero, sincronizarEspejo } from './jujutsu/hooks/useFichaHechicero.js';
 import { useAvisos } from './contexto/ContextoAvisos.jsx';
+import { useAjustes } from './contexto/ContextoAjustes.jsx';
 import { cargarJujutsu } from './jujutsu/cargar.js';
 import { BandejaDados } from './components/dados/BandejaDados.jsx';
 import { BuscadorDnd } from './components/comunes/BuscadorDnd.jsx';
 import { useAtajoBuscador } from './hooks/useAtajoBuscador.js';
+import { useColaGuardado } from './hooks/useColaGuardado.js';
 import { useVidaEnMesa } from './hooks/useVidaEnMesa.js';
+import { conTildes } from './datos/datosCreacion.js';
+import { useMesaCampana } from './hooks/useMesaCampana.js';
+import { resumenPersonaje } from './hooks/usePanelMaster.js';
+import { useAvisosMesa } from './hooks/useAvisosMesa.js';
 import { useDados } from './contexto/ContextoDados.jsx';
 import { ajustesPendientes } from './dominio/ajustesMesa.js';
 import { conAjustes } from './dominio/vidaFicha.js';
-import { avisarMesa } from './servicios/canalMesa.js';
+import { avisarMesa, identificarse } from './servicios/canalMesa.js';
+import { invitacionPendiente, olvidarInvitacion } from './servicios/invitacion.js';
 import { guardarLocal } from './servicios/almacen.js';
+import { mandaLaCopiaLocal, marcarGuardada, marcarSinGuardar } from './servicios/sinGuardar.js';
 import { reducirImagen, retratoPesado } from './servicios/imagenes.js';
 
 // Campañas creadas sin sesión: viven solo en este navegador.
@@ -42,6 +50,33 @@ const CLAVE_PARTIDAS_LOCALES = 'dnd_partidas_locales';
 // Jujutsu Mode se carga bajo demanda: sus compendios pesan bastante y quien
 // solo usa D&D no debería descargarlos.
 const AppJujutsu = lazy(cargarJujutsu);
+const Ajustes = lazy(() => import('./components/ajustes/Ajustes.jsx'));
+const Normas = lazy(() => import('./components/normas/Normas.jsx'));
+const CreadorPersonaje = lazy(() => import('./components/creador-personaje/CreadorPersonaje.jsx').then((m) => ({ default: m.CreadorPersonaje })));
+const HeroesDnd = lazy(() => import('./components/heroes/HeroesDnd.jsx').then((m) => ({ default: m.HeroesDnd })));
+
+// Lo que un jugador necesita de una campaña. Las notas de quien la dirige no se
+// piden: son secretas.
+const CAMPOS_CAMPANA = 'id, nombre, descripcion, configuracion, master_id, codigo_invitacion, esta_activa';
+const sinSecretos = (campana) => {
+  const visible = { ...campana };
+  delete visible.notas_master;
+  delete visible.bitacora;
+  return visible;
+};
+
+const BITACORA_VACIA = { sesiones: [], combates: [] };
+const tieneEntradas = (bitacora) => Boolean(bitacora?.sesiones?.length || bitacora?.combates?.length);
+function leerBitacoraLocal(id) {
+  try {
+    return JSON.parse(localStorage.getItem(`dnd_bitacora_${id}`));
+  } catch {
+    return null;
+  }
+}
+
+// La base de datos aún no tiene la columna o la función que se le pide.
+const faltaEnLaBase = (error) => ['PGRST202', 'PGRST204', '42703', '42883'].includes(error?.code);
 
 // Una ficha guardada se rehidrata contra la plantilla de su propio sistema:
 // las de D&D contra `crearPersonajePorDefecto` y las de Jujutsu contra
@@ -50,7 +85,8 @@ function rehidratarFicha(datosFicha, extra = {}) {
   if (sistemaDeFicha(datosFicha) === SISTEMA_JUJUTSU) {
     return { ...normalizarHechicero(datosFicha), ...extra };
   }
-  return { ...crearPersonajePorDefecto(), ...(datosFicha || {}), ...extra };
+  const ficha = { ...crearPersonajePorDefecto(), ...(datosFicha || {}), ...extra };
+  return { ...ficha, subraza: conTildes(ficha.subraza), trasfondo: conTildes(ficha.trasfondo), alineamiento: conTildes(ficha.alineamiento) };
 }
 
 // Las fotos antiguas se guardaban a tamaño original. Se reducen al entrar y se
@@ -80,24 +116,21 @@ function CargandoJujutsu() {
 }
 
 export default function App() {
-  const { avisar } = useAvisos();
-  const { esJujutsu, sistema } = useSistema();
+  const { avisar, confirmar } = useAvisos();
+  const { esJujutsu, sistema, cambiarSistema, transicionando } = useSistema();
   const buscador = useAtajoBuscador();
   const [session, setSession] = useState(null);
+  const usuarioId = session?.user?.id;
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [modoLocal, setModoLocal] = useState(false);
-  const { 
-    monstruos: monstruosGlobales, 
-    busqueda: busquedaBestiario, 
-    setBusqueda: setBusquedaBestiario,
-    crearMonstruo: crearMonstruoGlobal,
-    actualizarMonstruo: actualizarMonstruoGlobal,
-    eliminarMonstruo: eliminarMonstruoGlobal,
-    toggleVisibilidad: toggleVisibilidadGlobal,
-    userId: currentUserId
-  } = useBestiario(session);
+  // Un solo bestiario para toda la web: la sección, el panel del máster y el buscador.
+  const bestiario = useBestiario(session);
 
-  const [vista, setVista] = useState('listaPersonajes'); // listaPersonajes, creadorPersonaje, ficha, master
+  const [vista, setVista] = useState('listaPersonajes'); // listaPersonajes, creadorPersonaje, ficha, master, bestiario, normas
+  const [eligiendoHeroe, setEligiendoHeroe] = useState(false); // ventana de héroes ya hechos y al azar
+  // A dónde se vuelve desde la ficha o el creador: a la lista o a la campaña.
+  const [origen, setOrigen] = useState('listaPersonajes');
+  const { abiertos: ajustesAbiertos, cerrar: cerrarAjustes } = useAjustes();
   const [partida, setPartida] = useState(() => {
     try {
       const saved = localStorage.getItem('dnd_partida');
@@ -150,103 +183,178 @@ export default function App() {
   });
   const [personajeActivo, setPersonajeActivo] = useState(null);
   const [hechiceroAbiertoId, setHechiceroAbiertoId] = useState(null);
-  const guardadosPendientes = useRef(new Map()); // un temporizador por ficha
+  // Sección de Jujutsu que se abre desde aquí. Es un objeto nuevo cada vez para
+  // que pedir dos veces la misma también funcione.
+  const [seccionJujutsu, setSeccionJujutsu] = useState(null);
   const { conectarMesa } = useDados();
   const [personajesPartida, setPersonajesPartida] = useState([]);
   const [misPartidasMaster, setMisPartidasMaster] = useState([]);
+  // Con sesión, si ya se sabe en qué campañas está esta cuenta.
+  const [campanasCargadas, setCampanasCargadas] = useState(false);
   // Hasta que no se han leído las campañas locales no se puede guardar encima.
   const [localesLeidas, setLocalesLeidas] = useState(false);
   const [misPartidasJugador, setMisPartidasJugador] = useState([]);
 
+  // Lo último de cada lista, para las tareas que terminan más tarde.
+  const vivos = useRef({});
+  vivos.current = { personajes, personajesPartida, partida, misPartidasMaster, misPartidasJugador };
+
+  const avisarFallo = useCallback(
+    (clave, error) => {
+      console.error('No se ha podido guardar:', clave, error);
+      const que = clave.startsWith('ficha:') ? 'La ficha no se ha guardado' : 'La campaña no se ha guardado';
+      avisar.error('Revisa la conexión. Se volverá a intentar solo; mientras tanto, no cierres la página.', { titulo: que });
+    },
+    [avisar]
+  );
+  const cola = useColaGuardado(avisarFallo);
+
+  // Una campaña está en varias listas y todas tienen que decir lo mismo: si no,
+  // al volver a entrar se cargaría la versión vieja y pisaría lo escrito.
+  const cambiarCampana = useCallback((id, cambios) => {
+    const aplicar = (p) => (p?.id === id ? { ...p, ...cambios } : p);
+    setPartida(aplicar);
+    setMisPartidasMaster((prev) => prev.map(aplicar));
+    setMisPartidasJugador((prev) => prev.map(aplicar));
+  }, []);
+
   useEffect(() => {
+    // Supabase renueva la sesión cada vez que se vuelve a la pestaña. Mientras sea
+    // la misma persona no ha cambiado nada: no hay que volver a cargarlo todo.
+    const poner = (nueva, evento) => {
+      identificarse(nueva?.user?.id);
+      setSession((previa) => (previa && previa.user.id === nueva?.user?.id && evento !== 'USER_UPDATED' ? previa : nueva));
+    };
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+      poner(session);
       setLoadingAuth(false);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
+    } = supabase.auth.onAuthStateChange((evento, session) => poner(session, evento));
 
     return () => subscription.unsubscribe();
   }, []);
 
-  // Cargar lista de partidas del usuario
-  useEffect(() => {
-    if (session) {
-      const fetchPartidas = async () => {
-        try {
-          // Partidas como Master que existen
-          const { data: dMaster } = await supabase
-            .from('partidas')
-            .select('*')
-            .eq('master_id', session.user.id);
-          const validMaster = (dMaster || []).filter(p => Boolean(p && p.id && p.nombre)).map(p => {
-            let bitacoraData = p.bitacora;
-            if (!bitacoraData) {
-              try {
-                const stored = localStorage.getItem(`dnd_bitacora_${p.id}`);
-                if (stored) bitacoraData = JSON.parse(stored);
-              } catch (e) {}
-            }
-            return { ...p, bitacora: bitacoraData || { sesiones: [], combates: [] } };
-          });
-          setMisPartidasMaster(validMaster);
+  const subirBitacora = useCallback(
+    (id, bitacora) =>
+      cola.programar(`bitacora:${id}`, async () => {
+        const { error } = await supabase.from('partidas').update({ bitacora }).eq('id', id);
+        // Sin la columna queda en este navegador, como hasta ahora: insistir no sirve.
+        if (faltaEnLaBase(error)) console.warn('Bitácora guardada solo en este navegador:', error.message);
+        else if (error) throw error;
+      }),
+    [cola]
+  );
 
-          // Partidas como Jugador (solo las que existen en la tabla partidas)
-          const { data: dJugador } = await supabase
-            .from('miembros_partida')
-            .select('id, partida_id, partidas!inner(*)')
-            .eq('usuario_id', session.user.id);
-
-          let validJugador = [];
-          if (dJugador) {
-            validJugador = dJugador
-              .map(m => m.partidas)
-              .filter(p => Boolean(p && p.id && p.nombre));
-          }
-
-          // Limpiar automáticamente en segundo plano filas huérfanas en miembros_partida
-          const { data: orphaned } = await supabase
-            .from('miembros_partida')
-            .select('id, partidas(id)')
-            .eq('usuario_id', session.user.id);
-          if (orphaned) {
-            const orphanedIds = orphaned.filter(o => !o.partidas || !o.partidas.id).map(o => o.id);
-            if (orphanedIds.length > 0) {
-              await supabase.from('miembros_partida').delete().in('id', orphanedIds);
-            }
-          }
-
-          // Unir y deduplicar por ID
-          const mapa = new Map();
-          [...validMaster, ...validJugador].forEach(p => {
-            if (p && p.id && p.nombre) mapa.set(p.id, p);
-          });
-          setMisPartidasJugador(Array.from(mapa.values()));
-        } catch (err) {
-          console.error("Error fetching partidas:", err);
-        }
-      };
-      fetchPartidas();
-      setLocalesLeidas(false);
-    } else {
-      // Sin sesión las campañas viven en el navegador, pero se listan igual que
-      // las de Supabase para que el modo local no sea una versión mutilada.
-      let locales = [];
-      try {
-        const guardadas = localStorage.getItem(CLAVE_PARTIDAS_LOCALES);
-        if (guardadas) locales = JSON.parse(guardadas).filter((p) => p && p.id && p.nombre);
-      } catch {
-        locales = [];
-      }
-      setMisPartidasMaster(locales);
-      setMisPartidasJugador(locales);
-      setLocalesLeidas(true);
+  // Campañas que se dirigen y en las que se juega. Si mientras se piden se entra o
+  // se sale de alguna, lo que llega ya es viejo y se pide otra vez.
+  const cambiosDeCampana = useRef(0);
+  const cargarCampanas = useCallback(async () => {
+    if (!usuarioId) return;
+    const version = cambiosDeCampana.current;
+    const [dirigidas, jugadas] = await Promise.all([
+      supabase.from('partidas').select('*').eq('master_id', usuarioId),
+      supabase.from('miembros_partida').select(`id, partida_id, partidas!inner(${CAMPOS_CAMPANA})`).eq('usuario_id', usuarioId),
+    ]);
+    if (version !== cambiosDeCampana.current) {
+      cargarCampanas();
+      return;
     }
-  }, [session]);
+    const fallo = dirigidas.error || jugadas.error;
+    if (fallo) {
+      console.error('Error al cargar las campañas:', fallo);
+      avisar.error('Revisa la conexión y recarga la página.', { titulo: 'No se han podido cargar tus campañas' });
+      return;
+    }
+
+    const propias = dirigidas.data.filter((p) => p?.id && p.nombre).map((p) => {
+      const enPantalla = vivos.current.misPartidasMaster.find((c) => c.id === p.id);
+      const local = leerBitacoraLocal(p.id);
+      const campana = { ...p, bitacora: p.bitacora || local || BITACORA_VACIA };
+      // Lo que aún se está guardando manda sobre lo que hay en la cuenta.
+      if (enPantalla && cola.pendiente(`notas:${p.id}`)) campana.notas_master = enPantalla.notas_master;
+      if (enPantalla && cola.pendiente(`descripcion:${p.id}`)) campana.descripcion = enPantalla.descripcion;
+      if (enPantalla && cola.pendiente(`bitacora:${p.id}`)) campana.bitacora = enPantalla.bitacora;
+      else if (p.bitacora === null && tieneEntradas(local)) subirBitacora(p.id, local);
+      return campana;
+    });
+    const mapa = new Map(propias.map((p) => [p.id, p]));
+    jugadas.data.forEach(({ partidas: p }) => {
+      if (p?.id && p.nombre && !mapa.has(p.id)) mapa.set(p.id, p);
+    });
+    setMisPartidasMaster(propias);
+    setMisPartidasJugador([...mapa.values()]);
+    // La campaña abierta puede venir de la última visita: se pone al día.
+    setPartida((prev) => (prev ? mapa.get(prev.id) || null : prev));
+    setCampanasCargadas(true);
+  }, [usuarioId, avisar, cola, subirBitacora]);
+
+  useEffect(() => {
+    setCampanasCargadas(false);
+    if (usuarioId) {
+      cargarCampanas();
+      setLocalesLeidas(false);
+      return;
+    }
+    // Sin sesión las campañas viven en el navegador, pero se listan igual que
+    // las de Supabase para que el modo local no sea una versión mutilada.
+    let locales = [];
+    try {
+      const guardadas = localStorage.getItem(CLAVE_PARTIDAS_LOCALES);
+      if (guardadas) locales = JSON.parse(guardadas)
+        .filter((p) => p && p.id && p.nombre)
+        .map((p) => (tieneEntradas(p.bitacora) ? p : { ...p, bitacora: leerBitacoraLocal(p.id) || BITACORA_VACIA }));
+    } catch {
+      locales = [];
+    }
+    setMisPartidasMaster(locales);
+    setMisPartidasJugador(locales);
+    setPartida((prev) => locales.find((p) => p.id === prev?.id) || prev);
+    setLocalesLeidas(true);
+  }, [usuarioId, cargarCampanas]);
+
+  const refRecibir = useRef(null);
+
+  // Sube una ficha propia. No toca `partida_id`: a qué campaña pertenece lo decide
+  // solo su columna, y cambia al vincularla, no al guardar.
+  const guardarFicha = useCallback(
+    (personaje) => {
+      const { id } = personaje;
+      const hora = marcarSinGuardar(id);
+      cola.programar(`ficha:${id}`, async () => {
+        const enPartida = vivos.current.personajes.find((p) => p.id === id)?.partida_id || null;
+        let ficha = { ...personaje, partida_id: enPartida };
+        if (enPartida || ficha.foto_en_la_cuenta) {
+          const { data, error } = await supabase.from('personajes').select('ajustes:datos_ficha->ajustes_mesa, avatar:datos_ficha->avatar').eq('id', id).maybeSingle();
+          if (error) throw error;
+          // En una campaña quien dirige puede haber cambiado la vida mientras
+          // tanto: se incorpora antes de escribir para no borrar ese golpe.
+          const nuevos = enPartida ? ajustesPendientes(ficha, data?.ajustes) : [];
+          if (nuevos.length) {
+            ficha = conAjustes(ficha, nuevos);
+            refRecibir.current?.(id, data.ajustes);
+          }
+          if (ficha.foto_en_la_cuenta) ficha.avatar = ficha.avatar || data?.avatar || null;
+        }
+        delete ficha.foto_en_la_cuenta;
+        const { error } = await supabase.from('personajes').update({
+          nombre: ficha.nombre || 'Sin nombre',
+          raza: ficha.raza,
+          clase: ficha.clase,
+          nivel: ficha.nivel || 1,
+          trasfondo: ficha.trasfondo,
+          alineamiento: ficha.alineamiento,
+          datos_ficha: ficha
+        }).eq('id', id);
+        if (error) throw error;
+        marcarGuardada(id, hora);
+        if (enPartida) avisarMesa(enPartida, 'ficha', id);
+      });
+    },
+    [cola]
+  );
 
   // Cargar los personajes propios al iniciar sesión.
   useEffect(() => {
@@ -256,19 +364,36 @@ export default function App() {
         .from('personajes')
         .select('*')
         .eq('usuario_id', session.user.id);
-
-      if (data && !error) {
-        const filas = await Promise.all(data.map(aligerarRetrato));
-        setPersonajes(filas.map(dbChar =>
-          rehidratarFicha(dbChar.datos_ficha, {
-            partida_id: dbChar.partida_id || dbChar.datos_ficha?.partida_id || null,
-            id: dbChar.id // Usamos el UUID real de la base de datos
-          })
-        ));
+      if (error) {
+        console.error('Error al cargar las fichas:', error);
+        avisar.error('Revisa la conexión y recarga la página. Ves la última copia de este navegador.', { titulo: 'No se han podido cargar tus fichas' });
+        return;
       }
+
+      const filas = await Promise.all(data.map(aligerarRetrato));
+      const porSubir = [];
+      const fichas = filas.map((fila) => {
+        // Lo escrito aquí que aún no ha llegado a la cuenta no se pisa.
+        const local = vivos.current.personajes.find((p) => p.id === fila.id);
+        const enCola = cola.pendiente(`ficha:${fila.id}`);
+        const extra = { partida_id: fila.partida_id || null, id: fila.id };
+        if (local && (enCola || mandaLaCopiaLocal(fila.id, fila.actualizado_en))) {
+          const ficha = { ...local, ...extra };
+          if (ficha.foto_en_la_cuenta) {
+            ficha.avatar = ficha.avatar || fila.datos_ficha?.avatar || null;
+            delete ficha.foto_en_la_cuenta;
+          }
+          if (!enCola) porSubir.push(ficha);
+          return ficha;
+        }
+        if (!enCola) marcarGuardada(fila.id);
+        return rehidratarFicha(fila.datos_ficha, extra);
+      });
+      setPersonajes(fichas);
+      porSubir.forEach(guardarFicha);
     };
     fetchPersonajes();
-  }, [session]);
+  }, [session, avisar, cola, guardarFicha]);
 
   // Cargar las fichas de la partida activa para quien la dirige. Se cargan las
   // de los dos sistemas y cada modo filtra las suyas, porque tanto el Panel del
@@ -281,11 +406,12 @@ export default function App() {
       .select('*')
       .eq('partida_id', partidaId);
 
-    if (data && !error) {
+    if (data && !error && vivos.current.partida?.id === partidaId) {
       setPersonajesPartida(data.map(dbChar =>
         rehidratarFicha(dbChar.datos_ficha, {
-          partida_id: dbChar.partida_id || dbChar.datos_ficha?.partida_id || null,
-          id: dbChar.id
+          partida_id: dbChar.partida_id || null,
+          id: dbChar.id,
+          propietario_id: dbChar.usuario_id
         })
       ));
     }
@@ -294,6 +420,37 @@ export default function App() {
   useEffect(() => {
     recargarPartida();
   }, [recargarPartida, vista]);
+  // Las fichas de una campaña no se quedan en pantalla al abrir otra.
+  useEffect(() => setPersonajesPartida([]), [partidaId]);
+
+  // ¿Sigue esta cuenta en la campaña? Quien dirige puede haberla sacado. Se mira
+  // en la base de datos y no en las listas de aquí, que pueden ser viejas.
+  const comprobarPertenencia = useCallback(async (campanaId) => {
+    if (!usuarioId) return;
+    const { data, error } = await supabase.from('miembros_partida').select('id').eq('partida_id', campanaId).eq('usuario_id', usuarioId);
+    if (error) return;
+    if (data.length) {
+      // Se ha entrado desde otro dispositivo: falta en la lista de este.
+      if (![...vivos.current.misPartidasMaster, ...vivos.current.misPartidasJugador].some((p) => p.id === campanaId)) cargarCampanas();
+      return;
+    }
+    const nombre = vivos.current.misPartidasJugador.find((p) => p.id === campanaId)?.nombre;
+    const { error: fallo } = await supabase.from('personajes').update({ partida_id: null }).eq('partida_id', campanaId).eq('usuario_id', usuarioId);
+    if (fallo) return;
+    cambiosDeCampana.current += 1;
+    setPersonajes((prev) => prev.map((p) => (p.partida_id === campanaId ? { ...p, partida_id: null } : p)));
+    setMisPartidasJugador((prev) => prev.filter((p) => p.id !== campanaId));
+    setPartida((prev) => (prev?.id === campanaId ? null : prev));
+    avisar.aviso(`${nombre ? `Ya no estás en «${nombre}»` : 'Ya no estás en una de tus campañas'}: quien la dirige te ha sacado o la ha borrado. Tus personajes siguen siendo tuyos.`);
+  }, [usuarioId, avisar, cargarCampanas]);
+
+  // Una ficha que dice estar en una campaña que no sale en las listas.
+  const huerfanas = campanasCargadas
+    ? [...new Set(personajes.map((p) => p.partida_id).filter((id) => id && ![...misPartidasMaster, ...misPartidasJugador].some((c) => c.id === id)))].join(' ')
+    : '';
+  useEffect(() => {
+    if (huerfanas) huerfanas.split(' ').forEach(comprobarPertenencia);
+  }, [huerfanas, comprobarPertenencia]);
 
   // La vida que se cambia en la iniciativa y la de las fichas van a una.
   const { ajustarVida, recibirAjustes } = useVidaEnMesa({
@@ -306,7 +463,9 @@ export default function App() {
     setPersonajesPartida,
     recargarPartida,
     rehidratar: rehidratarFicha,
+    alSerExpulsado: comprobarPertenencia,
   });
+  refRecibir.current = recibirAjustes;
 
   // Copia en el navegador: respaldo con sesión y único sitio en modo local.
   const sinEspacio = useRef(false);
@@ -317,7 +476,7 @@ export default function App() {
     }
     if (session) {
       // Las fichas ya están en la cuenta: el respaldo puede ir sin fotos.
-      guardarLocal('dnd_personajes', personajes.map((p) => (p.avatar?.startsWith('data:') ? { ...p, avatar: null } : p)));
+      guardarLocal('dnd_personajes', personajes.map((p) => (p.avatar?.startsWith('data:') ? { ...p, avatar: null, foto_en_la_cuenta: true } : p)));
     } else if (!sinEspacio.current) {
       sinEspacio.current = true;
       avisar.error('Quita alguna foto o borra una ficha que no uses. Hasta entonces, los cambios se perderán al cerrar.', { titulo: 'No queda espacio en este navegador' });
@@ -326,7 +485,6 @@ export default function App() {
 
   // Cada pantalla empieza por arriba: sin router, el navegador conserva el
   // desplazamiento de la anterior y el título queda tapado.
-  const usuarioId = session?.user?.id;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [vista, modoLocal, usuarioId]);
@@ -345,46 +503,15 @@ export default function App() {
     }
   }, [session, localesLeidas, misPartidasMaster]);
 
-  const manejarGuardarPersonaje = useCallback((personajeEditado) => {
-    // Actualización local inmediata (Optimistic UI)
-    setPersonajes(prev => prev.map(p => p.id === personajeEditado.id ? personajeEditado : p));
-    
-    // Si estamos online, guardamos en Supabase con un debounce de 1 segundo
-    if (!session) return;
-    const { id, partida_id: enPartida = null } = personajeEditado;
-    const pendientes = guardadosPendientes.current;
-    clearTimeout(pendientes.get(id));
-    pendientes.set(id, setTimeout(async () => {
-      pendientes.delete(id);
-      // En una campaña quien dirige puede haber cambiado la vida mientras tanto:
-      // se incorpora antes de escribir para no borrar ese golpe.
-      let ficha = personajeEditado;
-      if (enPartida) {
-        const { data } = await supabase.from('personajes').select('ajustes:datos_ficha->ajustes_mesa').eq('id', id).maybeSingle();
-        const nuevos = ajustesPendientes(ficha, data?.ajustes);
-        if (nuevos.length) {
-          ficha = conAjustes(ficha, nuevos);
-          recibirAjustes(id, data.ajustes);
-        }
-      }
-      const { error } = await supabase.from('personajes').update({
-        nombre: ficha.nombre || 'Sin nombre',
-        raza: ficha.raza,
-        clase: ficha.clase,
-        nivel: ficha.nivel || 1,
-        trasfondo: ficha.trasfondo,
-        alineamiento: ficha.alineamiento,
-        partida_id: enPartida,
-        datos_ficha: { ...ficha, partida_id: enPartida }
-      }).eq('id', id);
-      if (error) {
-        console.error('Error al guardar la ficha:', error);
-        avisar.error('Revisa la conexión. Se volverá a intentar con el próximo cambio.', { titulo: 'La ficha no se ha guardado' });
-      } else if (enPartida) {
-        avisarMesa(enPartida, 'ficha', id);
-      }
-    }, 1000));
-  }, [session, recibirAjustes, avisar]);
+  const manejarGuardarPersonaje = useCallback((editado) => {
+    // Se ve al instante y se sube un segundo después. La campaña no viene de la
+    // ficha abierta: puede haber cambiado mientras se editaba.
+    const aplicar = (lista) => lista.map(p => p.id === editado.id ? { ...editado, partida_id: p.partida_id } : p);
+    setPersonajes(aplicar);
+    // Al cerrar la página no da tiempo a repintar: la copia se escribe ya.
+    if (document.visibilityState === 'hidden') guardarLocal('dnd_personajes', aplicar(vivos.current.personajes));
+    if (session) guardarFicha(editado);
+  }, [session, guardarFicha]);
 
   const manejarCreacionPersonaje = useCallback(async (nuevoPersonaje) => {
     const def = crearPersonajePorDefecto();
@@ -441,9 +568,10 @@ export default function App() {
       setPersonajes(prev => [...prev, personajeCompleto]);
     }
     
-    setVista('listaPersonajes');
+    if (session && personajeCompleto.partida_id) avisarMesa(personajeCompleto.partida_id, 'ficha', personajeCompleto.id);
+    setVista(origen);
     return true;
-  }, [session, avisar]);
+  }, [session, avisar, origen]);
 
   // La copia no trae identificador: en local hay que darle uno nuevo.
   const manejarImportarPersonaje = useCallback(
@@ -481,6 +609,7 @@ export default function App() {
       const conId = { ...hechiceroCompleto, id: data.id };
       await supabase.from('personajes').update({ datos_ficha: conId }).eq('id', data.id);
       setPersonajes(prev => [...prev, conId]);
+      if (conId.partida_id) avisarMesa(conId.partida_id, 'ficha', conId.id);
       return true;
     }
     console.error("Error al registrar hechicero:", error);
@@ -489,45 +618,77 @@ export default function App() {
   }, [session, avisar]);
 
   const manejarEliminarPersonaje = useCallback(async (id) => {
+    const borrado = vivos.current.personajes.find((p) => p.id === id);
     setPersonajes(prev => prev.filter(p => p.id !== id));
-    if (session) {
-      await supabase.from('personajes').delete().eq('id', id);
+    if (!session) return;
+    cola.olvidar(`ficha:${id}`);
+    const { error } = await supabase.from('personajes').delete().eq('id', id);
+    if (!error) {
+      marcarGuardada(id);
+      return;
     }
-  }, [session]);
+    console.error('Error al borrar la ficha:', error);
+    if (borrado) setPersonajes(prev => [...prev, borrado]);
+    avisar.error('Revisa la conexión e inténtalo otra vez.', { titulo: 'La ficha no se ha borrado' });
+  }, [session, avisar, cola]);
 
+  // Saca a una persona de la campaña abierta. Su ficha solo la puede soltar su
+  // propia copia de la web, que lo hace en cuanto se entera; aquí deja de salir ya.
+  const refMesa = useRef(null);
+  const manejarExpulsarJugador = useCallback(async (jugadorId) => {
+    const campanaId = vivos.current.partida?.id;
+    if (!campanaId || !jugadorId) return false;
+    const { error } = await supabase.from('miembros_partida').delete().eq('partida_id', campanaId).eq('usuario_id', jugadorId);
+    if (error) {
+      console.error('Error al sacar al jugador:', error);
+      avisar.error('Revisa la conexión e inténtalo otra vez.', { titulo: 'No se ha podido sacar al jugador' });
+      return false;
+    }
+    avisarMesa(campanaId, 'expulsion', jugadorId);
+    refMesa.current?.recargarMiembros();
+    return true;
+  }, [avisar]);
+
+  // Mete una ficha en una campaña o la saca (sin `partidaId`). Quien dirige
+  // también saca las de otras personas; eso lo hace una función de la base de
+  // datos, porque al salir de su campaña ya no tiene permiso sobre ellas.
   const manejarAsignacionPartida = useCallback(async (personajeId, partidaId) => {
-    // Si la partidaId es un string vacío, lo convertimos a null
-    const newPartidaId = partidaId || null;
-    
-    // Actualizamos localmente para el jugador
-    setPersonajes(prev => prev.map(p => {
-      if (p.id === personajeId) {
-        return { ...p, partida_id: newPartidaId };
-      }
-      return p;
-    }));
-    
-    // Si somos DM y estamos desvinculando o expulsando, actualizamos también localmente la lista del DM
-    if (!newPartidaId) {
-      setPersonajesPartida(prev => prev.filter(p => p.id !== personajeId));
-    }
-    
-    if (session) {
-      const personajeObj = personajes.find(p => p.id === personajeId);
-      const fichaActualizada = personajeObj 
-        ? { ...personajeObj, partida_id: newPartidaId } 
-        : null;
+    if (!personajeId) return false;
+    const destino = partidaId || null;
+    const propia = vivos.current.personajes.find((p) => p.id === personajeId);
+    const origen = (propia ? propia.partida_id : vivos.current.partida?.id) || null;
+    const poner = (valor) => setPersonajes(prev => prev.map(p => p.id === personajeId ? { ...p, partida_id: valor } : p));
 
-      const updatePayload = { partida_id: newPartidaId };
-      if (fichaActualizada) updatePayload.datos_ficha = fichaActualizada;
+    poner(destino);
+    if (!destino) setPersonajesPartida(prev => prev.filter(p => p.id !== personajeId));
+    if (!session) return true;
 
-      const { error } = await supabase.from('personajes').update(updatePayload).eq('id', personajeId);
-      if (error) {
-        console.error("Error al asignar partida:", error);
-        avisar.error(error.message, { titulo: 'No se ha podido actualizar el personaje' });
+    const { error } = propia
+      ? await supabase.from('personajes').update({ partida_id: destino }).eq('id', personajeId)
+      : await supabase.rpc('expulsar_personaje', { p_personaje: personajeId });
+    // Sin esa función todavía se puede sacar a la persona, y con ella su ficha.
+    const dueno = faltaEnLaBase(error) && !propia && vivos.current.personajesPartida.find((p) => p.id === personajeId)?.propietario_id;
+    if (dueno && dueno !== usuarioId) {
+      if (await manejarExpulsarJugador(dueno)) {
+        avisar.info('Quien lleva esa ficha sale también de la campaña. Puede volver a entrar con el código.');
+        return true;
       }
+      recargarPartida();
+      return false;
     }
-  }, [session, personajes, avisar]);
+    if (error) {
+      console.error('Error al cambiar la ficha de campaña:', error);
+      poner(origen);
+      recargarPartida();
+      avisar.error(faltaEnLaBase(error) ? 'Falta una actualización en la base de datos de la web.' : 'Revisa la conexión e inténtalo otra vez.', {
+        titulo: destino ? 'No se ha podido vincular el personaje' : 'No se ha podido sacar al personaje',
+      });
+      return false;
+    }
+    if (origen && origen !== destino) avisarMesa(origen, 'salida', personajeId);
+    if (destino) avisarMesa(destino, 'ficha', personajeId);
+    return true;
+  }, [session, usuarioId, avisar, recargarPartida, manejarExpulsarJugador]);
 
   const manejarCrearPartida = async (nombre) => {
     // La campaña nace marcada con el sistema desde el que se crea, para que
@@ -541,7 +702,7 @@ export default function App() {
         descripcion: '',
         codigo_invitacion: 'SOLO LOCAL',
         configuracion,
-        bitacora: { sesiones: [], combates: [] },
+        bitacora: BITACORA_VACIA,
       };
       setMisPartidasMaster((prev) => [...prev, local]);
       setMisPartidasJugador((prev) => [...prev, local]);
@@ -555,8 +716,10 @@ export default function App() {
     }).select().single();
     
     if (data && !error) {
+      cambiosDeCampana.current += 1;
       setPartida(data);
       setMisPartidasMaster(prev => [...prev, data]);
+      setMisPartidasJugador(prev => [...prev, data]);
     } else if (error) {
       console.error(error);
       avisar.error(error.message, { titulo: 'No se ha podido crear la campaña' });
@@ -564,123 +727,128 @@ export default function App() {
   };
 
   const manejarEliminarPartida = async (id) => {
-    // Desvincular localmente
+    if (session) {
+      // La base de datos suelta sola las fichas y los miembros de la campaña.
+      const { error } = await supabase.from('partidas').delete().eq('id', id);
+      if (error) {
+        console.error('Error al borrar la campaña:', error);
+        avisar.error('Revisa la conexión e inténtalo otra vez.', { titulo: 'La campaña no se ha borrado' });
+        return;
+      }
+      avisarMesa(id, 'campana', id);
+      cola.olvidar(`descripcion:${id}`);
+      cola.olvidar(`notas:${id}`);
+      cola.olvidar(`bitacora:${id}`);
+    }
     setPersonajes(prev => prev.map(p => p.partida_id === id ? { ...p, partida_id: null } : p));
     if (partida?.id === id) setPartida(null);
     setMisPartidasMaster(prev => prev.filter(p => p.id !== id));
     setMisPartidasJugador(prev => prev.filter(p => p.id !== id));
-
-    if (session) {
-      try {
-        // Limpiar partida_id en los personajes
-        await supabase.from('personajes').update({ partida_id: null }).eq('partida_id', id);
-        // Limpiar miembros_partida
-        await supabase.from('miembros_partida').delete().eq('partida_id', id);
-        // Eliminar partida
-        const { error } = await supabase.from('partidas').delete().eq('id', id);
-        if (error) {
-          console.error("Error al eliminar partida:", error);
-          avisar.error(error.message, { titulo: 'No se ha podido eliminar la campaña' });
-        }
-      } catch (err) {
-        console.error("Error al eliminar partida:", err);
-      }
-    }
   };
 
   const manejarSalirDePartidaJugador = async (partidaId) => {
+    const mias = personajes.filter((p) => p.partida_id === partidaId).map((p) => p.id);
+    if (session) {
+      const fichas = await supabase.from('personajes').update({ partida_id: null }).eq('partida_id', partidaId).eq('usuario_id', session.user.id);
+      const { error } = fichas.error ? fichas : await supabase.from('miembros_partida').delete().eq('partida_id', partidaId).eq('usuario_id', session.user.id);
+      if (error) {
+        console.error('Error al salir de la campaña:', error);
+        avisar.error('Revisa la conexión e inténtalo otra vez.', { titulo: 'No has podido salir de la campaña' });
+        return;
+      }
+      cambiosDeCampana.current += 1;
+      mias.forEach((id) => avisarMesa(partidaId, 'salida', id));
+      avisarMesa(partidaId, 'miembro', session.user.id);
+    }
     setPersonajes(prev => prev.map(p => p.partida_id === partidaId ? { ...p, partida_id: null } : p));
+    setPartida(prev => prev?.id === partidaId && session && prev.master_id !== session.user.id ? null : prev);
     // Solo retirar de misPartidasJugador si no es una campaña propia del Master
     setMisPartidasJugador(prev => prev.filter(p => p.id !== partidaId || (session && p.master_id === session.user.id)));
-    if (session) {
-      await supabase.from('personajes').update({ partida_id: null }).eq('partida_id', partidaId).eq('usuario_id', session.user.id);
-      await supabase.from('miembros_partida').delete().eq('partida_id', partidaId).eq('usuario_id', session.user.id);
-    }
   };
 
-  const manejarGuardarNotasPartida = async (notas) => {
+  const manejarGuardarNotasPartida = (notas) => {
     if (!partida) return;
-    setPartida(prev => ({ ...prev, notas_master: notas }));
-    if (session) {
-      const { error } = await supabase.from('partidas').update({ notas_master: notas }).eq('id', partida.id);
-      if (error) console.error("Error al guardar notas:", error);
-    }
+    const { id } = partida;
+    cambiarCampana(id, { notas_master: notas });
+    if (!session) return;
+    cola.programar(`notas:${id}`, async () => {
+      const { error } = await supabase.from('partidas').update({ notas_master: notas }).eq('id', id);
+      if (error) throw error;
+    });
   };
 
-  const manejarGuardarBitacora = async (nuevaBitacora) => {
+  // Lo que lee quien juega al entrar en la campaña.
+  const manejarGuardarDescripcion = (descripcion) => {
     if (!partida) return;
-    setPartida(prev => ({ ...prev, bitacora: nuevaBitacora }));
-    try {
-      localStorage.setItem(`dnd_bitacora_${partida.id}`, JSON.stringify(nuevaBitacora));
-    } catch { /* ignorar */ }
-    if (session) {
-      const { error } = await supabase.from('partidas').update({ bitacora: nuevaBitacora }).eq('id', partida.id);
-      if (error) console.warn("Bitácora guardada localmente:", error.message);
-    }
+    const { id } = partida;
+    cambiarCampana(id, { descripcion });
+    if (!session) return;
+    cola.programar(`descripcion:${id}`, async () => {
+      const { error } = await supabase.from('partidas').update({ descripcion }).eq('id', id);
+      if (error) throw error;
+      avisarMesa(id, 'campana', id);
+    });
+  };
+
+  const manejarGuardarBitacora = (bitacora) => {
+    if (!partida) return;
+    cambiarCampana(partida.id, { bitacora });
+    guardarLocal(`dnd_bitacora_${partida.id}`, bitacora);
+    if (session) subirBitacora(partida.id, bitacora);
   };
 
   const manejarUnirsePartida = async (personajeId, codigo) => {
     if (!session) {
       avisar.aviso('Inicia sesión para unirte a una campaña con código.');
-      return;
+      return null;
     }
-    
-    const { data: pData, error: pError } = await supabase
-      .from('partidas')
-      .select('*')
-      .eq('codigo_invitacion', codigo.toUpperCase())
-      .single();
-    
-    if (pData && !pError) {
-      // Una campaña de Jujutsu no puede jugarse desde D&D ni al revés.
-      if (sistemaDeCampana(pData) !== sistema) {
-        const donde = sistemaDeCampana(pData) === SISTEMA_JUJUTSU ? 'Jujutsu Mode' : 'D&D Manager';
-        avisar.aviso(`Esa campaña es de ${donde}. Cambia de modo con el logotipo para unirte a ella.`);
-        return;
+
+    const limpio = codigo.trim().toUpperCase();
+    const propia = misPartidasMaster.find((p) => p.codigo_invitacion === limpio);
+    let campana = propia;
+    if (!propia) {
+      // El código lo comprueba la base de datos: así nadie necesita permiso para
+      // leer campañas en las que no está.
+      const { data, error } = await supabase.rpc('unirse_a_partida_por_codigo', { p_codigo_invitacion: limpio });
+      if (error?.code === 'P0001' || (!error && !data?.id)) {
+        avisar.error('No hay ninguna campaña con ese código. Revisa que esté bien escrito.');
+        return null;
       }
-      if (pData.master_id !== session.user.id) {
-        const { error: joinError } = await supabase.from('miembros_partida').insert({
-          partida_id: pData.id,
-          usuario_id: session.user.id,
-          rol: 'jugador'
-        });
-        
-        if (joinError && joinError.code === '23505') {
-          // Ya era miembro, solo asignamos el personaje
-          manejarAsignacionPartida(personajeId, pData.id);
-          avisar.info(
-            personajeId
-              ? `Ya eras miembro de «${pData.nombre}». Tu personaje queda vinculado.`
-              : `Ya eras miembro de «${pData.nombre}».`
-          );
-        } else if (!joinError) {
-          setMisPartidasJugador(prev => {
-            if (prev.find(p => p.id === pData.id)) return prev;
-            return [...prev, pData];
-          });
-          manejarAsignacionPartida(personajeId, pData.id);
-          avisar.exito(`Te has unido a «${pData.nombre}».`);
-        } else {
-          console.error(joinError);
-          avisar.error(joinError.message, { titulo: 'No has podido unirte a la campaña' });
-        }
-      } else {
-        manejarAsignacionPartida(personajeId, pData.id);
-        avisar.exito(`Personaje vinculado a tu campaña «${pData.nombre}».`);
+      if (error) {
+        console.error('Error al unirse a la campaña:', error);
+        avisar.error('Revisa la conexión e inténtalo otra vez.', { titulo: 'No has podido unirte a la campaña' });
+        return null;
       }
-    } else {
-      console.error(pError);
-      avisar.error('No hay ninguna campaña con ese código. Revisa que esté bien escrito.');
+      cambiosDeCampana.current += 1;
+      campana = sinSecretos(data);
     }
+    const yaEstaba = Boolean(propia) || misPartidasJugador.some((p) => p.id === campana.id);
+
+    // Una campaña de Jujutsu no puede jugarse desde D&D ni al revés.
+    if (sistemaDeCampana(campana) !== sistema) {
+      if (!yaEstaba) await supabase.from('miembros_partida').delete().eq('partida_id', campana.id).eq('usuario_id', session.user.id);
+      const donde = sistemaDeCampana(campana) === SISTEMA_JUJUTSU ? 'Jujutsu Mode' : 'D&D Manager';
+      avisar.aviso(`Esa campaña es de ${donde}. Cambia de modo con el logotipo para unirte a ella.`);
+      return null;
+    }
+
+    // Primero la ficha y después la lista: al aparecer la campaña se abre su
+    // canal, y quien dirige recibe el aviso con la ficha ya dentro.
+    const vinculada = personajeId ? await manejarAsignacionPartida(personajeId, campana.id) : true;
+    if (!yaEstaba) setMisPartidasJugador((prev) => (prev.some((p) => p.id === campana.id) ? prev : [...prev, campana]));
+    if (!vinculada) return campana;
+    if (propia) avisar.exito(`Personaje vinculado a tu campaña «${campana.nombre}».`);
+    else if (yaEstaba) avisar.info(`Ya eras miembro de «${campana.nombre}».${personajeId ? ' Tu personaje queda vinculado.' : ''}`);
+    else avisar.exito(`Te has unido a «${campana.nombre}».`);
+    return campana;
   };
 
-  // Fichas separadas por sistema: cada modo solo ve las suyas.
-  const personajesDnd = personajes.filter(esFichaDe(SISTEMA_DND));
-  const hechiceros = personajes.filter(esFichaDe(SISTEMA_JUJUTSU));
-  // Sin sesión no hay más jugadores: la mesa son las fichas propias asignadas.
-  const fichasDeLaMesa = session ? personajesPartida : personajes.filter((p) => partida && p.partida_id === partida.id);
-  const personajesPartidaDnd = fichasDeLaMesa.filter(esFichaDe(SISTEMA_DND));
-  const hechicerosPartida = fichasDeLaMesa.filter(esFichaDe(SISTEMA_JUJUTSU));
+  // Entra y abre la campaña, sin elegir personaje todavía.
+  const manejarEntrarConCodigo = async (codigo) => {
+    const campana = await manejarUnirsePartida(null, codigo);
+    if (campana) setPartida(campana);
+    return campana;
+  };
 
   // Las campañas tampoco se mezclan: una creada en Jujutsu no aparece en D&D.
   const campanasDirigidas = misPartidasMaster.filter(esCampanaDe(sistema));
@@ -706,6 +874,56 @@ export default function App() {
   );
   useEffect(() => conectarMesa(mesa), [mesa, conectarMesa]);
 
+  // Lo que comparte esa campaña: iniciativa, tablón, normas de la casa y jugadores.
+  const mesaCampana = useMesaCampana({
+    session,
+    campana: campanaDeMesa,
+    enPantalla: Boolean(campanaDeMesa) && campanaDeMesa.id === partidaDelSistema?.id,
+    fichas: personajesPartida,
+    recargarFichas: recargarPartida,
+    alCambiarCampana: cargarCampanas,
+  });
+  refMesa.current = mesaCampana;
+  useAvisosMesa(mesaCampana, personajes);
+
+  // Fichas separadas por sistema: cada modo solo ve las suyas.
+  const personajesDnd = personajes.filter(esFichaDe(SISTEMA_DND));
+  const hechiceros = personajes.filter(esFichaDe(SISTEMA_JUJUTSU));
+  // Sin sesión no hay más jugadores: la mesa son las fichas propias asignadas.
+  const fichasDeLaMesa = session
+    ? personajesPartida.filter((p) => !mesaCampana.esAjeno(p.propietario_id))
+    : personajes.filter((p) => partida && p.partida_id === partida.id);
+  const personajesPartidaDnd = fichasDeLaMesa.filter(esFichaDe(SISTEMA_DND));
+  const hechicerosPartida = fichasDeLaMesa.filter(esFichaDe(SISTEMA_JUJUTSU));
+
+  // Quien llega con un enlace de invitación: primero el modo de esa campaña y,
+  // cuando ya se ve la página, la pregunta.
+  const [invitacion, setInvitacion] = useState(invitacionPendiente);
+  const atenderInvitacion = useRef(null);
+  atenderInvitacion.current = async () => {
+    if (invitacion.modo !== sistema) {
+      cambiarSistema(invitacion.modo);
+      return;
+    }
+    setInvitacion(null);
+    olvidarInvitacion();
+    const seguro = await confirmar({
+      titulo: '¿Unirte a esta campaña?',
+      mensaje: `Te han invitado con el código ${invitacion.codigo}.`,
+      textoConfirmar: 'Unirme',
+      textoCancelar: 'Ahora no',
+      peligro: false,
+    });
+    if (seguro && (await manejarEntrarConCodigo(invitacion.codigo))) {
+      setVista('master');
+      setSeccionJujutsu({ clave: 'misiones' });
+    }
+  };
+  const invitacionLista = Boolean(invitacion && campanasCargadas && !transicionando);
+  useEffect(() => {
+    if (invitacionLista) atenderInvitacion.current();
+  }, [invitacionLista, sistema]);
+
   const nombreUsuario =
     session?.user?.user_metadata?.display_name ||
     session?.user?.user_metadata?.full_name ||
@@ -714,6 +932,7 @@ export default function App() {
 
   const navegarDnd = (clave) => {
     setVista(clave);
+    setOrigen('listaPersonajes');
     setPersonajeActivo(null);
     // El DM conserva su partida al volver a su panel; el resto la suelta.
     if (clave !== 'master') setPartida(null);
@@ -722,6 +941,38 @@ export default function App() {
     setPersonajeActivo(p);
     setVista('ficha');
   };
+  const crearPersonaje = () => setEligiendoHeroe(true);
+  const desdeCampana = (hacer) => (dato) => {
+    setOrigen('master');
+    hacer(dato);
+  };
+
+  // Lo que se puede hacer con las campañas en los dos modos. Jujutsu añade cómo
+  // abre y crea sus fichas.
+  const accionesCampana = {
+    abrir: setPartida,
+    crear: manejarCrearPartida,
+    entrarConCodigo: manejarEntrarConCodigo,
+    eliminar: manejarEliminarPartida,
+    abandonar: manejarSalirDePartidaJugador,
+    asignar: manejarAsignacionPartida,
+    guardarPersonaje: manejarGuardarPersonaje,
+    abrirPersonaje: desdeCampana(abrirPersonaje),
+    crearPersonaje: desdeCampana(crearPersonaje),
+  };
+
+  const ajustes = ajustesAbiertos && (
+    <Suspense fallback={null}>
+      <Ajustes
+        onCerrar={cerrarAjustes}
+        session={session}
+        nombreUsuario={nombreUsuario}
+        personajes={personajes}
+        onCerrarSesion={() => supabase.auth.signOut()}
+        onSalirModoLocal={() => setModoLocal(false)}
+      />
+    </Suspense>
+  );
 
   if (loadingAuth) {
     return (
@@ -736,7 +987,7 @@ export default function App() {
     return (
       <>
         <TransicionSistema />
-        <Login onModoLocal={() => setModoLocal(true)} />
+        <Login onModoLocal={() => setModoLocal(true)} invitado={Boolean(invitacion)} />
       </>
     );
   }
@@ -756,6 +1007,9 @@ export default function App() {
           campanasDirigidas={campanasDirigidas}
           campanaActiva={partidaDelSistema}
           hechicerosCampana={hechicerosPartida}
+          mesaCampana={mesaCampana}
+          acciones={accionesCampana}
+          seccion={seccionJujutsu}
           onCrearHechicero={manejarCreacionHechicero}
           onGuardarHechicero={manejarGuardarPersonaje}
           onAjustarVida={ajustarVida}
@@ -764,9 +1018,8 @@ export default function App() {
           onAsignarCampana={manejarAsignacionPartida}
           onUnirseCampana={manejarUnirsePartida}
           onSalirCampana={manejarSalirDePartidaJugador}
-          onCrearCampana={manejarCrearPartida}
-          onEliminarCampana={manejarEliminarPartida}
-          onSeleccionarCampana={setPartida}
+          onExpulsarJugador={manejarExpulsarJugador}
+          onGuardarDescripcion={manejarGuardarDescripcion}
           onGuardarNotasCampana={manejarGuardarNotasPartida}
           onGuardarBitacoraCampana={manejarGuardarBitacora}
           onCerrarSesion={() => supabase.auth.signOut()}
@@ -774,6 +1027,7 @@ export default function App() {
         />
         </Suspense>
         <BandejaDados />
+        {ajustes}
       </>
     );
   }
@@ -792,11 +1046,12 @@ export default function App() {
         onBuscar={buscador.abrir}
       />
       <BandejaDados />
+      {ajustes}
       <BuscadorDnd
         abierto={buscador.abierto}
         onCerrar={buscador.cerrar}
         personajes={personajesDnd}
-        monstruos={monstruosGlobales}
+        monstruos={bestiario.todos}
         onNavegar={navegarDnd}
         onAbrirPersonaje={abrirPersonaje}
       />
@@ -810,7 +1065,7 @@ export default function App() {
           session={session}
           alSeleccionar={abrirPersonaje}
           onImportar={manejarImportarPersonaje}
-          alCrear={() => setVista('creadorPersonaje')}
+          alCrear={crearPersonaje}
           alEliminar={manejarEliminarPersonaje}
           onUnirsePartida={manejarUnirsePartida}
           onAsignarPartida={manejarAsignacionPartida}
@@ -818,13 +1073,29 @@ export default function App() {
         />
       )}
       
+      {eligiendoHeroe && (
+        <Suspense fallback={null}>
+          <HeroesDnd
+            campanaId={partidaDelSistema?.id}
+            alGuardar={manejarCreacionPersonaje}
+            onPasoAPaso={() => {
+              setEligiendoHeroe(false);
+              setVista('creadorPersonaje');
+            }}
+            onCerrar={() => setEligiendoHeroe(false)}
+          />
+        </Suspense>
+      )}
+
       {vista === 'creadorPersonaje' && (
-        <CreadorPersonaje 
-          misPartidasJugador={campanasJugador}
-          partidaActual={partidaDelSistema}
-          alGuardar={manejarCreacionPersonaje} 
-          alCancelar={() => setVista('listaPersonajes')} 
-        />
+        <Suspense fallback={null}>
+          <CreadorPersonaje
+            misPartidasJugador={campanasJugador}
+            partidaActual={partidaDelSistema}
+            alGuardar={manejarCreacionPersonaje}
+            alCancelar={() => setVista(origen)}
+          />
+        </Suspense>
       )}
 
       {vista === 'ficha' && personajeActivo && (
@@ -832,57 +1103,62 @@ export default function App() {
           key={personajeActivo.id}
           personajeInicial={personajes.find((p) => p.id === personajeActivo.id) || personajeActivo}
           onGuardar={manejarGuardarPersonaje} 
-          onVolver={() => setVista('listaPersonajes')}
+          onVolver={() => setVista(origen)}
         />
       )}
 
       {vista === 'master' && (
-        <PanelMaster 
-          session={session}
-          partida={partidaDelSistema}
-          misPartidasMaster={campanasDirigidas}
-          onSeleccionarPartida={(p) => {
-            if (!p) {
-              setPartida(null);
-              return;
-            }
-            let b = p.bitacora;
-            if (!b) {
-              try {
-                const stored = localStorage.getItem(`dnd_bitacora_${p.id}`);
-                if (stored) b = JSON.parse(stored);
-              } catch (e) {}
-            }
-            setPartida({ ...p, bitacora: b || { sesiones: [], combates: [] } });
-          }}
-          personajes={personajesPartidaDnd}
-          onCrearPartida={manejarCrearPartida}
-          onUnirsePartida={manejarUnirsePartida}
-          onActualizarPersonaje={manejarGuardarPersonaje}
-          onExpulsarPersonaje={(id) => manejarAsignacionPartida(id, null)}
-          onSalirPartida={() => setPartida(null)}
-          onEliminarPartida={manejarEliminarPartida}
-          onGuardarNotas={manejarGuardarNotasPartida}
-          onGuardarBitacora={manejarGuardarBitacora}
-          onAjustarVida={ajustarVida}
-        />
+        <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
+          {!partidaDelSistema && (
+            <header>
+              <h1 className="font-cinzel text-2xl font-bold text-sangre-100 sm:text-3xl">Campañas</h1>
+              <p className="mt-1 text-stone-400">Dirige las tuyas o entra en las de otra persona.</p>
+            </header>
+          )}
+          <ZonaCampanas
+            campana={partidaDelSistema}
+            mesa={mesaCampana}
+            sistema={SISTEMA_DND}
+            dirigidas={campanasDirigidas}
+            jugadas={campanasJugador}
+            personajes={personajesDnd}
+            fichas={personajesPartidaDnd}
+            resumir={resumenPersonaje}
+            palabra="personaje"
+            ejemplo="La mina perdida"
+            conSesion={Boolean(session)}
+            acciones={accionesCampana}
+          >
+            {partidaDelSistema && (
+              <PanelMaster
+                key={partidaDelSistema.id}
+                partida={partidaDelSistema}
+                bestiario={bestiario}
+                personajes={personajesPartidaDnd}
+                mesaCampana={mesaCampana}
+                onExpulsarPersonaje={(id) => manejarAsignacionPartida(id, null)}
+                onExpulsarJugador={manejarExpulsarJugador}
+                onGuardarDescripcion={manejarGuardarDescripcion}
+                onGuardarNotas={manejarGuardarNotasPartida}
+                onGuardarBitacora={manejarGuardarBitacora}
+                onAjustarVida={ajustarVida}
+              />
+            )}
+          </ZonaCampanas>
+        </div>
+      )}
+
+      {vista === 'normas' && (
+        <Suspense fallback={<p className="p-8 text-center text-stone-400">Abriendo el reglamento…</p>}>
+          <Normas />
+        </Suspense>
       )}
 
       {vista === 'bestiario' && (
         <div className="mx-auto max-w-5xl p-4 sm:p-6">
           <h2 className="text-3xl font-cinzel text-sangre-100 mb-6">Bestiario Global</h2>
-          <p className="text-stone-400 mb-8">Consulta las criaturas y monstruos del mundo. Los Dungeon Masters pueden crear sus propias criaturas exclusivas y revelarlas aquí.</p>
-          <Bestiario 
-            monstruos={monstruosGlobales} 
-            busqueda={busquedaBestiario} 
-            setBusqueda={setBusquedaBestiario} 
-            modoGlobal={true}
-            onCrearMonstruo={crearMonstruoGlobal}
-            onActualizarMonstruo={actualizarMonstruoGlobal}
-            toggleVisibilidad={toggleVisibilidadGlobal}
-            onEliminarMonstruo={eliminarMonstruoGlobal}
-            currentUserId={currentUserId}
-          />
+          <p className="text-stone-400 mb-8">Consulta las criaturas y monstruos del mundo. Crea las tuyas y decide si las ve el resto: el cambio les llega al momento.</p>
+          <Bestiario bestiario={bestiario} />
         </div>
       )}
     </div>

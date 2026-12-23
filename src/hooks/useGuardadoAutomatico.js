@@ -19,15 +19,22 @@ export function useGuardadoAutomatico(valor, guardar, { espera = 500, activo = t
     return () => clearTimeout(id);
   }, [valor, activo, espera]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const guardarYa = () => {
       const { valor: pendiente, guardar: escribir } = ultimo.current;
       if (!activo || guardado.current === pendiente) return;
       guardado.current = pendiente;
       escribir?.(pendiente);
-    },
-    [activo]
-  );
+      setEstado('guardado');
+    };
+    // Al ocultar la página (cambiar de aplicación, cerrar) no se espera.
+    const alOcultar = () => document.visibilityState === 'hidden' && guardarYa();
+    document.addEventListener('visibilitychange', alOcultar);
+    return () => {
+      document.removeEventListener('visibilitychange', alOcultar);
+      guardarYa();
+    };
+  }, [activo]);
 
   return estado;
 }

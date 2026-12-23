@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { Sparkles, ShieldCheck, Clock, Gauge, TriangleAlert, Radius, CircleDot, Plus, Minus } from 'lucide-react';
 import { Placa, Campo, Chip, ModalJujutsu, EstadoVacio } from '../ui.jsx';
+import { menosMovimiento } from '../../../servicios/ajustes.js';
 import { ActivacionDominio } from '../efectos/ActivacionDominio.jsx';
 import { REFINAMIENTO_DOMINIO, METODOS_REFINAMIENTO, DOMINIO } from '../../../datos/jujutsu/reglas.js';
-
-function prefiereMenosMovimiento() {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 // Sección de Expansión de Dominio de la ficha: datos del dominio, refinamiento
 // con sus beneficios desbloqueados y el ritual de activación.
@@ -25,7 +22,7 @@ export function PanelDominio({ hechicero, derivado, actualizarCampo, activarDomi
       return;
     }
     setAviso(null);
-    if (!prefiereMenosMovimiento()) {
+    if (!menosMovimiento()) {
       setCeremonia({ nombre: hechicero.dominio.nombre, letal: dominio.letal, coste: resultado.coste });
     }
   };

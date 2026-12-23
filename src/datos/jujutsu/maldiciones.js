@@ -6,16 +6,26 @@
 // para poder identificarla en la fuente, pero la interfaz muestra `etiqueta`
 // (el nombre en español) como título principal.
 //
-// El documento marca este capítulo como trabajo en curso: aporta clasificación,
-// grado, riesgo y ficha narrativa, pero todavía no bloques de estadísticas, así
-// que esos campos quedan abiertos para que cada DM los complete desde el editor.
+// Los números de combate están en `fichasMaldiciones.js` y se unen aquí por
+// `clave`: en el documento son imágenes, por eso van aparte del texto.
 
-export const MALDICIONES_COMPENDIO = [
+import { FICHAS_MALDICIONES } from './fichasMaldiciones.js';
+
+export const CLASIFICACIONES_MALDICION = [
+  { clave: 'imaginario', etiqueta: 'Espíritu Maldito Imaginario', kanji: '想', color: '#a678f7' },
+  { clave: 'vengativo', etiqueta: 'Espíritu Maldito Vengativo', kanji: '怨', color: '#e5323d' },
+  { clave: 'enfermedad', etiqueta: 'Espíritu Maldito de Enfermedad', kanji: '病', color: '#41d3a5' },
+  { clave: 'utero', etiqueta: 'Útero Maldito', kanji: '胎', color: '#d4b247' },
+  { clave: 'cadaver', etiqueta: 'Cadáver Maldito', kanji: '骸', color: '#8f8ca3' },
+];
+
+export const CLASIFICACION_POR_CLAVE = Object.fromEntries(CLASIFICACIONES_MALDICION.map((c) => [c.clave, c]));
+
+const ENTRADAS = [
   {
     clave: 'fly-head',
     nombre: 'Fly Head',
     etiqueta: 'Cabeza Mosca',
-    cr: '0',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: null,
@@ -26,7 +36,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'bag-eye-curse',
     nombre: 'Bag Eye Curse',
     etiqueta: 'Maldición Ojo de Saco',
-    cr: '0',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: null,
@@ -37,7 +46,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'viral-flu',
     nombre: 'Viral Flu',
     etiqueta: 'Gripe Vírica',
-    cr: '0',
     clasificacion: 'enfermedad',
     clasificacionEtiqueta: 'Espíritu Maldito de Enfermedad',
     grado: null,
@@ -48,7 +56,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'fly-head-swarm',
     nombre: 'Fly Head Swarm',
     etiqueta: 'Enjambre de Cabezas Mosca',
-    cr: '1/8 - 1/2',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-4',
@@ -59,7 +66,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'look-behind',
     nombre: 'Look Behind',
     etiqueta: 'Mira Atrás',
-    cr: '1/8 - 1/2',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-4',
@@ -70,7 +76,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'cruller',
     nombre: 'Cruller',
     etiqueta: 'Cruller',
-    cr: '1/8 - 1/2',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-4',
@@ -81,7 +86,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'mannequin',
     nombre: 'Mannequin',
     etiqueta: 'Maniquí',
-    cr: '1/8 - 1/2',
     clasificacion: 'cadaver',
     clasificacionEtiqueta: 'Cadáver Maldito',
     grado: 'grado-4',
@@ -92,7 +96,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'forgotten-patient',
     nombre: 'Forgotten Patient',
     etiqueta: 'Paciente Olvidado',
-    cr: '1/8 - 1/2',
     clasificacion: 'vengativo',
     clasificacionEtiqueta: 'Espíritu Maldito Vengativo',
     grado: 'grado-4',
@@ -103,7 +106,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'strangler',
     nombre: 'Strangler',
     etiqueta: 'Estrangulador',
-    cr: '1/8 - 1/2',
     clasificacion: 'vengativo',
     clasificacionEtiqueta: 'Espíritu Maldito Vengativo',
     grado: 'grado-4',
@@ -114,7 +116,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'sleepless-mote',
     nombre: 'Sleepless Mote',
     etiqueta: 'Mota del Insomnio',
-    cr: '1/8 - 1/2',
     clasificacion: 'enfermedad',
     clasificacionEtiqueta: 'Espíritu Maldito de Enfermedad',
     grado: 'grado-4',
@@ -125,7 +126,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'coughing-wreck',
     nombre: 'Coughing Wreck',
     etiqueta: 'Despojo Tosedor',
-    cr: '1/8 - 1/2',
     clasificacion: 'enfermedad',
     clasificacionEtiqueta: 'Espíritu Maldito de Enfermedad',
     grado: 'grado-4',
@@ -136,7 +136,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'swelling-fever',
     nombre: 'Swelling Fever',
     etiqueta: 'Fiebre Supurante',
-    cr: '1/8 - 1/2',
     clasificacion: 'enfermedad',
     clasificacionEtiqueta: 'Espíritu Maldito de Enfermedad',
     grado: 'grado-4',
@@ -147,7 +146,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'inventory-curse',
     nombre: 'Inventory Curse',
     etiqueta: 'Maldición Inventario',
-    cr: '1 - 3',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-3',
@@ -158,7 +156,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'quadruped-curse',
     nombre: 'Quadruped Curse',
     etiqueta: 'Maldición Cuadrúpeda',
-    cr: '1 - 3',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-3',
@@ -169,7 +166,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'roppongi-curse',
     nombre: 'Roppongi Curse',
     etiqueta: 'Maldición de Roppongi',
-    cr: '1 - 3',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-3',
@@ -180,7 +176,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'kuchisake-onna',
     nombre: 'Kuchisake Onna',
     etiqueta: 'Kuchisake Onna',
-    cr: '4 - 7',
     clasificacion: 'vengativo',
     clasificacionEtiqueta: 'Espíritu Maldito Vengativo',
     grado: 'grado-2',
@@ -191,7 +186,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'ko-guy',
     nombre: 'Ko-Guy',
     etiqueta: 'Ko-Guy',
-    cr: '4 - 7',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-2',
@@ -202,7 +196,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'hell-hound',
     nombre: 'Hell Hound',
     etiqueta: 'Sabueso Infernal',
-    cr: '4 - 7',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-2',
@@ -213,7 +206,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'kaoru-zenin',
     nombre: 'Kaoru Zenin',
     etiqueta: 'Kaoru Zenin',
-    cr: '8 - 16',
     clasificacion: 'vengativo',
     clasificacionEtiqueta: 'Espíritu Maldito Vengativo',
     grado: 'grado-1',
@@ -226,7 +218,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'rainbow-dragon',
     nombre: 'Rainbow Dragon',
     etiqueta: 'Dragón Arcoíris',
-    cr: '8 - 16',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-1',
@@ -237,7 +228,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'finger-bearer',
     nombre: 'Finger Bearer',
     etiqueta: 'Portador de Dedo',
-    cr: '17+',
     clasificacion: 'imaginario',
     clasificacionEtiqueta: 'Espíritu Maldito Imaginario',
     grado: 'grado-especial',
@@ -248,7 +238,6 @@ export const MALDICIONES_COMPENDIO = [
     clave: 'small-pox-deity',
     nombre: 'Small Pox Deity',
     etiqueta: 'Deidad de la Viruela',
-    cr: '17+',
     clasificacion: 'enfermedad',
     clasificacionEtiqueta: 'Espíritu Maldito de Enfermedad',
     grado: 'grado-especial',
@@ -256,3 +245,10 @@ export const MALDICIONES_COMPENDIO = [
     lore: 'No sé por qué sigo haciéndome esto. Cada encuentro con un Grado Especial refuerza la misma verdad: hay maldiciones que no deberían observarse jamás, solo borrarse. Y aun así, hoy he sido testigo del Espíritu Maldito de Enfermedad de Grado Especial conocido como la Deidad de la Viruela.\n\nSu sola presencia era asfixiante: antigua, ritual, apestando a podredumbre. No es una maldición nacida del miedo moderno, sino de un terror ancestral: fosas de apestados, ataúdes sellados, plegarias sin respuesta.\n\nMe obligaron a presenciar su técnica y los altos cargos enviaron a un criminal para que el espíritu lo ejecutara, como quien usa a un perro salvaje para devorar a un hombre a modo de castigo. Encerrado en una camisa de fuerza para impedirle los signos de manos, atado y amordazado para evitar cualquier huida. En cuanto reconoció a su objetivo, su Expansión de Dominio se manifestó al instante.\n\nSe formó un ataúd alrededor de la víctima. Metal y madera encajando como si el propio mundo hubiera decidido el desenlace. Hubo una pausa breve y horrible. Después, el ataúd fue aplastado bajo una roca inmensa, y el sonido resonó como una campana funeraria. Y aun así, eso no fue el final.\n\nMomentos después, incluso si la víctima hubiera sobrevivido de algún modo a la fuerza del aplastamiento, la maldición completó su ritual. La viruela prendió, brotando de forma violenta y mortal. Sin resistencia ni contrajugada posible. Solo inevitabilidad, matando al hombre en el acto.\n\nPor suerte, gracias a mi █████████ ██████ no me vi afectado por el dominio, que fue descartado enseguida tras la ejecución de aquel hombre. Salí de allí de inmediato y no miré atrás.',
   },
 ];
+
+// Misma forma que una maldición propia (`puntosGolpe`, `claseArmadura`…) para
+// que tarjetas, buscador e iniciativa no distingan de dónde viene.
+export const MALDICIONES_COMPENDIO = ENTRADAS.map((entrada) => {
+  const ficha = FICHAS_MALDICIONES[entrada.clave];
+  return { ...entrada, cr: ficha.desafio, puntosGolpe: ficha.pv, claseArmadura: ficha.ca, energiaMaldita: ficha.em, ficha };
+});

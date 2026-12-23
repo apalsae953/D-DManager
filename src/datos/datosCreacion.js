@@ -6,7 +6,7 @@
 export const RAZAS = [
   { clave: 'humano', nombre: 'Humano', subrazas: [] },
   { clave: 'elfo', nombre: 'Elfo', subrazas: ['Alto Elfo', 'Elfo del Bosque', 'Drow'] },
-  { clave: 'enano', nombre: 'Enano', subrazas: ['Enano de las Colinas', 'Enano de las Montanias'] },
+  { clave: 'enano', nombre: 'Enano', subrazas: ['Enano de las Colinas', 'Enano de las Montañas'] },
   { clave: 'mediano', nombre: 'Mediano', subrazas: ['Piesligeros', 'Fornido'] },
   { clave: 'draconido', nombre: 'Dracónido', subrazas: [] },
   { clave: 'gnomo', nombre: 'Gnomo', subrazas: ['Gnomo de los Bosques', 'Gnomo de las Rocas'] },
@@ -35,14 +35,14 @@ export const CLASES = [
 export const SUBCLASES_TERCIO = ['caballero arcano', 'picaro arcano'];
 
 export const TRASFONDOS = [
-  'Acolito',
+  'Acólito',
   'Artesano Gremial',
   'Artista',
-  'Charlatan',
+  'Charlatán',
   'Criminal',
-  'Ermitanio',
+  'Ermitaño',
   'Forastero',
-  'Heroe del Pueblo',
+  'Héroe del Pueblo',
   'Marinero',
   'Noble',
   'Sabio',
@@ -51,10 +51,24 @@ export const TRASFONDOS = [
 ];
 
 export const ALINEAMIENTOS = [
-  'Legal Bueno', 'Neutral Bueno', 'Caotico Bueno',
-  'Legal Neutral', 'Neutral', 'Caotico Neutral',
-  'Legal Malvado', 'Neutral Malvado', 'Caotico Malvado',
+  'Legal Bueno', 'Neutral Bueno', 'Caótico Bueno',
+  'Legal Neutral', 'Neutral', 'Caótico Neutral',
+  'Legal Malvado', 'Neutral Malvado', 'Caótico Malvado',
 ];
+
+// Así se escribían antes: hay fichas y criaturas guardadas con estos nombres.
+const SIN_TILDES = {
+  Acolito: 'Acólito',
+  Charlatan: 'Charlatán',
+  Ermitanio: 'Ermitaño',
+  'Heroe del Pueblo': 'Héroe del Pueblo',
+  'Enano de las Montanias': 'Enano de las Montañas',
+  'Caotico Bueno': 'Caótico Bueno',
+  'Caotico Neutral': 'Caótico Neutral',
+  'Caotico Malvado': 'Caótico Malvado',
+  Pequeno: 'Pequeño',
+};
+export const conTildes = (texto) => SIN_TILDES[texto] ?? texto;
 
 export const HABILIDADES_INFO = [
   { clave: 'acrobacias', nombre: 'Acrobacias', caracteristica: 'des' },
@@ -101,7 +115,7 @@ export const CONDICIONES = [
   'Petrificado',
 ];
 
-export const TAMANOS_CRIATURA = ['Diminuto', 'Pequeno', 'Mediano', 'Grande', 'Enorme', 'Gargantuesco'];
+export const TAMANOS_CRIATURA = ['Diminuto', 'Pequeño', 'Mediano', 'Grande', 'Enorme', 'Gargantuesco'];
 
 export const TIPOS_CRIATURA = [
   'aberracion',
@@ -113,6 +127,7 @@ export const TIPOS_CRIATURA = [
   'hada',
   'gigante',
   'humanoide',
+  'infernal',
   'monstruosidad',
   'cieno',
   'planta',

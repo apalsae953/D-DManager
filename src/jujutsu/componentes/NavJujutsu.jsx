@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, Library, Flag, LogOut, LogIn, Menu, X } from 'lucide-react';
+import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, Library, Flag, LogOut, LogIn, Menu, Settings, X } from 'lucide-react';
 import { LogoSistema } from '../../components/comunes/LogoSistema.jsx';
 import { BotonBuscar } from '../../components/comunes/Buscador.jsx';
+import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 
 export const VISTAS_JUJUTSU = [
   { clave: 'inicio', etiqueta: 'Inicio', kanji: '本部', Icono: Home },
   { clave: 'hechiceros', etiqueta: 'Hechiceros', kanji: '呪術師', Icono: Users },
-  { clave: 'misiones', etiqueta: 'Misiones', kanji: '任務', Icono: Flag },
+  { clave: 'misiones', etiqueta: 'Campañas', kanji: '任務', Icono: Flag },
   { clave: 'maldiciones', etiqueta: 'Maldiciones', kanji: '呪霊', Icono: Skull },
   { clave: 'tecnicas', etiqueta: 'Técnicas', kanji: '術式', Icono: Sparkles },
   { clave: 'herramientas', etiqueta: 'Herramientas', kanji: '呪具', Icono: Swords },
@@ -23,6 +24,7 @@ const SECCION_DE_VISTA = { ficha: 'hechiceros', creador: 'hechiceros' };
 // con kanji; en móvil se pliega en un cajón lateral.
 export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onCerrarSesion, onSalirModoLocal }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const { abrir: abrirAjustes } = useAjustes();
   const seccionActiva = SECCION_DE_VISTA[vista] || vista;
 
   // El cajón se cierra al navegar y con Escape.
@@ -75,6 +77,15 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
 
           <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
             <BotonBuscar onClick={onBuscar} />
+            <button
+              type="button"
+              onClick={abrirAjustes}
+              aria-label="Ajustes"
+              title="Ajustes"
+              className="hidden rounded-md p-2 text-[color:var(--jj-tinta-tenue)] transition-colors hover:bg-white/5 hover:text-white xl:block"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
             {modoLocal ? (
               <>
                 <span className="jj-chip hidden border-sello-500/40 bg-sello-500/10 text-sello-300 sm:inline-flex xl:hidden 2xl:inline-flex">
@@ -92,7 +103,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
               </>
             ) : (
               <>
-                <span className="hidden max-w-[160px] truncate text-sm text-[color:var(--jj-tinta-tenue)] sm:inline">
+                <span className="nav-nombre hidden max-w-[10rem] truncate text-sm text-[color:var(--jj-tinta-tenue)] sm:inline">
                   {usuario}
                 </span>
                 <button
@@ -157,6 +168,16 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
                   </span>
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuAbierto(false);
+                  abrirAjustes();
+                }}
+                className="jj-btn mt-3 w-full"
+              >
+                <Settings className="h-4 w-4" /> Ajustes
+              </button>
             </nav>
 
             {modoLocal ? (

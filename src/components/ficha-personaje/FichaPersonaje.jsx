@@ -14,8 +14,9 @@ import { PanelInventario } from './PanelInventario.jsx';
 import { PanelRasgos } from './PanelRasgos.jsx';
 import { MiniBarraXP } from './MiniBarraXP.jsx';
 import { ModalFotoPersonaje } from './ModalFotoPersonaje.jsx';
-import { obtenerDadoGolpe } from '../../motor/index.js';
+import { claveDe, obtenerDadoGolpe } from '../../motor/index.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
+import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 const PESTANIAS = [
   { clave: 'combate', etiqueta: 'Combate', Icono: Swords },
@@ -27,6 +28,7 @@ const PESTANIAS = [
 ];
 
 export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLectura = false }) {
+  const verRetrato = useRetrato();
   const { personaje, setPersonaje, derivado, actualizarCampo, alternarAnulacion, subirNivel } = useFichaPersonaje(personajeInicial);
   const { clases } = useDatosPersonalizados();
   const [pestaniaActiva, setPestaniaActiva] = useState('combate');
@@ -41,9 +43,9 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
   const handleSubirNivel = modoLectura ? () => {} : subirNivel;
 
   const modoSubida = personaje.puntos_vida.modo_subida;
-  const claseNormalizada = personaje.clase?.toLowerCase() || '';
+  const claseNormalizada = claveDe(personaje.clase);
   const dadoGolpe = obtenerDadoGolpe(claseNormalizada, personaje.dado_golpe_personalizado);
-  const claseSeleccionada = clases.find((c) => c.clave === claseNormalizada);
+  const claseSeleccionada = clases.find((c) => claveDe(c.clave) === claseNormalizada);
 
   const pestaniasVisibles = PESTANIAS.filter(p => !modoLectura || p.clave !== 'notas');
 
@@ -97,7 +99,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
             className="group relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-sangre-600 shadow-neon transition-transform hover:scale-105 sm:h-16 sm:w-16"
             title="Ver o editar retrato"
           >
-            {personaje.avatar ? (
+            {verRetrato(personaje.avatar) ? (
               <img src={personaje.avatar} alt="Avatar" className="w-full h-full object-cover" />
             ) : (
               <EmblemaClase clase={personaje.clase} tamano="h-1/2 w-1/2" />

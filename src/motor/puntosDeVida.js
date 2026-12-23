@@ -1,10 +1,11 @@
 import { DADO_GOLPE_POR_CLASE } from './datos/tablasSRD.js';
+import { claveDe } from './claves.js';
 import { modificadorCaracteristica, resolverValorCaracteristica } from './caracteristicas.js';
 
 // `dadoGolpeConocido` es el valor de respaldo para clases fuera de la tabla
 // SRD (por ejemplo, una clase personalizada creada en el asistente).
 export function obtenerDadoGolpe(nombreClase, dadoGolpeConocido) {
-  const dado = DADO_GOLPE_POR_CLASE[nombreClase?.toLowerCase()] ?? dadoGolpeConocido;
+  const dado = DADO_GOLPE_POR_CLASE[claveDe(nombreClase)] ?? dadoGolpeConocido;
   if (!dado) throw new Error(`Clase desconocida: ${nombreClase}`);
   return dado;
 }
@@ -48,7 +49,8 @@ export function calcularPuntosVidaMaximos(personaje) {
   const modCon = modificadorCaracteristica(resolverValorCaracteristica(personaje.caracteristicas.con));
   const porNivel = pv.por_nivel || [];
 
-  let total = Math.max(1, dadoPrincipal + modCon);
+  // Algunos rasgos dan vida fija por nivel (Aguante Enano, Resistencia Dracónica).
+  let total = Math.max(1, dadoPrincipal + modCon) + (pv.extra_por_nivel || 0) * personaje.nivel;
 
   for (let nivel = 2; nivel <= personaje.nivel; nivel++) {
     const entrada = porNivel.find((e) => e.nivel === nivel) || {};

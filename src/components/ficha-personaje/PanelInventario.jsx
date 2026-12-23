@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Package, Search, Plus, Trash2, Shield, Sword, Minus, X, PlusCircle, GripVertical, Sparkles, Filter, FlaskConical, Wrench, Backpack } from 'lucide-react';
 import { EQUIPO } from '../../datos/equipo.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { recolocar, useReordenar } from '../../hooks/useReordenar.js';
 
 const CATEGORIAS_FILTRO = [
   { id: 'todos', etiqueta: 'Todos', Icono: Package },
@@ -155,6 +156,15 @@ function clasificarObjeto(item) {
   return 'equipo';
 }
 
+// Fichas antiguas o importadas pueden traer objetos sin identificador, y sin él
+// no se pueden distinguir. El mismo objeto recibe siempre el mismo.
+const identificados = new WeakMap();
+const conIdentificador = (item) => {
+  if (item.id_instancia) return item;
+  if (!identificados.has(item)) identificados.set(item, { ...item, id_instancia: crypto.randomUUID() });
+  return identificados.get(item);
+};
+
 export function PanelInventario({ personaje, actualizarCampo }) {
   const [busquedaManual, setBusquedaManual] = useState('');
   const [busquedaInventario, setBusquedaInventario] = useState('');
@@ -171,7 +181,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
     descripcion: '' 
   });
   
-  const equipoActual = personaje.equipo || [];
+  const equipoActual = useMemo(() => (personaje.equipo || []).map(conIdentificador), [personaje.equipo]);
 
   // Filtrado de los objetos que tiene el personaje
   const inventarioFiltrado = useMemo(() => {
@@ -257,13 +267,10 @@ export function PanelInventario({ personaje, actualizarCampo }) {
     actualizarCampo('equipo', nuevoEquipo);
   };
 
-  const moverObjeto = (fromIndex, toIndex) => {
-    if (fromIndex === toIndex) return;
-    const nuevoEquipo = [...equipoActual];
-    const [movedItem] = nuevoEquipo.splice(fromIndex, 1);
-    nuevoEquipo.splice(toIndex, 0, movedItem);
-    actualizarCampo('equipo', nuevoEquipo);
-  };
+  const { lista, asa, senal } = useReordenar((id, vecino, despues) => {
+    const nuevo = recolocar(equipoActual, (o) => o.id_instancia, id, vecino, despues);
+    if (nuevo !== equipoActual) actualizarCampo('equipo', nuevo);
+  });
 
   const IconoPorTipo = (item) => {
     const cat = typeof item === 'string' ? clasificarObjeto({ tipo: item }) : clasificarObjeto(item);
@@ -361,24 +368,18 @@ export function PanelInventario({ personaje, actualizarCampo }) {
             No hay objetos que coincidan con el filtro seleccionado.
           </p>
         ) : (
-          <div 
+          <div
+            ref={lista}
             className="space-y-1.5 max-h-[520px] overflow-y-auto overflow-x-hidden pr-1 bg-dndoscuro-900/40 rounded-xl border border-white/5 p-1"
-            onDragOver={(e) => {
-              const container = e.currentTarget;
-              const rect = container.getBoundingClientRect();
-              const y = e.clientY - rect.top;
-              if (y < 40) container.scrollTop -= 15;
-              else if (y > rect.height - 40) container.scrollTop += 15;
-            }}
           >
-            {inventarioFiltrado.map((item, index) => (
+            {inventarioFiltrado.map((item) => (
               <ObjetoItem 
                 key={item.id_instancia} 
                 item={item} 
-                index={index}
+                asa={asa(item.id_instancia)}
+                senal={senal(item.id_instancia)}
                 accion={{ tipo: 'eliminar', handler: () => eliminarObjeto(item.id_instancia) }} 
                 onActualizar={(campos) => actualizarItem(item.id_instancia, campos)}
-                onMover={moverObjeto}
                 IconoPorTipo={IconoPorTipo} 
               />
             ))}
@@ -562,7 +563,7 @@ export function PanelInventario({ personaje, actualizarCampo }) {
   );
 }
 
-function ObjetoItem({ item, index, accion, IconoPorTipo, esBuscador, onActualizar, onMover }) {
+function ObjetoItem({ item, accion, IconoPorTipo, esBuscador, onActualizar, asa, senal = '' }) {
   const { confirmar } = useAvisos();
   const [expandido, setExpandido] = useState(false);
   
@@ -577,34 +578,9 @@ function ObjetoItem({ item, index, accion, IconoPorTipo, esBuscador, onActualiza
           : item.equipado 
             ? 'p-2.5 bg-sangre-950/30 border-sangre-600/40 hover:border-sangre-500' 
             : 'p-2.5 bg-dndoscuro-950/60 border-white/5 hover:border-white/10'
-      }`} 
+      } ${senal}`}
+      data-orden={esBuscador ? undefined : item.id_instancia}
       onClick={() => esBuscador && accion?.handler()}
-      draggable={!esBuscador}
-      onDragStart={(e) => {
-        if (!esBuscador) {
-          e.dataTransfer.setData('text/plain', index);
-          e.dataTransfer.effectAllowed = 'move';
-          e.currentTarget.style.opacity = '0.5';
-        }
-      }}
-      onDragEnd={(e) => {
-        if (!esBuscador) e.currentTarget.style.opacity = '1';
-      }}
-      onDragOver={(e) => {
-        if (!esBuscador) {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = 'move';
-        }
-      }}
-      onDrop={(e) => {
-        if (!esBuscador) {
-          e.preventDefault();
-          const fromIndex = parseInt(e.dataTransfer.getData('text/plain'), 10);
-          if (!isNaN(fromIndex) && onMover) {
-            onMover(fromIndex, index);
-          }
-        }
-      }}
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
         
@@ -614,9 +590,9 @@ function ObjetoItem({ item, index, accion, IconoPorTipo, esBuscador, onActualiza
           onClick={() => setExpandido(!expandido)}
         >
           {!esBuscador && (
-            <div className="hidden sm:block text-stone-600 hover:text-stone-400 cursor-grab flex-shrink-0" title="Arrastrar para ordenar">
-              <GripVertical className="w-3.5 h-3.5" />
-            </div>
+            <button type="button" className="orden-asa" aria-label={`Mover ${item.nombre}. Arrastra, o usa las flechas arriba y abajo.`} title="Arrastra para ordenar" {...asa}>
+              <GripVertical className="w-4 h-4" />
+            </button>
           )}
 
           {!esBuscador && esArmaOArmadura && (

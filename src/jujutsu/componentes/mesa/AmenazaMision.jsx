@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Skull, Trash2, Plus, Users } from 'lucide-react';
 import { calcularDificultadEncuentro } from '../../../motor/index.js';
-import { PX_POR_NIVEL_DESAFIO } from '../../../motor/datos/tablasEncuentro.js';
+import { pxDeMaldicion } from '../../motor/maldiciones.js';
 import { Placa, Campo, EstadoVacio } from '../ui.jsx';
 
 // Mismos umbrales de 5e que usa D&D; solo cambian los nombres en pantalla.
@@ -31,7 +31,7 @@ export function AmenazaMision({ maldiciones = [], hechiceros = [] }) {
     const maldicion = maldiciones.find((m) => (m.clave || m.id) === claveElegida);
     if (!maldicion) return;
     const id = maldicion.clave || maldicion.id;
-    const px = PX_POR_NIVEL_DESAFIO[maldicion.cr] ?? 0;
+    const px = pxDeMaldicion(maldicion);
     setSeleccionadas((prev) => {
       const existente = prev.find((m) => m.id === id);
       if (existente) return prev.map((m) => (m.id === id ? { ...m, cantidad: m.cantidad + 1 } : m));

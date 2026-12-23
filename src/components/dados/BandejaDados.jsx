@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, Trash2, X } from 'lucide-react';
 import { useDados } from '../../contexto/ContextoDados.jsx';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 import { IconoD20 } from './IconoD20.jsx';
 import { IconoDado } from './IconoDado.jsx';
 import { DadosSueltos } from './ResultadoTirada.jsx';
@@ -22,6 +23,7 @@ const traerMesa3D = () => import('./MesaDados3D.jsx');
 export function BandejaDados() {
   const { modo, setModo, historial, tirarPrueba, tirarDados, limpiarHistorial, mesa, enMesa } = useDados();
   const { avisar } = useAvisos();
+  const { dados3D } = useAjustes().ajustes;
   const [abierta, setAbierta] = useState(false);
   const [notacion, setNotacion] = useState('');
   const [viendoMesa, setViendoMesa] = useState(true);
@@ -53,8 +55,8 @@ export function BandejaDados() {
 
   // Con la bandeja a la vista ya se va trayendo, para que al pulsar esté lista.
   useEffect(() => {
-    if (abierta) traerMesa3D().catch(() => {});
-  }, [abierta]);
+    if (abierta && dados3D) traerMesa3D().catch(() => {});
+  }, [abierta, dados3D]);
 
   const guardarDados = useCallback(() => setMesa3D(null), []);
   const lanzarConLaMano = async () => {
@@ -102,14 +104,14 @@ export function BandejaDados() {
             </button>
           </header>
 
-          <button type="button" className="bandeja-mano" onClick={lanzarConLaMano} aria-busy={Mesa3D === 'cargando'}>
+          {dados3D && <button type="button" className="bandeja-mano" onClick={lanzarConLaMano} aria-busy={Mesa3D === 'cargando'}>
             <span aria-hidden="true">
               <IconoDado caras={6} />
               <IconoDado caras={20} />
               <IconoDado caras={8} />
             </span>
             {Mesa3D === 'cargando' ? 'Sacando los dados…' : 'Lanzar con la mano'}
-          </button>
+          </button>}
 
           <div className="bandeja-modos" role="radiogroup" aria-label="Próxima tirada de d20">
             {MODOS.map((m) => (

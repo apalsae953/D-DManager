@@ -2,7 +2,9 @@ import { useRef, useState, useEffect } from 'react';
 import { ChevronRight, ChevronLeft, Check, Shield, User, Scroll, Swords, Sparkles, Package, Image as ImageIcon, Plus, Pencil, Trash2 } from 'lucide-react';
 import { ALINEAMIENTOS } from '../../datos/datosCreacion.js';
 import { EQUIPO_INICIAL } from '../../datos/equipoInicial.js';
-import { EQUIPO } from '../../datos/equipo.js';
+import { HABILIDADES_TRASFONDO } from '../../datos/heroes.js';
+import { COMPETENCIAS_SALVACION_POR_CLASE } from '../../motor/datos/tablasSRD.js';
+import { nombresDeEquipo, objetosIniciales } from '../../dominio/heroes.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
 import { ModalCreadorPersonalizado } from './ModalCreadorPersonalizado.jsx';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
@@ -75,50 +77,14 @@ export function CreadorPersonaje({ alGuardar, alCancelar, misPartidasJugador = [
   const irAnterior = () => setPasoActual(p => Math.max(0, p - 1));
 
   const finalizar = () => {
-    // Recopilar equipo: objetos fijos + opciones elegidas
-    const claveClase = clases.find(c => c.nombre === datos.clase)?.clave || 'guerrero';
-    const equipoClase = EQUIPO_INICIAL[claveClase];
-    const nombresObjetos = [];
-
-    // Objetos fijos
-    if (equipoClase?.fijo) {
-      nombresObjetos.push(...equipoClase.fijo);
-    }
-
-    // Opciones elegidas
-    if (equipoClase?.elecciones) {
-      equipoClase.elecciones.forEach((eleccion, idx) => {
-        const selIdx = equipoSeleccionado[idx] ?? 0;
-        const opcion = eleccion.opciones[selIdx];
-        if (opcion) {
-          nombresObjetos.push(...opcion.objetos);
-        }
-      });
-    }
-
-    // Convertir nombres a objetos del catálogo
-    const equipoFinal = nombresObjetos.map(nombreOriginal => {
-      let nombreBase = nombreOriginal;
-      let cantidad = 1;
-      
-      const match = nombreOriginal.match(/(.+?)\s*\((\d+)\)$/);
-      if (match) {
-        nombreBase = match[1].trim();
-        cantidad = parseInt(match[2], 10);
-      }
-
-      const obj = EQUIPO.find(e => e.nombre === nombreOriginal) || EQUIPO.find(e => e.nombre === nombreBase);
-      
-      return {
-        ...(obj || { nombre: nombreOriginal, tipo: 'Equipo', subtipo: 'Equipo de aventurero', coste: '—', peso: '—', descripcion: '' }),
-        nombre: nombreBase,
-        id_instancia: crypto.randomUUID(),
-        cantidad: cantidad,
-        equipado: false,
-      };
+    const clave = clases.find(c => c.nombre === datos.clase)?.clave || 'guerrero';
+    alGuardar({
+      ...datos,
+      id: crypto.randomUUID(),
+      competencias_salvacion: COMPETENCIAS_SALVACION_POR_CLASE[clave] || [],
+      competencias_habilidad: { competente: HABILIDADES_TRASFONDO[datos.trasfondo] || [], pericia: [] },
+      equipo: objetosIniciales(nombresDeEquipo(clave, equipoSeleccionado)),
     });
-
-    alGuardar({ ...datos, id: crypto.randomUUID(), equipo: equipoFinal });
   };
 
   return (

@@ -5,64 +5,63 @@ Gestor de fichas, campañas y combates con dos modos independientes: D&D 5e y Ju
 React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dados 3D. Se publica en Vercel desde `main`: https://dndmanager131.vercel.app
 
 - Arrancar: `npm run dev` (en `.claude/launch.json`: `dnd-jujutsu-dev`, puerto 5178)
-- Probar: `npm test`
+- Probar: `npm test` (reglas, campañas y contenido, en `tests/`)
 - Compilar: `npm run build`
 
 ## 2. Mapa
 - `src/App.jsx`: sesión, carga y guardado, vistas de D&D. No hay router: la vista es estado.
-- `src/contexto/`: `ContextoSistema` (modo activo y entrada), `ContextoAvisos` (avisos y confirmaciones), `ContextoDados` (tiradas e historial).
-- `src/motor/`: reglas puras de 5e. `dados.js` (notación y tiradas), `estadoCombate.js` (daño, descansos, muerte).
-- `src/dominio/`: `sistemas.js` (qué ficha o campaña es de cada modo), `copiaFicha.js` (exportar e importar), `busqueda.js`, `ajustesMesa.js` y `vidaFicha.js` (daño y cura que manda el máster), `tiradasMesa.js` (tirada ↔ fila de la base de datos).
-- `src/servicios/canalMesa.js`: canal en directo de cada campaña.
-- `src/servicios/imagenes.js`: reduce las fotos antes de guardarlas. `almacen.js`: `guardarLocal`, escribe en el navegador sin romper la página si no hay sitio.
-- `src/components/comunes/ProteccionFallos.jsx`: pantalla de error con salida, en lugar de la página en blanco.
-- `src/hooks/`: `useTiradasFicha` (tiradas con condiciones aplicadas), `usePanelMaster` (iniciativa, la usan los dos modos), `useVidaEnMesa` (vida entre iniciativa y fichas), `useTiradasMesa` (tiradas compartidas), `useGuardadoAutomatico`.
-- `src/dados3d/`: `formas.js` (geometría y numeración, sin gráficos), `fisica.js`, `apariencia.js`, `bandeja.js`, `EscenaDados.js`. La pantalla es `components/dados/MesaDados3D.jsx`, cargada bajo demanda.
-- `src/components/`: D&D. Compartidos con Jujutsu: `combate/` (`EstadoCombate`, `FilaIniciativa`), `dados/`, `comunes/` (buscador, importar, emblema de clase).
-- `src/jujutsu/`: modo Jujutsu, cargado bajo demanda. `motor/`, `componentes/`, `escenas/` (fondos animados en canvas) y `personajes/` (imágenes de Gojo, Higuruma y Nanami).
-- `src/datos/`: conjuros, monstruos, equipo, condiciones; `datos/jujutsu/` para el otro modo.
-- `src/estilos/mejoras.css`: estilos de dados, combate, buscador, escenas y rastreador, con variables `--pz-*` por modo.
-- `public/tema.js`: pone `data-sistema` antes de pintar.
-- `db/esquema.sql`: esquema de referencia. `vercel.json`: cabeceras de seguridad y CSP.
-- `tests/motor.test.js`: pruebas del motor.
+- `src/contexto/`: `ContextoSistema` (modo y entrada), `ContextoAvisos`, `ContextoDados`, `ContextoAjustes` (preferencias; la pantalla es `components/ajustes/`).
+- `src/motor/`: reglas puras de 5e. `claves.js` (`claveDe`: clase sin tildes, para las tablas).
+- `src/dominio/`: lógica sin pantalla. `sistemas`, `bestiario`, `copiaFicha`, `normas` (árbol y buscador), `heroes`, `participantes` (iniciativa), `mesaCampana` (lo que se comparte con los jugadores), `ajustesMesa`, `vidaFicha`, `tiradasMesa`.
+- `src/servicios/`: `canalMesa` (directo), `ajustes`, `invitacion` (enlace para unirse), `capitulosNormas`, `sinGuardar`, `imagenes`, `almacen` (`guardarLocal`).
+- `src/hooks/`: `usePanelMaster` (iniciativa, los dos modos), `useMesaCampana`, `useCompartirCombate`, `useAvisosMesa`, `useVidaEnMesa`, `useReordenar` (arrastrar con ratón, dedo o teclado), `useColaGuardado`, `useBestiario`.
+- `src/components/`: D&D y lo común a los dos modos: `campana/` (lista, sala del jugador, mesa de dirección), `combate/` (`ElegirParticipantes`), `heroes/`, `normas/`, `comunes/` (`Ventana`, `Pestanas`, `ProteccionFallos`, `EntradaSistema`), `dados/`.
+- `src/dados3d/`: geometría, física y aspecto; la pantalla es `dados/MesaDados3D.jsx`.
+- `src/escenasDnd/` y `src/jujutsu/escenas/`: pantallas de entrada.
+- `src/jujutsu/`: modo Jujutsu, bajo demanda. `motor/`, `componentes/`, `personajes/`.
+- `src/datos/`: conjuros, monstruos, equipo, héroes; `datos/jujutsu/` para el otro modo.
+- `public/normas/{2024,2014}/`: reglamento oficial en español, un JSON por capítulo (formato en `dominio/normas.js`).
+- `src/estilos/`: `mejoras.css` y `piezas.css`, con variables `--pz-*` por modo. `public/tema.js` aplica modo y ajustes antes de pintar.
+- `db/esquema.sql`: referencia. `db/migraciones/`: cambios por aplicar, en orden. `vercel.json`: cabeceras y CSP.
 
 ## 3. Decisiones y convenciones
-- Todo lo visible y los comentarios, en español de España. El nombre original en inglés solo como subtítulo pequeño.
+- Todo lo visible y los comentarios, en español de España. El inglés, solo como subtítulo pequeño.
 - Los dos modos no se mezclan: las campañas se distinguen por `configuracion.sistema`.
-- Los documentos de reglas son la fuente: no se inventan mecánicas.
-- La base de datos real tiene columnas que `db/esquema.sql` no recoge. Lo nuevo de una ficha va en `personajes.datos_ficha` (jsonb), sin migraciones.
-- La CSP solo permite scripts propios: nada de scripts en línea, `eval` ni WebAssembly.
-- Nada de `alert`/`confirm`: se usa `useAvisos()`.
-- Las imágenes de Gojo, Higuruma y Nanami las aportó el dueño de la web y son de los autores de la serie (crédito en el selector de escena). Para retirarlas: `src/jujutsu/personajes/` y `escenas/personajes.js`. Los fondos animados son propios.
-- En directo sin tocar la base de datos: el canal `mesa:<id>` solo avisa de que hay algo nuevo (tipo e id, nunca datos) y cada cliente lo lee con sus permisos.
-- La vida de un personaje vive en su ficha; la iniciativa solo la enseña. El máster no pisa la ficha: añade un ajuste a `datos_ficha.ajustes_mesa` (se guardan los 15 últimos) y cada copia aplica los que le falten. Por eso no se pierden golpes simultáneos.
-- En los dados 3D el número lo decide la física, no un número al azar. Un gesto flojo se refuerza para que no se pueda elegir cara. Al perder fuerza, el dado cae hacia la cara que ya lleva arriba y el que se sube a otro salta a un hueco: así no quedan torcidos y el reparto sigue siendo justo.
-- La mano de dados 3D mezcla tipos (12 piezas como mucho; el d100 ocupa dos) y se suma. Un d20 solo es una prueba, con ventaja y crítico; en una mezcla solo suma. Se pueden repetir solo los marcados: el resto son cuerpos fijos. Cada resultado va unido a los dados con los que se sacó (`clave`), porque pintarlo con otros rompe la página.
-- Las tiradas aplican solas las condiciones activas (ventaja, desventaja, agotamiento).
-- La iniciativa de cada modo se guarda en el navegador, no en Supabase.
-- Las fotos se reducen siempre antes de guardarlas. En el navegador se escribe solo con `guardarLocal`: un error de espacio dentro de un efecto deja la página en blanco.
-- Pantallas: sin desplazamiento lateral desde 320 px hasta 2560 px. Los textos no se recortan: `texto-entero` en lugar de `truncate`. Los campos miden 16 px en táctil para que el móvil no amplíe la página, y las alturas van en `dvh`.
-- Al cambiar de vista, `App.jsx` vuelve arriba: sin router, el navegador conserva el desplazamiento anterior.
-- Clases propias de `mejoras.css`: `tabla-apilable` (tabla que en móvil se apila), `pie-dialogo`, `titulo-editable` (nombre que crece), `fila-nombre`, `hueco-dado` (sitio para el botón de dados) y `creador-alto`. Una clase que no aparezca escrita en un JSX va ahí y no en `index.css`, porque Tailwind la elimina de las capas.
-- Los hijos de `.grid` llevan `min-width: 0`: sin eso, el contenido ensancha la página en móvil.
-- El personaje de las cabeceras de Jujutsu va muy tenue por debajo de 1024 px (1180 px si hay botones) para que el texto se lea.
+- No se inventan mecánicas: mandan los documentos. En Jujutsu las fichas de combate del PDF son imágenes.
+- Las normas de D&D son los SRD 5.2.1 y 5.1 en español (CC BY 4.0, con su atribución en pantalla). Los manuales completos no son libres: no se copian. Los rasgos de los héroes salen de ahí.
+- Lo nuevo de una ficha va en `personajes.datos_ficha` (jsonb), sin migraciones. Lo que comparte quien dirige son filas de `reglas_personalizadas` con clave `mesa:…`.
+- A qué campaña pertenece una ficha lo dice solo la columna `partida_id`, y guardar la ficha nunca la toca: así se salían los jugadores.
+- Nada escribe en la cuenta sin comprobar el error; fichas, notas y bitácora pasan por `useColaGuardado`.
+- Una campaña está en tres listas de `App.jsx`: se cambia siempre con `cambiarCampana`. `useBestiario` se llama solo ahí; las criaturas se distinguen por `id`.
+- En directo: los canales solo avisan (tipo e id, nunca datos) y cada cliente lee con sus permisos. Además se repasa cada 40 s.
+- Los jugadores no reciben cifras de las criaturas ni las ocultas (`combateParaJugadores`).
+- La vida de un personaje vive en su ficha; quien dirige añade un ajuste a `datos_ficha.ajustes_mesa` y cada copia aplica los que le falten.
+- Dados 3D: el número lo decide la física. Tras caer, tocar la bandeja solo marca o desmarca; lanzar, solo con el botón. Cada resultado va unido a sus dados (`clave`).
+- Los perfiles los ve cualquier cuenta: ahí no se copia el nombre real de Google.
+- La CSP solo permite scripts propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
+- Las imágenes de Gojo, Higuruma y Nanami las aportó el dueño de la web (crédito en el selector de escena).
+- Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`. Debe caber también con la letra «Muy grande».
+- Una clase que no aparezca escrita en un JSX va en `mejoras.css` o `piezas.css`, no en `index.css`: Tailwind la elimina.
 - Muchos archivos usan CRLF: ojo con los reemplazos por script.
 
 ## 4. Estado actual
-- En producción (`main`): todo lo anterior. Los dos modos, campañas, bestiario, dados, estado de combate, escenas, buscador, copias de fichas, tiradas compartidas, vida enlazada con la iniciativa y dados 3D.
-- Pantallas revisadas con móviles simulados (320 a 430 px, tableta y horizontal) y escritorio (1024 a 2560 px). Falta verlo en un móvil de verdad.
-- Una tarea diaria externa consulta la tabla `monstruos` para que Supabase no pause el proyecto. Supabase aconseja varias consultas al día.
-- Probado con un máster y dos jugadores simulados sobre una base de datos de mentira. Falta probarlo con cuentas reales a la vez.
-- El paquete principal pesa 1,19 MB (322 kB comprimido): se puede repartir mejor. Los dados 3D van aparte (181 kB comprimido).
+- Funcionan los dos modos enteros. Revisado con cuentas simuladas y de 320 a 2560 px; falta probar con móvil y cuentas de verdad.
+- Migraciones de `db/migraciones/` SIN aplicar en Supabase. Orden: paso 1, publicar la web, paso 2. La web funciona sin ellas, con límites: no se pueden sacar fichas ajenas (avisa), la bitácora se queda en el navegador y el registro falla con un nombre repetido.
+- Una tarea diaria externa consulta `monstruos` para que Supabase no pause el proyecto.
+- Las criaturas «visibles» las ve toda la web, no solo la campaña; las maldiciones propias viven solo en el navegador.
 
 ## 5. Próximos pasos
+- Con el sí del dueño de la web: aplicar las migraciones 1 y 2.
 - Probar una partida real con varias cuentas.
-- Poner las tildes que faltan en los datos del bestiario y los trasfondos («Pequeno», «Ermitanio»…).
+- Importar las 16 fichas de shikigamis y compañeros del manual de Jujutsu (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
-- Ideas: dotes, tablas de clase de Jujutsu, cargar bajo demanda bestiario y panel del máster.
+- Ideas: criaturas solo para la campaña, maldiciones propias en la cuenta, dotes.
 
 ## 6. Historial
-- 2026-12-22: varios dados 3D a la vez, mezclando tipos, con la suma y la opción de repetir solo los que se elijan.
-- 2026-12-22: repaso de todas las pantallas en los dos modos: sin desplazamiento lateral, sin textos cortados y con botones cómodos en táctil. Corregida la página en blanco al subir una foto grande.
-- 2026-12-22: tiradas compartidas con la mesa (con opción secreta), el daño del máster baja la vida en la ficha del jugador, imágenes de personajes en Jujutsu y dados 3D que se cogen y se lanzan. Todo publicado.
-- 2026-12-22: gran tanda de mejoras en los dos modos (dados, combate, escenas, buscador, copias, rastreadores). Corregidos los espacios de conjuro del brujo, los dados de golpe gastados, la CA y PV de las tarjetas y el guardado de campañas locales.
+- 2026-12-23: campañas rehechas (sala del jugador, iniciativa en directo, próxima sesión, tablón, enlace de invitación) y arreglo de los jugadores que se salían. Selector de enemigos, héroes hechos y al azar, normas oficiales con buscador, ajustes, mover objetos, criaturas en directo y dados que no se lanzan sin querer. Corregidos los espacios de clérigo y paladín y 24 conjuros con la clase mal.
+- 2026-12-23: entrada de D&D con tres escenas y repaso de lo online: nada se pierde ni se pisa al guardar.
+- 2026-12-23: las 22 maldiciones de Jujutsu, con su ficha completa del documento.
+- 2026-12-22: varios dados 3D a la vez, con suma y repetición de los elegidos.
+- 2026-12-22: repaso de todas las pantallas en los dos modos.
+- 2026-12-22: tiradas compartidas, daño del máster en la ficha del jugador e imágenes de personajes en Jujutsu.
+- 2026-12-22: gran tanda de mejoras en los dos modos y arreglos de fichas y campañas locales.

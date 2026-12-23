@@ -1,3 +1,4 @@
+export * from './claves.js';
 export * from './caracteristicas.js';
 export * from './puntosDeVida.js';
 export * from './claseArmadura.js';

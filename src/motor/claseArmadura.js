@@ -1,4 +1,5 @@
 import { TOPE_DESTREZA_ARMADURA } from './datos/tablasSRD.js';
+import { claveDe } from './claves.js';
 import { modificadorCaracteristica, resolverValorCaracteristica } from './caracteristicas.js';
 
 export function calcularClaseArmadura(personaje) {
@@ -40,9 +41,9 @@ export function calcularClaseArmadura(personaje) {
     };
   }
 
-  const clase = personaje.clase?.toLowerCase();
+  const clase = claveDe(personaje.clase);
 
-  if (clase === 'bárbaro' || clase === 'barbaro') {
+  if (clase === 'barbaro') {
     return {
       valor: 10 + modDes + modCon + bonoEscudo,
       anulado: false,
@@ -55,6 +56,14 @@ export function calcularClaseArmadura(personaje) {
       valor: 10 + modDes + modSab,
       anulado: false,
       desglose: `Defensa sin armadura (Monje): 10 + Des (${modDes}) + Sab (${modSab})`,
+    };
+  }
+
+  if (clase === 'hechicero' && claveDe(personaje.subclase).includes('draconico')) {
+    return {
+      valor: 13 + modDes + bonoEscudo,
+      anulado: false,
+      desglose: `Resistencia Dracónica: 13 + Des (${modDes}) + Escudo (${bonoEscudo})`,
     };
   }
 

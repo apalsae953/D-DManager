@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Shield, Heart, Wind, Swords, Sparkles, Plus, Trash2, Eye } from 'lucide-react';
+import { etiquetaTipo } from '../panel-master/criaturasDnd.js';
 import { TAMANOS_CRIATURA, TIPOS_CRIATURA, NIVELES_DESAFIO } from '../../datos/datosCreacion.js';
 import { modificadorCaracteristica, TablasEncuentro } from '../../motor/index.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
@@ -40,18 +41,26 @@ function monstruoVacio() {
 
 // Sirve para crear y para editar: si recibe `monstruoInicial`, el formulario
 // arranca con sus datos y al guardar se actualiza esa criatura en vez de
-// crear una nueva.
+// crear una nueva. `onCrear` devuelve `{ ok }`: si no se ha guardado, el
+// formulario sigue abierto con todo lo escrito.
 export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInicial = null }) {
   const { avisar } = useAvisos();
   const [monstruo, setMonstruo] = useState(monstruoVacio);
   const [seccionActiva, setSeccionActiva] = useState('basico'); // 'basico' | 'acciones'
+  const [guardando, setGuardando] = useState(false);
+  const partidaDe = useRef(null); // cómo estaba al abrirlo
   const esEdicion = Boolean(monstruoInicial);
 
   // Al abrirlo se carga la criatura que toque: la recibida para editar, o una
   // en blanco para crear. Así no se arrastran los datos de la vez anterior.
   useEffect(() => {
     if (!abierto) return;
-    setMonstruo(monstruoInicial ? { ...monstruoVacio(), ...monstruoInicial } : monstruoVacio());
+    // Los textos que se dejaron en blanco llegan como `null`: siguen en blanco.
+    const vacio = monstruoVacio();
+    const deInicio = (campo, valor) => valor ?? (typeof vacio[campo] === 'string' ? '' : vacio[campo]);
+    partidaDe.current = { ...vacio, ...Object.fromEntries(Object.entries(monstruoInicial || {}).map(([campo, valor]) => [campo, deInicio(campo, valor)])) };
+    setMonstruo(partidaDe.current);
+    setGuardando(false);
     setSeccionActiva('basico');
   }, [abierto, monstruoInicial]);
 
@@ -92,25 +101,25 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
     }));
   };
 
-  const confirmar = (e) => {
-    e?.preventDefault();
+  const confirmar = async () => {
+    if (guardando) return;
     if (!monstruo.nombre.trim()) {
       avisar.aviso('Ponle un nombre a la criatura antes de guardarla.');
       return;
     }
-    if (esEdicion) {
-      onCrear({ ...monstruo, id: monstruoInicial.id });
-    } else {
-      onCrear({ ...monstruo, id: `monstruo-${Date.now()}-${Math.random()}` });
-    }
-    setMonstruo(monstruoVacio());
-    alCerrar();
+    setGuardando(true);
+    const { ok } = await onCrear({ ...monstruo, nombre: monstruo.nombre.trim() });
+    setGuardando(false);
+    if (ok) alCerrar();
   };
 
   return createPortal(
     <div 
       className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in"
-      onClick={alCerrar}
+      onClick={() => {
+        // Tocar fuera cierra, salvo que haya algo escrito que perder.
+        if (monstruo === partidaDe.current) alCerrar();
+      }}
     >
       <div 
         className="relative w-full max-w-3xl max-h-[90dvh] flex flex-col rounded-2xl bg-dndoscuro-900 border border-sangre-600/50 shadow-2xl text-stone-200 overflow-hidden animate-scale-in"
@@ -203,7 +212,7 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
                       className="w-full input-dnd py-2 capitalize"
                     >
                       {TIPOS_CRIATURA.map((t) => (
-                        <option key={t} value={t} className="bg-dndoscuro-400">{t}</option>
+                        <option key={t} value={t} className="bg-dndoscuro-400">{etiquetaTipo(t)}</option>
                       ))}
                     </select>
                   </div>
@@ -525,9 +534,10 @@ export function ModalCreadorMonstruo({ abierto, alCerrar, onCrear, monstruoInici
             <button 
               type="button" 
               onClick={confirmar} 
-              className="btn-primary px-3 py-2 text-sm sm:px-6"
+              disabled={guardando}
+              className="btn-primary px-3 py-2 text-sm disabled:opacity-60 sm:px-6"
             >
-              {esEdicion ? 'Guardar Cambios' : 'Guardar Monstruo'}
+              {guardando ? 'Guardando…' : esEdicion ? 'Guardar Cambios' : 'Guardar Monstruo'}
             </button>
           </div>
         </div>

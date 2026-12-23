@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react';
 import { PERSONAJES } from './personajes.js';
 import { guardarLocal } from '../../servicios/almacen.js';
 import { reducirImagen } from '../../servicios/imagenes.js';
+import { crearPreferenciaEscena } from '../../servicios/preferenciaEscena.js';
 
 // Qué escena abre Jujutsu Mode. Se guarda solo en este navegador, igual que la
 // imagen propia: nunca se sube a ningún sitio.
-const CLAVE_ESCENA = 'jujutsu_escena';
 const CLAVE_IMAGEN = 'jujutsu_escena_imagen';
-const CLAVE_ENTRADA = 'jujutsu_entrada';
-const AVISO_CAMBIO = 'jujutsu-escena';
 const LADO_MAXIMO = 1400;
 
 export const ESCENAS = [
@@ -18,57 +15,21 @@ export const ESCENAS = [
   { clave: 'sellos', nombre: 'Los Mil Sellos', texto: 'Dentro de la barrera, mirando hacia fuera.' },
 ];
 
-const leer = (clave) => {
-  try {
-    return localStorage.getItem(clave);
-  } catch {
-    return null;
-  }
-};
+const preferencia = crearPreferenciaEscena('jujutsu', PERSONAJES.map((p) => p.clave));
+export const { guardarEscena, guardarEntrada, resolver: resolverEscena } = preferencia;
 
 export function leerPreferencia() {
-  const elegida = leer(CLAVE_ESCENA) || 'azar';
-  const imagen = leer(CLAVE_IMAGEN);
-  return {
-    elegida: elegida === 'imagen' && !imagen ? 'azar' : elegida,
-    imagen,
-    entrada: leer(CLAVE_ENTRADA) !== 'no',
-  };
-}
-
-// Con «al azar» sale un personaje distinto del de la última visita, y es el
-// mismo en la entrada, el panel de inicio y el acceso mientras dure la pestaña.
-const CLAVE_ULTIMO = 'jujutsu_escena_ultima';
-const candidatos = PERSONAJES.map((p) => p.clave).filter((clave) => clave !== leer(CLAVE_ULTIMO));
-const sorteada = candidatos[Math.floor(Math.random() * candidatos.length)];
-try {
-  localStorage.setItem(CLAVE_ULTIMO, sorteada);
-} catch {
-  /* sin almacenamiento puede repetirse */
-}
-export const resolverEscena = ({ elegida }) => (elegida === 'azar' ? sorteada : elegida);
-
-function avisarCambio() {
-  window.dispatchEvent(new Event(AVISO_CAMBIO));
-}
-
-export function guardarEscena(clave) {
+  let imagen = null;
   try {
-    localStorage.setItem(CLAVE_ESCENA, clave);
+    imagen = localStorage.getItem(CLAVE_IMAGEN);
   } catch {
-    /* sin almacenamiento la elección dura lo que la pestaña */
+    /* sin almacenamiento no hay imagen propia */
   }
-  avisarCambio();
+  const { elegida, entrada } = preferencia.leer();
+  return { elegida: elegida === 'imagen' && !imagen ? 'azar' : elegida, imagen, entrada };
 }
 
-export function guardarEntrada(mostrar) {
-  try {
-    localStorage.setItem(CLAVE_ENTRADA, mostrar ? 'si' : 'no');
-  } catch {
-    /* sin almacenamiento no se recuerda */
-  }
-  avisarCambio();
-}
+export const usePreferenciaEscena = () => preferencia.usePreferencia(leerPreferencia);
 
 // La foto se reduce antes de guardarla: localStorage tiene unos 5 MB en total.
 export async function guardarImagenPropia(archivo) {
@@ -86,14 +47,4 @@ export function borrarImagenPropia() {
     /* nada que borrar */
   }
   guardarEscena('azar');
-}
-
-export function usePreferenciaEscena() {
-  const [preferencia, setPreferencia] = useState(leerPreferencia);
-  useEffect(() => {
-    const alCambiar = () => setPreferencia(leerPreferencia());
-    window.addEventListener(AVISO_CAMBIO, alCambiar);
-    return () => window.removeEventListener(AVISO_CAMBIO, alCambiar);
-  }, []);
-  return { ...preferencia, escena: resolverEscena(preferencia) };
 }

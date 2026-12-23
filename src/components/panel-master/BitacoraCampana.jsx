@@ -6,7 +6,7 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 export function BitacoraCampana({ partida, onGuardarBitacora }) {
   const { confirmar } = useAvisos();
   const obtenerBitacoraInicial = () => {
-    if (partida?.bitacora && (partida.bitacora.sesiones?.length > 0 || partida.bitacora.combates?.length > 0)) {
+    if (partida?.bitacora) {
       return partida.bitacora;
     }
     if (partida?.id) {

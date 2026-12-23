@@ -31,6 +31,7 @@ create type public.variante_descanso as enum ('estandar', 'realista_duro', 'hero
 create or replace function public.actualizar_fecha_modificacion()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.actualizado_en = now();
@@ -41,6 +42,7 @@ $$;
 create or replace function public.generar_codigo_invitacion()
 returns text
 language sql
+set search_path = ''
 as $$
   select upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
 $$;
@@ -48,19 +50,35 @@ $$;
 -- Crea automaticamente el perfil publico al registrarse en Supabase Auth.
 -- Espera `nombre_usuario`, `nombre_visible` y `rol_cuenta` en raw_user_meta_data
 -- (enviados desde el formulario de registro Jugador/Master del frontend).
+create or replace function public.crear_perfil(p_id uuid, p_correo text, p_datos jsonb)
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+declare
+  v_visible text := nullif(trim(coalesce(p_datos->>'nombre_visible', p_datos->>'display_name')), '');
+  v_base text := coalesce(nullif(trim(p_datos->>'nombre_usuario'), ''), v_visible, nullif(split_part(p_correo, '@', 1), ''), 'usuario');
+  v_nombre text := v_base;
+  v_vuelta int := 1;
+begin
+  while exists (select 1 from public.perfiles where nombre_usuario = v_nombre) loop
+    v_vuelta := v_vuelta + 1;
+    v_nombre := v_base || v_vuelta;
+  end loop;
+
+  insert into public.perfiles (id, nombre_usuario, nombre_visible, rol_cuenta)
+  values (p_id, v_nombre, v_visible, case when p_datos->>'rol_cuenta' = 'master' then 'master' else 'jugador' end::public.rol_cuenta)
+  on conflict (id) do nothing;
+end;
+$$;
+
 create or replace function public.gestionar_usuario_nuevo()
 returns trigger
 language plpgsql
-security definer set search_path = public
+security definer set search_path = ''
 as $$
 begin
-  insert into public.perfiles (id, nombre_usuario, nombre_visible, rol_cuenta)
-  values (
-    new.id,
-    coalesce(new.raw_user_meta_data->>'nombre_usuario', split_part(new.email, '@', 1)),
-    new.raw_user_meta_data->>'nombre_visible',
-    coalesce((new.raw_user_meta_data->>'rol_cuenta')::public.rol_cuenta, 'jugador')
-  );
+  perform public.crear_perfil(new.id, new.email, coalesce(new.raw_user_meta_data, '{}'::jsonb));
   return new;
 end;
 $$;
@@ -106,6 +124,10 @@ create table public.partidas (
     "multiclase_habilitada": true,
     "metodo_caracteristicas": "compra_puntos"
   }'::jsonb,
+
+  -- Solo para quien dirige: la web no se las pide a los jugadores.
+  notas_master text default '',
+  bitacora jsonb, -- { "sesiones": [...], "combates": [...] }
 
   creado_en timestamptz not null default now(),
   actualizado_en timestamptz not null default now()
@@ -227,28 +249,88 @@ create index miembros_partida_usuario_id_idx on public.miembros_partida(usuario_
 create or replace function public.unirse_a_partida_por_codigo(p_codigo_invitacion text)
 returns public.partidas
 language plpgsql
-security definer set search_path = public
+security definer set search_path = ''
 as $$
 declare
   v_partida public.partidas;
 begin
   select * into v_partida
   from public.partidas
-  where codigo_invitacion = upper(p_codigo_invitacion) and esta_activa = true;
+  where codigo_invitacion = upper(trim(p_codigo_invitacion)) and esta_activa;
 
   if v_partida.id is null then
     raise exception 'Codigo de invitacion invalido o partida inactiva';
   end if;
 
-  insert into public.miembros_partida (partida_id, usuario_id, rol)
-  values (v_partida.id, auth.uid(), 'jugador')
-  on conflict (partida_id, usuario_id) do nothing;
+  if v_partida.master_id <> auth.uid() then
+    insert into public.miembros_partida (partida_id, usuario_id, rol)
+    values (v_partida.id, auth.uid(), 'jugador')
+    on conflict (partida_id, usuario_id) do nothing;
+    v_partida.notas_master := null;
+    v_partida.bitacora := null;
+  end if;
 
   return v_partida;
 end;
 $$;
 
-grant execute on function public.unirse_a_partida_por_codigo(text) to authenticated;
+-- Las politicas preguntan por estas dos funciones para no llamarse en circulo.
+create or replace function public.es_master_de_partida(p_partida_id uuid)
+returns boolean
+language sql
+security definer set search_path = ''
+as $$
+  select exists (select 1 from public.partidas where id = p_partida_id and master_id = auth.uid());
+$$;
+
+create or replace function public.es_miembro_de_partida(p_partida_id uuid)
+returns boolean
+language sql
+security definer set search_path = ''
+as $$
+  select exists (select 1 from public.miembros_partida where partida_id = p_partida_id and usuario_id = auth.uid());
+$$;
+
+-- Un UPDATE normal no vale: al quedar fuera de la campana, quien dirige deja de
+-- tener permiso para ver la ficha y la base de datos rechaza el cambio.
+create or replace function public.expulsar_personaje(p_personaje uuid)
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  update public.personajes p
+  set partida_id = null,
+      datos_ficha = jsonb_set(p.datos_ficha, '{partida_id}', 'null'::jsonb)
+  where p.id = p_personaje and public.es_master_de_partida(p.partida_id);
+
+  if not found then
+    raise exception 'Esa ficha no esta en ninguna de tus campanas';
+  end if;
+end;
+$$;
+
+revoke execute on function
+  public.actualizar_fecha_modificacion(),
+  public.gestionar_usuario_nuevo(),
+  public.crear_perfil(uuid, text, jsonb)
+from public, anon, authenticated;
+
+revoke execute on function
+  public.generar_codigo_invitacion(),
+  public.es_master_de_partida(uuid),
+  public.es_miembro_de_partida(uuid),
+  public.unirse_a_partida_por_codigo(text),
+  public.expulsar_personaje(uuid)
+from public, anon;
+
+grant execute on function
+  public.generar_codigo_invitacion(),
+  public.es_master_de_partida(uuid),
+  public.es_miembro_de_partida(uuid),
+  public.unirse_a_partida_por_codigo(text),
+  public.expulsar_personaje(uuid)
+to authenticated;
 
 -- =============================================================================
 -- 7. MONSTRUOS (Bestiario SRD + Creador de Statblocks)
@@ -430,10 +512,7 @@ create policy "partidas_seleccionar_miembros"
   to authenticated
   using (
     master_id = auth.uid()
-    or exists (
-      select 1 from public.miembros_partida mp
-      where mp.partida_id = partidas.id and mp.usuario_id = auth.uid()
-    )
+    or public.es_miembro_de_partida(id)
   );
 
 create policy "partidas_insertar_como_master"
@@ -454,30 +533,21 @@ create policy "partidas_eliminar_propia"
 
 -- ---- miembros_partida -----------------------------------------------------
 
+-- Nadie se apunta solo: se entra con el codigo, con `unirse_a_partida_por_codigo`.
 create policy "miembros_partida_seleccionar"
   on public.miembros_partida for select
   to authenticated
   using (
     usuario_id = auth.uid()
-    or exists (
-      select 1 from public.partidas p
-      where p.id = miembros_partida.partida_id and p.master_id = auth.uid()
-    )
-    or exists (
-      select 1 from public.miembros_partida propio
-      where propio.partida_id = miembros_partida.partida_id and propio.usuario_id = auth.uid()
-    )
+    or public.es_master_de_partida(partida_id)
+    or public.es_miembro_de_partida(partida_id)
   );
 
 create policy "miembros_partida_gestionar_master"
   on public.miembros_partida for all
   to authenticated
-  using (
-    exists (select 1 from public.partidas p where p.id = miembros_partida.partida_id and p.master_id = auth.uid())
-  )
-  with check (
-    exists (select 1 from public.partidas p where p.id = miembros_partida.partida_id and p.master_id = auth.uid())
-  );
+  using (public.es_master_de_partida(partida_id))
+  with check (public.es_master_de_partida(partida_id));
 
 create policy "miembros_partida_abandonar"
   on public.miembros_partida for delete
@@ -491,14 +561,8 @@ create policy "personajes_seleccionar"
   to authenticated
   using (
     usuario_id = auth.uid()
-    or exists (
-      select 1 from public.partidas p
-      where p.id = personajes.partida_id and p.master_id = auth.uid()
-    )
-    or exists (
-      select 1 from public.miembros_partida mp
-      where mp.partida_id = personajes.partida_id and mp.usuario_id = auth.uid()
-    )
+    or public.es_master_de_partida(partida_id)
+    or public.es_miembro_de_partida(partida_id)
   );
 
 create policy "personajes_insertar_propio"
@@ -537,6 +601,7 @@ create policy "monstruos_seleccionar"
   using (
     es_srd = true
     or propietario_id = auth.uid()
+    or fuente = 'visible'
     or exists (
       select 1 from public.miembros_partida mp
       where mp.partida_id = monstruos.partida_id and mp.usuario_id = auth.uid()

@@ -57,6 +57,9 @@ const FIJOS = [
 
 const texto = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.map(texto).filter(Boolean).join('\n') : v && typeof v === 'object' ? texto(v.texto || v.descripcion || v.nombre) : v ? String(v) : '');
 
+const CARACTERISTICAS = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+const rasgosATexto = (rasgos) => (rasgos || []).map((r) => `${r.etiqueta}. ${r.texto}`).join('\n\n');
+
 const deMaldicion = (m, i) => ({
   id: `maldicion-${m.id || m.clave || i}`,
   grupo: 'Maldiciones',
@@ -71,6 +74,9 @@ const deMaldicion = (m, i) => ({
       ['Vida', texto(m.puntosGolpe)],
       ['Clase de Armadura', texto(m.claseArmadura)],
       ['Energía maldita', texto(m.energiaMaldita)],
+      ['Desafío', texto(m.cr)],
+      ['Velocidad', m.ficha?.velocidad],
+      ['Características', m.ficha?.car.map((v, n) => `${CARACTERISTICAS[n]} ${v}`).join(', ')],
     ],
     texto: texto(m.lore),
     secciones: [
@@ -80,6 +86,11 @@ const deMaldicion = (m, i) => ({
       ['Resistencias', m.resistencias],
       ['Debilidades', m.debilidades],
       ['Dominio', m.dominio],
+      ['Rasgos', rasgosATexto(m.ficha?.rasgos)],
+      ['Acciones', rasgosATexto(m.ficha?.acciones)],
+      ['Acciones adicionales', rasgosATexto(m.ficha?.accionesAdicionales)],
+      ['Reacciones', rasgosATexto(m.ficha?.reacciones)],
+      ['Acciones legendarias', [m.ficha?.introLegendarias, rasgosATexto(m.ficha?.accionesLegendarias)].filter(Boolean).join('\n\n')],
     ]
       .map(([titulo, valor]) => ({ titulo, texto: texto(valor) }))
       .filter((s) => s.texto),

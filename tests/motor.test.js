@@ -6,6 +6,11 @@ import {
 } from '../src/motor/estadoCombate.js';
 import { guardarLocal } from '../src/servicios/almacen.js';
 import { retratoPesado } from '../src/servicios/imagenes.js';
+import { MALDICIONES_COMPENDIO } from '../src/datos/jujutsu/maldiciones.js';
+import { FICHAS_MALDICIONES } from '../src/datos/jujutsu/fichasMaldiciones.js';
+import { bestiarioCompleto } from '../src/dominio/bestiario.js';
+import { mandaLaCopiaLocal, marcarGuardada, marcarSinGuardar } from '../src/servicios/sinGuardar.js';
+import { combateDeMaldicion, desafioNumerico, pxDeMaldicion } from '../src/jujutsu/motor/maldiciones.js';
 
 // Azar que devuelve en orden las caras pedidas: [cara, carasDelDado].
 const trucado = (...pares) => { let i = 0; return () => { const [cara, de] = pares[i++]; return (cara - 1) / de; }; };
@@ -267,4 +272,70 @@ test('solo se consideran pesadas las fotos incrustadas enormes', () => {
   assert.equal(retratoPesado(`data:image/webp;base64,${'A'.repeat(90_000)}`), false);
   assert.equal(retratoPesado('https://ejemplo.es/retrato.png'), false);
   assert.equal(retratoPesado(null), false);
+});
+
+test('todas las maldiciones tienen ficha y sus cifras cuadran con sus dados', () => {
+  assert.equal(MALDICIONES_COMPENDIO.length, Object.keys(FICHAS_MALDICIONES).length);
+  // Media de una notación, redondeada hacia abajo como en los bloques de 5e.
+  const media = (notacion) => {
+    const { grupos, modificador } = analizarNotacion(notacion);
+    return Math.floor(grupos.reduce((suma, g) => suma + (g.cantidad * (g.caras + 1)) / 2, modificador));
+  };
+  for (const m of MALDICIONES_COMPENDIO) {
+    const { ficha } = m;
+    assert.equal(ficha.pv, media(ficha.formulaPv), `${m.etiqueta}: puntos de vida`);
+    assert.equal(ficha.car.length, 6, m.etiqueta);
+    assert.ok(pxDeMaldicion(m) > 0, `${m.etiqueta}: desafío`);
+    assert.ok(ficha.acciones.length > 0, m.etiqueta);
+    const rasgos = [ficha.rasgos, ficha.acciones, ficha.accionesAdicionales, ficha.reacciones, ficha.accionesLegendarias].flat().filter(Boolean);
+    for (const r of rasgos) {
+      assert.ok(r.nombre && r.etiqueta && r.texto, m.etiqueta);
+      // «7 (1d8 + 3)»: la media escrita tiene que salir de sus dados.
+      for (const [, escrita, dados] of r.texto.matchAll(/(\d+) \((\d+d\d+(?: \+ \d+)?)\)/g)) {
+        assert.equal(Number(escrita), media(dados), `${m.etiqueta}, ${r.etiqueta}: ${dados}`);
+      }
+    }
+  }
+});
+
+test('una maldición entra en iniciativa con sus cifras', () => {
+  const dragon = MALDICIONES_COMPENDIO.find((m) => m.clave === 'rainbow-dragon');
+  assert.deepEqual(combateDeMaldicion(dragon), { vida: 328, armadura: 24, energia: 80, iniciativa: 3 });
+  // Las propias son texto libre: se usa lo que haya escrito quien la creó.
+  const propia = { puntosGolpe: '45 (6d8 + 18)', claseArmadura: '15', energiaMaldita: '', cr: '1/2' };
+  assert.deepEqual(combateDeMaldicion(propia), { vida: 45, armadura: 15, energia: 0, iniciativa: 0 });
+  assert.deepEqual(combateDeMaldicion({ cr: '' }), { vida: 8, armadura: 12, energia: 0, iniciativa: 0 });
+  assert.equal(desafioNumerico('1/4'), 0.25);
+  assert.equal(desafioNumerico('17+'), 17);
+  assert.equal(desafioNumerico('—'), null);
+});
+
+test('en el bestiario conviven criaturas con el mismo nombre', () => {
+  const oficiales = [{ id: 'o1', nombre: 'Ogro' }, { id: 'o2', nombre: 'Lobo' }];
+  const creadas = [
+    { id: 'a', nombre: 'Lince', propietario_id: 'yo' },
+    { id: 'b', nombre: 'Lince', propietario_id: 'otra' },
+    { id: 'c', nombre: ' lobo', propietario_id: 'yo' },
+    { id: 'd', nombre: 'OGRO', propietario_id: 'otra' },
+  ];
+  const ids = bestiarioCompleto(oficiales, creadas, 'yo').map((m) => m.id);
+  // La versión propia sustituye a la oficial; la de otra persona no la tapa.
+  assert.deepEqual(ids.sort(), ['a', 'b', 'c', 'o1']);
+});
+
+test('lo escrito sin conexión manda solo si es más nuevo que lo de la cuenta', () => {
+  const datos = {};
+  globalThis.localStorage = { getItem: (k) => datos[k] ?? null, setItem: (k, v) => { datos[k] = v; }, removeItem: (k) => { delete datos[k]; } };
+  try {
+    const hora = marcarSinGuardar('f1');
+    assert.equal(mandaLaCopiaLocal('f1', new Date(hora - 1000).toISOString()), true);
+    assert.equal(mandaLaCopiaLocal('f1', new Date(hora + 1000).toISOString()), false);
+    assert.equal(mandaLaCopiaLocal('f2', new Date(0).toISOString()), false);
+    marcarGuardada('f1', hora - 1); // un guardado viejo no borra la marca de uno nuevo
+    assert.equal(mandaLaCopiaLocal('f1', new Date(0).toISOString()), true);
+    marcarGuardada('f1', hora);
+    assert.equal(mandaLaCopiaLocal('f1', new Date(0).toISOString()), false);
+  } finally {
+    delete globalThis.localStorage;
+  }
 });

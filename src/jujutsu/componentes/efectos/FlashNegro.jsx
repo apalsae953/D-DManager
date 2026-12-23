@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { azarFijo } from '../../escenas/utiles.js';
+import { menosMovimiento } from '../../../servicios/ajustes.js';
 
 const DURACION = 1500;
 
@@ -48,7 +49,7 @@ export function FlashNegro({ alTerminar }) {
     ctx.scale(escala, escala);
     ctx.lineCap = 'round';
     const grietas = crearGrietas(w, h);
-    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const quieto = menosMovimiento();
     const inicio = performance.now();
     let marco = 0;
 

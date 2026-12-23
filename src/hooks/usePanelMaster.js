@@ -1,17 +1,30 @@
-import { useCallback, useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { aplicarDanio, curar, recalcularPersonaje } from '../motor/index.js';
 import { guardarLocal } from '../servicios/almacen.js';
+import { nombreClase } from '../components/comunes/EmblemaClase.jsx';
+
+// La clase puede ser una creada por el jugador, que este navegador no conoce: se
+// enseña lo que ya trae la ficha en vez de tumbar la mesa entera.
+function derivar(personaje) {
+  try {
+    return recalcularPersonaje(personaje);
+  } catch {
+    const { actual = 0, maximo = 0 } = personaje.puntos_vida || {};
+    return { puntosVida: { actual, maximo }, claseArmadura: { valor: '—' }, percepcionPasiva: { valor: '—' }, modificadorIniciativa: 0 };
+  }
+}
 
 // Reduce un personaje completo (mismo shape que usa la Ficha) al resumen que
 // necesita la pantalla del master: vida actual/maxima, CA, percepcion pasiva
 // y condiciones, reutilizando el motor de reglas para respetar cualquier
 // anulacion Homebrew que el jugador haya activado en su ficha.
-function resumenPersonaje(personaje) {
-  const derivado = recalcularPersonaje(personaje);
+export function resumenPersonaje(personaje) {
+  const derivado = derivar(personaje);
   return {
     id: personaje.id,
     nombre: personaje.nombre,
-    clase: personaje.clase,
+    avatar: personaje.avatar,
+    clase: nombreClase(personaje.clase),
     nivel: personaje.nivel,
     pvActual: derivado.puntosVida.actual,
     pvMaximo: derivado.puntosVida.maximo,
@@ -23,54 +36,44 @@ function resumenPersonaje(personaje) {
   };
 }
 
+const CAMPOS = ['participantes', 'ronda', 'turno', 'iniciado'];
+
+// El combate de una campaña, tal como quedó en este navegador. Antes había uno solo
+// por modo: lo hereda la primera campaña que se abre.
+function leerCombate(prefijo, campanaId) {
+  const leer = (sufijo) => {
+    try {
+      const [participantes, ronda, turno, iniciado] = CAMPOS.map((campo) => localStorage.getItem(`${prefijo}_combate_${campo}${sufijo}`));
+      if (participantes === null) return null;
+      return { participantes: JSON.parse(participantes) || [], ronda: Number(ronda) || 1, turno: turno || null, iniciado: iniciado === 'true' };
+    } catch {
+      return null;
+    }
+  };
+  return leer(`_${campanaId}`) || leer('') || { participantes: [], ronda: 1, turno: null, iniciado: false };
+}
+
+// Iniciativa de una campaña. Al cambiar de campaña hay que montarlo de nuevo.
 export function usePanelMaster(personajes = [], opciones = {}) {
   // `resumir` traduce una ficha al resumen que necesita la mesa del director y
   // `prefijo` separa el combate de cada sistema en el almacenamiento local.
   // `alAjustarVida(personajeId, tipo, cantidad)` escribe en la ficha del jugador.
-  const { resumir = resumenPersonaje, prefijo = 'dnd', alAjustarVida } = opciones;
-  const claves = useMemo(
-    () => ({
-      participantes: `${prefijo}_combate_participantes`,
-      ronda: `${prefijo}_combate_ronda`,
-      turno: `${prefijo}_combate_turno`,
-      iniciado: `${prefijo}_combate_iniciado`,
-    }),
-    [prefijo]
-  );
-
+  const { resumir = resumenPersonaje, prefijo = 'dnd', campanaId, alAjustarVida } = opciones;
   const resumenesPersonajes = useMemo(() => personajes.map(resumir), [personajes, resumir]);
 
-  const [participantes, setParticipantes] = useState(() => {
-    try {
-      const saved = localStorage.getItem(`${prefijo}_combate_participantes`);
-      return saved ? JSON.parse(saved) : [];
-    } catch { return []; }
-  });
-  const [ronda, setRonda] = useState(() => {
-    try {
-      const saved = localStorage.getItem(`${prefijo}_combate_ronda`);
-      return saved ? Number(saved) : 1;
-    } catch { return 1; }
-  });
-  const [turnoActivoId, setTurnoActivoId] = useState(() => {
-    try {
-      const saved = localStorage.getItem(`${prefijo}_combate_turno`);
-      return saved ? saved : null;
-    } catch { return null; }
-  });
-  const [combateIniciado, setCombateIniciado] = useState(() => {
-    try {
-      const saved = localStorage.getItem(`${prefijo}_combate_iniciado`);
-      return saved === 'true';
-    } catch { return false; }
-  });
+  const inicial = useRef(null);
+  inicial.current ??= leerCombate(prefijo, campanaId);
+  const [participantes, setParticipantes] = useState(inicial.current.participantes);
+  const [ronda, setRonda] = useState(inicial.current.ronda);
+  const [turnoActivoId, setTurnoActivoId] = useState(inicial.current.turno);
+  const [combateIniciado, setCombateIniciado] = useState(inicial.current.iniciado);
 
   useEffect(() => {
-    guardarLocal(claves.participantes, participantes);
-    guardarLocal(claves.ronda, ronda);
-    guardarLocal(claves.turno, turnoActivoId || null);
-    guardarLocal(claves.iniciado, combateIniciado);
-  }, [claves, participantes, ronda, turnoActivoId, combateIniciado]);
+    [participantes, ronda, turnoActivoId || null, combateIniciado].forEach((valor, i) => {
+      guardarLocal(`${prefijo}_combate_${CAMPOS[i]}_${campanaId}`, valor);
+      guardarLocal(`${prefijo}_combate_${CAMPOS[i]}`, null);
+    });
+  }, [prefijo, campanaId, participantes, ronda, turnoActivoId, combateIniciado]);
 
   // La vida de un personaje vive en su ficha: la iniciativa solo la enseña. Así
   // no hay dos cifras distintas para la misma persona.

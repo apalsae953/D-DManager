@@ -1,20 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Plus, Search, Skull, Trash2, Pencil, Heart, Zap, Shield } from 'lucide-react';
+import { Plus, Search, Skull, Trash2, Pencil } from 'lucide-react';
 import { CabeceraSeccion, Placa, Chip, InsigniaGrado, ModalJujutsu, Campo, EstadoVacio } from '../ui.jsx';
 import { useMaldiciones, crearMaldicionPorDefecto } from '../../hooks/useMaldiciones.js';
 import { GRADOS } from '../../../datos/jujutsu/grados.js';
 import { NOTAS_MALDICIONES } from '../../../datos/jujutsu/reglas.js';
+import { CLASIFICACIONES_MALDICION, CLASIFICACION_POR_CLAVE } from '../../../datos/jujutsu/maldiciones.js';
+import { DetalleMaldicion } from './DetalleMaldicion.jsx';
+import { CifrasMaldicion } from './FichaMaldicion.jsx';
 import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
-
-const CLASIFICACIONES = [
-  { clave: 'imaginario', etiqueta: 'Espíritu Maldito Imaginario', kanji: '想', color: '#a678f7' },
-  { clave: 'vengativo', etiqueta: 'Espíritu Maldito Vengativo', kanji: '怨', color: '#e5323d' },
-  { clave: 'enfermedad', etiqueta: 'Espíritu Maldito de Enfermedad', kanji: '病', color: '#41d3a5' },
-  { clave: 'utero', etiqueta: 'Útero Maldito', kanji: '胎', color: '#d4b247' },
-  { clave: 'cadaver', etiqueta: 'Cadáver Maldito', kanji: '骸', color: '#8f8ca3' },
-];
-
-const CLASIFICACION_POR_CLAVE = Object.fromEntries(CLASIFICACIONES.map((c) => [c.clave, c]));
+import { useRetrato } from '../../../contexto/ContextoAjustes.jsx';
 
 // Compendio de Maldiciones: entradas del documento más las que cree el DM.
 // La tarjeta se diferencia deliberadamente de la de un hechicero: marco rojizo,
@@ -95,7 +89,7 @@ export function CompendioMaldiciones() {
           <BotonFiltro activo={filtroClase === 'todas'} onClick={() => setFiltroClase('todas')}>
             Todas las clasificaciones
           </BotonFiltro>
-          {CLASIFICACIONES.map((c) => (
+          {CLASIFICACIONES_MALDICION.map((c) => (
             <BotonFiltro
               key={c.clave}
               activo={filtroClase === c.clave}
@@ -172,6 +166,7 @@ function BotonFiltro({ activo, color, onClick, children }) {
 }
 
 function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
+  const verRetrato = useRetrato();
   const { confirmar } = useAvisos();
   const clasificacion = CLASIFICACION_POR_CLAVE[maldicion.clasificacion];
   const color = clasificacion?.color || '#e5323d';
@@ -189,7 +184,7 @@ function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
 
       <button type="button" onClick={onAbrir} className="relative block w-full px-4 py-3.5 text-left">
         <div className="flex items-start gap-3">
-          {maldicion.avatar ? (
+          {verRetrato(maldicion.avatar) ? (
             <img src={maldicion.avatar} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
           ) : (
             <span
@@ -212,30 +207,12 @@ function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
 
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {maldicion.grado ? <InsigniaGrado grado={maldicion.grado} tamano="sm" /> : <Chip>Sin graduar</Chip>}
-          {maldicion.cr && <Chip>CR {maldicion.cr}</Chip>}
+          {maldicion.cr && <Chip>ND {maldicion.cr}</Chip>}
           {maldicion.riesgo && <Chip tono="maldicion">Riesgo: {maldicion.riesgo}</Chip>}
           {maldicion.propia && <Chip tono="sello">Propia</Chip>}
         </div>
 
-        {(maldicion.puntosGolpe || maldicion.energiaMaldita || maldicion.claseArmadura) && (
-          <div className="mt-2.5 flex flex-wrap gap-3 text-[11px] text-[color:var(--jj-tinta-media)]">
-            {maldicion.puntosGolpe && (
-              <span className="inline-flex items-center gap-1">
-                <Heart className="h-3 w-3 text-maldicion-400" /> {maldicion.puntosGolpe} PG
-              </span>
-            )}
-            {maldicion.claseArmadura && (
-              <span className="inline-flex items-center gap-1">
-                <Shield className="h-3 w-3" /> CA {maldicion.claseArmadura}
-              </span>
-            )}
-            {maldicion.energiaMaldita && (
-              <span className="inline-flex items-center gap-1">
-                <Zap className="h-3 w-3 text-maldito-400" /> {maldicion.energiaMaldita} EM
-              </span>
-            )}
-          </div>
-        )}
+        <CifrasMaldicion maldicion={maldicion} />
 
         {maldicion.lore && (
           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[color:var(--jj-tinta-tenue)]">{maldicion.lore}</p>
@@ -269,73 +246,6 @@ function TarjetaMaldicion({ maldicion, onAbrir, onEditar, onEliminar }) {
         </div>
       )}
     </Placa>
-  );
-}
-
-function DetalleMaldicion({ maldicion, alCerrar }) {
-  if (!maldicion) return null;
-  const clasificacion = CLASIFICACION_POR_CLAVE[maldicion.clasificacion];
-
-  const secciones = [
-    ['Técnica', maldicion.tecnica],
-    ['Habilidades', maldicion.habilidades],
-    ['Debilidades', maldicion.debilidades],
-    ['Resistencias', maldicion.resistencias],
-    ['Acciones', maldicion.acciones],
-    ['Dominio', maldicion.dominio],
-  ].filter(([, valor]) => valor);
-
-  return (
-    <ModalJujutsu abierto alCerrar={alCerrar} titulo={maldicion.etiqueta || maldicion.nombre} kanji={clasificacion?.kanji || '呪'}>
-      {maldicion.etiqueta && maldicion.etiqueta !== maldicion.nombre && (
-        <p className="mb-3 text-sm italic text-[color:var(--jj-tinta-tenue)]">{maldicion.nombre}</p>
-      )}
-      <div className="flex flex-wrap gap-1.5">
-        {maldicion.grado ? <InsigniaGrado grado={maldicion.grado} /> : <Chip>Sin graduar</Chip>}
-        {clasificacion && <Chip>{clasificacion.etiqueta}</Chip>}
-        {maldicion.cr && <Chip>CR {maldicion.cr}</Chip>}
-        {maldicion.riesgo && <Chip tono="maldicion">Riesgo: {maldicion.riesgo}</Chip>}
-      </div>
-
-      {(maldicion.puntosGolpe || maldicion.claseArmadura || maldicion.energiaMaldita) && (
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <ValorFicha etiqueta="Puntos de vida" valor={maldicion.puntosGolpe || '—'} />
-          <ValorFicha etiqueta="Clase de armadura" valor={maldicion.claseArmadura || '—'} />
-          <ValorFicha etiqueta="Energía maldita" valor={maldicion.energiaMaldita || '—'} />
-        </div>
-      )}
-
-      {secciones.length > 0 && (
-        <dl className="mt-4 space-y-3">
-          {secciones.map(([etiqueta, valor]) => (
-            <div key={etiqueta}>
-              <dt className="jj-etiqueta">{etiqueta}</dt>
-              <dd className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[color:var(--jj-tinta-media)]">
-                {valor}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      {maldicion.lore && (
-        <section className="mt-5 rounded border border-white/[0.06] px-3 py-3">
-          <h4 className="jj-etiqueta mb-2">Entrada de archivo</h4>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-[color:var(--jj-tinta-media)]">
-            {maldicion.lore}
-          </p>
-        </section>
-      )}
-    </ModalJujutsu>
-  );
-}
-
-function ValorFicha({ etiqueta, valor }) {
-  return (
-    <div className="rounded border border-white/[0.06] px-2.5 py-2 text-center">
-      <span className="jj-etiqueta block texto-entero">{etiqueta}</span>
-      <span className="mt-0.5 block font-mincho text-lg font-bold">{valor}</span>
-    </div>
   );
 }
 
@@ -384,7 +294,7 @@ function EditorMaldicion({ editando, setEditando, onGuardar }) {
                 onChange={(e) => setEditando({ ...editando, clasificacion: e.target.value })}
                 className="jj-input"
               >
-                {CLASIFICACIONES.map((c) => (
+                {CLASIFICACIONES_MALDICION.map((c) => (
                   <option key={c.clave} value={c.clave}>
                     {c.etiqueta}
                   </option>
@@ -405,7 +315,7 @@ function EditorMaldicion({ editando, setEditando, onGuardar }) {
                 ))}
               </select>
             </Campo>
-            <Campo etiqueta="CR">
+            <Campo etiqueta="Nivel de desafío (ND)">
               <input
                 value={editando.cr}
                 onChange={(e) => setEditando({ ...editando, cr: e.target.value })}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Search, Plus, Trash2, Book, Zap, PawPrint, Shield, Heart, Filter, ChevronDown } from 'lucide-react';
 import { HECHIZOS } from '../../datos/hechizos.js';
 import { MONSTRUOS_SRD } from '../../datos/monstruosSRD.js';
-import { espaciosMaximos } from '../../motor/index.js';
+import { claveDe, espaciosMaximos } from '../../motor/index.js';
 
 // Atributo mágico por clase según SRD 5.1
 const ATRIBUTO_MAGICO_POR_CLASE = {
@@ -78,7 +78,7 @@ export function PanelConjuros({ personaje, derivado, actualizarCampo }) {
   const { espacios, espaciosPacto } = derivado.espaciosConjuro;
   const espaciosActuales = personaje.espacios_actuales || [...espacios];
   const hechizosConocidos = personaje.hechizos || [];
-  const claseNorm = personaje.clase?.toLowerCase() || '';
+  const claseNorm = claveDe(personaje.clase);
   const nivel = personaje.nivel || 1;
 
   // Atributo mágico correcto según la clase

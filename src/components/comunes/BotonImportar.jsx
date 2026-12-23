@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import { Upload } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
-import { importarFicha } from '../../dominio/copiaFicha.js';
+import { importarFichas } from '../../dominio/copiaFicha.js';
 
-// Recupera una ficha exportada. `comprobar` la pasa por el motor de reglas: si
+// Recupera una ficha exportada, o todas las de una copia. `comprobar` la pasa por el motor de reglas: si
 // falla, no se guarda nada.
 export function BotonImportar({ sistema, comprobar, onImportar, className }) {
   const { avisar } = useAvisos();
@@ -14,15 +14,20 @@ export function BotonImportar({ sistema, comprobar, onImportar, className }) {
     e.target.value = '';
     if (!archivo) return;
     try {
-      const ficha = await importarFicha(archivo, sistema);
-      try {
-        comprobar(ficha);
-      } catch {
-        throw new Error('A la ficha le faltan datos y no se puede calcular.');
+      const fichas = await importarFichas(archivo, sistema);
+      fichas.forEach((ficha) => {
+        try {
+          comprobar(ficha);
+        } catch {
+          throw new Error(`A la ficha${ficha.nombre ? ` de ${ficha.nombre}` : ''} le faltan datos y no se puede calcular.`);
+        }
+      });
+      for (const ficha of fichas) {
+        // Quien guarda ya avisa de su propio error.
+        if ((await onImportar(ficha)) === false) return;
       }
-      // Quien guarda ya avisa de su propio error.
-      if ((await onImportar(ficha)) === false) return;
-      avisar.exito(`${ficha.nombre || 'La ficha'} ya está en tu lista.`, { titulo: 'Ficha importada' });
+      if (fichas.length > 1) avisar.exito(`${fichas.length} fichas ya están en tu lista.`, { titulo: 'Fichas importadas' });
+      else avisar.exito(`${fichas[0].nombre || 'La ficha'} ya está en tu lista.`, { titulo: 'Ficha importada' });
     } catch (error) {
       avisar.error(error.message, { titulo: 'No se ha podido importar' });
     }

@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { X, Shield, Heart, Wind, Eye, Sparkles, Sword, AlertTriangle } from 'lucide-react';
+import { etiquetaTipo } from '../panel-master/criaturasDnd.js';
 import { modificadorCaracteristica } from '../../motor/caracteristicas.js';
 
 function formatoBono(mod) {
@@ -39,7 +40,7 @@ export function ModalDetalleMonstruo({ monstruo, alCerrar, onAgregarAIniciativa 
         <div className="border-b-2 border-sangre-800/80 pb-3 mb-4 pr-10">
           <h2 className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-100">{monstruo.nombre}</h2>
           <p className="text-sm text-stone-400 italic capitalize">
-            {monstruo.tamano} {monstruo.tipo} {monstruo.subtipo ? `(${monstruo.subtipo})` : ''}
+            {etiquetaTipo(monstruo.tipo)}, {monstruo.tamano?.toLowerCase()} {monstruo.subtipo ? `(${monstruo.subtipo})` : ''}
             {monstruo.alineamiento ? `, ${monstruo.alineamiento}` : ''}
           </p>
         </div>

@@ -26,6 +26,7 @@ import { PanelArsenal } from './paneles/PanelArsenal.jsx';
 import { PanelExpediente } from './paneles/PanelExpediente.jsx';
 import { PanelProgresion } from './paneles/PanelProgresion.jsx';
 import { BarraEnergiaMaldita } from './paneles/BarraEnergiaMaldita.jsx';
+import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 const PESTANIAS = [
   { clave: 'estadisticas', etiqueta: 'Estadísticas', kanji: '能力', Icono: Gauge },
@@ -41,6 +42,7 @@ const PESTANIAS = [
 // maldita, más las seis secciones del sistema. La navegación por pestañas
 // mantiene los datos en memoria y guarda con retardo, igual que la ficha de D&D.
 export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLectura = false }) {
+  const verRetrato = useRetrato();
   const ficha = useFichaHechicero(hechiceroInicial);
   const { hechicero, setHechicero, derivado } = ficha;
   const [pestania, setPestania] = useState('estadisticas');
@@ -86,7 +88,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
               aria-label="Ver o cambiar el retrato"
               className="group relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-maldito-500/35 sm:h-20 sm:w-20"
             >
-              {hechicero.avatar ? (
+              {verRetrato(hechicero.avatar) ? (
                 <img src={hechicero.avatar} alt="" className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center bg-vacio-400">

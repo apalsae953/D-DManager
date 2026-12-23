@@ -9,6 +9,7 @@ import { recalcularHechicero } from '../motor/hechicero.js';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
 import { HERRAMIENTAS_MALDITAS } from '../../datos/jujutsu/herramientasMalditas.js';
 import { GRADOS } from '../../datos/jujutsu/grados.js';
+import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 // En pantallas anchas la escena se aparta a la derecha para dejar sitio al texto.
 const FOCO_ANCHO = { x: 0.74, y: 0.47 };
@@ -25,6 +26,7 @@ export function DashboardJujutsu({
   onIrA,
   onAbrirHechicero,
 }) {
+  const verRetrato = useRetrato();
   const { escena, imagen } = usePreferenciaEscena();
   const [eligiendoEscena, setEligiendoEscena] = useState(false);
   const [esEstrecha] = useState(() => window.innerWidth < 768);
@@ -192,7 +194,7 @@ export function DashboardJujutsu({
                   >
                     <div className="flex items-center gap-3">
                       <div className="h-11 w-11 shrink-0 overflow-hidden rounded border border-white/[0.08]">
-                        {hechicero.avatar ? (
+                        {verRetrato(hechicero.avatar) ? (
                           <img src={hechicero.avatar} alt="" className="h-full w-full object-cover" />
                         ) : (
                           <span className="flex h-full w-full items-center justify-center bg-vacio-400">

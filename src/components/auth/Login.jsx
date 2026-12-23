@@ -55,7 +55,7 @@ function FondoEscena() {
   );
 }
 
-export function Login({ onModoLocal }) {
+export function Login({ onModoLocal, invitado }) {
   const { sistema } = useSistema();
   const esJujutsu = sistema === SISTEMA_JUJUTSU;
   const estilos = esJujutsu ? ESTILOS.jujutsu : ESTILOS.dnd;
@@ -178,6 +178,12 @@ export function Login({ onModoLocal }) {
           <p className={`mb-6 text-center text-xs ${estilos.subtitulo}`}>
             La misma cuenta sirve para los dos sistemas.
           </p>
+
+          {invitado && !error && !successMsg && (
+            <p className="mb-4 rounded border border-emerald-500/50 bg-emerald-900/40 p-3 text-center text-sm text-emerald-100">
+              Te han invitado a una campaña. Entra o crea tu cuenta y pasarás directamente a ella.
+            </p>
+          )}
 
           {error && (
             <div className="mb-4 rounded border border-red-500/50 bg-red-900/40 p-3 text-center text-sm text-red-200">

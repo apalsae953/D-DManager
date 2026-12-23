@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { IconoD20 } from './IconoD20.jsx';
+import { menosMovimiento as sinMovimiento } from '../../servicios/ajustes.js';
+import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 
 const GIRO_MS = 620;
 const ROTULO_MODO = { ventaja: 'Ventaja', desventaja: 'Desventaja' };
-
-const sinMovimiento = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // Tarjeta con el resultado de la última tirada. El número gira un instante y se
 // planta; si la tirada ofrece continuación (tirar el daño, por ejemplo), la
 // tarjeta espera más antes de irse para dar tiempo a pulsarla.
 export function ResultadoTirada({ tirada, onCerrar }) {
+  const { resultado } = useAjustes().ajustes;
   const [girando, setGirando] = useState(() => !sinMovimiento());
   const [cara, setCara] = useState(tirada.total);
   const [pausado, setPausado] = useState(false);
@@ -34,9 +35,10 @@ export function ResultadoTirada({ tirada, onCerrar }) {
 
   useEffect(() => {
     if (girando || pausado) return undefined;
-    const id = setTimeout(onCerrar, acciones.length ? 14000 : 6500);
+    if (resultado === 'fijo') return undefined;
+    const id = setTimeout(onCerrar, (acciones.length ? 14000 : 6500) * (resultado === 'corto' ? 0.5 : 1));
     return () => clearTimeout(id);
-  }, [girando, pausado, acciones.length, onCerrar]);
+  }, [girando, pausado, acciones.length, onCerrar, resultado]);
 
   const estado = girando ? 'girando' : tirada.critico ? 'critico' : tirada.pifia ? 'pifia' : 'normal';
   // En 5e solo los ataques tienen crítico y pifia; en el resto es un dato más.

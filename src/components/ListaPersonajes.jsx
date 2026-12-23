@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Download, Plus, Search, Shield, Heart, Trash2, Link } from 'lucide-react';
+import { useCallback, useState, useMemo } from 'react';
+import { Download, Image, Plus, Search, Shield, Heart, Trash2, Link } from 'lucide-react';
 import { ModalVincularPartida } from './ModalVincularPartida.jsx';
 import { recalcularPersonaje } from '../motor/index.js';
 import { useAvisos } from '../contexto/ContextoAvisos.jsx';
@@ -9,6 +9,8 @@ import { crearPersonajePorDefecto } from '../hooks/useFichaPersonaje.js';
 import { descargarFicha } from '../dominio/copiaFicha.js';
 import { normalizar } from '../dominio/busqueda.js';
 import { SISTEMA_DND } from '../dominio/sistemas.js';
+import { SelectorEscenaDnd } from '../escenasDnd/SelectorEscenaDnd.jsx';
+import { useRetrato } from '../contexto/ContextoAjustes.jsx';
 
 const comprobarFicha = (ficha) => recalcularPersonaje({ ...crearPersonajePorDefecto(), ...ficha });
 
@@ -35,9 +37,12 @@ export function ListaPersonajes({
   onAsignarPartida, 
   onSalirPartidaJugador 
 }) {
+  const verRetrato = useRetrato();
   const { confirmar } = useAvisos();
   const [personajeAVincular, setPersonajeAVincular] = useState(null);
   const [filtro, setFiltro] = useState('');
+  const [eligiendoEscena, setEligiendoEscena] = useState(false);
+  const cerrarEscenas = useCallback(() => setEligiendoEscena(false), []);
   const visibles = useMemo(() => {
     const termino = normalizar(filtro);
     return termino ? personajes.filter((p) => normalizar(`${p.nombre} ${nombreRaza(p.raza)} ${nombreClase(p.clase)}`).includes(termino)) : personajes;
@@ -58,9 +63,9 @@ export function ListaPersonajes({
           <h1 className="text-2xl sm:text-3xl font-cinzel font-bold text-sangre-100 drop-shadow-md">Mis Personajes</h1>
           <p className="text-stone-400 mt-1">Selecciona un héroe para continuar tu aventura o forja uno nuevo.</p>
         </div>
-        <div className="grid shrink-0 grid-cols-[auto_1fr] gap-3 md:flex">
+        <div className="flex shrink-0 flex-wrap gap-3 [&>*]:flex-auto md:[&>*]:flex-none">
           <BotonImportar sistema={SISTEMA_DND} comprobar={comprobarFicha} onImportar={onImportar} className="btn-secondary flex items-center justify-center gap-2 whitespace-nowrap px-3 sm:px-5" />
-          <button onClick={alCrear} className="btn-primary flex items-center justify-center gap-2 px-3 sm:whitespace-nowrap sm:px-5">
+          <button onClick={alCrear} className="btn-primary flex items-center justify-center gap-2 whitespace-nowrap px-3 sm:px-5">
             <Plus className="w-5 h-5 shrink-0" /> Nuevo Personaje
           </button>
         </div>
@@ -101,7 +106,7 @@ export function ListaPersonajes({
                 className="glass-panel group cursor-pointer hover:border-sangre-600/50 transition-all duration-300 overflow-hidden flex flex-col"
               >
                 <div className="relative flex min-h-36 flex-col justify-end overflow-hidden bg-dndoscuro-400 sm:min-h-40">
-                  {p.avatar ? (
+                  {verRetrato(p.avatar) ? (
                     <img src={p.avatar} alt={p.nombre} className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
                   ) : (
                     <div className="absolute inset-0"><EmblemaClase clase={p.clase} posicion="items-start justify-end p-4 pr-14" tamano="h-16 w-16" tinta="text-white/45" /></div>
@@ -195,6 +200,15 @@ export function ListaPersonajes({
           })
         )}
       </div>
+
+      <button
+        type="button"
+        onClick={() => setEligiendoEscena(true)}
+        className="mx-auto mt-10 flex items-center gap-2 rounded-md px-3 py-2.5 text-sm text-stone-400 transition-colors hover:bg-white/5 hover:text-stone-200"
+      >
+        <Image className="h-4 w-4" /> Cambiar la escena de entrada
+      </button>
+      {eligiendoEscena && <SelectorEscenaDnd onCerrar={cerrarEscenas} />}
 
       <ModalVincularPartida
         personaje={personajeAVincular}

@@ -397,7 +397,7 @@ export function BitacoraMision({ campana, onGuardarBitacora }) {
 }
 
 function leerBitacora(campana) {
-  if (campana?.bitacora && (campana.bitacora.sesiones?.length || campana.bitacora.combates?.length)) {
+  if (campana?.bitacora) {
     return campana.bitacora;
   }
   if (campana?.id) {

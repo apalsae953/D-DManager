@@ -6,10 +6,11 @@ import {
   ESPACIOS_LANZADOR_TERCIO,
   ESPACIOS_MAGIA_PACTO,
 } from './datos/tablasSRD.js';
+import { claveDe } from './claves.js';
 
 function obtenerTipoLanzador(nombreClase, nombreSubclase) {
-  const tipo = TIPO_LANZADOR_POR_CLASE[nombreClase?.toLowerCase()];
-  if ((tipo === 'ninguno' || !tipo) && nombreSubclase && SUBCLASES_LANZADOR_TERCIO.includes(nombreSubclase.toLowerCase())) {
+  const tipo = TIPO_LANZADOR_POR_CLASE[claveDe(nombreClase)];
+  if ((tipo === 'ninguno' || !tipo) && SUBCLASES_LANZADOR_TERCIO.includes(claveDe(nombreSubclase))) {
     return 'tercio';
   }
   return tipo || 'ninguno';

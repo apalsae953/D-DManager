@@ -5,6 +5,7 @@ import { useDados } from '../../contexto/ContextoDados.jsx';
 import { useSistema } from '../../contexto/ContextoSistema.jsx';
 import { cargarLetra, EscenaDados } from '../../dados3d/EscenaDados.js';
 import { notacionDe, sumarDados, tirarD20 } from '../../motor/dados.js';
+import { menosMovimiento } from '../../servicios/ajustes.js';
 import { guardarLocal } from '../../servicios/almacen.js';
 import { IconoDado } from './IconoDado.jsx';
 
@@ -55,6 +56,7 @@ export function MesaDados3D({ onCerrar, onFallo }) {
   const [estado, setEstado] = useState('cargando');
   const [ultima, setUltima] = useState(null);
   const [marcados, setMarcados] = useState([]);
+  const [escogiendo, setEscogiendo] = useState(false);
   const hueco = useRef(null);
   const mandos = useRef(null);
   const escena = useRef(null);
@@ -98,15 +100,17 @@ export function MesaDados3D({ onCerrar, onFallo }) {
         creada = new EscenaDados({
           lienzo,
           sistema,
-          sinMovimiento: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          sinMovimiento: menosMovimiento(),
           margenes: (ancho, alto, n) => margenes(alto, n, mandos.current?.offsetHeight || 150),
           alMarcar: setMarcados,
           alCoger: () => {
             setUltima(null);
+            setEscogiendo(false);
             setEstado('mano');
           },
           alLanzar: () => {
             setUltima(null);
+            setEscogiendo(false);
             setEstado('rodando');
           },
           alResultado: (valores, repetidos) => avisos.current.alResultado(valores, repetidos),
@@ -130,6 +134,7 @@ export function MesaDados3D({ onCerrar, onFallo }) {
   useEffect(() => {
     if (!lista) return;
     setUltima(null);
+    setEscogiendo(false);
     setEstado('listo');
     escena.current?.poner(clave ? clave.split(',').map(Number) : []);
   }, [lista, clave]);
@@ -177,14 +182,23 @@ export function MesaDados3D({ onCerrar, onFallo }) {
   // Con varios dados ya caídos se puede elegir cuáles se repiten.
   const eligiendo = Boolean(tirada) && estado === 'quieto' && dados.length > 1;
   const todos = marcados.length === dados.length;
+  // Mientras se escogen, el botón solo repite lo marcado: al quitar la última
+  // marca se apaga en vez de convertirse en «Tirar todos» bajo el dedo.
+  const porMarcas = eligiendo && (escogiendo || marcados.length > 0);
+  const sinNada = !dados.length || (porMarcas && !marcados.length);
+  const dejarDeEscoger = () => {
+    setEscogiendo(false);
+    escena.current?.marcarTodas(false);
+  };
 
   let nota = mesa && (enMesa.secretas ? 'Tiras en secreto.' : `Lo que saques se ve en «${mesa.nombre}».`);
-  if (eligiendo) nota = marcados.length ? `Arrástra${marcados.length > 1 ? 'los' : 'lo'} o pulsa el botón.` : 'Toca los dados que quieras volver a lanzar.';
+  if (porMarcas) nota = marcados.length ? 'Toca para marcar o quitar. Solo se lanzan con el botón.' : 'Toca los dados que quieras volver a lanzar.';
+  else if (eligiendo) nota = 'Repite la tirada entera o elige solo algunos dados.';
   else if (ocupan(mano) >= TOPE) nota = `Caben ${TOPE} dados como mucho.`;
   else if (!nota) nota = 'Toca un dado para añadirlo a la tirada.';
 
   let boton = 'Tirar';
-  if (eligiendo && marcados.length && !todos) boton = `Repetir ${marcados.length}`;
+  if (porMarcas) boton = marcados.length ? `Repetir ${todos ? 'todos' : marcados.length}` : 'Repetir';
   else if (eligiendo && !prueba) boton = 'Tirar todos';
 
   return createPortal(
@@ -208,7 +222,10 @@ export function MesaDados3D({ onCerrar, onFallo }) {
                 className={`sin-minimo-tactil ${i === tirada.descartado ? 'es-descartado' : ''}`}
                 aria-pressed={marcados.includes(i)}
                 aria-label={`Repetir el d${dados[i]} que ha sacado ${valor}`}
-                onClick={() => escena.current?.marcar(i)}
+                onClick={() => {
+                  setEscogiendo(true);
+                  escena.current?.marcar(i);
+                }}
               >
                 <IconoDado caras={dados[i]} valor={valor} />
               </button>
@@ -237,7 +254,7 @@ export function MesaDados3D({ onCerrar, onFallo }) {
         </div>
 
         <div className="mesa3d-fila">
-          {prueba ? (
+          {prueba && !porMarcas ? (
             <div className="bandeja-modos" role="radiogroup" aria-label="Ventaja">
               {Object.entries(MODOS).map(([modoD20, etiqueta]) => (
                 <button key={modoD20} type="button" role="radio" aria-checked={ventaja === modoD20} disabled={ocupado} onClick={() => setVentaja(modoD20)}>
@@ -246,9 +263,20 @@ export function MesaDados3D({ onCerrar, onFallo }) {
               ))}
             </div>
           ) : eligiendo ? (
-            <button type="button" className="mesa3d-todos" onClick={() => escena.current?.marcarTodas(!todos)}>
-              {todos ? 'Quitar marcas' : 'Marcar todos'}
-            </button>
+            <div className="mesa3d-elegir" role="group" aria-label="Qué dados se repiten">
+              <button
+                type="button"
+                onClick={() => {
+                  setEscogiendo(true);
+                  escena.current?.marcarTodas(!todos);
+                }}
+              >
+                {todos ? 'Quitar marcas' : 'Marcar todos'}
+              </button>
+              <button type="button" aria-pressed={porMarcas} onClick={() => (porMarcas ? dejarDeEscoger() : setEscogiendo(true))}>
+                {porMarcas ? 'Cancelar' : 'Elegir dados'}
+              </button>
+            </div>
           ) : (
             <div className="mesa3d-resumen">
               <span>{notacionDe(dados) || 'Ningún dado'}</span>
@@ -259,7 +287,7 @@ export function MesaDados3D({ onCerrar, onFallo }) {
               )}
             </div>
           )}
-          <button ref={botonTirar} type="button" className="bandeja-tirar" aria-disabled={ocupado || !dados.length} onClick={() => !ocupado && escena.current?.tirar()}>
+          <button ref={botonTirar} type="button" className="bandeja-tirar" aria-disabled={ocupado || sinNada} onClick={() => !ocupado && !sinNada && escena.current?.tirar()}>
             {boton}
           </button>
         </div>

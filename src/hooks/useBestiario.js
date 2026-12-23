@@ -1,6 +1,11 @@
-import { useCallback, useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { MONSTRUOS_SRD } from '../datos/monstruosSRD.js';
+import { conTildes } from '../datos/datosCreacion.js';
 import { supabase } from '../supabaseClient.js';
+import { useAvisos } from '../contexto/ContextoAvisos.jsx';
+import { guardarLocal } from '../servicios/almacen.js';
+import { avisarBestiario, escucharBestiario } from '../servicios/canalMesa.js';
+import { bestiarioCompleto } from '../dominio/bestiario.js';
 
 const CLAVE_LOCAL = 'dnd_bestiario_personalizados';
 
@@ -40,205 +45,155 @@ function columnasDeMonstruo(monstruo) {
   };
 }
 
-// Sin sesión el bestiario vive en el navegador. Se guarda en cada cambio para
-// que borrar o editar no se deshaga al recargar.
-function guardarEnLocal(lista) {
-  try {
-    localStorage.setItem(CLAVE_LOCAL, JSON.stringify(lista));
-  } catch {
-    /* almacenamiento no disponible */
-  }
-  return lista;
-}
+const desdeFila = (fila) => ({ ...fila, tamano: conTildes(fila.tamano), alineamiento: conTildes(fila.alineamiento), visible: fila.fuente === 'visible' });
 
+const PAUSA_REPASO = 20000; // al volver a la pestaña no se repasa más a menudo
+
+// Bestiario compartido por toda la web: hay que llamarlo una sola vez y pasar el
+// resultado, o cada copia tendría su propia lista. Crear, editar, borrar y
+// ocultar devuelven `{ ok }` y avisan si algo no se ha guardado.
 export function useBestiario(session) {
+  const { avisar } = useAvisos();
   const [personalizados, setPersonalizados] = useState([]);
-  const [busqueda, setBusqueda] = useState('');
   const [userId, setUserId] = useState(null);
 
-  // Cargar de Supabase cuando haya sesión
+  // Cargar de Supabase cuando haya sesión, y seguir en directo lo que cambien los
+  // demás: si alguien enseña u oculta una criatura, se nota sin recargar.
+  const ultimoRepaso = useRef(0);
+  const sesionId = session?.user?.id;
   useEffect(() => {
-    const cargarMonstruos = async () => {
-      if (!session) {
-        // Fallback a localStorage si no hay sesión
-        try {
-          const saved = localStorage.getItem(CLAVE_LOCAL);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            // Deduplicar lo guardado en localStorage
-            const mapLoc = new Map();
-            parsed.forEach(m => {
-              // Las guardadas antes de existir este campo también son propias.
-              if (m && m.nombre) {
-                mapLoc.set(m.nombre.trim().toLowerCase(), {
-                  ...m,
-                  propietario_id: m.propietario_id || PROPIETARIO_LOCAL,
-                });
-              }
-            });
-            setPersonalizados(Array.from(mapLoc.values()));
-          }
-        } catch { /* ignorar */ }
-        setUserId(PROPIETARIO_LOCAL);
+    if (!sesionId) {
+      try {
+        const guardados = JSON.parse(localStorage.getItem(CLAVE_LOCAL)) || [];
+        // Las guardadas antes de existir el dueño también son propias.
+        setPersonalizados(guardados.filter((m) => m?.nombre).map((m) => ({ ...m, propietario_id: m.propietario_id || PROPIETARIO_LOCAL })));
+      } catch {
+        setPersonalizados([]);
+      }
+      setUserId(PROPIETARIO_LOCAL);
+      return undefined;
+    }
+
+    let vivo = true;
+    setUserId(sesionId);
+    const cargar = async (primera) => {
+      ultimoRepaso.current = Date.now();
+      const { data, error } = await supabase.from('monstruos').select('*');
+      if (!vivo) return;
+      if (error) {
+        console.error('Error al cargar el bestiario:', error);
+        if (primera) avisar.error('Solo verás las criaturas oficiales. Revisa la conexión y recarga la página.', { titulo: 'No se han podido cargar tus criaturas' });
         return;
       }
-
-      setUserId(session.user.id);
-
-      // Cargar monstruos personalizados
-      const { data, error } = await supabase
-        .from('monstruos')
-        .select('*');
-
-      if (data && !error) {
-        const mapa = new Map();
-        data.forEach(m => {
-          if (m && m.nombre) {
-            const clave = m.nombre.trim().toLowerCase();
-            if (!mapa.has(clave)) {
-              mapa.set(clave, {
-                ...m,
-                id: m.id,
-                propietario_id: m.propietario_id,
-                visible: m.fuente === 'visible'
-              });
-            }
-          }
-        });
-        setPersonalizados(Array.from(mapa.values()));
-      }
+      setPersonalizados(data.filter((m) => m?.nombre).map(desdeFila));
+    };
+    // Si no llega ninguna fila es que se ha borrado o ya no se puede ver.
+    const traer = async (id) => {
+      const { data, error } = await supabase.from('monstruos').select('*').eq('id', id).maybeSingle();
+      if (!vivo || error) return;
+      setPersonalizados((previas) => {
+        if (!data) return previas.filter((m) => m.id !== id);
+        const fila = desdeFila(data);
+        return previas.some((m) => m.id === id) ? previas.map((m) => (m.id === id ? fila : m)) : [...previas, fila];
+      });
     };
 
-    cargarMonstruos();
-  }, [session]);
-
-  // Lista única sin duplicados de nombre
-  const todos = useMemo(() => {
-    const mapa = new Map();
-    // 1. Monstruos oficiales SRD
-    for (const m of MONSTRUOS_SRD) {
-      if (m && m.nombre) {
-        mapa.set(m.nombre.trim().toLowerCase(), m);
+    cargar(true);
+    let conectado = false;
+    const baja = escucharBestiario((aviso) => {
+      if (aviso.tipo === 'criatura') traer(aviso.id);
+      // La primera conexión ya la cubre la carga inicial.
+      if (aviso.tipo === 'conexion') {
+        if (conectado) cargar();
+        conectado = true;
       }
-    }
-    // 2. Personalizados (solo si no existen en SRD o si pertenecen al usuario)
-    for (const m of personalizados) {
-      if (m && m.nombre) {
-        const clave = m.nombre.trim().toLowerCase();
-        if (!mapa.has(clave) || m.propietario_id === userId) {
-          mapa.set(clave, m);
-        }
-      }
-    }
-    return Array.from(mapa.values());
-  }, [personalizados, userId]);
+    });
+    const alVolver = () => {
+      if (document.visibilityState === 'visible' && Date.now() - ultimoRepaso.current > PAUSA_REPASO) cargar();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => {
+      vivo = false;
+      baja();
+      document.removeEventListener('visibilitychange', alVolver);
+    };
+  }, [sesionId, avisar]);
 
-  const monstruos = useMemo(() => {
-    const termino = busqueda.trim().toLowerCase();
-    if (!termino) return todos;
-    return todos.filter((m) =>
-      m.nombre.toLowerCase().includes(termino) ||
-      (m.tipo && m.tipo.toLowerCase().includes(termino))
-    );
-  }, [todos, busqueda]);
+  const todos = useMemo(() => bestiarioCompleto(MONSTRUOS_SRD, personalizados, userId), [personalizados, userId]);
+
+  const fallo = useCallback(
+    (error, titulo) => {
+      console.error(titulo, error);
+      avisar.error('Revisa la conexión e inténtalo otra vez.', { titulo });
+      return { ok: false };
+    },
+    [avisar]
+  );
+
+  // Sin sesión el bestiario vive en el navegador. Se guarda en cada cambio para
+  // que borrar o editar no se deshaga al recargar.
+  const cambiarEnLocal = useCallback(
+    (cambio) => {
+      const lista = cambio(personalizados);
+      if (!guardarLocal(CLAVE_LOCAL, lista)) return fallo(null, 'No queda espacio en este navegador');
+      setPersonalizados(lista);
+      return { ok: true };
+    },
+    [personalizados, fallo]
+  );
 
   const crearMonstruo = useCallback(async (monstruo) => {
-    const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
-      setPersonalizados((prev) => {
-        const mapa = new Map();
-        prev.forEach(p => mapa.set(p.nombre.trim().toLowerCase(), p));
-        mapa.set(monstruo.nombre.trim().toLowerCase(), {
-          ...monstruo,
-          id: crypto.randomUUID(),
-          propietario_id: PROPIETARIO_LOCAL,
-        });
-        return guardarEnLocal(Array.from(mapa.values()));
-      });
-      return;
+      return cambiarEnLocal((lista) => [...lista, { ...monstruo, id: crypto.randomUUID(), propietario_id: PROPIETARIO_LOCAL }]);
     }
-
-    // Insertar en Supabase
     const { data, error } = await supabase.from('monstruos').insert({
       propietario_id: session.user.id,
       es_srd: false,
       ...columnasDeMonstruo(monstruo),
     }).select().single();
-
-    if (data && !error) {
-      setPersonalizados((prev) => {
-        const mapa = new Map();
-        prev.forEach(p => mapa.set(p.nombre.trim().toLowerCase(), p));
-        mapa.set(data.nombre.trim().toLowerCase(), { ...data, visible: data.fuente === 'visible' });
-        return Array.from(mapa.values());
-      });
-    }
-  }, []);
+    if (error) return fallo(error, 'La criatura no se ha guardado');
+    setPersonalizados((prev) => [...prev, desdeFila(data)]);
+    if (data.fuente === 'visible') avisarBestiario(data.id);
+    return { ok: true };
+  }, [session, cambiarEnLocal, fallo]);
 
   // Edición de una criatura propia. La política `monstruos_actualizar_propio`
   // solo deja tocar las que no son SRD y son del usuario, así que el guardado
   // falla por sí solo si se intentara con cualquier otra.
   const actualizarMonstruo = useCallback(async (id, monstruo) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      setPersonalizados((prev) =>
-        guardarEnLocal(prev.map((m) => (m.id === id ? { ...m, ...monstruo, id } : m)))
-      );
-      return { ok: true };
-    }
-
+    if (!session) return cambiarEnLocal((lista) => lista.map((m) => (m.id === id ? { ...m, ...monstruo, id } : m)));
     const { data, error } = await supabase
       .from('monstruos')
       .update(columnasDeMonstruo(monstruo))
       .eq('id', id)
       .select()
       .single();
-
-    if (error || !data) {
-      console.error('No se ha podido guardar el monstruo:', error);
-      return { ok: false, error };
-    }
-
-    // Se reemplaza por id, no por nombre: así renombrar una criatura no crea
-    // una copia ni pisa a otra distinta.
-    setPersonalizados((prev) =>
-      prev.map((m) => (m.id === id ? { ...data, visible: data.fuente === 'visible' } : m))
-    );
+    if (error) return fallo(error, 'Los cambios no se han guardado');
+    setPersonalizados((prev) => prev.map((m) => (m.id === id ? desdeFila(data) : m)));
+    avisarBestiario(id);
     return { ok: true };
-  }, []);
+  }, [session, cambiarEnLocal, fallo]);
 
   const eliminarMonstruo = useCallback(async (id) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      setPersonalizados((prev) => guardarEnLocal(prev.filter((m) => m.id !== id)));
-      return;
-    }
+    if (!session) return cambiarEnLocal((lista) => lista.filter((m) => m.id !== id));
+    const { error } = await supabase.from('monstruos').delete().eq('id', id);
+    if (error) return fallo(error, 'La criatura no se ha borrado');
     setPersonalizados((prev) => prev.filter((m) => m.id !== id));
-    await supabase.from('monstruos').delete().eq('id', id);
-  }, []);
+    avisarBestiario(id);
+    return { ok: true };
+  }, [session, cambiarEnLocal, fallo]);
 
-  const toggleVisibilidad = useCallback(async (id, actualVisible) => {
-    const fuente = !actualVisible ? 'visible' : 'oculto';
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      setPersonalizados((prev) =>
-        guardarEnLocal(prev.map((m) => (m.id === id ? { ...m, visible: !actualVisible, fuente } : m)))
-      );
-      return;
-    }
-    setPersonalizados((prev) => prev.map(m => m.id === id ? { ...m, visible: !actualVisible, fuente } : m));
-    await supabase.from('monstruos').update({ fuente }).eq('id', id);
-  }, []);
+  const toggleVisibilidad = useCallback(async (id, visibleAhora) => {
+    const visible = !visibleAhora;
+    const fuente = visible ? 'visible' : 'oculto';
+    const poner = (lista) => lista.map((m) => (m.id === id ? { ...m, visible, fuente } : m));
+    if (!session) return cambiarEnLocal(poner);
+    const { error } = await supabase.from('monstruos').update({ fuente }).eq('id', id);
+    if (error) return fallo(error, 'No se ha podido cambiar quién la ve');
+    setPersonalizados(poner);
+    avisarBestiario(id);
+    return { ok: true };
+  }, [session, cambiarEnLocal, fallo]);
 
-  return {
-    monstruos,
-    todos,
-    busqueda,
-    setBusqueda,
-    crearMonstruo,
-    actualizarMonstruo,
-    eliminarMonstruo,
-    toggleVisibilidad,
-    userId
-  };
+  return { todos, crearMonstruo, actualizarMonstruo, eliminarMonstruo, toggleVisibilidad, userId };
 }

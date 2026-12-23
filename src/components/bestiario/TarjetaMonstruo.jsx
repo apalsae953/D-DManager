@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Heart, Shield, Plus, Eye, EyeOff, Trash2, Info, Pencil } from 'lucide-react';
 import { ModalDetalleMonstruo } from './ModalDetalleMonstruo.jsx';
+import { etiquetaTipo } from '../panel-master/criaturasDnd.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 
 function formatoNivelDesafio(nd) {
@@ -35,7 +36,7 @@ export function TarjetaMonstruo({ monstruo, onAgregar, onEditar, onEliminar, onT
                 <Info className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 text-sangre-400 transition-opacity" />
               </p>
               <p className="text-xs text-stone-400">
-                <span className="capitalize">{monstruo.tamano}</span> · <span className="capitalize">{monstruo.tipo}</span>
+                <span className="capitalize">{monstruo.tamano}</span> · <span className="capitalize">{etiquetaTipo(monstruo.tipo)}</span>
                 {monstruo.alineamiento ? ` · ${monstruo.alineamiento}` : ''}
               </p>
             </div>

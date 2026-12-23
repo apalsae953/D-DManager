@@ -23,7 +23,7 @@ export const EQUIPO_INICIAL = {
         ],
       },
     ],
-    fijo: ['Paquete de Explorador', 'Jabalina', 'Jabalina', 'Jabalina', 'Jabalina'],
+    fijo: ['Paquete de explorador', 'Jabalina', 'Jabalina', 'Jabalina', 'Jabalina'],
   },
 
   bardo: {
@@ -40,8 +40,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Diplomático', objetos: ['Paquete de Diplomático'] },
-          { nombre: 'Paquete de Artista', objetos: ['Paquete de Artista'] },
+          { nombre: 'Paquete de diplomático', objetos: ['Paquete de diplomático'] },
+          { nombre: 'Paquete de artista', objetos: ['Paquete de artista'] },
         ],
       },
       {
@@ -75,8 +75,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Erudito', objetos: ['Paquete de Erudito'] },
-          { nombre: 'Paquete de Dungeoneo', objetos: ['Paquete de Dungeoneo'] },
+          { nombre: 'Paquete de erudito', objetos: ['Paquete de erudito'] },
+          { nombre: 'Paquete de explorador de mazmorras', objetos: ['Paquete de explorador de mazmorras'] },
         ],
       },
     ],
@@ -111,8 +111,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Sacerdote', objetos: ['Paquete de Sacerdote'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de sacerdote', objetos: ['Paquete de sacerdote'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],
@@ -137,7 +137,7 @@ export const EQUIPO_INICIAL = {
         ],
       },
     ],
-    fijo: ['Armadura de cuero', 'Paquete de Explorador', 'Foco druídico – Rama de muérdago'],
+    fijo: ['Armadura de cuero', 'Paquete de explorador', 'Foco druídico – Rama de muérdago'],
   },
 
   explorador: {
@@ -160,8 +160,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Dungeoneo', objetos: ['Paquete de Dungeoneo'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de explorador de mazmorras', objetos: ['Paquete de explorador de mazmorras'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],
@@ -195,8 +195,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Dungeoneo', objetos: ['Paquete de Dungeoneo'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de explorador de mazmorras', objetos: ['Paquete de explorador de mazmorras'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],
@@ -223,8 +223,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Dungeoneo', objetos: ['Paquete de Dungeoneo'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de explorador de mazmorras', objetos: ['Paquete de explorador de mazmorras'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],
@@ -251,8 +251,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Erudito', objetos: ['Paquete de Erudito'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de erudito', objetos: ['Paquete de erudito'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],
@@ -272,8 +272,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Dungeoneo', objetos: ['Paquete de Dungeoneo'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de explorador de mazmorras', objetos: ['Paquete de explorador de mazmorras'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],
@@ -300,8 +300,8 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Sacerdote', objetos: ['Paquete de Sacerdote'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de sacerdote', objetos: ['Paquete de sacerdote'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],
@@ -328,9 +328,9 @@ export const EQUIPO_INICIAL = {
       {
         label: 'Paquete',
         opciones: [
-          { nombre: 'Paquete de Burglar', objetos: ['Paquete de Burglar'] },
-          { nombre: 'Paquete de Dungeoneo', objetos: ['Paquete de Dungeoneo'] },
-          { nombre: 'Paquete de Explorador', objetos: ['Paquete de Explorador'] },
+          { nombre: 'Paquete de ladrón', objetos: ['Paquete de ladrón'] },
+          { nombre: 'Paquete de explorador de mazmorras', objetos: ['Paquete de explorador de mazmorras'] },
+          { nombre: 'Paquete de explorador', objetos: ['Paquete de explorador'] },
         ],
       },
     ],

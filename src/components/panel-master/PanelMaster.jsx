@@ -1,18 +1,22 @@
-import { useState } from 'react';
-import { Users, Swords, Skull, Calculator, Scroll, BookOpen } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Users, Swords, Skull, Calculator, Scroll, BookOpen, Megaphone } from 'lucide-react';
 import { usePanelMaster } from '../../hooks/usePanelMaster.js';
-import { useBestiario } from '../../hooks/useBestiario.js';
-import { modificadorCaracteristica } from '../../motor/index.js';
-import { GestorPartidas } from './GestorPartidas.jsx';
 import { VistaGlobalPersonajes } from './VistaGlobalPersonajes.jsx';
 import { TrackerIniciativa } from './TrackerIniciativa.jsx';
-import { ModalAgregarParticipante } from './ModalAgregarParticipante.jsx';
+import { criaturasDnd, gruposDnd } from './criaturasDnd.js';
+import { ElegirParticipantes } from '../combate/ElegirParticipantes.jsx';
+import { CompartirIniciativa } from '../campana/CompartirIniciativa.jsx';
+import { MesaDireccion } from '../campana/MesaDireccion.jsx';
+import { Pestanas } from '../comunes/Pestanas.jsx';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { nombresDeGrupo, tirarIniciativa } from '../../dominio/participantes.js';
 import { Bestiario } from '../bestiario/Bestiario.jsx';
 import { CalculadoraEncuentros } from '../bestiario/CalculadoraEncuentros.jsx';
 import { BitacoraCampana } from './BitacoraCampana.jsx';
 import { FichaPersonaje } from '../ficha-personaje/FichaPersonaje.jsx';
 
 const PESTANIAS = [
+  { clave: 'mesa', etiqueta: 'Mesa', Icono: Megaphone },
   { clave: 'personajes', etiqueta: 'Personajes', Icono: Users },
   { clave: 'combate', etiqueta: 'Iniciativa', Icono: Swords },
   { clave: 'bestiario', etiqueta: 'Bestiario', Icono: Skull },
@@ -21,11 +25,18 @@ const PESTANIAS = [
   { clave: 'notas', etiqueta: 'Notas', Icono: Scroll },
 ];
 
-function tirarIniciativa(modificador) {
-  return 1 + Math.floor(Math.random() * 20) + modificador;
-}
+const TEXTOS_ELEGIR = {
+  criatura: ['criatura', 'criaturas'],
+  personaje: ['personaje', 'personajes'],
+  pestanaCriaturas: 'Criaturas',
+  pestanaPersonajes: 'Personajes',
+  buscar: 'Busca una criatura',
+  ejemploMano: 'Goblin arquero',
+};
 
-export function PanelMaster({ session, partida, personajes, misPartidasMaster, onSeleccionarPartida, onCrearPartida, onUnirsePartida, onSalirPartida, onExpulsarPersonaje, onEliminarPartida, onGuardarNotas, onGuardarBitacora, onAjustarVida }) {
+// Puesto de mando de quien dirige una campaña de D&D.
+export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExpulsarPersonaje, onExpulsarJugador, onGuardarDescripcion, onGuardarNotas, onGuardarBitacora, onAjustarVida }) {
+  const { avisar } = useAvisos();
   const {
     resumenesPersonajes,
     participantes,
@@ -40,21 +51,11 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
     siguienteTurno,
     turnoAnterior,
     terminarCombate,
-  } = usePanelMaster(personajes, { alAjustarVida: onAjustarVida });
+  } = usePanelMaster(personajes, { alAjustarVida: onAjustarVida, campanaId: partida.id });
+  const criaturas = useMemo(() => criaturasDnd(bestiario.todos, bestiario.userId), [bestiario.todos, bestiario.userId]);
+  const grupos = useMemo(() => gruposDnd(criaturas), [criaturas]);
 
-  const { 
-    monstruos, 
-    todos: todosLosMonstruos, 
-    busqueda, 
-    setBusqueda, 
-    crearMonstruo,
-    actualizarMonstruo,
-    eliminarMonstruo,
-    toggleVisibilidad,
-    userId 
-  } = useBestiario(session);
-
-  const [pestaniaActiva, setPestaniaActiva] = useState('personajes');
+  const [pestaniaActiva, setPestaniaActiva] = useState('mesa');
   const [modalAgregarAbierto, setModalAgregarAbierto] = useState(false);
   const [personajeInspeccionadoId, setPersonajeInspeccionadoId] = useState(null);
 
@@ -74,48 +75,37 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
   }
 
   const agregarMonstruoAIniciativa = (monstruo) => {
-    const modIniciativa = modificadorCaracteristica(monstruo.caracteristicas.des);
+    const criatura = criaturas.find((c) => c.id === (monstruo.id || monstruo.nombre));
+    if (!criatura) return;
+    const [nombre_visible] = nombresDeGrupo(criatura.nombre, 1, participantes.map((p) => p.nombre_visible));
     agregarParticipante({
       personaje_id: null,
-      monstruo_id: monstruo.id,
-      nombre_visible: monstruo.nombre,
-      iniciativa: tirarIniciativa(modIniciativa),
-      pv_actual: monstruo.puntos_vida.promedio,
-      pv_maximo: monstruo.puntos_vida.promedio,
-      clase_armadura: monstruo.clase_armadura.valor,
+      ...criatura.extra,
+      nombre_visible,
+      iniciativa: tirarIniciativa(criatura.iniciativa),
+      pv_actual: criatura.vida,
+      pv_maximo: criatura.vida,
+      clase_armadura: criatura.armadura,
       visible_para_jugadores: false,
     });
-    setPestaniaActiva('combate');
+    avisar.exito(`${nombre_visible} está en la iniciativa.`);
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
-      <GestorPartidas 
-        partidaActual={partida} 
-        misPartidasMaster={misPartidasMaster}
-        onSeleccionarPartida={onSeleccionarPartida}
-        onCrearPartida={onCrearPartida} 
-        onUnirsePartida={onUnirsePartida} 
-        onSalirPartida={onSalirPartida} 
-        onEliminarPartida={onEliminarPartida}
-      />
+    <div className="space-y-4">
+      <Pestanas pestanas={PESTANIAS} activa={pestaniaActiva} onCambiar={setPestaniaActiva} etiqueta="Secciones de la campaña" />
+      <CompartirIniciativa mesa={mesaCampana} combate={{ participantes, ronda, turnoActivoId, combateIniciado }} visible={pestaniaActiva === 'combate'} />
 
-      {partida && (
-        <>
-          <nav className="grid grid-cols-2 gap-1.5 rounded-xl bg-dndoscuro-400/50 p-2 glass-panel border border-white/5 min-[420px]:grid-cols-3 md:grid-cols-6 lg:flex lg:flex-wrap lg:gap-2">
-            {PESTANIAS.map(({ clave, etiqueta, Icono }) => (
-              <button
-                key={clave}
-                onClick={() => setPestaniaActiva(clave)}
-                className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-cinzel font-semibold transition-all lg:px-4 lg:py-2 lg:text-sm ${
-                  pestaniaActiva === clave ? 'bg-sangre-700 text-white shadow-md' : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
-                }`}
-              >
-                <Icono className="h-4 w-4" /> {etiqueta}
-              </button>
-            ))}
-          </nav>
-
+      {pestaniaActiva === 'mesa' ? (
+        <MesaDireccion
+          campana={partida}
+          mesa={mesaCampana}
+          fichas={personajes}
+          palabra="personaje"
+          onExpulsarJugador={onExpulsarJugador}
+          onGuardarDescripcion={onGuardarDescripcion}
+        />
+      ) : (
           <main className="rounded-xl glass-panel p-4 shadow-inner relative overflow-hidden min-h-[500px]">
             {pestaniaActiva === 'personajes' && (
               <VistaGlobalPersonajes 
@@ -141,20 +131,10 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
               />
             )}
             {pestaniaActiva === 'bestiario' && (
-              <Bestiario 
-                monstruos={monstruos}
-                busqueda={busqueda}
-                setBusqueda={setBusqueda}
-                onCrearMonstruo={crearMonstruo}
-                onActualizarMonstruo={actualizarMonstruo}
-                onAgregarAIniciativa={agregarMonstruoAIniciativa}
-                onEliminarMonstruo={eliminarMonstruo}
-                toggleVisibilidad={toggleVisibilidad}
-                currentUserId={userId}
-              />
+              <Bestiario bestiario={bestiario} onAgregarAIniciativa={agregarMonstruoAIniciativa} />
             )}
             {pestaniaActiva === 'calculadora' && (
-              <CalculadoraEncuentros monstruosDisponibles={todosLosMonstruos} />
+              <CalculadoraEncuentros monstruosDisponibles={bestiario.todos} />
             )}
             {pestaniaActiva === 'bitacora' && (
               <BitacoraCampana 
@@ -186,16 +166,18 @@ export function PanelMaster({ session, partida, personajes, misPartidasMaster, o
               </div>
             )}
           </main>
+      )}
 
-          <ModalAgregarParticipante
-            abierto={modalAgregarAbierto}
-            alCerrar={() => setModalAgregarAbierto(false)}
-            resumenesPersonajes={resumenesPersonajes}
-            participantesActuales={participantes}
-            monstruosDisponibles={todosLosMonstruos}
-            onAgregar={agregarParticipante}
-          />
-        </>
+      {modalAgregarAbierto && (
+        <ElegirParticipantes
+          onCerrar={() => setModalAgregarAbierto(false)}
+          onAgregar={agregarParticipante}
+          participantes={participantes}
+          personajes={resumenesPersonajes}
+          criaturas={criaturas}
+          grupos={grupos}
+          textos={TEXTOS_ELEGIR}
+        />
       )}
     </div>
   );

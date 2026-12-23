@@ -1,4 +1,5 @@
 import { Axe, BookOpen, Cross, Eye, Flame, Hand, Leaf, Music, Shield, Swords, Target, User, VenetianMask } from 'lucide-react';
+import { claveDe } from '../../motor/claves.js';
 import { CLASES, RAZAS } from '../../datos/datosCreacion.js';
 
 // Emblema y color de cada clase: ocupan el sitio del retrato cuando el
@@ -18,12 +19,12 @@ const EMBLEMAS = {
   mago: [BookOpen, '#33589c'],
 };
 
-const buscarNombre = (lista, clave) => lista.find((x) => x.clave === String(clave || '').toLowerCase())?.nombre || clave;
+const buscarNombre = (lista, clave) => lista.find((x) => x.clave === claveDe(clave))?.nombre || clave;
 export const nombreClase = (clave) => buscarNombre(CLASES, clave);
 export const nombreRaza = (clave) => buscarNombre(RAZAS, clave);
 
 export function EmblemaClase({ clase, posicion = 'items-center justify-center', tamano = 'h-20 w-20', tinta = 'text-white/80' }) {
-  const [Icono, color] = EMBLEMAS[String(clase || '').toLowerCase()] || [User, '#57534e'];
+  const [Icono, color] = EMBLEMAS[claveDe(clase)] || [User, '#57534e'];
   return (
     <div className={`flex h-full w-full ${posicion}`} style={{ background: `radial-gradient(circle at 72% 30%, ${color}, color-mix(in srgb, ${color} 22%, #0c0b0a) 78%)` }}>
       <Icono className={`${tamano} ${tinta}`} strokeWidth={1.25} />

@@ -248,7 +248,7 @@ export const CLASES_JJK = [
       'El cerebro de la unidad. Prepara el terreno, analiza al enemigo y convierte la información en ventaja táctica.',
     armaduras: 'Ninguna',
     armas: 'Dagas, dardos, hondas, bastones y pistolas',
-    habilidades: 'A elección del trasfondo y la clase',
+    habilidades: 'Elige dos: Arcanos, Historia, Perspicacia, Investigación, Medicina y Religión',
     rasgosClave: ['Innate Technique (1, 3, 6, 11, 18).', 'Análisis y control del campo de batalla.'],
   },
   {
@@ -264,7 +264,7 @@ export const CLASES_JJK = [
       'Invoca familiares de energía maldita que luchan a su lado. Su fuerza está en lo que convoca, no en lo que golpea.',
     armaduras: 'Ligera',
     armas: 'Dagas, dardos, hondas, bastones y pistolas',
-    habilidades: 'A elección del trasfondo y la clase',
+    habilidades: 'Elige dos: Arcanos, Historia, Perspicacia, Investigación, Medicina y Religión',
     usaShikigami: true,
     rasgosClave: [
       'Innate Technique (1, 3, 6, 11, 18).',
@@ -285,7 +285,7 @@ export const CLASES_JJK = [
       'Maestro de cortinas y barreras. Sostiene a la unidad y controla el espacio donde se libra el combate.',
     armaduras: 'Ninguna',
     armas: 'Dagas, dardos, hondas, bastones y pistolas',
-    habilidades: 'A elección del trasfondo y la clase',
+    habilidades: 'Elige dos: Arcanos, Historia, Perspicacia, Investigación, Medicina y Religión',
     rasgosClave: [
       'Innate Technique y Curtain (nivel 1).',
       'Barrier Techniques (nivel 2).',

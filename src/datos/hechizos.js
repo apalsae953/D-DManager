@@ -66,7 +66,7 @@ export const HECHIZOS = [
       "Hechicero",
       "Mago"
     ],
-    "descripcion": "Asumes un aspecto distinto. When you cast the spell, choose one of the following options, the effects of which last for the duration of the spell. While the spell lasts, you can end one option as an action to gain the benefits of a different one.\n***Adaptación acuática.*** Adaptas tu cuerpo a un medio acuático. Te crecen branquias y membranas entre los dedos. Puedes respirar bajo el agua y ganas una velocidad nadando igual a tu velocidad caminando.\n***Cambiar de aspecto.*** Transformas tu apariencia. Decide tu aspecto, especificando una altura, peso, rasgos faciales, timbre de voz, longitud del cabello, tono de piel y cualquier rasgo distintivo que quieras añadir.\n\nEres capaz de adoptar la apariencia de un miembro de otra raza, pero tu perfil no cambia. Tampoco puedes tomar el aspecto de una criatura de un tamaño que no sea el tuyo, ya que tu forma básica debe mantenerse; si eres bípedo, no puedes usar este conjuro para hacerte cuadrúpedo, por ejemplo. En cualquier momento, hasta el final de la duración del conjuro, puedes usar una acción para cambiar tu aspecto de nuevo mediante esta opción.\n***Armas naturales.*** Te crecen garras, colmillos, pinchos, cuernos u otra arma natural de tu elección. Tus ataques sin armas hacen 1d6 de daño contundente, perforante o cortante, de acuerdo al arma natural que escojas. Eres competente con esta arma, que es mágica y te proporciona un bonificador de +1 a las tiradas de ataque y de daño que hagas con ella."
+    "descripcion": "Asumes un aspecto distinto. Cuando lances el conjuro, elige una de las opciones que aparecen a continuación, cuyos efectos durarán hasta que termine el conjuro. Mientras dure el conjuro, como acción, podrás poner fin a una opción para obtener los beneficios de otra.\nAdaptación acuática. Adaptas tu cuerpo a un entorno acuático: te salen branquias y te crecen membranas entre los dedos. Puedes respirar bajo el agua y obtienes una velocidad nadando igual a tu velocidad caminando.\nArmas naturales. Te crecen garras, colmillos, púas, cuernos u otra arma natural que elijas. Tus ataques sin armas infligen 1d6 de daño contundente, cortante o perforante, según el arma natural que hayas elegido, y eres competente con tus ataques sin armas. Por último, el arma natural es mágica y tienes un bonificador de +1 a las tiradas de ataque y de daño que hagas con ella.\nCambiar de aspecto. Transformas tu aspecto. Decide qué apariencia tendrás, incluyendo tu altura, tu peso, tus rasgos faciales, el sonido de tu voz, la longitud del pelo, el tono de piel y cualquier característica distintiva (si quieres alguna). Puedes presentarte como un miembro de otra raza, aunque esto no modificará tu perfil de juego. Tampoco puedes adoptar el aspecto de una criatura de un tamaño distinto al tuyo y conservarás tu forma básica: si eres una criatura bípeda, no podrás usar este conjuro para ser un cuadrúpedo, por ejemplo. En cualquier momento hasta que termine el conjuro, podrás usar tu acción para volver a cambiar tu aspecto."
   },
   {
     "nombre": "Encantar animal",
@@ -78,7 +78,6 @@ export const HECHIZOS = [
     "duracion": "24 horas",
     "clases": [
       "Bardo",
-      "Clérigo",
       "Druida",
       "Explorador"
     ],
@@ -191,7 +190,6 @@ export const HECHIZOS = [
     "componentes": "V, S, M",
     "duracion": "Concentración, hasta 1 hora",
     "clases": [
-      "Clérigo",
       "Mago"
     ],
     "descripcion": "Creas un ojo mágico invisible capaz de levitar y que permanece hasta el final de la duración del conjuro. Recibes mentalmente información visual del ojo, que posee vista normal y visión en la oscuridad hasta 30 pies. El ojo es capaz de mirar en cualquier dirección. Como acción, puedes mover el ojo hasta 30 pies a una nueva localización. No hay un límite de distancia establecido entre tú y el ojo, pero no puede pasar a otro plano de existencia. Si una barrera sólida bloquea el movimiento del ojo, este es capaz de cruzar a través de orificios con un diámetro de al menos 1 pulgada."
@@ -673,7 +671,7 @@ export const HECHIZOS = [
     "duracion": "Instantáneo",
     "clases": [
       "Druida",
-      "Guardabosques"
+      "Explorador"
     ],
     "descripcion": "Realizas una breve comunión con la naturaleza que te otorga cierto conocimiento sobre el terreno circundante. En exteriores, el conjuro te proporciona información sobre el terreno en 3 millas a tu alrededor. En una cueva u otra localización subterránea natural, el alcance se limita a 300 pies. Este conjuro no tiene efecto si la naturaleza ha sido sustituida por una construcción, como en una mazmorra o pueblo.\nConoces de forma inmediata tres hechos de tu elección sobre cualquiera de los siguientes elementos relacionados con el terreno:\n- Terreno y masas de agua.\n- Plantas, minerales, animales y gentes comunes.\n- Seres poderosos de origen celestial, feérico, demoniaco, elemental o muertos vivientes.\n- Influencia de otros planos de existencia.\n- Edificios.\nPor ejemplo, podrías determinar la localización de muertos vivientes poderosos en el área, de masas de agua potable cercanas, y de cualquier pueblo en los alrededores."
   },
@@ -746,7 +744,7 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 hora",
     "clases": [
       "Druida",
-      "Montaraz"
+      "Explorador"
     ],
     "descripcion": "Convocas espíritus feéricos que toman la forma de bestias y aparecen en espacios desocupados que puedas ver dentro del alcance. Elige una de las siguientes opciones para lo que convocas:\n- Una bestia con valor de desafío 2 o menos\n- Dos bestias con valor de desafío 1 o menos\n- Cuatro bestias con valor de desafío 1/2 o menos\n- Ocho bestias con valor de desafío 1/4 o menos\n- Cada bestia se considera feérica y desaparece cuando sus puntos de golpe se reducen a 0 o el conjuro termina.\nLas bestias convocadas son amistosas hacia ti y tus compañeros. Las criaturas actúan como un grupo con sus propios turnos con una sola tirada de iniciativa común. Obedecen cualquier mandato verbal tuyo (no requiere acción). Si no les das ninguna orden, se defenderán de criaturas hostiles pero no realizarán ninguna otra acción.\nEl DM tiene el perfil de las criaturas."
   },
@@ -801,7 +799,7 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 hora",
     "clases": [
       "Druida",
-      "Hechicero"
+      "Mago"
     ],
     "descripcion": "Convocas elementales en espacios desocupados que puedas ver dentro del alcance. Elige una de las siguientes opciones para lo que convocas:\n- Un elemental con valor de desafío 2 o menos.\n- Dos elementales con valor de desafío 1 o menos.\n- Cuatro elementales con valor de desafío 1/2 o menos.\n- Ocho elementales con valor de desafío 1/4 o menos.\nUn elemental convocado por este conjuro desaparece si llega a 0 puntos de golpe o cuando el conjuro termina.\nLas criaturas convocadas son amistosas hacia ti y tus compañeros. Las criaturas actúan como un grupo con sus propios turnos con una sola de tirada de iniciativa común. Obedecen cualquier mandato verbal tuyo (no requiere acción). Si no les das ninguna orden, se defenderán de criaturas hostiles pero no realizarán ninguna otra acción.\nEl DM tiene el perfil de las criaturas."
   },
@@ -815,7 +813,7 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 hora",
     "clases": [
       "Druida",
-      "Guardabosques"
+      "Explorador"
     ],
     "descripcion": "Convocas criaturas feéricas en espacios desocupados que puedas ver dentro del alcance. Elige una de las siguientes opciones para lo que convocas:\n- Una bestia con valor de desafío 2 o menos\n- Dos bestias con valor de desafío 1 o menos\n- Cuatro bestias con valor de desafío 1/2 o menos\n- Ocho bestias con valor de desafío 1/4 o menos\nCada bestia se considera feérica y desaparece cuando sus puntos de golpe se reducen a 0 o el conjuro termina.\nLas bestias convocadas son amistosas hacia ti y tus compañeros. Las criaturas actúan como un grupo con sus propios turnos con una sola tirada de iniciativa común. Obedecen cualquier mandato verbal tuyo (no requiere acción). Si no les das ninguna orden se defenderán de criaturas hostiles pero no realizarán ninguna otra acción.\nEl DM tiene el perfil de las criaturas."
   },
@@ -929,7 +927,6 @@ export const HECHIZOS = [
     "duracion": "Instantáneo",
     "clases": [
       "Clérigo",
-      "Druida",
       "Paladín"
     ],
     "descripcion": "Creas 45 libras de comida y 30 galones de agua en el suelo o en recipientes dentro del alcance, lo suficiente para mantener a quince humanoides o cinco corceles durante 24 horas. La comida es sosa aunque nutritiva y se estropeará si no se ha consumido en 24 horas. En cambio, el agua está limpia y no se estropea."
@@ -1095,19 +1092,23 @@ export const HECHIZOS = [
     "duracion": "1 hora",
     "clases": [
       "Brujo",
-      "Hechicero"
+      "Mago"
     ],
     "descripcion": "Creas una puerta de sombras en una superficie sólida y plana que puedas ver dentro del alcance. Esta puerta es suficientemente grande para permitir el paso sin trabas de criaturas Medianas. Cuando está abierta, la puerta lleva a un semiplano que parece una habitación vacía de 30 pies de lado en cada dimensión, hecha de madera o de piedra. Cuando el conjuro termina, la puerta desaparece y cualquier criatura u objeto dentro del semiplano permanece encerrado en él, al desaparecer la puerta en ambos lados.\nCada vez que lanzas este conjuro, eres capaz de crear un semiplano nuevo o hacer que la puerta de sombras conecte con un semiplano que creaste en un lanzamiento anterior de este conjuro. Además, si conoces la naturaleza y contenidos de un semiplano creado mediante este conjuro por otra criatura, puedes hacer que la puerta de sombras conecte con ese semiplano."
   },
   {
     "nombre": "Detectar el bien y el mal",
-    "escuela": "desconocida",
+    "nivel": 1,
+    "escuela": "Adivinación",
     "tiempo_lanzamiento": "1 acción",
-    "alcance": "Toque",
-    "componentes": "",
-    "duracion": "Instantánea",
-    "clases": [],
-    "descripcion": "Hasta el final del conjuro sabes si hay aberraciones celestiales elementales feéricos demonios o muertos vivientes en un radio de 30 pies a tu alrededor así como su ubicación exacta. De forma similar percibes si hay un lugar u objeto a 30 pies de ti que haya sido consagrado o desecrado mágicamente.\nEste conjuro es capaz de atravesar la mayoría de las barreras pero se ve bloqueado por 1 pie de piedra 1 pulgada de cualquier metal común una fina lámina de plomo o 3 pies de madera o tierra."
+    "alcance": "Lanzador",
+    "componentes": "V, S",
+    "duracion": "Concentración, hasta 10 minutos",
+    "clases": [
+      "Clérigo",
+      "Paladín"
+    ],
+    "descripcion": "Hasta que termine el conjuro, sabrás si hay una aberración, un celestial, un elemental, un feérico, un infernal o un muerto viviente a 30 pies o menos de ti, además del lugar donde está la criatura. De forma similar, sabrás si hay un lugar o un objeto a 30 pies o menos de ti que se haya consagrado o profanado mágicamente.\nEste conjuro es capaz de atravesar la mayoría de las barreras, pero se ve bloqueado por 30 cm de piedra, 2,5 cm de cualquier metal común, una lámina fina de plomo o 90 cm de madera o tierra."
   },
   {
     "nombre": "Detectar Magia",
@@ -1243,10 +1244,12 @@ export const HECHIZOS = [
     "escuela": "Adivinación",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "Lanzador",
-    "componentes": "V, S, M",
+    "componentes": "V, S, M (incienso y una ofrenda ritual apropiada a tu religión, que valgan al menos 25 po en conjunto y que se consumen como parte del conjuro)",
     "duracion": "Instantáneo",
-    "clases": [],
-    "descripcion": "Tu magia y la ofrenda te ponen en contacto con un dios o sus sirvientes. Puedes hacer una sola pregunta sobre una meta, evento o actividad específica que ocurrirá en los próximos 7 días. El DM te dará una respuesta verdadera que puede ser una frase corta, una rima críptica o un augurio.\nEste conjuro no tiene en cuenta ninguna circunstancia que pueda alterar los resultados como por ejemplo el lanzamiento de otros conjuros o la pérdida de o encuentro con un compañero.\nSi se lanza dos veces o más antes del próximo descanso largo hay una posibilidad acumulativa del 25 % por cada lanzamiento después del primero de recibir un presagio aleatorio. El DM realiza esta tirada en secreto."
+    "clases": [
+      "Clérigo"
+    ],
+    "descripcion": "Tu magia y la ofrenda que haces te ponen en contacto con un dios o con los sirvientes de una deidad. Puedes hacer una sola pregunta referente a un objetivo, un suceso o una actividad específicos que ocurrirán en los próximos 7 días. Tu GM de dará una respuesta verdadera, que puede ser una frase corta, una rima críptica o un presagio. Este conjuro no tiene en cuenta ninguna circunstancia que pueda alterar los resultados, como el lanzamiento de otros conjuros o la pérdida o el encuentro de un compañero.\nSi lanzas el conjuro dos o más veces antes de finalizar tu siguiente descanso largo, hay una posibilidad acumulativa del 25 % por cada lanzamiento después del primero de que recibas un presagio aleatorio. Tu GM realizará esta tirada en secreto."
   },
   {
     "nombre": "Favor Divino",
@@ -1335,14 +1338,17 @@ export const HECHIZOS = [
     "descripcion": "Este conjuro da forma a los sueños de una criatura. Elige como objetivo de este conjuro a una criatura que conozcas. Esta criatura debe estar en tu mismo plano de existencia. Las criaturas que no duermen como los elfos no pueden ser contactadas por medio de este conjuro. A continuación, una criatura voluntaria que toques (o tú mismo) entra en un estado de trance, actuando de mensajero. Mientras está en trance, el mensajero es consciente de su entorno pero no puede realizar acciones o moverse.\nSi el objetivo está dormido, el mensajero aparecerá en los sueños del objetivo y podrá conversar con él mientras siga durmiendo, pero como máximo hasta el final de la duración del conjuro. El mensajero puede manipular el entorno del sueño, creando paisajes, objetos y otras imágenes. Además, es capaz de salir del trance en cualquier momento, terminando el efecto del conjuro. Por su parte, el objetivo recuerda el sueño con total claridad al levantarse.\nSi el objetivo está despierto cuando lanzas el conjuro, el mensajero lo percibe y puede salir del trance (terminando el conjuro) o esperar a que el objetivo se duerma, momento en el que aparece en sus sueños.\nPuedes hacer que el mensajero parezca monstruoso y terrorífico para el objetivo. Si haces esto, el mensajero puede entregar un mensaje de hasta diez palabras pero después el objetivo debe hacer una tirada de salvación de Sabiduría. Si falla, ecos de la monstruosidad fantasmal engendran una pesadilla que dura todo el tiempo de sueño restante del objetivo y le impide ganar beneficio alguno de su descanso. Además, cuando el objetivo despierte recibirá 3d6 de daño psíquico.\nSi posees alguna parte del cuerpo del objetivo como un mechón de cabello, una uña cortada o algo similar, este hace su tirada de salvación con desventaja."
   },
   {
-    "nombre": "Artesanía druídica",
-    "escuela": "desconocida",
+    "nombre": "Saber druídico",
+    "nivel": 0,
+    "escuela": "Transmutación",
     "tiempo_lanzamiento": "1 acción",
-    "alcance": "Toque",
-    "componentes": "",
-    "duracion": "Instantánea",
-    "clases": [],
-    "descripcion": "Susurrando a los espíritus de la naturaleza, creas uno de los siguientes efectos dentro del 'alcance':\n- Creas un pequeño efecto sensorial inofensivo que predice el clima en tu ubicación durante las próximas 24 horas. El efecto podría manifestarse como un orbe dorado para cielos despejados, una nube para lluvia, copos de nieve para la nieve, y así sucesivamente. Este efecto persiste durante 1 asalto.\n- Haces que una flor brote instantáneamente, una vaina de semillas se abra, o un capullo de hoja florezca.\n- Creas un efecto sensorial instantáneo e inofensivo, como hojas cayendo, un soplo de viento, el sonido de un pequeño animal, o el leve olor de mofeta. El efecto debe caber en un cubo de 5 pies.\n- Enciendes o apagas instantáneamente una vela, una antorcha, o una pequeña fogata."
+    "alcance": "30 pies",
+    "componentes": "V, S",
+    "duracion": "Instantáneo",
+    "clases": [
+      "Druida"
+    ],
+    "descripcion": "Susurras a los espíritus de la naturaleza y produces uno de los siguientes efectos dentro del alcance:\nCreas un efecto sensorial diminuto e inofensivo que predice el clima que habrá en tu ubicación durante las siguientes 24 horas. El efecto se manifiesta como un orbe dorado para los cielos despejados, una nube para la lluvia, copos de nieve para la nieve, etc. Este efecto persiste durante 1 asalto.\nHaces que, al instante, una flor florezca, una vaina de semillas se abra o el brote de una hoja germine.\nCreas un efecto sensorial instantáneo e inofensivo, como la caída de unas hojas, un soplo de viento, el sonido de un animal pequeño o un tenue olor a mofeta. El efecto debe caber en un cubo de 5 pies de lado.\nEnciendes o apagas al instante una vela, una antorcha o una hoguera pequeña."
   },
   {
     "nombre": "Terremoto",
@@ -1416,18 +1422,18 @@ export const HECHIZOS = [
     "descripcion": "Raíces, vides y malas hierbas brotan del suelo intentando agarrar a las criaturas en un cuadrado de 20 pies de lado situado en un punto dentro del alcance. Hasta el final de la duración del conjuro estas plantas transforman el suelo del área en terreno difícil.\nCualquier criatura que se encuentre en dicho espacio cuando lanzas el conjuro debe tener éxito en una tirada de salvación de Fuerza o quedará apresada por las plantas enredadoras hasta el final del conjuro. Una criatura apresada puede utilizar su acción para hacer una prueba de Fuerza con CD igual a tu salvación de conjuros. Si la supera, queda libre.\nCuando el conjuro termina las plantas conjuradas se marchitan y se secan."
   },
   {
-    "nombre": "Enthrall",
+    "nombre": "Embelesar",
     "nivel": 2,
-    "escuela": "Enchantment",
-    "tiempo_lanzamiento": "1 action",
-    "alcance": "60 feet",
+    "escuela": "Encantamiento",
+    "tiempo_lanzamiento": "1 acción",
+    "alcance": "60 pies",
     "componentes": "V, S",
-    "duracion": "1 minute",
+    "duracion": "1 minuto",
     "clases": [
-      "Bard",
-      "Warlock"
+      "Bardo",
+      "Brujo"
     ],
-    "descripcion": "You weave a distracting string of words, causing creatures of your choice that you can see within range and that can hear you to make a wisdom saving throw. Any creature that can't be charmed succeeds on this saving throw automatically, and if you or your companions are fighting a creature, it has advantage on the save. On a failed save, the target has disadvantage on Wisdom (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you. The spell ends if you are incapacitated or can no longer speak."
+    "descripcion": "Creas una serie de palabras encantadoras que provocan que una o más criaturas de tu elección a las que puedas ver dentro del alcance y que puedan oírte deban hacer una tirada de salvación de Sabiduría. Cualquier criatura que no pueda ser hechizada superará la tirada de salvación automáticamente y, si tú o tus compañeros estáis luchando contra una criatura, esta tendrá ventaja en la tirada. Si la falla, el objetivo tendrá desventaja en las pruebas de Sabiduría (Percepción) hechas para percibir a cualquier criatura que no seas tú hasta que el conjuro termine o hasta que ya no pueda oírte. El conjuro termina si te incapacitan o ya no puedes hablar."
   },
   {
     "nombre": "Excursión etérea",
@@ -1478,19 +1484,6 @@ export const HECHIZOS = [
     "descripcion": "Hasta el final de la duración del conjuro tus ojos se convierten en un vacío oscuro imbuido de un poder terrible. Una criatura de tu elección que puedas ver a 60 pies de ti debe realizar una tirada de salvación de Sabiduría o verse afectada por uno de los siguientes efectos hasta que el conjuro termine. En cada uno de tus turnos hasta que el conjuro termine puedes usar tu acción para elegir como objetivo a otra criatura pero no podrás volver a dirigirlo contra una que haya superado una tirada de salvación contra este lanzamiento de mal de ojo.\n***Sueño.*** El objetivo cae inconsciente. Se despierta si recibe algún daño o si otra criatura emplea su acción en despertarle.\n***Pánica.*** El objetivo queda asustado por ti. En cada uno de sus turnos la criatura asustada debe utilizar la acción Correr para alejarse de ti por la ruta más corta y segura a menos que no haya dónde huir. Si el objetivo se mueve a un punto a 60 pies de ti o más y donde no pueda verte el efecto termina.\n***Náuseas.*** El objetivo tiene desventaja en las tiradas de ataque y las pruebas de característica. Al final de cada uno de sus turnos puede realizar otra tirada de salvación de Sabiduría. Si tiene éxito, el efecto del conjuro termina."
   },
   {
-    "nombre": "Creación",
-    "nivel": 5,
-    "escuela": "Transmutación",
-    "tiempo_lanzamiento": "1 minuto",
-    "alcance": "30 pies",
-    "componentes": "V, S, M (un trocito del mismo material que forma el objeto que planeas crear)",
-    "duracion": "Especial",
-    "clases": [
-      "Mago"
-    ],
-    "descripcion": "Utilizando hebras de sombra extraídas del Plano Umbrío, creas un objeto inerte de material vegetal dentro del alcance: tela, cuerda, madera o similar. También puedes usar este conjuro para crear objetos hechos de materia inorgánica como piedra, cristal o metal. El objeto creado no puede ser mayor que un cubo de 5 pies de lado y debes haber visto previamente tanto la forma como el material que lo compone.\nEscoge materias primas que puedas ver dentro del alcance. Puedes fabricar un objeto Grande o menor (contenido dentro de un cubo de 10 pies, o ocho cubos conectados de 5 pies), dado una cantidad suficiente de materia prima. Si trabajas con metal, piedra u otra sustancia mineral, sin embargo, el objeto fabricado no puede ser más grande que Mediano (contenido dentro de un solo cubo de 5 pies). La calidad de los objetos hechos por el conjuro es proporcional a la calidad de las materias primas.\nLas criaturas o los objetos mágicos no pueden ser creados o transmutados por este conjuro. Tampoco puedes usarlo para crear ítems que ordinariamente requieran un alto grado de artesanía, como joyería, armas, vidrio o armadura, a menos que tengas habilidad con el tipo de herramientas de artesano usadas para crear dichos objetos."
-  },
-  {
     "nombre": "Fuego Feérico",
     "nivel": 1,
     "escuela": "Evocación",
@@ -1499,6 +1492,7 @@ export const HECHIZOS = [
     "componentes": "V",
     "duracion": "Concentración hasta 1 minuto",
     "clases": [
+      "Bardo",
       "Druida"
     ],
     "descripcion": "El conjuro ilumina con luz azul, verde o violeta (a tu elección) el contorno de todos los objetos en un cubo de 20 pies dentro del alcance. También se ilumina el contorno de cualquier criatura dentro del área que falle una tirada de salvación de Destreza. Hasta el final de la duración del conjuro, los objetos y criaturas afectados emiten luz tenue en un radio de 10 pies.\nTodas las tiradas de ataque contra una criatura u objeto afectado tienen ventaja si el atacante puede ver a su objetivo. Además, aunque sean invisibles no recibirán ninguno de los beneficios de ese estado mientras sigan afectados por fuego feérico."
@@ -1506,7 +1500,7 @@ export const HECHIZOS = [
   {
     "nombre": "Mastín Fiel de Mordenkainen",
     "nivel": 4,
-    "escuela": "Conjuracion",
+    "escuela": "Conjuración",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "30 pies",
     "componentes": "V, S, M",
@@ -1604,14 +1598,19 @@ export const HECHIZOS = [
     "descripcion": "Invocas un espíritu que asume la forma de un corcel especialmente inteligente, fuerte y leal, creando un vínculo duradero con él. Aparece en un espacio libre dentro del alcance y toma una forma de tu elección entre las siguientes: un caballo de batalla, un poni, un camello, un alce o un mastín (tu DM puede permitir que otros animales sean invocados como corceles). Tiene el perfil de la forma elegida, aunque su tipo es celestial, feérico o infernal (a tu elección) en vez de bestia. Además, si tu corcel tiene Inteligencia 5 o menos, esta pasa a ser 6 y podrá entender un idioma de tu elección que hables.\nEl corcel te sirve como montura tanto dentro como fuera del combate y tenéis un vínculo instintivo que os permite luchar como si fuerais uno. Mientras estés cabalgando sobre él, puedes elegir que cualquier conjuro que lances que te afecte solo a ti, afecte también a tu corcel.\nSi sus puntos de golpe se reducen a 0, desaparece sin dejar rastro físico alguno. Puedes desconvocarlo en cualquier momento como acción, haciendo que desaparezca. Sea cual sea el caso, lanzar este conjuro de nuevo invoca al mismo corcel, devolviéndole a sus puntos de golpe máximos.\nMientras tu corcel esté a 1 milla de ti, puedes comunicarte con él telepáticamente.\nNo puedes estar atado mediante este conjuro a más de un corcel a la vez."
   },
   {
-    "nombre": "Detectar Trampas",
-    "escuela": "desconocida",
+    "nombre": "Detectar trampas",
+    "nivel": 2,
+    "escuela": "Adivinación",
     "tiempo_lanzamiento": "1 acción",
-    "alcance": "Toque",
-    "componentes": "",
-    "duracion": "Instantánea",
-    "clases": [],
-    "descripcion": "Puedes sentir la presencia de cualquier trampa dentro del alcance que esté en tu línea de visión. En lo que a este conjuro respecta una trampa incluye cualquier objeto que fuera a causar un efecto súbito o inesperado que tú consideres dañino o indeseable y que fuera creado con ese propósito. Por tanto el conjuro detectará un área afectada por el conjuro alarma, un glifo custodio, o una trampa mecánica como un pozo, pero no revelará una zona endeble del suelo, un techo inestable, o un socavón oculto.\nEste conjuro simplemente alerta de la existencia de una trampa. No te transmite la localización de cada trampa, pero sí la índole general del peligro potencial."
+    "alcance": "120 pies",
+    "componentes": "V, S",
+    "duracion": "Instantáneo",
+    "clases": [
+      "Clérigo",
+      "Druida",
+      "Explorador"
+    ],
+    "descripcion": "Detectas la presencia de cualquier trampa dentro del alcance que esté en la línea de visión. En lo que concierne a este conjuro, una trampa incluye cualquier cosa que pudiera infligir un efecto repentino o inesperado que consideres dañino o indeseable y que su creador diseñara específicamente para tal fin. Por tanto, el conjuro detectaría una zona afectada por el conjuro alarma, un glifo custodio o una trampa de pozo mecánica, pero no revelaría una debilidad natural del suelo, un techo inestable o un socavón oculto. Este conjuro solo revela que hay una trampa, pero no te indica su ubicación. Aun así, descubres la naturaleza general del peligro que supone una trampa que detectas."
   },
   {
     "nombre": "Encontrar el Camino",
@@ -1623,7 +1622,8 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 día",
     "clases": [
       "Bardo",
-      "Clérigo"
+      "Clérigo",
+      "Druida"
     ],
     "descripcion": "Este conjuro te permite buscar el camino más corto y directo a una localización fija y concreta del plano en el que te encuentras, con la que estés familiarizado. Si nombras un destino en otro plano de existencia, un destino que se mueva (como una fortaleza móvil), o un destino no específico (como 'la guarida de un dragón verde'), el conjuro falla.\nHasta el final de la duración del conjuro y mientras te mantengas en el mismo plano de existencia que el destino, sabrás la distancia y dirección hacia él. Si mientras viajas hacia allí se te presenta una bifurcación, siempre sabrás cuál es el camino más corto y directo (pero no necesariamente el más seguro)."
   },
@@ -1734,7 +1734,7 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 minuto",
     "clases": [
       "Druida",
-      "Hechicero"
+      "Mago"
     ],
     "descripcion": "Una esfera de fuego de 5 pies de diámetro aparece en un espacio libre a tu elección dentro del alcance y se mantiene hasta el final de la duración del conjuro. Cualquier criatura que acabe su turno a 5 pies o menos de la esfera debe hacer una tirada de salvación de Destreza. Sufrirá 2d6 de daño de fuego si falla la tirada o la mitad del daño si la supera.\nComo acción adicional, puedes mover la esfera hasta 30 pies a una nueva localización dentro del alcance. Si embistes con la esfera a una criatura, esta debe hacer la tirada de salvación contra el daño de la esfera que ya no podrá moverse más durante este turno.\nCuando desplazas la esfera, puedes moverla por encima de barreras de hasta 5 pies de alto y hacer que salte hoyos de hasta 10 pies de ancho. Además, la esfera prende cualquier objeto inflamable que no vista o lleve alguien y emite luz brillante en un radio de 20 pies y luz tenue en un radio de 20 pies más."
   },
@@ -1766,19 +1766,19 @@ export const HECHIZOS = [
     "descripcion": "Este conjuro crea un plano circular y horizontal de fuerza de 3 pies de diámetro y 1 pulgada de espesor que flota a 3 pies del suelo en un espacio desocupado de tu elección que puedas ver dentro del alcance. El disco permanece hasta el final de la duración del conjuro y puede cargar hasta 500 libras. Si se pone más peso encima, el conjuro termina y todo lo que hubiera en el disco cae al suelo.\nEl disco permanecerá inmóvil mientras estés a 20 pies o menos de él. Si te alejas más de 20 pies, te seguirá para mantenerse a esa distancia. Puede moverse sobre terreno desigual, subir o bajar escaleras, cuestas y similares, pero no puede cruzar un cambio de elevación de 10 o más pies. Por ejemplo, el disco no puede moverse a través de un pozo de 10 pies de profundidad, ni podrá salir de dicho pozo si es creado en el fondo.\nSi te alejas a más de 100 pies del disco (normalmente porque no puede rodear un obstáculo para seguirte), el conjuro termina."
   },
   {
-    "nombre": "Fly",
+    "nombre": "Volar",
     "nivel": 3,
-    "escuela": "Transmutation",
-    "tiempo_lanzamiento": "1 action",
-    "alcance": "Touch",
-    "componentes": "V, S, M",
-    "duracion": "Up to 10 minutes",
+    "escuela": "Transmutación",
+    "tiempo_lanzamiento": "1 acción",
+    "alcance": "Toque",
+    "componentes": "V, S, M (una pluma del ala de cualquier pájaro)",
+    "duracion": "Concentración, hasta 10 minutos",
     "clases": [
-      "Sorcerer",
-      "Warlock",
-      "Wizard"
+      "Brujo",
+      "Hechicero",
+      "Mago"
     ],
-    "descripcion": "You touch a willing creature. The target gains a flying speed of 60 feet for the duration. When the spell ends, the target falls if it is still aloft, unless it can stop the fall."
+    "descripcion": "Tocas a una criatura voluntaria. Hasta que termine el conjuro, el objetivo consigue una velocidad volando de 60 pies. Cuando el conjuro acabe, el objetivo caerá si aún está en el aire, excepto si puede detener la caída.\nA niveles superiores. Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 4 o superior, puedes elegir como objetivo a una criatura adicional por cada nivel por encima de 3 que tenga el espacio que hayas empleado."
   },
   {
     "nombre": "Nube de Oscurecimiento",
@@ -1805,7 +1805,7 @@ export const HECHIZOS = [
     "componentes": "V, S, M",
     "duracion": "1 día",
     "clases": [
-      "Clérico"
+      "Clérigo"
     ],
     "descripcion": "Creas una guarda contra el desplazamiento mágico que protege hasta 40,000 pies cuadrados de terreno y hasta una altura de 30 pies sobre el nivel del suelo. Hasta el final de la duración del conjuro, ninguna criatura puede teletransportarse dentro del área o utilizar portales, como los creados por el conjuro portal, para entrar en el área. El conjuro impermeabiliza el área contra el viaje interplanar y, por tanto, evita que las criaturas accedan al área mediante el Plano Astral, el Plano Etéreo, el Feywild, el Shadowfell o el conjuro desplazamiento entre planos.\nAdemás, este conjuro daña a las criaturas del tipo o tipos elegidos en el momento del lanzamiento. Escoge uno o más de los siguientes: celestial, elemental, feérico, infernal o muerto viviente. Las criaturas del tipo o tipos elegidos reciben 5d10 de daño radiante o necrótico (a tu elección) si comienzan su turno en el área del conjuro o cuando entran por primera vez.\nCuando lanzas este conjuro, puedes crear una palabra de paso. Cualquier criatura que diga esta palabra de paso según accede al área no recibe daño del conjuro.\nEl área del conjuro no se puede superponer con el área de otro conjuro de prohibición. Si lanzas prohibición cada día durante 30 días en el mismo lugar, el conjuro permanecerá hasta que sea disipado, pero los componentes materiales serán consumidos como parte del lanzamiento final."
   },
@@ -2052,8 +2052,7 @@ export const HECHIZOS = [
     "componentes": "V",
     "duracion": "8 horas",
     "clases": [
-      "Clérigo",
-      "Paladín"
+      "Clérigo"
     ],
     "descripcion": "Convocas a un guardián espectral Grande que aparece en un espacio libre de tu elección que puedas ver dentro del alcance y levita en él hasta el final de la duración del conjuro. El guardián que ocupa este espacio se ve borroso excepto por una espada resplandeciente y un escudo adornado con el símbolo de tu deidad.\nCualquier criatura hostil hacia ti que entre en un espacio a 10 pies del guardián por primera vez en un turno debe realizar una tirada de salvación de Destreza. Sufrirá 20 de daño radiante si falla la tirada o la mitad del daño si la supera. El guardián se desvanecerá cuando haya infligido un total de 60 de daño radiante."
   },
@@ -2323,7 +2322,6 @@ export const HECHIZOS = [
     "componentes": "V",
     "duracion": "Concentración hasta 1 hora",
     "clases": [
-      "Paladín",
       "Explorador"
     ],
     "descripcion": "Seleccionas a una criatura que puedas ver dentro del alcance y la marcas de manera mística como tu presa. Hasta que termine el conjuro, la criatura sufre 1d6 de daño adicional cuando la impactas con un ataque con arma y tienes ventaja en cualquier prueba de Sabiduría (Percepción) o Sabiduría (Supervivencia) realizada para encontrarla. Si los puntos de golpe del objetivo se reducen a 0 antes de que el conjuro finalice, puedes utilizar una acción adicional en un turno posterior para transferir la marca a una nueva criatura."
@@ -2365,10 +2363,13 @@ export const HECHIZOS = [
     "escuela": "Adivinación",
     "tiempo_lanzamiento": "1 minuto",
     "alcance": "Toque",
-    "componentes": "V, S, M",
+    "componentes": "V, S, M (una perla que valga al menos 100 po y una pluma de búho)",
     "duracion": "Instantáneo",
-    "clases": [],
-    "descripcion": "Elige un objeto o criatura que deberás tocar durante el lanzamiento del conjuro. Si es un objeto mágico o un objeto imbuido de magia, averiguarás sus propiedades y cómo usarlas, si hace falta sintonizarse con él para utilizarlo, y cuántas cargas tiene, si fuera el caso. Si hay conjuros afectando al objeto, sabrás cuáles son. Si el objeto fue creado con un conjuro, también averiguarás cuál es.\nSi tocas una criatura en lugar de un objeto, averiguarás qué conjuros le están afectando."
+    "clases": [
+      "Bardo",
+      "Mago"
+    ],
+    "descripcion": "Eliges un objeto o una criatura, que deberás tocar durante el lanzamiento del conjuro. Si se trata de un objeto mágico o de un objeto imbuido de magia, averiguarás sus propiedades y cómo usarlas, si hace falta sintonizarse con él para utilizarlo y cuántas cargas tiene, si corresponde. Si hay conjuros que afecten al objeto, sabrás cuáles son. Si el objeto se creó mediante un conjuro, también averiguarás cuál es. Si tocas a una criatura en lugar de un objeto, averiguarás qué conjuros le afectan en ese momento, si hay alguno."
   },
   {
     "nombre": "Texto Ilusorio",
@@ -2578,18 +2579,18 @@ export const HECHIZOS = [
     "descripcion": "Tocas un objeto cuyo tamaño sea menor o igual a 10 pies en todas las dimensiones. Hasta que el conjuro termine, el objeto emitirá luz brillante en un radio de 20 pies y luz tenue 20 pies más allá. La luz puede tener el color que desees. Tapar completamente el objeto con un material opaco bloquea la luz. El conjuro termina si lo lanzas de nuevo o si utilizas una acción para finalizarlo.\nSi eliges como objetivo un objeto portado por una criatura hostil, esta última debe tener éxito en una tirada de salvación de Destreza para evitar el conjuro."
   },
   {
-    "nombre": "Lightning Bolt",
+    "nombre": "Relámpago",
     "nivel": 3,
-    "escuela": "Evocation",
-    "tiempo_lanzamiento": "1 action",
-    "alcance": "Self",
-    "componentes": "V, S, M",
-    "duracion": "Instantaneous",
+    "escuela": "Evocación",
+    "tiempo_lanzamiento": "1 acción",
+    "alcance": "Lanzador (línea de 100 pies)",
+    "componentes": "V, S, M (un poco de pelaje y una vara de ámbar, cristal o vidrio)",
+    "duracion": "Instantáneo",
     "clases": [
-      "Sorcerer",
-      "Wizard"
+      "Hechicero",
+      "Mago"
     ],
-    "descripcion": "A stroke of lightning forming a line 100 feet long and 5 feet wide blasts out from you in a direction you choose. Each creature in the line must make a dexterity saving throw. A creature takes 8d6 lightning damage on a failed save, or half as much damage on a successful one.\nThe lightning ignites flammable objects in the area that aren't being worn or carried."
+    "descripcion": "Un relámpago que forma una línea recta de 100 pies de largo y 5 pies de ancho surge de ti en la dirección que elijas. Todas las criaturas situadas en esa línea deberán hacer una tirada de salvación de Destreza. Sufrirán 8d6 de daño de relámpago si la fallan o la mitad del daño si la superan.\nEl relámpago prenderá todos los objetos inflamables que se encuentren en el área y que no lleve o vista alguien.\nA niveles superiores. Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 4 o superior, el daño aumenta en 1d6 por cada nivel por encima de 3 que tenga el espacio que hayas empleado."
   },
   {
     "nombre": "Localizar Animales o Plantas",
@@ -2643,20 +2644,20 @@ export const HECHIZOS = [
     "descripcion": "Describe o nombra un objeto con el que estés familiarizado. Puedes sentir la dirección hacia la localización del objeto mientras esté a 1.000 pies o menos de ti. Si el objeto se está moviendo, sabes en qué dirección se mueve.\nEl conjuro puede localizar un objeto concreto que conozcas, siempre que hayas visto un objeto de ese tipo de cerca, al menos una vez (a menos de 30 pies). Alternativamente, el conjuro puede localizar el objeto más cercano de un tipo particular, como una clase de prenda, joyería, muebles, herramientas, o armas.\nNo serás capaz de localizar el objeto si cualquier grosor de plomo, incluso una lámina fina, bloquea el camino directo entre tú y el objeto."
   },
   {
-    "nombre": "Longstrider",
+    "nombre": "Zancada prodigiosa",
     "nivel": 1,
-    "escuela": "Transmutation",
-    "tiempo_lanzamiento": "1 action",
-    "alcance": "Touch",
-    "componentes": "V, S, M",
-    "duracion": "1 hour",
+    "escuela": "Transmutación",
+    "tiempo_lanzamiento": "1 acción",
+    "alcance": "Toque",
+    "componentes": "V, S, M (una pizca de tierra)",
+    "duracion": "1 hora",
     "clases": [
-      "Bard",
-      "Druid",
-      "Ranger",
-      "Wizard"
+      "Bardo",
+      "Druida",
+      "Explorador",
+      "Mago"
     ],
-    "descripcion": "You touch a creature. The target's speed increases by 10 feet until the spell ends."
+    "descripcion": "Tocas a una criatura y su velocidad aumenta en 10 pies hasta que el conjuro termine.\nA niveles superiores. Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 2 o superior, puedes elegir como objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio que hayas empleado."
   },
   {
     "nombre": "Armadura de mago",
@@ -2697,10 +2698,10 @@ export const HECHIZOS = [
     "componentes": "V, S, M",
     "duracion": "1 hora",
     "clases": [
-      "Clérigo",
-      "Paladín",
       "Brujo",
-      "Hechicero"
+      "Clérigo",
+      "Mago",
+      "Paladín"
     ],
     "descripcion": "Creas un cilindro de energía mágica de 10 pies de radio y 20 pies de alto centrado en un punto del suelo que puedes ver dentro del alcance. Las intersecciones del cilindro con suelos o paredes quedan marcadas por una línea de runas brillantes.\nElige uno o más de los siguientes tipos de criatura: celestiales, elementales, feéricos, infernales o muertos vivientes. El círculo afecta a las criaturas del tipo o tipos escogidos de las siguientes maneras:\n- Las criaturas de los tipos elegidos no pueden entrar en el cilindro mediante medios no mágicos. Si intentan usar teletransportación o viaje interplanar para entrar, primero deben realizar una tirada de salvación de Carisma.\n- Las criaturas de los tipos elegidos tienen desventaja en las tiradas de ataque contra objetivos dentro del cilindro.\n- Las criaturas dentro del cilindro no pueden ser hechizadas, asustadas o poseídas por las criaturas de los tipos elegidos.\nCuando lanzas este conjuro, puedes elegir que la magia funcione de forma inversa, es decir, evitando que las criaturas de los tipos escogidos salgan del cilindro y protegiendo a las que están fuera del mismo."
   },
@@ -2868,7 +2869,8 @@ export const HECHIZOS = [
     "componentes": "V, S",
     "duracion": "8 horas",
     "clases": [
-      "Clérigo"
+      "Clérigo",
+      "Druida"
     ],
     "descripcion": "Entras en un objeto o superficie de piedra lo suficientemente grande como para contenerte. Tu cuerpo y tu equipo se funden con la piedra hasta el final de la duración del conjuro. Utilizando tu movimiento entras en la piedra a partir de un punto que puedas tocar. No serás visible o detectable mediante ningún medio no mágico.\nMientras estás fundido con la piedra no puedes ver lo que ocurre fuera y cualquier prueba de Sabiduría (Percepción) que realices para escuchar se hace con desventaja. Sin embargo todavía eres consciente del paso del tiempo y puedes lanzar conjuros sobre ti mismo mientras estás fundido en la piedra. Eres capaz de usar tu movimiento para abandonar la piedra por donde entraste pero esto finaliza el conjuro. No te puedes mover de ninguna otra manera.\nEl daño físico superficial a la piedra no te afecta pero su destrucción parcial o un cambio en su forma (tal que ya no pueda contenerte) te expulsa y sufres 6d6 de daño contundente. La destrucción completa de la piedra (o su transmutación a una sustancia distinta) también te expulsa infligiéndote 50 de daño contundente en el proceso. Si eres expulsado quedas derribado en el espacio desocupado más cercano al de tu entrada."
   },
@@ -2935,7 +2937,7 @@ export const HECHIZOS = [
   {
     "nombre": "Ilusión menor",
     "nivel": 0,
-    "escuela": "Ilusionismo",
+    "escuela": "Ilusión",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "30 pies",
     "componentes": "S, M",
@@ -3074,7 +3076,7 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 hora",
     "clases": [
       "Druida",
-      "Guardabosques"
+      "Explorador"
     ],
     "descripcion": "Radias a tu alrededor un velo de sombras y silencio que impide que tú y tus compañeros seáis detectados. Hasta el final de la duración del conjuro cada criatura que elijas a 30 pies de ti (incluido tú) tiene un bonificador de +10 a pruebas de Destreza (Sigilo) y no puede ser rastreada excepto por medios mágicos. Una criatura que recibe este bonificador no deja huellas ni rastro de su paso."
   },
@@ -3092,15 +3094,15 @@ export const HECHIZOS = [
     "descripcion": "Se abre un pasadizo en un punto que puedas ver dentro del alcance sobre una superficie de madera, yeso, o piedra (como un muro, pared o suelo). Eliges las dimensiones de la apertura: hasta 5 pies de ancho, 8 de alto y 20 de profundidad. El pasadizo no crea inestabilidad en la estructura circundante.\nCuando desaparezca, cualquier criatura u objeto todavía dentro será expulsado de manera inofensiva a un espacio libre cerca de la superficie sobre la que lanzaste el conjuro."
   },
   {
-    "nombre": "Terror abyecto",
-    "nivel": 4,
+    "nombre": "Terror Abyecto",
+    "nivel": 9,
     "escuela": "Ilusión",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "120 pies",
     "componentes": "V, S",
     "duracion": "Concentración hasta 1 minuto",
     "clases": [
-      "Hechicero"
+      "Mago"
     ],
     "descripcion": "Sirviéndote de los miedos más abyectos de un grupo de criaturas creas en su mente seres ilusorios que solo ellas pueden ver. Todas las criaturas en una esfera de 30 pies centrada en un punto de tu elección dentro del alcance deben hacer una tirada de salvación de Sabiduría. Aquellas que fallen quedan asustadas hasta el final de la duración del conjuro. La ilusión se nutre de los terrores más profundos del objetivo, manifestando sus peores pesadillas como una amenaza implacable. Al final de cada uno de sus turnos, mientras no haya finalizado el conjuro, la criatura deberá tener éxito en una tirada de salvación de Sabiduría o sufrir 4d10 de daño psíquico. Si tiene éxito, el conjuro acaba para esa criatura."
   },
@@ -3113,7 +3115,7 @@ export const HECHIZOS = [
     "componentes": "V, S",
     "duracion": "1 hora",
     "clases": [
-      "Hechicero"
+      "Mago"
     ],
     "descripcion": "Una criatura de tamaño Grande con aspecto equino aparece en el suelo en un espacio libre de tu elección que puedas ver dentro del alcance. Tú decides la apariencia de la criatura, pero estará equipada con silla de montar, bocado y bridas. Cualquier equipo creado por el conjuro se desvanecerá si se aleja más de 10 pies de ella.\nHasta el final de la duración del conjuro, tú o una criatura de tu elección podéis montar el corcel. Este tiene el perfil de un caballo de monta, excepto que su velocidad es de 100 pies y puede viajar 10 millas en una hora, 13 a ritmo rápido. Cuando el conjuro acaba, el corcel se desvanece gradualmente, dando al jinete 1 minuto para desmontar. El conjuro acaba si la criatura recibe cualquier tipo de daño o si utilizas una acción para terminar el conjuro."
   },
@@ -3187,8 +3189,9 @@ export const HECHIZOS = [
     "componentes": "V, S",
     "duracion": "Instantáneo",
     "clases": [
-      "Hechicero",
       "Brujo",
+      "Druida",
+      "Hechicero",
       "Mago"
     ],
     "descripcion": "Extiendes tu mano hacia una criatura que puedas ver dentro del alcance y la fumigas con una nube de gas venenoso que sale de la palma de tu mano. Deberá tener éxito en una tirada de salvación de Constitución o sufrirá 1d12 de daño de veneno.\nEl daño del conjuro aumenta en 1d12 cuando alcanzas el nivel 5 (2d12), nivel 11 (3d12) y nivel 17 (4d12)."
@@ -3324,18 +3327,18 @@ export const HECHIZOS = [
     "descripcion": "Aparece en tu mano una llama parpadeante. Esta permanece hasta el final de la duración del conjuro y no te daña ni a ti ni a tu equipo. La llama emite luz brillante en un radio de 10 pies y luz tenue 10 pies más allá. El conjuro termina si lo lanzas de nuevo o si utilizas una acción para finalizarlo.\nTambién puedes atacar con la llama pero esto termina el conjuro. Cuando lanzas este conjuro o como acción en un turno posterior puedes arrojar la llama a una criatura hasta a 30 pies de ti. Haz un ataque de conjuro a distancia. Si impactas, el objetivo recibe 1d8 de daño de fuego.\nEl daño del conjuro aumenta en 1d8 cuando alcanzas nivel 5 (2d8), nivel 11 (3d8) y nivel 17 (4d8)."
   },
   {
-    "nombre": "Ilusión Programada",
-    "nivel": "6",
+    "nombre": "Ilusión programada",
+    "nivel": 6,
     "escuela": "Ilusión",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "120 pies",
-    "componentes": "V, S, M",
+    "componentes": "V, S, M (un poco de vellón y polvo de jade que valga al menos 25 po)",
     "duracion": "Hasta que sea disipado",
     "clases": [
       "Bardo",
       "Mago"
     ],
-    "descripcion": "Creas dentro del alcance una ilusión de un objeto, una criatura o cualquier otro fenómeno visible que se activa cuando se da una condición específica. Hasta ese momento la ilusión es imperceptible. Al lanzar el conjuro decides cómo se comporta y qué sonidos produce la ilusión, que no podrá ser mayor a un cubo de 30 pies. El comportamiento indicado puede durar hasta 5 minutos.\nCuando la condición especificada ocurre, la ilusión aparece de golpe y actúa según el comportamiento pedido. Una vez que la actuación ha terminado, la ilusión desaparece y queda latente durante 10 minutos. Después de este tiempo, puede ser activada de nuevo.\nLas circunstancias de activación pueden ser tan generales o detalladas como quieras, pero deben estar basadas en condiciones visuales o auditivas que ocurran a 30 pies o menos del objeto. Por ejemplo, podrías crear una ilusión de ti mismo que aparezca y avise a aquellos que intenten abrir una puerta con trampa o hacer que la ilusión solo se active cuando una criatura diga la frase o palabra correcta.\nLa interacción física con la imagen revela que es una ilusión, ya que las cosas la atraviesan. Si una criatura utiliza su acción para examinar la imagen, puede determinar que es una ilusión si tiene éxito en una prueba de Inteligencia (Investigación) cuya CD es tu salvación de conjuros. Si la criatura descubre que la imagen es una ilusión, podrá ver a través de ella y los sonidos que produzca le sonarán huecos."
+    "descripcion": "Creas una ilusión de un objeto, una criatura u otro tipo de fenómeno visible dentro del alcance que se activa cuando se produce una condición específica. Hasta entonces, la ilusión es imperceptible. No puede tener un tamaño mayor que un cubo de 30 pies de lado y, cuando lanzas el conjuro, tú decides cómo se comporta y el sonido que emite. Esta actuación programada puede durar hasta 5 minutos. Cuando se produzca la condición especificada, la ilusión se activará y actuará de la manera que hayas escrito. En cuanto finalice su actuación, desaparecerá y permanecerá inactiva durante 10 minutos, tras lo cual se puede volver a activar. La condición de activación puede ser tan genérica o detallada como quieras, aunque debe basarse en condiciones visuales o audibles que se produzcan a 30 pies o menos de la zona. Por ejemplo, puedes crear una ilusión en la que aparezcas tú y adviertas a otros de que no abran una puerta con trampa o puedes hacer que la ilusión solo se active cuando una criatura diga la palabra o la frase correcta. La interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla. Si una criatura emplea su acción para examinar la imagen, puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si la criatura descubre que la imagen es una ilusión, no se dejará engañar por ella y los sonidos que emita le sonarán huecos."
   },
   {
     "nombre": "Proyectar Imagen",
@@ -3656,15 +3659,19 @@ export const HECHIZOS = [
     "descripcion": "Ocultas un cofre y todos sus contenidos en el Plano Etéreo. Debes tocar el cofre y la réplica en miniatura que sirven de componentes materiales para el conjuro. El cofre puede alojar hasta 12 pies cúbicos de materiales inertes (3 pies por 2 pies por 2 pies).\nMientras permanezca en el Plano Etéreo puedes utilizar una acción y tocar la réplica para convocarlo. Aparecerá en un espacio desocupado del suelo a 5 pies de ti. Puedes volver a mandarlo al Plano Etéreo empleando una acción y tocando tanto la réplica como el propio cofre.\nDespués de 60 días hay una posibilidad acumulativa del 5 % por día de que los efectos del conjuro terminen. También lo harán si lanzas el conjuro de nuevo, si la réplica del cofre es destruida, o si decides finalizar el conjuro con una acción. Si el conjuro termina y el cofre grande está en el Plano Etéreo, se pierde irremediablemente."
   },
   {
-    "nombre": "Ver Invisibilidad",
+    "nombre": "Ver invisibilidad",
     "nivel": 2,
     "escuela": "Adivinación",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "Lanzador",
-    "componentes": "V, S, M",
+    "componentes": "V, S, M (una pizca de talco y una cantidad mínima de plata en polvo)",
     "duracion": "1 hora",
-    "clases": [],
-    "descripcion": "Hasta el final de la duración del conjuro puedes ver criaturas y objetos invisibles como si fueran visibles así como ver en el Plano Etéreo. Las criaturas y objetos etéreos se mostrarán translúcidos y fantasmales."
+    "clases": [
+      "Bardo",
+      "Hechicero",
+      "Mago"
+    ],
+    "descripcion": "Hasta que termine el conjuro, ves a las criaturas y los objetos invisibles como si fueran visibles y puedes ver en el Plano Etéreo. Las criaturas y los objetos etéreos tienen una apariencia fantasmal y translúcida."
   },
   {
     "nombre": "Apariencia",
@@ -3702,10 +3709,12 @@ export const HECHIZOS = [
     "escuela": "Transmutación",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "Toque",
-    "componentes": "V, S, M",
+    "componentes": "V, S, M (un polvo de diamante, esmeralda, rubí y zafiro que valga al menos 5000 po y que se consume como parte del conjuro)",
     "duracion": "Hasta que sea disipado",
-    "clases": [],
-    "descripcion": "Hasta el final de su duración, este conjuro permite que un objeto o criatura voluntaria pueda ser escondido a salvo de cualquier detección. Cuando lanzas el conjuro y tocas al objetivo, este se vuelve invisible y no puede ser objetivo de conjuros de adivinación ni percibido mediante sensores de escudriñamiento creados por conjuros de esta escuela.\nSi el objetivo es una criatura, cae en un estado de animación suspendida. El tiempo deja de pasar para ella y no envejece.\nPuedes escoger una condición para que el conjuro acabe. Esta puede ser la que tú quieras pero debe tener lugar o ser visible a 1 milla del objetivo. Algunos ejemplos serían \"después de 1.000 años\" o \"cuando la tarasca despierte\". El conjuro también termina si el objetivo recibe cualquier tipo de daño."
+    "clases": [
+      "Mago"
+    ],
+    "descripcion": "Mediante este conjuro, es posible ocultar a una criatura voluntaria o un objeto e impedir su detección hasta que termine el conjuro. Cuando lanzas el conjuro y tocas al objetivo, este se vuelve invisible y no puede ser objetivo de conjuros de adivinación ni se puede percibir mediante sensores de escudriñamiento creados por conjuros de adivinación.\nSi el objetivo es una criatura, caerá en un estado de animación suspendida: el tiempo dejará de pasar para ella y no envejecerá.\nPuedes establecer una condición para que el conjuro termine antes de tiempo, que puede ser cualquier cosa que elijas, pero debe ocurrir o ser visible a 1,5 km o menos del objetivo. Por ejemplo, “cuando transcurran 1000 años” o “cuando se despierte la tarasca”. Este conjuro también termina si el objetivo recibe cualquier daño."
   },
   {
     "nombre": "Polimorfar Verdadero",
@@ -3716,8 +3725,9 @@ export const HECHIZOS = [
     "componentes": "V, S, M",
     "duracion": "Concentración, hasta 1 hora",
     "clases": [
-      "Druida",
-      "Hechicero"
+      "Bardo",
+      "Brujo",
+      "Mago"
     ],
     "descripcion": "Eliges a una criatura u objeto no mágico que puedas ver dentro del alcance. Puedes transformar a la criatura en una criatura diferente, o en un objeto o al objeto en una criatura (siempre que nadie esté vistiendo o portando este objeto). La transformación se mantiene hasta el fin de la duración del conjuro, o hasta que el objetivo muera o sea reducido a 0 puntos de vida. Si mantienes tu concentración en el conjuro durante toda su duración, la transformación permanece hasta que sea disipada.\nEl conjuro no afecta a cambiaformas o a criaturas con 0 puntos de vida. Un objetivo que no desee ser afectado puede realizar una tirada de salvación de Carisma, y si tiene éxito, no será afectado por el conjuro.\nSi conviertes una criatura en otra criatura, la nueva forma puede ser cualquier criatura cuyo valor de desafío sea igual o menor que el del objetivo o igual o menor que el nivel del objetivo si este no posee un valor de desafío. Reemplazas el perfil de estadísticas del objetivo con el de la forma elegida, incluyendo puntuaciones de características mentales, pero mantiene su alineamiento y personalidad. Adquiere los puntos de vida de su nueva forma y, al revertir a su forma normal, regresa a los puntos de vida que tenía antes de la transformación. Si la transformación se termina por quedarse sin puntos de vida, cualquier daño restante se aplica a la forma normal. Si este daño restante no reduce la forma normal de la criatura a 0 puntos de vida, no cae inconsciente.\nLas acciones de la criatura están limitadas por la naturaleza de su nueva forma y no puede hablar, lanzar conjuros, o realizar cualquier acción que requiera hablar o el uso de las manos, a menos que su nueva forma sea capaz de estas acciones."
   },
@@ -3779,18 +3789,18 @@ export const HECHIZOS = [
     "descripcion": "La madera de un bastón o garrote que empuñas queda imbuida con el poder de la naturaleza. Hasta el final de la duración del conjuro puedes usar tu aptitud mágica en vez de tu Fuerza para las tiradas de ataque y daño al utilizar esta arma y su dado de daño pasa a ser 1d8. Además, el arma se convierte en mágica si no lo era ya. El conjuro termina si lo lanzas de nuevo o si sueltas el arma."
   },
   {
-    "nombre": "Descarga Sobrenatural",
+    "nombre": "Agarre electrizante",
     "nivel": 0,
     "escuela": "Evocación",
     "tiempo_lanzamiento": "1 acción",
-    "alcance": "120 pies",
+    "alcance": "Toque",
     "componentes": "V, S",
     "duracion": "Instantáneo",
     "clases": [
       "Hechicero",
       "Mago"
     ],
-    "descripcion": "Lanzas un rayo de energía chisporroteante hacia una criatura de tu elección dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impactas, el objetivo recibe 1d10 de daño de fuerza.\nA niveles superiores, este conjuro crea dos rayos a nivel 5, tres rayos a nivel 11 y cuatro rayos a nivel 17. Puedes dirigir los rayos al mismo o a distintos objetivos. Haz una tirada de ataque separada para cada rayo."
+    "descripcion": "De tu mano surge un relámpago que da una descarga eléctrica a la criatura que intentes tocar. Haz un ataque de conjuro cuerpo a cuerpo contra el objetivo. Tienes ventaja en la tirada de ataque si el objetivo lleva una armadura de metal. Si impacta, el objetivo recibirá 1d8 de daño de relámpago y no podrá llevar a cabo reacciones hasta el principio de su siguiente turno.\nEl daño del conjuro aumenta en 1d8 cuando alcanzas el nivel 5 (2d8), el nivel 11 (3d8) y el nivel 17 (4d8)."
   },
   {
     "nombre": "Silencio",
@@ -4007,7 +4017,7 @@ export const HECHIZOS = [
     "descripcion": "Tocas un objeto de piedra de tamaño Mediano o más pequeño o una sección de piedra de no más de 5 pies en todas sus dimensiones y le das la forma que desees. Por ejemplo, podrías convertir una roca grande en un arma, un ídolo, o un ataúd, o crear un pasadizo a través de un muro, siempre que este no tenga más de 5 pies de grosor. También puedes transformar una puerta o su marco para dejarla sellada. El objeto que crees puede tener hasta dos bisagras y un pestillo, pero cualquier construcción mecánica más precisa es imposible."
   },
   {
-    "nombre": "Piel pétreo",
+    "nombre": "Piel pétrea",
     "nivel": 4,
     "escuela": "Abjuración",
     "tiempo_lanzamiento": "1 acción",
@@ -4016,7 +4026,7 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 hora",
     "clases": [
       "Druida",
-      "Guardabosques",
+      "Explorador",
       "Hechicero",
       "Mago"
     ],
@@ -4168,14 +4178,18 @@ export const HECHIZOS = [
     "descripcion": "Una ola de fuerza atronadora surge de tu cuerpo. Todas las criaturas en un cubo de 15 pies adyacente a ti deben hacer una tirada de salvación de Constitución. Las criaturas que fallen la tirada sufrirán 2d8 de daño de trueno y serán empujadas 10 pies y las que la superen sufrirán la mitad del daño y no serán empujadas.\nAdemás, los objetos dentro del área de efecto que nadie lleve o vista son empujados automáticamente 10 pies en dirección contraria a ti. El conjuro crea una explosión sónica audible a 300 pies de distancia."
   },
   {
-    "nombre": "Parar el Tiempo",
-    "escuela": "desconocida",
+    "nombre": "Parar el tiempo",
+    "nivel": 9,
+    "escuela": "Transmutación",
     "tiempo_lanzamiento": "1 acción",
-    "alcance": "Toque",
-    "componentes": "",
-    "duracion": "Instantánea",
-    "clases": [],
-    "descripcion": "Detienes brevemente el paso del tiempo para todo el mundo menos para ti. No pasa el tiempo para ninguna de las otras criaturas, pero tú puedes llevar a cabo 1d4 + 1 turnos seguidos en los cuales puedes usar acciones y moverte de forma normal.\nEl conjuro termina si una de las acciones que utilizas en este periodo o alguno de los efectos que creas durante este tiempo afectan a una criatura que no seas tú o a un objeto vestido o portado por alguien. Además, el conjuro termina si te alejas más de 1.000 pies del lugar donde lo lanzaste."
+    "alcance": "Lanzador",
+    "componentes": "V",
+    "duracion": "Instantáneo",
+    "clases": [
+      "Hechicero",
+      "Mago"
+    ],
+    "descripcion": "Detienes el paso del tiempo brevemente para todo el mundo menos para ti. Para las demás criaturas, el tiempo no avanza, mientras que tú puedes llevar a cabo 1d4 + 1 turnos seguidos, durante los cuales puedes usar acciones y moverte con normalidad. Este conjuro termina si una de las acciones que usas o uno de los efectos que creas durante este periodo afecta a una criatura que no seas tú o a un objeto que lleve o vista alguien que no seas tú. También termina si te mueves a un sitio que esté a más de 1000 pies del lugar donde lo lanzaste."
   },
   {
     "nombre": "Pequeña Choza de Leomund",
@@ -4218,24 +4232,9 @@ export const HECHIZOS = [
     "duracion": "Concentración hasta 1 minuto",
     "clases": [
       "Druida",
-      "Montaraz"
+      "Explorador"
     ],
     "descripcion": "Ganas la capacidad de entrar en un árbol y moverte desde su interior hasta el interior de otro árbol del mismo tipo que se encuentre una distancia máxima de 500 pies. Ambos árboles deben estar vivos y ser de por lo menos tu tamaño. Cuesta 5 pies de movimiento entrar en un árbol. Conoces inmediatamente la localización del resto de árboles del mismo tipo en un radio de 500 pies y como parte del movimiento usado para entrar en el árbol puedes pasar a uno de esos otros árboles o salir del que ocupas actualmente. En ambos casos apareces en un lugar de tu elección a 5 pies del árbol destino utilizando otros 5 pies de movimiento. Si no te queda movimiento apareces a 5 pies del árbol en el que entraste. Puedes usar esta habilidad de transporte una vez por asalto hasta el final de la duración del conjuro. Debes acabar cada turno fuera de un árbol."
-  },
-  {
-    "nombre": "Polimorfar Verdadero",
-    "nivel": 9,
-    "escuela": "Transmutación",
-    "tiempo_lanzamiento": "1 acción",
-    "alcance": "30 pies",
-    "componentes": "V, S, M",
-    "duracion": "Concentración hasta 1 hora",
-    "clases": [
-      "Bardo",
-      "Brujo",
-      "Mago"
-    ],
-    "descripcion": "Elige a una criatura u objeto no mágico que puedas ver dentro del alcance. Puedes transformar a la criatura en una criatura diferente, o en un objeto, o al objeto en una criatura (nadie puede estar vistiendo o portando este objeto). La transformación se mantiene hasta el final de la duración del conjuro o hasta que el objetivo muera o sea reducido a 0 puntos de golpe. Si te concentras en el conjuro durante su duración completa, la transformación permanece hasta que sea disipada.\nEl conjuro no tendrá efecto en un cambiaformas o en una criatura con 0 puntos de golpe. Un objetivo no voluntario puede realizar una tirada de salvación de Carisma y si tiene éxito, no se verá afectado por el conjuro.\nCriatura en criatura. Si conviertes una criatura en otro tipo de criatura, la nueva forma puede ser la de cualquier criatura cuyo valor de desafío sea igual o menor que el del objetivo (o igual o menor que el nivel del objetivo si este no tiene un valor de desafío). Reemplaza el perfil del objetivo con el perfil de la forma elegida, incluyendo las puntuaciones de característica mentales. Mantendrá su alineamiento y personalidad. El objetivo pasa a tener los puntos de golpe de su nueva forma y cuando revierta a su forma normal, volverá a poseer los puntos de golpe que tuviera antes de la transformación. Si la transformación se rompe al quedar reducido a 0 puntos de golpe, cualquier daño sobrante se aplica a la forma normal. Si este daño sobrante no reduce la forma normal de la criatura a 0 puntos de vida, no cae inconsciente.\nLas acciones de la criatura quedan limitadas por la naturaleza de su nueva forma y tampoco puede hablar, lanzar conjuros o realizar cualquier acción que requiera del habla o uso de las manos, a menos que su nueva forma sea capaz de estas acciones.\nEl equipamiento del objetivo se funde con la nueva forma. El objetivo no puede activar, blandir o beneficiarse de su equipamiento de ninguna manera.\nObjeto en criatura. Puedes convertir un objeto en cualquier tipo de criatura, siempre que el tamaño de esta no sea mayor que el tamaño del objeto y su valor de desafío sea igual o inferior a 9. La criatura es amistosa hacia ti y tus compañeros. Actúa en cada uno de tus turnos. Tú decides qué acción realiza y cómo se mueve. El DM tiene los perfiles de estas criaturas y resuelve sus acciones y movimientos.\nSi el conjuro se vuelve permanente, ya no controlas a la criatura. Puede seguir siendo amistosa hacia ti, dependiendo de cómo la hayas tratado.\nCriatura en objeto. Si conviertes a una criatura en un objeto, se transforma junto con cualquier cosa que vista y porte en la forma elegida. El perfil de la criatura será el del objeto y esta no tendrá memoria del tiempo pasado en esa forma después de que el conjuro termine y vuelva a su forma normal."
   },
   {
     "nombre": "Resurrección verdadera",
@@ -4252,15 +4251,21 @@ export const HECHIZOS = [
     "descripcion": "Tocas a una criatura que lleve muerta menos de 200 años y que no haya fallecido de edad avanzada. Si su alma es libre y lo desea la criatura vuelve a la vida con todos sus puntos de golpe.\nEste conjuro también neutraliza cualquier veneno cura cualquier enfermedad y levanta cualquier maldición que afligiera a la criatura en el momento de su muerte. El conjuro también restaura órganos y miembros dañados o perdidos. Si la criatura es un muerto viviente la resucitará en su estado previo a la muerte en vida.\nEl conjuro puede incluso proporcionar un cuerpo nuevo si el original ya no existe en cuyo caso deberás pronunciar el nombre de la criatura. Esta aparecerá en un espacio desocupado a 10 pies de ti."
   },
   {
-    "nombre": "Visión Veraz",
+    "nombre": "Visión veraz",
     "nivel": 6,
     "escuela": "Adivinación",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "Toque",
-    "componentes": "V, S, M",
+    "componentes": "V, S, M (un ungüento para los ojos que cueste 25 po, hecho con hongos pulverizados, azafrán y grasa, y que se consume como parte del conjuro)",
     "duracion": "1 hora",
-    "clases": [],
-    "descripcion": "Este conjuro proporciona a la criatura voluntaria que toques la habilidad de ver las cosas tal y como son realmente. Hasta el final de la duración del conjuro, el objetivo disfrutará de visión verdadera, detectará las puertas ocultas mediante magia y podrá ver el Plano Etéreo, todo ello hasta 120 pies de distancia."
+    "clases": [
+      "Bardo",
+      "Brujo",
+      "Clérigo",
+      "Hechicero",
+      "Mago"
+    ],
+    "descripcion": "Este conjuro concede a la criatura voluntaria que toques la capacidad de ver las cosas como son realmente. Hasta que termine el conjuro, tendrá visión verdadera, percibirá las puertas secretas ocultas por la magia y podrá ver en el Plano Etéreo, todo hasta una distancia de 120 pies."
   },
   {
     "nombre": "Impacto Certero",
@@ -4390,15 +4395,17 @@ export const HECHIZOS = [
     "descripcion": "Creas un muro de maleza resistente, flexible y enmarañada cuajada de espinas afiladas como agujas. Este aparece sobre una superficie sólida dentro del alcance y permanece hasta el final de la duración del conjuro. Puedes crear un muro recto de hasta 60 pies de largo, 10 de alto y 5 de ancho, o un muro en forma de anillo de 20 pies de diámetro, hasta 20 pies de alto y 5 de grosor. En cualquier caso, bloquea la línea de visión.\nCuando el muro aparece, todas las criaturas en la zona deben hacer una tirada de salvación de Destreza. Sufrirán 7d8 de daño perforante si fallan la tirada, o la mitad del daño si la superan.\nUna criatura puede atravesar el muro, pero será una tarea lenta y dolorosa. Deberá emplear 4 pies de movimiento por cada pie que quiera mover. Además, cuando una criatura entra en el área del muro por primera vez en un turno o cuando empieza su turno en ella, debe realizar una tirada de salvación de Destreza. Sufrirá 7d8 de daño cortante si falla la tirada, o la mitad del daño si la supera."
   },
   {
-    "nombre": "Vínculo Protector",
+    "nombre": "Vínculo protector",
     "nivel": 2,
     "escuela": "Abjuración",
     "tiempo_lanzamiento": "1 acción",
     "alcance": "Toque",
-    "componentes": "V, S, M",
+    "componentes": "V, S, M (un par de anillos de platino con un valor de al menos 50 po cada uno que debéis llevar puestos tanto tú como el objetivo hasta que acabe el conjuro)",
     "duracion": "1 hora",
-    "clases": [],
-    "descripcion": "Este conjuro protege a una criatura voluntaria a la que toques y crea una conexión mística entre vosotros hasta que el conjuro termine. Mientras el objetivo se encuentre a 60 pies o menos de ti, obtiene un modificador de +1 a su CA y tiradas de salvación, así como resistencia a todo el daño. Sin embargo, cada vez que reciba daño, tú sufrirás la misma cantidad de daño.\nEl conjuro finaliza si llegas a tener 0 puntos de golpe o si el objetivo y tú os separáis más de 60 pies. También termina si se lanza otra vez sobre cualquiera de las dos criaturas conectadas o si utilizas una acción para finalizarlo."
+    "clases": [
+      "Clérigo"
+    ],
+    "descripcion": "Este conjuro protege a una criatura voluntaria a la que toques y crea una conexión mística entre vosotros hasta que el conjuro termine. Mientras el objetivo esté a 60 pies o menos de ti, obtiene un bonificador de +1 a la CA y a las tiradas de salvación, así como resistencia a todo el daño. Sin embargo, cada vez que reciba daño, tú sufrirás la misma cantidad de daño.\nEl conjuro termina si tus puntos de golpe se reducen a 0 o si el objetivo y tú os separáis más de 60 pies. También termina si se lanza otra vez sobre cualquiera de las dos criaturas conectadas o si utilizas una acción para finalizarlo."
   },
   {
     "nombre": "Respirar bajo el agua",
@@ -4447,19 +4454,6 @@ export const HECHIZOS = [
     "descripcion": "Conjuras una masa de telarañas densa y pegajosa en un punto de tu elección dentro del alcance. Las telarañas ocupan un cubo de 20 pies de lado desde ese punto y permanecerán allí hasta el final de la duración del conjuro. La zona cubierta se considera ligeramente oscura y terreno difícil.\nSi las telarañas no están ancladas entre dos objetos sólidos (como muros o árboles) o extendidas sobre un suelo, muro o techo, se colapsarán sobre sí mismas y el conjuro terminará al final de tu próximo turno. Las telarañas dispuestas sobre una superficie plana tienen una profundidad de 5 pies.\nCualquier criatura que comience su turno en las telarañas o que entre en ellas durante el mismo debe hacer una tirada de salvación de Destreza. Si la falla, quedará apresada mientras siga en las telarañas o hasta que se libere.\nUna criatura apresada puede utilizar su acción para hacer una prueba de Fuerza contra tu CD de salvación de conjuro. Si la supera, dejará de estar apresada.\nLas telarañas son inflamables. Cualquier cubo de 5 pies de lado expuesto al fuego se quema por completo en 1 asalto, causando 2d4 de daño de fuego a cualquier criatura que comience su turno en el incendio."
   },
   {
-    "nombre": "Terror Abyecto",
-    "nivel": 9,
-    "escuela": "Ilusión",
-    "tiempo_lanzamiento": "1 acción",
-    "alcance": "120 pies",
-    "componentes": "V, S",
-    "duracion": "Concentración, hasta 1 minuto",
-    "clases": [
-      "Mago"
-    ],
-    "descripcion": "Sirviéndote de los miedos más abyectos de un grupo de criaturas, creas en su mente seres ilusorios que solo ellas pueden ver. Todas las criaturas en una esfera de 30 pies de radio centrada en un punto de tu elección dentro del alcance deben hacer una tirada de salvación de Sabiduría. Aquellas que fallen estarán asustadas por la duración del conjuro. La ilusión se nutre de los terrores más profundos del objetivo manifestando sus peores pesadillas como una amenaza implacable. Al principio de cada uno de sus turnos, mientras dure el conjuro, la criatura debe tener éxito en una tirada de salvación de Sabiduría o recibir 4d10 de daño psíquico. Si tiene éxito, el conjuro termina para esa criatura."
-  },
-  {
     "nombre": "Viajar con el Viento",
     "nivel": 6,
     "escuela": "Transmutación",
@@ -4482,7 +4476,7 @@ export const HECHIZOS = [
     "duracion": "Concentración, hasta 1 minuto",
     "clases": [
       "Druida",
-      "Montaraz"
+      "Explorador"
     ],
     "descripcion": "Un muro de fuerte viento surge desde el suelo en un punto de tu elección dentro del alcance. Puedes crearlo con hasta 50 pies de longitud, 15 de altura y 1 de grosor. El muro puede tener la forma que desees mientras constituya un camino continuo a lo largo del suelo. Permanecerá hasta el final de la duración del conjuro.\nCuando el muro aparece, todas las criaturas dentro de la zona limitada por el muro deben hacer una tirada de salvación de Fuerza. Sufrirán 3d8 de daño contundente si fallan la tirada o la mitad del daño si la superan.\nEl fuerte viento mantiene a raya nieblas, humos, y otros gases. Las criaturas voladoras u objetos de tamaño Pequeño o menor no podrán atravesar el muro. Los materiales libres y ligeros que sean acercados al muro volarán hacia arriba. Las flechas, virotes y otros proyectiles ordinarios dirigidos a criaturas tras el muro serán desviados hacia arriba y faltarán automáticamente. Las rocas arrojadas por gigantes o armas de asedio, así como los proyectiles similares, no se verán afectadas. Las criaturas con forma gaseosa tampoco podrán atravesar el muro."
   },
@@ -4509,23 +4503,36 @@ export const HECHIZOS = [
     "componentes": "V",
     "duracion": "Instantáneo",
     "clases": [
-      "Clerigo"
+      "Clérigo"
     ],
     "descripcion": "Tú y hasta cinco criaturas voluntarias a 5 pies de ti os teleportáis instantáneamente a un santuario designado previamente. Apareceréis en el espacio libre más cercano al punto que elegiste al preparar tu santuario (ver más abajo). Si lanzas este conjuro sin haber dispuesto un santuario primero, este no tendrá ningún efecto.\nPrimero debes designar un santuario lanzando este conjuro dentro de una localización, como un templo dedicada o fuertemente vinculada a tu deidad. Si intentas lanzar el conjuro para este propósito en un área que no esté consagrada a tu divinidad, este no tendrá efecto."
   },
   {
-    "nombre": "Zone of Truth",
+    "nombre": "Zona de la verdad",
     "nivel": 2,
-    "escuela": "Enchantment",
-    "tiempo_lanzamiento": "1 action",
-    "alcance": "60 feet",
+    "escuela": "Encantamiento",
+    "tiempo_lanzamiento": "1 acción",
+    "alcance": "60 pies",
     "componentes": "V, S",
-    "duracion": "10 minutes",
+    "duracion": "10 minutos",
     "clases": [
-      "Bard",
-      "Cleric",
-      "Paladin"
+      "Bardo",
+      "Clérigo",
+      "Paladín"
     ],
-    "descripcion": "You create a magical zone that guards against deception in a 15-foot-radius sphere centered on a point of your choice within range. Until the spell ends, a creature that enters the spell's area for the first time on a turn or starts its turn there must make a Charisma saving throw. On a failed save, a creature can't speak a deliberate lie while in the radius. You know whether each creature succeeds or fails on its saving throw.\nAn affected creature is aware of the spell and can thus avoid answering questions to which it would normally respond with a lie. Such a creature can remain evasive in its answers as long as it remains within the boundaries of the truth."
+    "descripcion": "Creas una zona mágica que protege contra el engaño en una esfera de 15 pies de radio centrada en un punto de tu elección dentro del alcance. Hasta que el conjuro termine, una criatura que entre en la zona del conjuro por primera vez en un turno o comience su turno allí deberá hacer una tirada de salvación de Carisma. Si la falla, no podrá decir una mentira voluntariamente mientras esté en el radio del conjuro. Tú sabes si una criatura supera o falla su tirada de salvación.\nUna criatura afectada es consciente del conjuro y, por lo tanto, puede evitar responder a preguntas a las que normalmente respondería con una mentira. Dicha criatura puede dar respuestas evasivas siempre y cuando esté en los límites de la verdad."
+  },
+  {
+    "nombre": "Asesino fantasmal",
+    "nivel": 4,
+    "escuela": "Ilusión",
+    "tiempo_lanzamiento": "1 acción",
+    "alcance": "120 pies",
+    "componentes": "V, S",
+    "duracion": "Concentración, hasta 1 minuto",
+    "clases": [
+      "Mago"
+    ],
+    "descripcion": "Accedes a las pesadillas de una criatura a la que puedas ver dentro del alcance y creas una manifestación ilusoria de sus miedos más profundos que solo ella puede ver. El objetivo deberá hacer una tirada de salvación de Sabiduría. Si la falla, quedará asustado de ti hasta que termine el conjuro. Al final de cada uno de sus turnos antes de que termine el conjuro, el objetivo deberá superar una tirada de salvación de Sabiduría o sufrirá 4d10 de daño psíquico. Si la supera, el conjuro termina.\nA niveles superiores. Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 5 o superior, el daño aumenta en 1d10 por cada nivel por encima de 4 que tenga el espacio que hayas empleado."
   }
 ];

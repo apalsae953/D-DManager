@@ -12,6 +12,7 @@ import {
   MENTALIDADES_JJK,
   RESTRICCIONES_CELESTIALES,
 } from '../../datos/jujutsu/creacion.js';
+import { HABILIDADES_TRASFONDO_JJK } from '../../datos/jujutsu/heroes.js';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
 import { gradoSugeridoPorNivel } from '../../datos/jujutsu/grados.js';
 
@@ -68,7 +69,15 @@ export function CreadorHechicero({ alGuardar, alCancelar, campanas = [], campana
 
   const finalizar = () => {
     const grado = borrador.grado || gradoSugeridoPorNivel(borrador.nivel);
-    alGuardar(sincronizarEspejo({ ...borrador, grado }));
+    const trasfondo = HABILIDADES_TRASFONDO_JJK[borrador.trasfondo_jjk] || [];
+    alGuardar(
+      sincronizarEspejo({
+        ...borrador,
+        grado,
+        competencias_salvacion: clase?.salvaciones || [],
+        competencias_habilidad: { competente: trasfondo, pericia: [] },
+      })
+    );
   };
 
   return (

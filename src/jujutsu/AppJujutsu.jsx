@@ -3,6 +3,7 @@ import { NavJujutsu } from './componentes/NavJujutsu.jsx';
 import { DashboardJujutsu } from './componentes/DashboardJujutsu.jsx';
 import { ListaHechiceros } from './componentes/ListaHechiceros.jsx';
 import { CreadorHechicero } from './componentes/CreadorHechicero.jsx';
+import { HeroesJujutsu } from './componentes/HeroesJujutsu.jsx';
 import { FichaHechicero } from './componentes/FichaHechicero.jsx';
 import { PanelMisiones } from './componentes/PanelMisiones.jsx';
 import { CompendioMaldiciones } from './componentes/compendio/CompendioMaldiciones.jsx';
@@ -35,9 +36,11 @@ export function AppJujutsu({
   onAsignarCampana,
   onUnirseCampana,
   onSalirCampana,
-  onCrearCampana,
-  onEliminarCampana,
-  onSeleccionarCampana,
+  mesaCampana,
+  acciones,
+  seccion,
+  onExpulsarJugador,
+  onGuardarDescripcion,
   onGuardarNotasCampana,
   onGuardarBitacoraCampana,
   onCerrarSesion,
@@ -53,6 +56,9 @@ export function AppJujutsu({
     }
   });
   const [hechiceroActivoId, setHechiceroActivoId] = useState(null);
+  const [eligiendoHeroe, setEligiendoHeroe] = useState(false); // ventana de hechiceros ya hechos y al azar
+  // A dónde se vuelve desde la ficha o el creador: a la lista o a la campaña.
+  const [origen, setOrigen] = useState('hechiceros');
   const { todas: maldiciones } = useMaldiciones();
 
   // La sección se recuerda entre recargas, igual que el sistema activo.
@@ -84,14 +90,32 @@ export function AppJujutsu({
   const navegar = useCallback((destino) => {
     setVista(destino);
     setHechiceroActivoId(null);
+    setOrigen('hechiceros');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  // <App> pide una sección, por ejemplo al llegar con un enlace de invitación.
+  useEffect(() => {
+    if (seccion) navegar(seccion.clave);
+  }, [seccion, navegar]);
 
   const abrirHechicero = useCallback((ficha) => {
     setHechiceroActivoId(ficha.id);
     setVista('ficha');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  const accionesCampana = {
+    ...acciones,
+    abrirPersonaje: (ficha) => {
+      abrirHechicero(ficha);
+      setOrigen('misiones');
+    },
+    crearPersonaje: () => {
+      setEligiendoHeroe(true);
+      setOrigen('misiones');
+    },
+  };
 
   return (
     <div className="hueco-dado min-h-dvh">
@@ -133,12 +157,24 @@ export function AppJujutsu({
             partidas={campanas}
             session={session}
             alSeleccionar={abrirHechicero}
-            alCrear={() => setVista('creador')}
+            alCrear={() => setEligiendoHeroe(true)}
             alEliminar={onEliminarHechicero}
             onImportar={onCrearHechicero}
             onAsignarPartida={onAsignarCampana}
             onUnirsePartida={onUnirseCampana}
             onSalirPartida={onSalirCampana}
+          />
+        )}
+
+        {eligiendoHeroe && (
+          <HeroesJujutsu
+            campanaId={campanaActiva?.id}
+            alGuardar={onCrearHechicero}
+            onPasoAPaso={() => {
+              setEligiendoHeroe(false);
+              setVista('creador');
+            }}
+            onCerrar={() => setEligiendoHeroe(false)}
           />
         )}
 
@@ -148,9 +184,9 @@ export function AppJujutsu({
             campanaActual={campanaActiva}
             alGuardar={async (nuevo) => {
               await onCrearHechicero(nuevo);
-              setVista('hechiceros');
+              setVista(origen);
             }}
-            alCancelar={() => setVista('hechiceros')}
+            alCancelar={() => setVista(origen)}
           />
         )}
 
@@ -159,19 +195,22 @@ export function AppJujutsu({
             key={hechiceroActivo.id}
             hechiceroInicial={hechiceroActivo}
             onGuardar={onGuardarHechicero}
-            onVolver={() => navegar('hechiceros')}
+            onVolver={() => navegar(origen)}
           />
         )}
 
         {vista === 'misiones' && (
           <PanelMisiones
             session={session}
+            campanas={campanas}
             campanasDirigidas={campanasDirigidas}
             campanaActiva={campanaActiva}
+            hechiceros={hechiceros}
             hechicerosCampana={hechicerosCampana}
-            onCrearCampana={onCrearCampana}
-            onEliminarCampana={onEliminarCampana}
-            onSeleccionarCampana={onSeleccionarCampana}
+            mesaCampana={mesaCampana}
+            acciones={accionesCampana}
+            onExpulsarJugador={onExpulsarJugador}
+            onGuardarDescripcion={onGuardarDescripcion}
             onGuardarNotas={onGuardarNotasCampana}
             onGuardarBitacora={onGuardarBitacoraCampana}
             onExpulsarHechicero={(id) => onAsignarCampana(id, null)}

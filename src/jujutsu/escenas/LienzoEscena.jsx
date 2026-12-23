@@ -4,6 +4,11 @@ import { crearCampana } from './campana.js';
 import { crearMilSellos } from './sellos.js';
 import { crearSieteTres, crearTribunal, crearVacio } from './fondosPersonajes.js';
 import { PERSONAJE_POR_CLAVE } from './personajes.js';
+import { crearDado } from '../../escenasDnd/dado.js';
+import { crearOjo } from '../../escenasDnd/ojo.js';
+import { crearUmbral } from '../../escenasDnd/umbral.js';
+import { menosMovimiento } from '../../servicios/ajustes.js';
+import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 
 const FABRICAS = {
   gojo: crearVacio,
@@ -12,13 +17,19 @@ const FABRICAS = {
   errante: crearErrante,
   campana: crearCampana,
   sellos: crearMilSellos,
+  dado: crearDado,
+  ojo: crearOjo,
+  umbral: crearUmbral,
 };
 const FOCO_CENTRO = { x: 0.5, y: 0.45 };
 const INSTANTE_FIJO = 8.15; // fotograma de las miniaturas: las tres escenas lucen
 
 // Escena completa: el fondo animado y, si es de un personaje, su figura delante.
-// Quien la usa le da el encuadre con una clase (`.entrada-jj`, `.portada-jj`…).
+// Quien la usa le da el encuadre con una clase (`.entrada-modo`, `.portada-jj`…).
 export function Escena({ escena, imagen, foco, ...resto }) {
+  const { ilustraciones } = useAjustes().ajustes;
+  // Las miniaturas de los selectores se ven siempre.
+  if (!ilustraciones && !resto.quieta) return null;
   if (escena === 'imagen') return <img src={imagen} alt="" className="escena-foto" />;
   const personaje = PERSONAJE_POR_CLAVE[escena];
   return (
@@ -40,7 +51,7 @@ export function LienzoEscena({ escena, foco = FOCO_CENTRO, entrada = 0, quieta =
   useEffect(() => {
     const lienzo = refLienzo.current;
     const ctx = lienzo.getContext('2d');
-    const fija = quieta || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const fija = quieta || menosMovimiento();
     const inicio = performance.now();
     let pintar = null;
     let marco = 0;

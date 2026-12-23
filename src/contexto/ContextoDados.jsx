@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { combinarModos, tirarD20, tirarNotacion } from '../motor/dados.js';
 import { useSistema } from './ContextoSistema.jsx';
+import { useAjustes } from './ContextoAjustes.jsx';
 import { useTiradasMesa } from '../hooks/useTiradasMesa.js';
 import { ResultadoTirada } from '../components/dados/ResultadoTirada.jsx';
 import { TiradasAjenas } from '../components/dados/TiradasAjenas.jsx';
@@ -31,6 +32,7 @@ export function useDados() {
 
 export function ProveedorDados({ children }) {
   const { sistema } = useSistema();
+  const { tiradasAjenas } = useAjustes().ajustes;
   const [modo, setModo] = useState('normal');
   const [historial, setHistorial] = useState(() => leerHistorial(sistema));
   const [actual, setActual] = useState(null);
@@ -114,7 +116,7 @@ export function ProveedorDados({ children }) {
   return (
     <ContextoDados.Provider value={valor}>
       {children}
-      <TiradasAjenas tiradas={enMesa.ajenas} />
+      {tiradasAjenas && <TiradasAjenas tiradas={enMesa.ajenas} />}
       {actual && <ResultadoTirada key={actual.id} tirada={actual} onCerrar={() => setActual(null)} />}
     </ContextoDados.Provider>
   );

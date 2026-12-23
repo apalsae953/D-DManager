@@ -10,7 +10,7 @@ import { dadosPara, girar, resultadosDe } from './formas.js';
 const ARRIBA = new Vector3(0, 1, 0);
 const ALTURA_MANO = 2.7;
 const ALTURA_OFRECIDO = 1.9;
-const ARRASTRE = 8; // píxeles a partir de los que un toque pasa a ser un gesto
+const ARRASTRE = 22; // píxeles a partir de los que un toque deja de serlo
 const DENTRO = [1, 2, 3, 3, 3, 4]; // de 7 a 12 dados, cuántos van en el corro interior
 const suave = (t) => t * t * (3 - 2 * t);
 
@@ -244,7 +244,8 @@ export class EscenaDados {
     return lejania[pieza] < (e.pointerType === 'mouse' ? 1.25 : 1.6) ? this.unidadDe(pieza) : -1;
   }
 
-  // Con varios dados ya caídos se elige: un toque marca y arrastrar los recoge.
+  // Con varios dados ya caídos el dedo solo marca y desmarca. Nada de lo que se
+  // haga encima de la bandeja los lanza: para eso está el botón.
   get eligiendo() {
     return this.estado === 'quieto' && this.unidades.length > 1;
   }
@@ -283,7 +284,8 @@ export class EscenaDados {
 
   mover(e) {
     if (this.toque && e.pointerId === this.puntero) {
-      if (Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) > ARRASTRE) this.recoger(e, new Set(this.marcadas).add(this.toque.unidad));
+      // Si el dedo se va lejos no era un toque: ni marca ni lanza.
+      if (Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) > ARRASTRE) this.toque = null;
     } else if (this.estado === 'mano' && e.pointerId === this.puntero) this.llevar(e);
     else if (e.pointerType === 'mouse' && this.estado !== 'rodando' && this.mallas.length) {
       if (this.eligiendo) this.lienzo.style.cursor = this.tocada(e) < 0 ? '' : 'pointer';
