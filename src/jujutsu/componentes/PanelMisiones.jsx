@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Users, ScrollText, ShieldOff, Zap, Heart, LogOut, Eye, Swords, Skull, Gauge, BookOpen, Megaphone } from 'lucide-react';
+import { Users, ScrollText, ShieldOff, Zap, Heart, LogOut, Eye, Swords, Skull, Gauge, BookOpen, Megaphone, LayoutDashboard, GitBranch, Globe, Dices } from 'lucide-react';
 import { CabeceraSeccion, Placa, Campo, Chip, InsigniaGrado, EstadoVacio } from './ui.jsx';
 import { FichaHechicero } from './FichaHechicero.jsx';
 import { TrackerIniciativaJujutsu } from './mesa/TrackerIniciativaJujutsu.jsx';
@@ -10,16 +10,21 @@ import { DetalleMaldicion } from './compendio/DetalleMaldicion.jsx';
 import { CifrasMaldicion } from './compendio/FichaMaldicion.jsx';
 import { normalizarHechicero } from '../hooks/useFichaHechicero.js';
 import { recalcularHechicero } from '../motor/hechicero.js';
+import { herramientaParaFicha } from '../motor/equipo.js';
 import { combateDeMaldicion, desafioNumerico } from '../motor/maldiciones.js';
 import { porRevisar, tecnicaDeFicha } from '../motor/tecnicaCompartida.js';
 import { CLASIFICACION_POR_CLAVE, CLASIFICACIONES_MALDICION } from '../../datos/jujutsu/maldiciones.js';
+import { GRADO_POR_CLAVE } from '../../datos/jujutsu/grados.js';
+import { HERRAMIENTAS_MALDITAS } from '../../datos/jujutsu/herramientasMalditas.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
 import { CompartirIniciativa } from '../../components/campana/CompartirIniciativa.jsx';
 import { MesaDireccion } from '../../components/campana/MesaDireccion.jsx';
 import { ZonaCampanas } from '../../components/campana/ZonaCampanas.jsx';
 import { ElegirParticipantes } from '../../components/combate/ElegirParticipantes.jsx';
 import { Pestanas } from '../../components/comunes/Pestanas.jsx';
+import { Escritorio, Generadores, Historias, Mundo } from '../../components/mundo/diferidas.jsx';
 import { usePanelMaster } from '../../hooks/usePanelMaster.js';
+import { useDireccion } from '../../hooks/useDireccion.js';
 import { useFichaInspeccionada } from '../../hooks/useFichaAlDia.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { FotoRetrato } from '../../components/comunes/FotoRetrato.jsx';
@@ -27,10 +32,14 @@ import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
 
 const PESTANAS = [
   { clave: 'mesa', etiqueta: 'Mesa', Icono: Megaphone },
+  { clave: 'escritorio', etiqueta: 'Escritorio', Icono: LayoutDashboard },
+  { clave: 'historia', etiqueta: 'Historia', Icono: GitBranch },
+  { clave: 'mundo', etiqueta: 'Mundo', Icono: Globe },
   { clave: 'hechiceros', etiqueta: 'Hechiceros', Icono: Users },
   { clave: 'iniciativa', etiqueta: 'Iniciativa', Icono: Swords },
   { clave: 'maldiciones', etiqueta: 'Maldiciones', Icono: Skull },
   { clave: 'amenaza', etiqueta: 'Amenaza', Icono: Gauge },
+  { clave: 'generadores', etiqueta: 'Generadores', Icono: Dices },
   { clave: 'bitacora', etiqueta: 'Bitácora', Icono: BookOpen },
   { clave: 'notas', etiqueta: 'Notas', Icono: ScrollText },
 ];
@@ -87,6 +96,12 @@ function criaturasJujutsu(maldiciones) {
   });
 }
 const energiaDe = (r) => ({ energia_maldita_actual: r.emActual, energia_maldita_maxima: r.emMaximo });
+
+const PALABRAS_ESCRITORIO = { varios: 'hechiceros', pestanaCombate: 'iniciativa' };
+
+// Las herramientas malditas del compendio, para las recompensas.
+const cargarHerramientas = async () =>
+  HERRAMIENTAS_MALDITAS.map((h) => ({ nombre: h.nombre, etiqueta: h.etiqueta, grado: h.grado, clase: h.categoriaEtiqueta || h.categoria, rareza: GRADO_POR_CLAVE[h.grado]?.nombre, texto: h.texto, cosa: { lista: 'herramientas', objeto: { id: 'nueva', ...herramientaParaFicha(h) } } }));
 
 const TEXTOS_ELEGIR = {
   criatura: ['maldición', 'maldiciones'],
@@ -174,6 +189,9 @@ function PuestoDeMando({
     terminarCombate,
   } = usePanelMaster(hechicerosCampana, { resumir: resumenHechicero, prefijo: 'jujutsu', campanaId: campanaActiva.id, alAjustarVida: onAjustarVida });
 
+  const { mundo, cambiar, llevarCriaturas, llevarPnj } = useDireccion({ campana: campanaActiva, mesa: mesaCampana, fichas: hechicerosCampana, criaturas, participantes, agregarParticipante, onGuardarBitacora });
+  const media = Math.round(resumenes.reduce((n, r) => n + (r.nivel || 1), 0) / (resumenes.length || 1));
+
   const tecnicasPendientes = useMemo(
     () => hechicerosCampana.filter((h) => porRevisar(tecnicaDeFicha(h, mesaCampana.tecnicas)?.estado)).length,
     [hechicerosCampana, mesaCampana.tecnicas]
@@ -195,7 +213,7 @@ function PuestoDeMando({
 
   return (
     <div className="space-y-4">
-      <Pestanas pestanas={PESTANAS} activa={pestana} onCambiar={setPestana} etiqueta="Secciones de la campaña" />
+      <Pestanas pestanas={PESTANAS} activa={pestana} onCambiar={setPestana} etiqueta="Secciones de la campaña" plegable />
       {tecnicasPendientes > 0 && pestana !== 'hechiceros' && (
         <div className="tl-pendientes">
           <p>{tecnicasPendientes === 1 ? 'Hay una técnica por revisar.' : `Hay ${tecnicasPendientes} técnicas por revisar.`}</p>
@@ -217,6 +235,24 @@ function PuestoDeMando({
             onGuardarDescripcion={onGuardarDescripcion}
           />
         )}
+        {pestana === 'escritorio' && (
+          <Escritorio
+            campana={campanaActiva}
+            mesa={mesaCampana}
+            mundo={mundo}
+            cambiar={cambiar}
+            fichas={hechicerosCampana}
+            resumenes={resumenes}
+            combate={{ participantes, ronda, turnoActivoId, combateIniciado, ajustarVida, iniciarCombate, siguienteTurno, turnoAnterior, abrirElegir: () => setModalAgregar(true) }}
+            onAjustarVida={onAjustarVida}
+            onGuardarNotas={onGuardarNotas}
+            irA={setPestana}
+            palabras={PALABRAS_ESCRITORIO}
+          />
+        )}
+        {pestana === 'historia' && <Historias campanaId={campanaActiva.id} sistema={SISTEMA_JUJUTSU} mundo={mundo} cambiar={cambiar} fichas={hechicerosCampana} />}
+        {pestana === 'mundo' && <Mundo sistema={SISTEMA_JUJUTSU} mundo={mundo} cambiar={cambiar} criaturas={criaturas} onAIniciativa={llevarPnj} />}
+        {pestana === 'generadores' && <Generadores sistema={SISTEMA_JUJUTSU} cambiar={cambiar} mesa={mesaCampana} fichas={hechicerosCampana} cargarObjetos={cargarHerramientas} media={media} />}
         {pestana === 'hechiceros' && resumenes.length > 0 && (
           <div className="mb-4">
             <TecnicasMesa mesa={mesaCampana} fichas={hechicerosCampana} />
@@ -271,7 +307,14 @@ function PuestoDeMando({
           />
         )}
 
-        {pestana === 'amenaza' && <AmenazaMision maldiciones={maldiciones} hechiceros={resumenes} />}
+        {pestana === 'amenaza' && <AmenazaMision
+            maldiciones={maldiciones}
+            hechiceros={resumenes}
+            onAIniciativa={(lista) => {
+              llevarCriaturas(lista);
+              setPestana('iniciativa');
+            }}
+          />}
 
         {pestana === 'bitacora' && (
           <BitacoraMision campana={campanaActiva} onGuardarBitacora={onGuardarBitacora} />
@@ -435,7 +478,7 @@ function TarjetaHechiceroMision({ resumen, onInspeccionar, onExpulsar }) {
                 className="jj-barra-relleno"
                 style={{
                   width: `${resumen.emMaximo ? (resumen.emActual / resumen.emMaximo) * 100 : 0}%`,
-                  background: 'linear-gradient(90deg,#5b23ad,#8b4ff0,#c4aaff)',
+                  background: 'linear-gradient(90deg,rgb(var(--maldito-600)),rgb(var(--maldito-400)),rgb(var(--maldito-200)))',
                 }}
               />
             </div>

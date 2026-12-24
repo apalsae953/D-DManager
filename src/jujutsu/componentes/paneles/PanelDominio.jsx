@@ -82,7 +82,7 @@ export function PanelDominio({ hechicero, derivado, actualizarCampo, activarDomi
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 animate-jj-pulso"
-            style={{ background: 'radial-gradient(60% 100% at 50% 0%, rgba(139,79,240,0.16), transparent 70%)' }}
+            style={{ background: 'radial-gradient(60% 100% at 50% 0%, rgb(var(--maldito-400)/0.16), transparent 70%)' }}
           />
         )}
 
@@ -148,7 +148,7 @@ export function PanelDominio({ hechicero, derivado, actualizarCampo, activarDomi
                   type="checkbox"
                   checked={dominio.letal}
                   onChange={(e) => actualizarCampo('dominio.letal', e.target.checked)}
-                  className="h-4 w-4 accent-[#8b4ff0]"
+                  className="h-4 w-4 accent-maldito-400"
                 />
               </label>
             </div>
@@ -194,8 +194,8 @@ export function PanelDominio({ hechicero, derivado, actualizarCampo, activarDomi
             className="jj-barra-relleno"
             style={{
               width: `${(dominio.refinamiento / dominio.refinamientoMaximo) * 100}%`,
-              background: 'linear-gradient(90deg, #431a80, #8b4ff0 70%, #d4b247)',
-              boxShadow: '0 0 14px -3px rgba(139,79,240,0.9)',
+              background: 'linear-gradient(90deg, rgb(var(--maldito-700)), rgb(var(--maldito-400)) 70%, #d4b247)',
+              boxShadow: '0 0 14px -3px rgb(var(--maldito-400)/0.9)',
             }}
           />
         </div>

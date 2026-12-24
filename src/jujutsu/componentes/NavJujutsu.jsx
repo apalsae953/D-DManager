@@ -47,7 +47,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(139,79,240,0.7), rgba(229,50,61,0.4), transparent)' }}
+          style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--maldito-400)/0.7), rgba(229,50,61,0.4), transparent)' }}
         />
 
         {/* Mismo alto que la barra de D&D y siempre en una sola fila: son nueve
@@ -65,7 +65,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
                 aria-current={seccionActiva === clave ? 'page' : undefined}
                 className={`flex items-center gap-2 whitespace-nowrap rounded-lg border px-2 py-2 font-gotica text-[13px] font-bold transition-colors 2xl:px-2.5 2xl:text-sm min-[1800px]:px-3 ${
                   seccionActiva === clave
-                    ? 'border-maldito-500/45 bg-maldito-500/10 text-maldito-100 shadow-[0_0_18px_-6px_rgba(139,79,240,0.7)]'
+                    ? 'border-maldito-500/45 bg-maldito-500/10 text-maldito-100 shadow-[0_0_18px_-6px_rgb(var(--maldito-400)/0.7)]'
                     : 'border-transparent text-[color:var(--jj-tinta-tenue)] hover:bg-white/[0.05] hover:text-[color:var(--jj-tinta)]'
                 }`}
               >

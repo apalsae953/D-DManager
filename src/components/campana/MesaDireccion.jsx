@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, UserMinus, X } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { asistenciaDe, PREFIJO_NORMA, PREFIJO_NOTA } from '../../dominio/mesaCampana.js';
+import { Charla } from './Charla.jsx';
 import { ProximaSesion } from './ProximaSesion.jsx';
 import { Tablon } from './Tablon.jsx';
 import { TiradasCampana } from './TiradasCampana.jsx';
@@ -85,6 +86,7 @@ export function MesaDireccion({ campana, mesa, fichas, palabra, onExpulsarJugado
         </section>
       </div>
       <div className="cp-columna">
+        <Charla charla={mesa.charla} />
         <TiradasCampana campanaId={campana.id} />
         <Tablon
           mesa={mesa}

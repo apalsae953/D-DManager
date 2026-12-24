@@ -11,6 +11,8 @@ import { descargarFicha } from '../../dominio/copiaFicha.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
 import { FotoRetrato } from '../../components/comunes/FotoRetrato.jsx';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
+import { atributosDe } from '../../dominio/aspecto.js';
+import '../../estilos/ficha.css';
 
 const comprobarFicha = (ficha) => recalcularHechicero(normalizarHechicero(ficha));
 
@@ -167,8 +169,8 @@ function BotonGrado({ activo, color, onClick, children }) {
         activo
           ? {
               color: color || 'var(--jj-tinta)',
-              borderColor: `${color || '#8b4ff0'}66`,
-              backgroundColor: `${color || '#8b4ff0'}1f`,
+              borderColor: color ? `${color}66` : 'rgb(var(--maldito-400) / 0.4)',
+              backgroundColor: color ? `${color}1f` : 'rgb(var(--maldito-400) / 0.12)',
             }
           : undefined
       }
@@ -188,7 +190,7 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
     : 0;
 
   return (
-    <Placa className="group relative flex flex-col overflow-hidden transition-all hover:border-maldito-500/40 hover:shadow-maldito-sm">
+    <Placa {...atributosDe(hechicero)} className="con-marco group relative flex flex-col overflow-hidden transition-all hover:border-maldito-500/40 hover:shadow-maldito-sm">
       {/* Retrato */}
       <button
         type="button"
@@ -282,8 +284,8 @@ function TarjetaHechicero({ ficha, hechicero, derivado, partida, onAbrir, onElim
                 className="jj-barra-relleno"
                 style={{
                   width: `${porcentajeEM}%`,
-                  background: 'linear-gradient(90deg,#5b23ad,#8b4ff0,#c4aaff)',
-                  boxShadow: '0 0 10px -2px rgba(139,79,240,0.8)',
+                  background: 'linear-gradient(90deg,rgb(var(--maldito-600)),rgb(var(--maldito-400)),rgb(var(--maldito-200)))',
+                  boxShadow: '0 0 10px -2px rgb(var(--maldito-400)/0.8)',
                 }}
               />
             </div>

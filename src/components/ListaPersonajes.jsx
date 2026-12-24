@@ -12,6 +12,8 @@ import { SISTEMA_DND } from '../dominio/sistemas.js';
 import { SelectorEscenaDnd } from '../escenasDnd/SelectorEscenaDnd.jsx';
 import { FotoRetrato } from './comunes/FotoRetrato.jsx';
 import { useRetrato } from '../contexto/ContextoAjustes.jsx';
+import { atributosDe } from '../dominio/aspecto.js';
+import '../estilos/ficha.css';
 
 const comprobarFicha = (ficha) => recalcularPersonaje({ ...crearPersonajePorDefecto(), ...ficha });
 
@@ -105,7 +107,8 @@ export function ListaPersonajes({
               <div 
                 key={p.id} 
                 onClick={() => alSeleccionar(p)}
-                className="glass-panel group cursor-pointer hover:border-sangre-600/50 transition-all duration-300 overflow-hidden flex flex-col"
+                {...atributosDe(p)}
+                className="con-marco glass-panel group cursor-pointer hover:border-sangre-600/50 transition-all duration-300 overflow-hidden flex flex-col"
               >
                 <div className="relative flex min-h-36 flex-col justify-end overflow-hidden bg-dndoscuro-400 sm:min-h-40">
                   {verRetrato(p.avatar) ? (

@@ -73,7 +73,7 @@
   [data-sistema='dnd'] h4,
   [data-sistema='dnd'] h5,
   [data-sistema='dnd'] h6 {
-    @apply font-cinzel tracking-wider text-[#f6d9db];
+    @apply font-cinzel tracking-wider text-[rgb(var(--sangre-100))];
   }
 
   /* ---------------------------------------------------------------------- */
@@ -95,9 +95,9 @@
     --jj-tinta-tenue: #6e6a80;
 
     /* Acentos */
-    --jj-maldito: #8b4ff0;
-    --jj-maldito-suave: #a678f7;
-    --jj-maldito-profundo: #431a80;
+    --jj-maldito: rgb(var(--maldito-400));
+    --jj-maldito-suave: rgb(var(--maldito-300));
+    --jj-maldito-profundo: rgb(var(--maldito-700));
     --jj-maldicion: #e5323d;
     --jj-maldicion-profundo: #730b12;
     --jj-inversa: #41d3a5;
@@ -124,9 +124,9 @@
     background-color: var(--jj-vacio);
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23r)' opacity='0.05'/%3E%3C/svg%3E"),
-      radial-gradient(120% 80% at 12% -10%, rgba(139, 79, 240, 0.16) 0%, transparent 55%),
+      radial-gradient(120% 80% at 12% -10%, rgb(var(--maldito-400) / 0.16) 0%, transparent 55%),
       radial-gradient(90% 70% at 92% 8%, rgba(229, 50, 61, 0.1) 0%, transparent 60%),
-      radial-gradient(140% 120% at 50% 120%, rgba(67, 26, 128, 0.14) 0%, transparent 62%);
+      radial-gradient(140% 120% at 50% 120%, rgb(var(--maldito-700) / 0.14) 0%, transparent 62%);
   }
 
   [data-sistema='jujutsu'] h1,
@@ -142,7 +142,7 @@
   }
 
   [data-sistema='jujutsu'] ::selection {
-    background: rgba(139, 79, 240, 0.35);
+    background: rgb(var(--maldito-400) / 0.35);
   }
 
   /* Foco visible y coherente en todo Jujutsu Mode. */
@@ -173,7 +173,7 @@
   }
 
   .btn-primary {
-    @apply relative overflow-hidden bg-[#651a1e] hover:bg-[#7a1f24] text-white font-cinzel font-semibold rounded-lg px-6 py-2 transition-all duration-300 shadow-md hover:shadow-neon transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#c12b33] focus:ring-opacity-50;
+    @apply relative overflow-hidden bg-[rgb(var(--sangre-700))] hover:bg-[rgb(var(--sangre-600))] text-white font-cinzel font-semibold rounded-lg px-6 py-2 transition-all duration-300 shadow-md hover:shadow-neon transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[rgb(var(--sangre-500))] focus:ring-opacity-50;
   }
 
   .btn-secondary {
@@ -238,8 +238,8 @@
   }
   .jj-btn:hover:not(:disabled) {
     color: var(--jj-tinta);
-    border-color: rgba(139, 79, 240, 0.5);
-    background-color: rgba(139, 79, 240, 0.1);
+    border-color: rgb(var(--maldito-400) / 0.5);
+    background-color: rgb(var(--maldito-400) / 0.1);
   }
   .jj-btn:disabled {
     @apply cursor-not-allowed opacity-40;
@@ -247,12 +247,12 @@
 
   .jj-btn-primario {
     @apply inline-flex items-center justify-center gap-2 rounded-md border px-5 py-2 font-gotica text-sm font-bold tracking-wide text-white transition-all;
-    border-color: rgba(139, 79, 240, 0.45);
+    border-color: rgb(var(--maldito-400) / 0.45);
     background: linear-gradient(135deg, var(--jj-maldito-profundo), var(--jj-maldito));
-    box-shadow: 0 0 0 0 rgba(139, 79, 240, 0);
+    box-shadow: 0 0 0 0 rgb(var(--maldito-400) / 0);
   }
   .jj-btn-primario:hover:not(:disabled) {
-    box-shadow: 0 0 22px -4px rgba(139, 79, 240, 0.75);
+    box-shadow: 0 0 22px -4px rgb(var(--maldito-400) / 0.75);
     transform: translateY(-1px);
   }
   .jj-btn-primario:disabled {
@@ -280,8 +280,8 @@
   }
   .jj-input:focus {
     @apply outline-none;
-    border-color: rgba(139, 79, 240, 0.65);
-    box-shadow: 0 0 0 1px rgba(139, 79, 240, 0.35);
+    border-color: rgb(var(--maldito-400) / 0.65);
+    box-shadow: 0 0 0 1px rgb(var(--maldito-400) / 0.35);
   }
   .jj-input:disabled {
     @apply cursor-not-allowed opacity-60;
@@ -322,14 +322,14 @@
   /* Barra de desplazamiento discreta dentro de paneles de Jujutsu. */
   .jj-scroll {
     scrollbar-width: thin;
-    scrollbar-color: rgba(139, 79, 240, 0.4) transparent;
+    scrollbar-color: rgb(var(--maldito-400) / 0.4) transparent;
   }
   .jj-scroll::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   .jj-scroll::-webkit-scrollbar-thumb {
-    background-color: rgba(139, 79, 240, 0.35);
+    background-color: rgb(var(--maldito-400) / 0.35);
     border-radius: 999px;
   }
   .jj-scroll::-webkit-scrollbar-track {
@@ -340,7 +340,7 @@
 @layer utilities {
   /* Texto con degradado de energía maldita, para cifras y titulares clave. */
   .jj-texto-energia {
-    background-image: linear-gradient(120deg, #c4aaff, #8b4ff0 45%, #e5323d 110%);
+    background-image: linear-gradient(120deg, rgb(var(--maldito-200)), rgb(var(--maldito-400)) 45%, #e5323d 110%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -674,7 +674,7 @@
 [data-sistema='dnd'] .app-aviso        { background: #141414; border-color: rgba(255,255,255,0.12); color: #e7e5e4; }
 [data-sistema='dnd'] .app-aviso-exito  { border-color: rgba(16,185,129,0.45); }
 [data-sistema='dnd'] .app-aviso-exito  .app-aviso-icono { color: #34d399; }
-[data-sistema='dnd'] .app-aviso-error  { border-color: rgba(193,43,51,0.55); }
+[data-sistema='dnd'] .app-aviso-error  { border-color: rgb(var(--sangre-500) / 0.55); }
 [data-sistema='dnd'] .app-aviso-error  .app-aviso-icono { color: #f87171; }
 [data-sistema='dnd'] .app-aviso-aviso  { border-color: rgba(245,158,11,0.45); }
 [data-sistema='dnd'] .app-aviso-aviso  .app-aviso-icono { color: #fbbf24; }
@@ -686,11 +686,11 @@
 [data-sistema='dnd'] .app-dialogo-mensaje { color: #a8a29e; }
 [data-sistema='dnd'] .app-dialogo-detalle { color: #78716c; }
 [data-sistema='dnd'] .app-dialogo-icono { border-color: rgba(255,255,255,0.12); color: #a8a29e; }
-[data-sistema='dnd'] .app-dialogo-icono.es-peligro { border-color: rgba(193,43,51,0.5); background: rgba(193,43,51,0.12); color: #f87171; }
+[data-sistema='dnd'] .app-dialogo-icono.es-peligro { border-color: rgb(var(--sangre-500) / 0.5); background: rgb(var(--sangre-500) / 0.12); color: #f87171; }
 [data-sistema='dnd'] .app-dialogo-cancelar { background: #1c1c1c; border-color: rgba(255,255,255,0.12); color: #d6d3d1; }
 [data-sistema='dnd'] .app-dialogo-cancelar:hover { background: #262626; color: #fff; }
 [data-sistema='dnd'] .app-dialogo-confirmar { background: #44403c; border-color: rgba(255,255,255,0.12); color: #fff; }
-[data-sistema='dnd'] .app-dialogo-confirmar.es-peligro { background: #651a1e; border-color: rgba(193,43,51,0.6); }
+[data-sistema='dnd'] .app-dialogo-confirmar.es-peligro { background: rgb(var(--sangre-700)); border-color: rgb(var(--sangre-500) / 0.6); }
 [data-sistema='dnd'] .app-dialogo-confirmar:hover { filter: brightness(1.25); }
 
 /* --- Tema de Jujutsu ------------------------------------------------------ */
@@ -702,18 +702,18 @@
 [data-sistema='jujutsu'] .app-aviso-error  .app-aviso-icono { color: #e5323d; }
 [data-sistema='jujutsu'] .app-aviso-aviso  { border-color: rgba(212,175,55,0.4); }
 [data-sistema='jujutsu'] .app-aviso-aviso  .app-aviso-icono { color: #d4af37; }
-[data-sistema='jujutsu'] .app-aviso-info   { border-color: rgba(139,79,240,0.4); }
-[data-sistema='jujutsu'] .app-aviso-info   .app-aviso-icono { color: #8b4ff0; }
+[data-sistema='jujutsu'] .app-aviso-info   { border-color: rgb(var(--maldito-400) / 0.4); }
+[data-sistema='jujutsu'] .app-aviso-info   .app-aviso-icono { color: rgb(var(--maldito-400)); }
 [data-sistema='jujutsu'] .app-aviso-titulo { font-family: 'Shippori Mincho B1', serif; }
 
-[data-sistema='jujutsu'] .app-dialogo { background: rgba(10,9,15,0.98); border-color: rgba(139,79,240,0.28); color: var(--jj-tinta); }
+[data-sistema='jujutsu'] .app-dialogo { background: rgba(10,9,15,0.98); border-color: rgb(var(--maldito-400) / 0.28); color: var(--jj-tinta); }
 [data-sistema='jujutsu'] .app-dialogo-titulo { font-family: 'Shippori Mincho B1', serif; }
 [data-sistema='jujutsu'] .app-dialogo-mensaje { color: var(--jj-tinta-media); }
 [data-sistema='jujutsu'] .app-dialogo-detalle { color: var(--jj-tinta-tenue); }
-[data-sistema='jujutsu'] .app-dialogo-icono { border-color: rgba(139,79,240,0.35); background: rgba(139,79,240,0.1); color: #c4aaff; }
+[data-sistema='jujutsu'] .app-dialogo-icono { border-color: rgb(var(--maldito-400) / 0.35); background: rgb(var(--maldito-400) / 0.1); color: rgb(var(--maldito-200)); }
 [data-sistema='jujutsu'] .app-dialogo-icono.es-peligro { border-color: rgba(229,50,61,0.45); background: rgba(229,50,61,0.1); color: #e5323d; }
 [data-sistema='jujutsu'] .app-dialogo-cancelar { background: rgba(255,255,255,0.03); border-color: var(--jj-borde-fuerte); color: var(--jj-tinta-media); }
 [data-sistema='jujutsu'] .app-dialogo-cancelar:hover { background: rgba(255,255,255,0.08); color: var(--jj-tinta); }
-[data-sistema='jujutsu'] .app-dialogo-confirmar { background: rgba(139,79,240,0.18); border-color: rgba(139,79,240,0.5); color: #e9ddff; }
+[data-sistema='jujutsu'] .app-dialogo-confirmar { background: rgb(var(--maldito-400) / 0.18); border-color: rgb(var(--maldito-400) / 0.5); color: #e9ddff; }
 [data-sistema='jujutsu'] .app-dialogo-confirmar.es-peligro { background: rgba(229,50,61,0.18); border-color: rgba(229,50,61,0.55); color: #ffd7d9; }
 [data-sistema='jujutsu'] .app-dialogo-confirmar:hover { filter: brightness(1.3); }

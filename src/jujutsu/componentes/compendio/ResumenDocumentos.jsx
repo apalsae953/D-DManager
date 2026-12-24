@@ -34,7 +34,7 @@ export function ResumenDocumentos({ onNavegar }) {
               aria-current={activo ? 'true' : undefined}
               className={`group relative overflow-hidden rounded-lg border p-4 text-left transition-all ${
                 activo
-                  ? 'border-maldito-500/50 bg-maldito-500/[0.07] shadow-[0_0_24px_-8px_rgba(139,79,240,0.5)]'
+                  ? 'border-maldito-500/50 bg-maldito-500/[0.07] shadow-[0_0_24px_-8px_rgb(var(--maldito-400)/0.5)]'
                   : 'border-white/[0.07] bg-vacio-400/40 hover:border-white/20'
               }`}
             >

@@ -3,6 +3,23 @@
 
 export const CARACTERISTICAS = ['fue', 'des', 'con', 'int', 'sab', 'car'];
 
+// Con qué lanza cada clase. El monje la usa para el ki; el guerrero y el pícaro, como
+// Caballero Arcano y Pícaro Arcano.
+export const ATRIBUTO_MAGICO_POR_CLASE = {
+  mago: 'int',
+  brujo: 'car',
+  hechicero: 'car',
+  bardo: 'car',
+  paladin: 'car',
+  clerigo: 'sab',
+  druida: 'sab',
+  explorador: 'sab',
+  monje: 'sab',
+  guerrero: 'int',
+  picaro: 'int',
+  barbaro: null,
+};
+
 export const HABILIDAD_POR_CARACTERISTICA = {
   acrobacias: 'des',
   trato_con_animales: 'sab',

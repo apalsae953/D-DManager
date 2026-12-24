@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Users, Skull, Trash2, Plus, HelpCircle, BookOpen } from 'lucide-react';
 import { calcularDificultadEncuentro } from '../../motor/index.js';
 import { ModalGuiaDificultad } from './ModalGuiaDificultad.jsx';
+import { ProponerEncuentro } from '../mundo/ProponerEncuentro.jsx';
 
 const ETIQUETA_DIFICULTAD = {
   trivial: { texto: 'Trivial', color: 'bg-dndoscuro-400 text-stone-300 border border-white/5' },
@@ -11,9 +12,9 @@ const ETIQUETA_DIFICULTAD = {
   mortal: { texto: 'Mortal', color: 'bg-sangre-900/50 text-sangre-400 border border-sangre-500/30 shadow-neon' },
 };
 
-export function CalculadoraEncuentros({ monstruosDisponibles = [] }) {
-  const [cantidadJugadores, setCantidadJugadores] = useState(4);
-  const [nivelJugadores, setNivelJugadores] = useState(5);
+export function CalculadoraEncuentros({ monstruosDisponibles = [], grupo, onAIniciativa }) {
+  const [cantidadJugadores, setCantidadJugadores] = useState(grupo?.cantidad || 4);
+  const [nivelJugadores, setNivelJugadores] = useState((grupo?.cantidad && grupo.nivel) || 5);
   const [monstruosSeleccionados, setMonstruosSeleccionados] = useState([]);
   const [monstruoIdParaAgregar, setMonstruoIdParaAgregar] = useState('');
   const [nombreManual, setNombreManual] = useState('');
@@ -194,6 +195,15 @@ export function CalculadoraEncuentros({ monstruosDisponibles = [] }) {
           </span>
         </div>
       </div>
+
+      <ProponerEncuentro
+        criaturas={monstruosDisponibles}
+        cantidad={cantidadJugadores}
+        nivel={nivelJugadores}
+        elegidas={monstruosSeleccionados.filter((m) => monstruosDisponibles.some((d) => d.id === m.id))}
+        onProponer={setMonstruosSeleccionados}
+        onAIniciativa={onAIniciativa}
+      />
 
       {/* Modal de Explicación */}
       <ModalGuiaDificultad

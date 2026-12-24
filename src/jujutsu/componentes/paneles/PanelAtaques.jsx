@@ -226,7 +226,7 @@ export function PanelAtaques({ hechicero, derivado, actualizarCampo, gastarEM, a
               </Campo>
             </div>
             <label className="flex items-center gap-2 text-sm text-[color:var(--jj-tinta-media)]">
-              <input type="checkbox" checked={editando.competente} onChange={(e) => cambiar('competente', e.target.checked)} className="h-4 w-4 accent-[#8b4ff0]" />
+              <input type="checkbox" checked={editando.competente} onChange={(e) => cambiar('competente', e.target.checked)} className="h-4 w-4 accent-maldito-400" />
               Sumar el bono de competencia
             </label>
           </div>

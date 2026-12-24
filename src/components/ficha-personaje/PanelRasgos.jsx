@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlignLeft, Plus, ChevronDown, ChevronUp, Trash2, Edit2, Sparkles, Shield, Bookmark, User, Check, X } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
+import { CaminoClase } from '../ficha/CaminoClase.jsx';
 
 export function PanelRasgos({ personaje, actualizarCampo }) {
   // Asegurar siempre objetos y arrays definidos para evitar fallos de iteración
@@ -21,6 +22,8 @@ export function PanelRasgos({ personaje, actualizarCampo }) {
 
   return (
     <div className="space-y-6 animate-fade-in text-stone-200">
+      <CaminoClase personaje={personaje} />
+
       {/* Notas Generales */}
       <SeccionRasgos
         titulo="Notas Generales"

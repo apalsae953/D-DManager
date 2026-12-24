@@ -15,6 +15,22 @@ export function nombresDeGrupo(base, cuantos, enUso) {
   return Array.from({ length: cuantos }, (_, i) => `${base} ${desde + i + 1}`);
 }
 
+// Criaturas iguales listas para la iniciativa: tiran una vez para todas y entran
+// ocultas a los jugadores.
+export function participantesDe(criatura, cuantos, enUso) {
+  const iniciativa = tirarIniciativa(criatura.iniciativa);
+  return nombresDeGrupo(criatura.nombre, cuantos, enUso).map((nombre_visible) => ({
+    personaje_id: null,
+    ...criatura.extra,
+    nombre_visible,
+    iniciativa,
+    pv_actual: criatura.vida,
+    pv_maximo: criatura.vida,
+    clase_armadura: criatura.armadura,
+    visible_para_jugadores: false,
+  }));
+}
+
 export const TRAMOS_DESAFIO = [
   { clave: 'faciles', etiqueta: 'Hasta ½', desde: 0, hasta: 0.5 },
   { clave: 'medias', etiqueta: '1 a 4', desde: 1, hasta: 4 },

@@ -38,3 +38,18 @@ export function buscar(elementos, consulta, porGrupo = 6) {
     })
     .sort((a, b) => b.mejor - a.mejor);
 }
+
+// Las campañas de una persona como elementos del buscador. Una que dirige y en la que
+// también juega sale una sola vez, como suya.
+export function campanasParaBuscar(dirigidas = [], jugadas = [], Icono, abrir) {
+  const suyas = new Set(dirigidas.map((c) => c.id));
+  const elemento = (jugando) => (c) => ({
+    id: `campana-${c.id}`,
+    grupo: 'Campañas',
+    titulo: c.nombre || 'Sin nombre',
+    subtitulo: jugando ? 'Juegas en ella' : 'La diriges',
+    Icono,
+    alElegir: () => abrir(c, { jugando }),
+  });
+  return [...dirigidas.map(elemento(false)), ...jugadas.filter((c) => !suyas.has(c.id)).map(elemento(true))];
+}

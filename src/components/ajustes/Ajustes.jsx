@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Database, Dices, Eye, ImagePlus, LogOut, Swords, UserRound } from 'lucide-react';
 import { supabase } from '../../supabaseClient.js';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { useDados } from '../../contexto/ContextoDados.jsx';
-import { descargarFichas } from '../../dominio/copiaFicha.js';
 import { entradaDnd, ESCENAS_DND } from '../../escenasDnd/preferencia.js';
 import { entradaJujutsu, ESCENAS } from '../../jujutsu/escenas/preferencia.js';
 import { EncuadreEntrada, SubirImagenEntrada } from '../comunes/ElegirEscena.jsx';
 import { medidaDeEstaPantalla, textoMedida } from '../../dominio/medidasImagen.js';
 import { Ventana } from '../comunes/Ventana.jsx';
+import { ElegirColor } from '../ficha/ElegirColor.jsx';
 
 const APARTADOS = [
   { clave: 'aspecto', etiqueta: 'Aspecto', Icono: Eye },
@@ -88,13 +88,15 @@ function AjustesEntrada({ modo, sistema, preferencia, escenas, visibles, animada
   );
 }
 
-export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, onCerrarSesion, onSalirModoLocal }) {
+export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, campanas, onDescargarTodo, onRecuperarTodo, onCerrarSesion, onSalirModoLocal }) {
   const { ajustes, cambiar, restablecer } = useAjustes();
   const { avisar, confirmar } = useAvisos();
   const { enMesa, limpiarHistorial } = useDados();
   const [apartado, setApartado] = useState('aspecto');
   const [nombre, setNombre] = useState(nombreUsuario || '');
   const [guardando, setGuardando] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const archivo = useRef(null);
   const poner = (clave) => (valor) => cambiar(clave, valor);
 
   // El nombre está en dos sitios: el perfil (lo que ve la mesa) y la cuenta (lo
@@ -132,6 +134,13 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
             <Interruptor titulo="Ilustraciones" texto="Los personajes y las escenas de fondo. Sin ellas la web también carga antes." valor={ajustes.ilustraciones} onCambiar={poner('ilustraciones')} />
             <Interruptor titulo="Fotos de los personajes" texto="Si las quitas, cada ficha enseña el dibujo de su clase. Las fotos no se borran." valor={ajustes.retratos} onCambiar={poner('retratos')} />
             <Interruptor titulo="Animaciones" texto="Apágalas si te marean o si el móvil va lento." valor={ajustes.animaciones} onCambiar={poner('animaciones')} />
+            <div className="aj-fila es-ancha">
+              <span>
+                <b>Color de la web</b>
+                <small>En los dos modos. Cada ficha puede tener además el suyo, en sus «Opciones».</small>
+              </span>
+              <ElegirColor valor={ajustes.acento} onCambiar={poner('acento')} propio={['propio', 'El de siempre']} etiqueta="Color de la web" />
+            </div>
             <Opciones titulo="Tamaño de la letra" valor={ajustes.letra} onCambiar={poner('letra')} opciones={[['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande']]} />
             <Interruptor titulo="Letra sencilla" texto="Cambia los títulos decorados por una letra más fácil de leer." valor={ajustes.letraSencilla} onCambiar={poner('letraSencilla')} />
             <Interruptor titulo="Más contraste" texto="Textos más claros y bordes más marcados." valor={ajustes.contraste} onCambiar={poner('contraste')} />
@@ -155,6 +164,7 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
         {apartado === 'partida' && (
           <>
             <Interruptor titulo="Avisarme cuando sea mi turno" texto="Funciona si quien dirige comparte la iniciativa." valor={ajustes.avisosTurno} onCambiar={poner('avisosTurno')} />
+            <Interruptor titulo="Avisarme de los mensajes" texto="Lo que se escribe en la charla de tu campaña sale también como aviso." valor={ajustes.avisosCharla} onCambiar={poner('avisosCharla')} />
             <Interruptor titulo="Contar los turnos de mi ficha" texto="Lo que dura unos turnos baja solo cuando te toca en la iniciativa compartida." valor={ajustes.turnosSolos} onCambiar={poner('turnosSolos')} />
             <Interruptor titulo="Vibrar" texto="En el móvil, al llegar tu turno." valor={ajustes.vibracion} onCambiar={poner('vibracion')} />
             <Interruptor titulo="Que no se apague la pantalla" texto="Mientras tengas la web abierta. Gasta más batería." valor={ajustes.pantallaEncendida} onCambiar={poner('pantallaEncendida')} />
@@ -200,12 +210,44 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
           <>
             <div className="aj-accion">
               <span>
-                <b>Copia de tus fichas</b>
-                <small>Un archivo con todas, las de los dos modos. Se recuperan con «Importar» desde tu lista de personajes.</small>
+                <b>Copia de seguridad</b>
+                <small>
+                  Un archivo con todo lo tuyo, de los dos modos: {personajes.length === 1 ? '1 ficha' : `${personajes.length} fichas`} y {campanas.length === 1 ? '1 campaña que diriges' : `${campanas.length} campañas que diriges`}, con sus historias y sus notas.
+                </small>
               </span>
-              <button type="button" className="pz-btn" disabled={!personajes.length} onClick={() => descargarFichas(personajes)}>
-                Descargar {personajes.length === 1 ? '1 ficha' : `${personajes.length} fichas`}
+              <button
+                type="button"
+                className="pz-btn"
+                disabled={ocupado || (!personajes.length && !campanas.length)}
+                onClick={async () => {
+                  setOcupado(true);
+                  await onDescargarTodo();
+                  setOcupado(false);
+                }}
+              >
+                {ocupado ? 'Preparando…' : 'Descargar'}
               </button>
+            </div>
+            <div className="aj-accion">
+              <span>
+                <b>Recuperar una copia</b>
+                <small>Añade lo que haya en el archivo. No borra ni cambia lo que ya tienes.</small>
+              </span>
+              <button type="button" className="pz-btn" onClick={() => archivo.current.click()}>
+                Elegir el archivo
+              </button>
+              <input
+                ref={archivo}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                aria-label="Archivo de la copia de seguridad"
+                onChange={(e) => {
+                  const [elegido] = e.target.files;
+                  e.target.value = '';
+                  if (elegido) onRecuperarTodo(elegido);
+                }}
+              />
             </div>
             <div className="aj-accion">
               <span>

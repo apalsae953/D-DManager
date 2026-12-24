@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Skull, Trash2, Plus, Users } from 'lucide-react';
 import { calcularDificultadEncuentro } from '../../../motor/index.js';
 import { pxDeMaldicion } from '../../motor/maldiciones.js';
+import { ProponerEncuentro } from '../../../components/mundo/ProponerEncuentro.jsx';
 import { Placa, Campo, EstadoVacio } from '../ui.jsx';
 
 // Mismos umbrales de 5e que usa D&D; solo cambian los nombres en pantalla.
@@ -13,14 +14,17 @@ const NIVEL_AMENAZA = {
   mortal: { texto: 'Mortal', clase: 'border-maldicion-500/45 bg-maldicion-500/10 text-maldicion-300' },
 };
 
+const NOMBRES_DIFICULTAD = Object.fromEntries(Object.entries(NIVEL_AMENAZA).map(([clave, { texto }]) => [clave, texto]));
+
 // Evaluación de la dificultad de una misión. Reutiliza la calculadora de
 // encuentros del motor: los grados del sistema se traducen a nivel de desafío
 // tal y como indica la tabla de grados del manual.
-export function AmenazaMision({ maldiciones = [], hechiceros = [] }) {
+export function AmenazaMision({ maldiciones = [], hechiceros = [], onAIniciativa }) {
   const [cantidad, setCantidad] = useState(hechiceros.length || 4);
   const [nivel, setNivel] = useState(hechiceros[0]?.nivel || 5);
   const [seleccionadas, setSeleccionadas] = useState([]);
   const [claveElegida, setClaveElegida] = useState('');
+  const criaturas = useMemo(() => maldiciones.map((m) => ({ id: m.clave || m.id, nombre: m.etiqueta || m.nombre, px: pxDeMaldicion(m) })), [maldiciones]);
 
   const resultado = useMemo(() => {
     const niveles = Array.from({ length: Math.max(0, cantidad) }, () => nivel);
@@ -161,6 +165,8 @@ export function AmenazaMision({ maldiciones = [], hechiceros = [] }) {
           {resultado.cantidadMonstruos} {resultado.cantidadMonstruos === 1 ? 'maldición' : 'maldiciones'}.
         </p>
       </Placa>
+
+      <ProponerEncuentro criaturas={criaturas} cantidad={cantidad} nivel={nivel} nombres={NOMBRES_DIFICULTAD} elegidas={seleccionadas} onProponer={setSeleccionadas} onAIniciativa={onAIniciativa} />
 
       {maldiciones.length === 0 && (
         <EstadoVacio

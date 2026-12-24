@@ -18,7 +18,10 @@ export function ZonaCampanas({ campana, mesa, sistema, dirigidas, jugadas, perso
         conSesion={conSesion}
         ejemplo={ejemplo}
         onAbrir={acciones.abrir}
+        sistema={sistema}
+        palabra={palabra}
         onCrear={acciones.crear}
+        onDuplicar={acciones.duplicar}
         onEntrarConCodigo={acciones.entrarConCodigo}
         onEliminar={acciones.eliminar}
       />
@@ -46,6 +49,7 @@ export function ZonaCampanas({ campana, mesa, sistema, dirigidas, jugadas, perso
           mesa={vista}
           personajes={personajes}
           fichas={fichas}
+          sistema={sistema}
           resumir={resumir}
           palabra={palabra}
           onAbrirPersonaje={acciones.abrirPersonaje}

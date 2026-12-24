@@ -223,7 +223,7 @@ export function DashboardJujutsu({
                                   ? (derivado.energiaMaldita.actual / derivado.energiaMaldita.maximo) * 100
                                   : 0
                               }%`,
-                              background: 'linear-gradient(90deg,#5b23ad,#8b4ff0,#c4aaff)',
+                              background: 'linear-gradient(90deg,rgb(var(--maldito-600)),rgb(var(--maldito-400)),rgb(var(--maldito-200)))',
                             }}
                           />
                         </div>
@@ -301,8 +301,8 @@ export function DashboardJujutsu({
                   className="jj-barra-relleno"
                   style={{
                     width: `${(totales.energiaTotal / totales.energiaMaxima) * 100}%`,
-                    background: 'linear-gradient(90deg,#5b23ad,#8b4ff0,#c4aaff)',
-                    boxShadow: '0 0 12px -2px rgba(139,79,240,0.8)',
+                    background: 'linear-gradient(90deg,rgb(var(--maldito-600)),rgb(var(--maldito-400)),rgb(var(--maldito-200)))',
+                    boxShadow: '0 0 12px -2px rgb(var(--maldito-400)/0.8)',
                   }}
                 />
               </div>

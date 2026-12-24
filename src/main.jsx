@@ -9,6 +9,7 @@ import { ProveedorAvisos } from './contexto/ContextoAvisos.jsx';
 import { ProveedorDados } from './contexto/ContextoDados.jsx';
 import { ProteccionFallos } from './components/comunes/ProteccionFallos.jsx';
 import { EntradaSistema } from './components/comunes/EntradaSistema.jsx';
+import './estilos/acentos.css';
 import './index.css';
 import './estilos/mejoras.css';
 import './estilos/piezas.css';

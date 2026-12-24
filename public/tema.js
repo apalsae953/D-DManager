@@ -20,6 +20,7 @@ try {
   if (ajustes.letra === 'grande' || ajustes.letra === 'enorme') datos.letra = ajustes.letra;
   if (ajustes.letraSencilla) datos.letraSencilla = 'si';
   if (ajustes.contraste) datos.contraste = 'alto';
+  if (ajustes.acento && ajustes.acento !== 'propio') datos.acento = ajustes.acento;
   if (ajustes.botonDados === 'izquierda' || ajustes.botonDados === 'oculto') datos.botonDados = ajustes.botonDados;
 } catch (e) {
   /* almacenamiento no disponible: se mantiene D&D por defecto */

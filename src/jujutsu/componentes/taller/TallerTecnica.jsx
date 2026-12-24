@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { BookOpen, ChevronDown, Download, FileUp, PenLine, Plus, Sparkles, Trash2, Wand2 } from 'lucide-react';
+import { BookOpen, ChevronDown, Download, FileUp, Library, PenLine, Plus, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
 import { descargarJson } from '../../../dominio/copiaFicha.js';
 import { FORMULAS_EM } from '../../../datos/jujutsu/creacion.js';
+import { useHayBiblioteca } from '../../../servicios/biblioteca.js';
+import { Biblioteca } from '../../../components/mundo/diferidas.jsx';
 import { Campo, ModalJujutsu } from '../ui.jsx';
 import {
   DOMINIO_VACIO, NIVELES_TECNICA, claseDe, completarRasgo, hacerPropia, leerTecnica, nivelesDeTecnica, prepararTecnica, rasgoNuevo, repasarTecnica, tecnicaNueva,
@@ -26,6 +28,8 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, con
   const tecnica = hechicero.tecnica_innata;
   const propia = Boolean(tecnica?.propia);
   const editable = propia && !soloLectura;
+  const hayBiblioteca = useHayBiblioteca() && !soloLectura;
+  const [biblioteca, setBiblioteca] = useState(false);
 
   const cambiarPor = async (nueva) => {
     const perderia = propia && tecnica.rasgos.length > 0;
@@ -80,6 +84,23 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, con
     />
   );
 
+  const ventanaBiblioteca = biblioteca && (
+    <Biblioteca
+      sistema="jujutsu"
+      tipo="tecnica"
+      propias={propia ? [{ clave: tecnica.clave, titulo: tecnica.nombre || '', descripcion: tecnica.descripcion, preparar: () => prepararTecnica(tecnica) }] : []}
+      leer={(contenido) => {
+        try {
+          return leerTecnica(JSON.stringify(contenido));
+        } catch {
+          return null;
+        }
+      }}
+      onUsar={cambiarPor}
+      onCerrar={() => setBiblioteca(false)}
+    />
+  );
+
   if (!tecnica || cambiando) {
     return (
       <div className="tl">
@@ -113,9 +134,17 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, con
               <span>Una que hayas descargado o que te haya pasado alguien.</span>
               <input type="file" accept=".json,application/json" onChange={traer} />
             </label>
+            {hayBiblioteca && (
+              <button type="button" onClick={() => setBiblioteca(true)}>
+                <Library aria-hidden="true" />
+                <b>Buscarla en la biblioteca</b>
+                <span>Las que ha compartido la gente, para usarlas o cambiarlas.</span>
+              </button>
+            )}
           </div>
         )}
         {elegir}
+        {ventanaBiblioteca}
       </div>
     );
   }
@@ -156,6 +185,11 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, con
                 <Download aria-hidden="true" /> Descargar
               </button>
             )}
+            {propia && hayBiblioteca && (
+              <button type="button" className="jj-btn" onClick={() => setBiblioteca(true)}>
+                <Library aria-hidden="true" /> Biblioteca
+              </button>
+            )}
             <button type="button" className="jj-btn" onClick={() => setCambiando(true)}>
               <Wand2 aria-hidden="true" /> Cambiar por otra
             </button>
@@ -163,6 +197,7 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, con
         )}
       </header>
 
+      {ventanaBiblioteca}
       {editable && hechicero.partida_id && !hechicero.tecnica_compartida && (
         <p className="tl-aviso">Para enseñársela al grupo y que te la aprueben, entra en tu campaña y pulsa «Compartirla».</p>
       )}

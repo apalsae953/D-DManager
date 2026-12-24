@@ -1,13 +1,27 @@
 import { useMemo } from 'react';
-import { Skull, Sparkles, Swords, TriangleAlert, User } from 'lucide-react';
+import { Backpack, Flag, Skull, Sparkles, Swords, TriangleAlert, User } from 'lucide-react';
 import { Buscador } from '../../components/comunes/Buscador.jsx';
 import { VISTAS_JUJUTSU } from './NavJujutsu.jsx';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
 import { HERRAMIENTAS_MALDITAS } from '../../datos/jujutsu/herramientasMalditas.js';
 import { GRADOS } from '../../datos/jujutsu/grados.js';
 import { CONDICIONES_INFO } from '../../datos/condiciones.js';
+import { ARMADURAS, ARMAS } from '../../datos/jujutsu/equipo.js';
+import { campanasParaBuscar } from '../../dominio/busqueda.js';
+import { propiedadesDe } from '../motor/armas.js';
+import { OBJETOS, precio } from '../motor/equipo.js';
 
 const nombreGrado = (clave) => GRADOS.find((g) => g.clave === clave)?.etiqueta;
+
+const deEquipo = (o, i, tipo, datos) => ({
+  id: `equipo-${tipo}-${i}`,
+  grupo: 'Equipo',
+  titulo: o.etiqueta || o.nombre,
+  subtitulo: tipo,
+  claves: o.nombre,
+  Icono: Backpack,
+  detalle: () => ({ original: o.etiqueta && o.nombre, datos: [...datos, ['Precio', precio(o.precio)]], texto: o.texto || o.especial }),
+});
 
 const FIJOS = [
   ...TECNICAS_INNATAS.map((t) => ({
@@ -46,6 +60,9 @@ const FIJOS = [
       texto: h.texto,
     }),
   })),
+  ...ARMAS.map((a, i) => deEquipo(a, i, a.grupo, [['Daño', `${a.danio} ${a.tipo}`], ['Propiedades', propiedadesDe(a).join(', ')]])),
+  ...ARMADURAS.map((a, i) => deEquipo(a, i, a.subtipo === 'Escudo' ? 'Escudo' : `Armadura ${a.subtipo.toLowerCase()}`, [['Clase de armadura', a.subtipo === 'Escudo' ? `+${a.ca}` : a.ca], ['Sigilo', a.ruidosa && 'Desventaja']])),
+  ...OBJETOS.map((o, i) => deEquipo(o, i, o.grupo, [])),
   ...Object.entries(CONDICIONES_INFO).map(([nombre, info]) => ({
     id: `condicion-${nombre}`,
     grupo: 'Condiciones',
@@ -98,7 +115,7 @@ const deMaldicion = (m, i) => ({
 });
 
 // Todo el archivo de Jujutsu en un solo cuadro de búsqueda.
-export function BuscadorJujutsu({ abierto, onCerrar, hechiceros, maldiciones, onNavegar, onAbrirHechicero }) {
+export function BuscadorJujutsu({ abierto, onCerrar, hechiceros, maldiciones, onNavegar, onAbrirHechicero, dirigidas, jugadas, onAbrirCampana }) {
   const iniciales = useMemo(
     () => [
       ...VISTAS_JUJUTSU.map((v) => ({ id: `ir-${v.clave}`, grupo: 'Secciones', titulo: v.etiqueta, Icono: v.Icono, alElegir: () => onNavegar(v.clave) })),
@@ -110,8 +127,12 @@ export function BuscadorJujutsu({ abierto, onCerrar, hechiceros, maldiciones, on
         Icono: User,
         alElegir: () => onAbrirHechicero(h),
       })),
+      ...campanasParaBuscar(dirigidas, jugadas, Flag, (campana, como) => {
+        onNavegar('misiones');
+        onAbrirCampana(campana, como);
+      }),
     ],
-    [hechiceros, onNavegar, onAbrirHechicero]
+    [hechiceros, onNavegar, onAbrirHechicero, dirigidas, jugadas, onAbrirCampana]
   );
   const elementos = useMemo(() => [...iniciales, ...maldiciones.map(deMaldicion), ...FIJOS], [iniciales, maldiciones]);
   return <Buscador abierto={abierto} onCerrar={onCerrar} elementos={elementos} iniciales={iniciales} ejemplo="Técnica, maldición, regla…" />;

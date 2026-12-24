@@ -1,19 +1,24 @@
+import { retirarOferta } from './objetos.js';
 import { SISTEMA_JUJUTSU, sistemaDeFicha } from './sistemas.js';
 import { reducirImagen, retratoPesado } from '../servicios/imagenes.js';
 
 // Copias de seguridad de fichas en un archivo JSON, para guardarlas aparte o
 // pasárselas a otra persona.
 const FORMATO = 'dnd-manager-ficha';
+// Copias de varias fichas: ya no se hacen, pero se siguen leyendo.
 const FORMATO_VARIAS = 'dnd-manager-fichas';
+// La copia de seguridad entera: fichas y campañas (`servicios/copiaTotal`).
+export const FORMATO_TOTAL = 'dnd-manager-copia';
 // Con margen para las copias antiguas, que llevan la foto a tamaño original.
 const TAMANO_MAXIMO = 20 * 1024 * 1024;
-// Lo que ata la ficha a una cuenta o campaña no viaja en el archivo.
-const CAMPOS_PRIVADOS = ['id', 'usuario_id', 'partida_id'];
+// Lo que ata la ficha a una cuenta o campaña no viaja en el archivo, ni lo que le pasó.
+const CAMPOS_PRIVADOS = ['id', 'usuario_id', 'partida_id', 'historial', 'ofrece', 'recogidos', 'voto', 'ajustes_mesa'];
 
 const esObjeto = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 export function prepararCopia(ficha) {
-  const limpia = { ...ficha };
+  // Lo que estaba dando y nadie ha cogido sigue siendo suyo.
+  const limpia = { ...(ficha.ofrece || []).reduce((f, { id }) => retirarOferta(f, id), ficha) };
   CAMPOS_PRIVADOS.forEach((campo) => delete limpia[campo]);
   return { formato: FORMATO, version: 1, sistema: sistemaDeFicha(ficha), ficha: limpia };
 }
@@ -29,8 +34,6 @@ export function descargarJson(contenido, nombre) {
 
 export const descargarFicha = (ficha) => descargarJson(prepararCopia(ficha), ficha.nombre || 'ficha');
 
-export const prepararCopias = (fichas) => ({ formato: FORMATO_VARIAS, version: 1, fichas: fichas.map(prepararCopia) });
-export const descargarFichas = (fichas) => descargarJson(prepararCopias(fichas), 'Mis fichas');
 
 // Valida el contenido antes de aceptarlo. Lanza un error con el motivo escrito
 // para quien usa la aplicación.
@@ -67,7 +70,7 @@ export function leerCopias(texto, sistema) {
   } catch {
     /* el motivo lo explica leerCopia */
   }
-  if (datos?.formato !== FORMATO_VARIAS || !Array.isArray(datos.fichas)) return [leerCopia(texto, sistema)];
+  if (![FORMATO_VARIAS, FORMATO_TOTAL].includes(datos?.formato) || !Array.isArray(datos.fichas)) return [leerCopia(texto, sistema)];
   const deEsteModo = datos.fichas.filter((copia) => sistemaDeFicha(copia?.ficha) === sistema);
   if (!deEsteModo.length) throw new Error(`En ese archivo no hay fichas de ${sistema === SISTEMA_JUJUTSU ? 'Jujutsu' : 'D&D'}.`);
   return deEsteModo.map((copia) => leerCopia(JSON.stringify(copia), sistema));

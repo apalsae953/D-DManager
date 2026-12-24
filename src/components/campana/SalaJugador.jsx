@@ -2,9 +2,15 @@ import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { asistenciaDe, PREFIJO_NORMA, PREFIJO_NOTA } from '../../dominio/mesaCampana.js';
 import { RetratoMesa } from '../comunes/FotoRetrato.jsx';
+import { HistoriaViva } from '../historias/HistoriaViva.jsx';
+import { AmbienteJugador } from '../mundo/Ambiente.jsx';
+import { MundoJugador } from '../mundo/MundoJugador.jsx';
+import { Reparto } from '../mundo/Reparto.jsx';
+import { Charla } from './Charla.jsx';
 import { IniciativaEnVivo } from './IniciativaEnVivo.jsx';
 import { ProximaSesion } from './ProximaSesion.jsx';
 import { Tablon } from './Tablon.jsx';
+import { Golpe } from '../ficha/EfectoVida.jsx';
 import { TiradasCampana } from './TiradasCampana.jsx';
 
 function Ficha({ resumen, detalle, children }) {
@@ -27,6 +33,7 @@ function Ficha({ resumen, detalle, children }) {
       <span className="cp-pv">
         {pvActual}
         <small>/{pvMaximo}</small>
+        <Golpe valor={pvActual} de={resumen.id} />
       </span>
       {children}
     </li>
@@ -35,7 +42,7 @@ function Ficha({ resumen, detalle, children }) {
 
 // La campaña vista por quien juega: qué pasa ahora, su personaje, quién más hay y
 // lo que comparte quien dirige. Nada de aquí cambia la partida de los demás.
-export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabra, onAbrirPersonaje, onAsignar, onSacar, onGuardarPersonaje, onCrearPersonaje, extra }) {
+export function SalaJugador({ campana, mesa, personajes, fichas, sistema, resumir, palabra, onAbrirPersonaje, onAsignar, onSacar, onGuardarPersonaje, onCrearPersonaje, extra }) {
   const [elegido, setElegido] = useState('');
   const [anadiendo, setAnadiendo] = useState(false);
   const { combate, tablon, normas, sesion, miembros, conectados, usuarioId, fallo, cargada } = mesa;
@@ -47,6 +54,8 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
   const ajenas = fichas.filter((f) => !idsMios.has(f.id) && f.propietario_id !== usuarioId);
   const sinPersonaje = miembros.filter((m) => m.usuario_id !== usuarioId && !ajenas.some((f) => f.propietario_id === m.usuario_id));
 
+  // El voto va en la ficha de quien vota, que es lo único que puede escribir.
+  const votar = (escena, opcion) => onGuardarPersonaje({ ...mios[0], voto: opcion ? { escena, opcion } : null });
   const responder = (voy) => onGuardarPersonaje({ ...mios[0], asistencia: { sesion: sesion.fecha, voy } });
 
   return (
@@ -55,6 +64,10 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
         {fallo && <p className="cp-aviso">No llegan las novedades de la campaña. Se vuelve a intentar solo.</p>}
         {campana.descripcion && <p className="cp-descripcion">{campana.descripcion}</p>}
         {combate?.lista?.length > 0 && <IniciativaEnVivo combate={combate} mios={idsMios} />}
+        {mesa.historias.map((escena) => (
+          <HistoriaViva key={escena.id} escena={escena} mios={mios} fichas={ajenas} onVotar={votar} />
+        ))}
+        <Reparto mesa={mesa} sistema={sistema} mios={mios} ajenas={ajenas} onGuardar={onGuardarPersonaje} />
 
         <section className="cp-caja">
           <h2>Tu {palabra}</h2>
@@ -77,7 +90,7 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
           {(mios.length === 0 || anadiendo) && (
             <>
               <p className="cp-vacio">
-                {mios.length === 0 ? 'Elige con quién juegas. Quien dirige verá su vida, su CA y sus condiciones.' : 'Entra también en la campaña. Si es para cambiar de personaje, saca después al otro.'}
+                {mios.length === 0 ? `${campana.configuracion?.nivel ? `Esta campaña empieza a nivel ${campana.configuracion.nivel}. ` : ''}Elige con quién juegas. Quien dirige verá su vida, su CA y sus condiciones.` : 'Entra también en la campaña. Si es para cambiar de personaje, saca después al otro.'}
               </p>
               {libres.length > 0 && (
                 <form
@@ -130,11 +143,14 @@ export function SalaJugador({ campana, mesa, personajes, fichas, resumir, palabr
       </div>
 
       <div className="cp-columna">
+        <AmbienteJugador mesa={mesa} />
+        <Charla charla={mesa.charla} />
         <TiradasCampana campanaId={campana.id} />
         <ProximaSesion mesa={mesa} voy={asistenciaDe(mios, sesion)} onResponder={mios.length ? responder : null} />
+        <MundoJugador mesa={mesa} />
         <Tablon mesa={mesa} titulo="Tablón" entradas={tablon} prefijo={PREFIJO_NOTA} conImagen />
         <Tablon mesa={mesa} titulo="Normas de la casa" entradas={normas} prefijo={PREFIJO_NORMA} />
-        {cargada && !sesion && !tablon.length && !normas.length && <p className="cp-vacio cp-hueco">Aquí saldrán la próxima sesión, las imágenes y las notas que comparta quien dirige.</p>}
+        {cargada && !sesion && ![tablon, normas, mesa.misiones, mesa.pnj, mesa.facciones, mesa.sucesos].some((l) => l.length) && <p className="cp-vacio cp-hueco">Aquí saldrán la próxima sesión, las imágenes y las notas que comparta quien dirige.</p>}
       </div>
     </div>
   );

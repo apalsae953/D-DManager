@@ -1,9 +1,13 @@
-// Lo que quien dirige comparte con sus jugadores: iniciativa, próxima sesión,
-// tablón y normas de la casa. Cada cosa es una fila de `reglas_personalizadas`,
+import { PREFIJO_FACCION, PREFIJO_HISTORIA, PREFIJO_MISION, PREFIJO_PNJ, PREFIJO_SUCESO } from './mundo.js';
+
+// Lo que quien dirige comparte con sus jugadores: iniciativa, próxima sesión, tablón,
+// normas de la casa y la parte pública de su mundo. Cada cosa es una fila de `reglas_personalizadas`,
 // que ya solo puede escribir quien dirige y leer quien está en la campaña.
 
 export const CLAVE_COMBATE = 'mesa:combate';
 export const CLAVE_SESION = 'mesa:sesion';
+// Qué suena en la mesa: { clave, volumen }.
+export const CLAVE_AMBIENTE = 'mesa:ambiente';
 export const PREFIJO_NOTA = 'mesa:nota:';
 export const PREFIJO_NORMA = 'mesa:norma:';
 // Lo que se contesta a la técnica propia de una ficha (solo en Jujutsu).
@@ -22,8 +26,17 @@ const aEntrada = (prefijo) => (fila) => ({
   conImagen: fila.valor_regla?.con_imagen || false,
 });
 
+// Lo que se entrega a una ficha: { para, objetos, monedas }.
+export const PREFIJO_REGALO = 'mesa:regalo:';
+
 export function leerMesa(filas) {
   const de = (clave) => filas.find((f) => f.clave_regla === clave);
+  // Las del mundo llevan sus datos sueltos junto a la entrada.
+  const conDatos = (prefijo) =>
+    filas
+      .filter((f) => f.clave_regla.startsWith(prefijo))
+      .sort(porFecha)
+      .map((f) => ({ ...f.valor_regla, id: f.clave_regla.slice(prefijo.length), titulo: f.titulo, texto: f.descripcion || '', creado_en: f.creado_en }));
   const con = (prefijo) => filas.filter((f) => f.clave_regla.startsWith(prefijo)).sort(porFecha).map(aEntrada(prefijo));
   const combate = de(CLAVE_COMBATE);
   const sesion = de(CLAVE_SESION);
@@ -32,6 +45,13 @@ export function leerMesa(filas) {
     normas: con(PREFIJO_NORMA).reverse(),
     sesion: sesion?.valor_regla?.fecha ? { fecha: sesion.valor_regla.fecha, nota: sesion.descripcion || '' } : null,
     combate: combate?.esta_activa ? combate.valor_regla : null,
+    ambiente: de(CLAVE_AMBIENTE)?.valor_regla || null,
+    historias: conDatos(PREFIJO_HISTORIA),
+    misiones: conDatos(PREFIJO_MISION).reverse(),
+    pnj: conDatos(PREFIJO_PNJ).reverse(),
+    facciones: conDatos(PREFIJO_FACCION).reverse(),
+    sucesos: conDatos(PREFIJO_SUCESO).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)),
+    regalos: conDatos(PREFIJO_REGALO),
     tecnicas: Object.fromEntries(
       filas
         .filter((f) => f.clave_regla.startsWith(PREFIJO_TECNICA))

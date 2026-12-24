@@ -219,7 +219,7 @@ function TarjetaVoto({ voto, soloLectura, onEditar, onEliminar, onCambiarEstado 
             ? 'repeating-linear-gradient(180deg, #e5323d 0 6px, transparent 6px 12px)'
             : voto.estado === 'inactivo'
               ? 'repeating-linear-gradient(180deg, #6e6a80 0 4px, transparent 4px 10px)'
-              : 'linear-gradient(180deg, #8b4ff0, #431a80)',
+              : 'linear-gradient(180deg, rgb(var(--maldito-400)), rgb(var(--maldito-700)))',
         }}
       />
       <span aria-hidden="true" className="jj-kanji absolute -right-2 -top-4 text-6xl font-bold text-white/[0.03]">

@@ -6,6 +6,7 @@ import { normalizar } from '../../dominio/busqueda.js';
 import { juntarObjetos, objetosIniciales } from '../../dominio/heroes.js';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { recolocar, useReordenar } from '../../hooks/useReordenar.js';
+import { Bolsa } from '../ficha/Bolsa.jsx';
 
 const CATEGORIAS_FILTRO = [
   { id: 'todos', etiqueta: 'Todos', Icono: Package },
@@ -320,6 +321,8 @@ export function PanelInventario({ personaje, actualizarCampo }) {
             <PlusCircle className="w-4 h-4" /> Crear Objeto
           </button>
         </div>
+
+        <Bolsa ficha={personaje} actualizarCampo={actualizarCampo} />
 
         {/* Barra de Filtros por Categoría */}
         <div className="flex flex-wrap items-center gap-1.5 pb-1">

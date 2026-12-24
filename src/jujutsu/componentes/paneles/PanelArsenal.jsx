@@ -12,6 +12,7 @@ import { analizarNotacion } from '../../../motor/dados.js';
 import { herramientaParaFicha } from '../../motor/equipo.js';
 import { APARTADOS_EQUIPO, CatalogoEquipo } from '../CatalogoEquipo.jsx';
 import { CifrasHerramienta } from '../CifrasHerramienta.jsx';
+import { Bolsa } from '../../../components/ficha/Bolsa.jsx';
 
 const HERRAMIENTA_VACIA = {
   nombre: '',
@@ -122,6 +123,8 @@ export function PanelArsenal({ hechicero, actualizarCampo, agregarA, actualizarE
           )}
         </div>
       </div>
+
+      {pestania === 'equipo' && <Bolsa ficha={hechicero} deJujutsu actualizarCampo={actualizarCampo} soloLectura={soloLectura} />}
 
       {elementos.length === 0 ? (
         <EstadoVacio
@@ -249,7 +252,7 @@ function ArmaPropia({ valor, onCambiar }) {
         </select>
       </Campo>
       <label className="flex items-center gap-2 self-end pb-2 text-sm text-[color:var(--jj-tinta-media)]">
-        <input type="checkbox" checked={valor.competente} onChange={(e) => cambiar({ competente: e.target.checked })} className="h-4 w-4 accent-[#8b4ff0]" />
+        <input type="checkbox" checked={valor.competente} onChange={(e) => cambiar({ competente: e.target.checked })} className="h-4 w-4 accent-maldito-400" />
         Eres competente con ella
       </label>
     </>

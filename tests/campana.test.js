@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { asistenciaDe, combateParaJugadores, cuandoEs, estadoDeVida, leerMesa } from '../src/dominio/mesaCampana.js';
 import { filtrarCriaturas, nombresDeGrupo, textoDesafio } from '../src/dominio/participantes.js';
-import { leerCopia, leerCopias, prepararCopia, prepararCopias } from '../src/dominio/copiaFicha.js';
+import { FORMATO_TOTAL, leerCopia, leerCopias, prepararCopia } from '../src/dominio/copiaFicha.js';
 import { AJUSTES_BASE, guardarAjustes, leerAjustes } from '../src/servicios/ajustes.js';
 import { recolocar } from '../src/hooks/useReordenar.js';
 
@@ -93,14 +93,14 @@ test('mover un objeto junto a otro, aunque la lista esté filtrada', () => {
 test('la copia de todas las fichas se reparte por modos', () => {
   const dnd = { id: '1', usuario_id: 'u', partida_id: 'p', nombre: 'Mirna', nivel: 3 };
   const jjk = { ...dnd, nombre: 'Ren', sistema: 'jujutsu' };
-  const archivo = JSON.stringify(prepararCopias([dnd, jjk]));
+  const archivo = JSON.stringify({ formato: 'dnd-manager-fichas', version: 1, fichas: [dnd, jjk].map(prepararCopia) });
   assert.doesNotMatch(archivo, /usuario_id|partida_id/);
   assert.deepEqual(leerCopias(archivo, 'dnd').map((f) => f.nombre), ['Mirna']);
   assert.deepEqual(leerCopias(archivo, 'jujutsu').map((f) => f.nombre), ['Ren']);
   // Las copias de una sola ficha, las de siempre, siguen valiendo.
   assert.equal(leerCopias(JSON.stringify(prepararCopia(dnd)), 'dnd')[0].nombre, 'Mirna');
   assert.equal(leerCopia(JSON.stringify(prepararCopia(dnd)), 'dnd').nombre, 'Mirna');
-  assert.throws(() => leerCopias(JSON.stringify(prepararCopias([dnd])), 'jujutsu'), /no hay fichas de Jujutsu/);
+  assert.throws(() => leerCopias(JSON.stringify({ formato: FORMATO_TOTAL, version: 1, fichas: [prepararCopia(dnd)] }), 'jujutsu'), /no hay fichas de Jujutsu/);
   assert.throws(() => leerCopias('{', 'dnd'), /dañado/);
 });
 

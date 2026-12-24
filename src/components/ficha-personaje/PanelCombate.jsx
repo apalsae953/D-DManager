@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react';
+import { datosArma, esArma } from '../../dominio/armaDnd.js';
 import { EstadoCombate } from '../combate/EstadoCombate.jsx';
 import { useTiradasFicha } from '../../hooks/useTiradasFicha.js';
 import { analizarNotacion } from '../../motor/dados.js';
@@ -13,30 +14,12 @@ export function PanelCombate({ personaje, derivado, actualizarCampo }) {
   const inspiracion = Number(personaje.inspiracion) || 0;
 
   const equipo = personaje.equipo || [];
-  const esArma = (item) => item.tipo && item.tipo.toLowerCase().includes('arma') && !item.tipo.toLowerCase().includes('armadura');
   const armasEquipadas = equipo.filter(item => item.equipado && esArma(item));
   const armasDesequipadas = equipo.filter(item => !item.equipado && esArma(item));
   const municion = equipo.filter(item => item.tipo && (item.tipo.toLowerCase().includes('munici') || item.subtipo?.toLowerCase().includes('munici')));
 
-  // Característica que usa cada arma: sutil elige la mejor, a distancia va con
-  // Destreza y el resto con Fuerza. El daño solo se muestra si hay dado.
-  const datosArma = (arma) => {
-    const { fue, des } = derivado.modificadoresCaracteristicas;
-    const props = (arma.propiedades || '').toLowerCase();
-    const sub = (arma.subtipo || '').toLowerCase();
-    const aDistancia = sub.includes('distancia') || props.includes('munición');
-    const mod = props.includes('sutil') ? Math.max(fue, des) : aDistancia ? des : fue;
-    const dado = arma.daño?.match(/\d*d\d+/i)?.[0];
-    const tipo = arma.daño?.replace(/\d*d\d+/i, '').trim();
-    return {
-      bono: mod + bonoCompetencia.valor,
-      danio: dado ? `${dado}${mod ? conSigno(mod) : ''}` : null,
-      tipo,
-    };
-  };
-
   const filaArma = (arma) => {
-    const { bono, danio, tipo } = datosArma(arma);
+    const { bono, danio, tipo } = datosArma(arma, derivado);
     return (
       <button
         key={arma.id_instancia}

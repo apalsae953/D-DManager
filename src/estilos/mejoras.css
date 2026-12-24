@@ -7,7 +7,7 @@
   --pz-borde: rgba(255, 255, 255, 0.13);
   --pz-tinta: #ece7e1;
   --pz-tinta-2: #a8a29e;
-  --pz-acento: #c12b33;
+  --pz-acento: rgb(var(--sangre-500));
   --pz-acento-2: #e6d3a5;
   --pz-sobre-acento: #fff;
   --pz-titular: 'Cinzel', serif;
@@ -17,10 +17,10 @@
 [data-sistema='jujutsu'] {
   --pz-fondo: #0d0c13;
   --pz-fondo-2: #15131e;
-  --pz-borde: rgba(166, 120, 247, 0.26);
+  --pz-borde: rgb(var(--maldito-300) / 0.26);
   --pz-tinta: #ece8f5;
   --pz-tinta-2: #a49fb5;
-  --pz-acento: #7431db;
+  --pz-acento: rgb(var(--maldito-500));
   --pz-acento-2: #e8cf7a;
   --pz-sobre-acento: #fff;
   --pz-titular: 'Shippori Mincho B1', serif;
@@ -276,7 +276,7 @@ body:has(> .mesa3d) .ajenas { bottom: calc(15.5rem + env(safe-area-inset-bottom)
 .ec-acciones input { min-width: 0; text-align: center; font-size: 1.1rem; font-weight: 700; border-radius: var(--pz-radio); color: var(--pz-tinta); background: var(--pz-fondo-2); border: 1px solid var(--pz-borde); }
 @media (max-width: 480px) { .ec-acciones { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ec .ec-acciones button { padding-inline: 0.3rem; } .ec-acciones input { grid-column: 1 / -1; min-height: 2.75rem; } }
 
-.ec-muerte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border-radius: var(--pz-radio); background: #2a0c10; border: 1px solid #7a1f24; color: #f8d7d9; }
+.ec-muerte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border-radius: var(--pz-radio); background: #2a0c10; border: 1px solid rgb(var(--sangre-600)); color: #f8d7d9; }
 .ec-marca.ec-marca { height: 1.5rem; width: 1.5rem; padding: 0; border-radius: 999px; background: transparent; border: 2px solid #5fc79f; }
 .ec-marca.ec-marca[aria-pressed='true'] { background: #5fc79f; }
 .ec-marca.ec-marca.es-fallo { border-color: #ef6a72; }
@@ -439,11 +439,11 @@ body:has(> .mesa3d) .ajenas { bottom: calc(15.5rem + env(safe-area-inset-bottom)
 .selector-escena .pj-higuruma { height: 125%; bottom: -12%; }
 .selector-escena > span { position: absolute; inset: auto 0 0; padding: 2rem 0.9rem 0.7rem; font-size: 0.82rem; line-height: 1.4; color: #cfc6d8; background: linear-gradient(0deg, rgba(6, 5, 11, 0.94) 35%, transparent); }
 .selector-escena strong { display: block; font-family: 'Shippori Mincho B1', serif; font-size: 1.05rem; color: #f6ead0; }
-.selector-escena[aria-pressed='true'] { outline-color: #a678f7; }
+.selector-escena[aria-pressed='true'] { outline-color: rgb(var(--maldito-300)); }
 .selector-escena:focus-visible { outline-color: #f6ead0; }
 [data-sistema='dnd'] .selector-escena { background: #12090a; }
 [data-sistema='dnd'] .selector-escena strong { font-family: 'Cinzel', serif; }
-[data-sistema='dnd'] .selector-escena[aria-pressed='true'] { outline-color: #c12b33; }
+[data-sistema='dnd'] .selector-escena[aria-pressed='true'] { outline-color: rgb(var(--sangre-500)); }
 
 /* --- Personajes en las secciones ------------------------------------------- */
 

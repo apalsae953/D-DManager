@@ -9,7 +9,7 @@
     "dev": "node node_modules/vite/bin/vite.js",
     "build": "node node_modules/vite/bin/vite.js build",
     "preview": "node node_modules/vite/bin/vite.js preview",
-    "test": "node --test tests/motor.test.js tests/campana.test.js tests/contenido.test.js tests/turnos.test.js tests/imagenes.test.js"
+    "test": "node --test tests/motor.test.js tests/campana.test.js tests/contenido.test.js tests/turnos.test.js tests/imagenes.test.js tests/historias.test.js tests/generadores.test.js tests/objetos.test.js tests/campanaNueva.test.js tests/ficha.test.js tests/charla.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.7",

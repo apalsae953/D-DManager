@@ -3,22 +3,7 @@ import { Search, Plus, Trash2, Book, Zap, PawPrint, Shield, Heart, Filter, Chevr
 import { HECHIZOS } from '../../datos/hechizos.js';
 import { MONSTRUOS_SRD } from '../../datos/monstruosSRD.js';
 import { claveDe, espaciosMaximos } from '../../motor/index.js';
-
-// Atributo mágico por clase según SRD 5.1
-const ATRIBUTO_MAGICO_POR_CLASE = {
-  mago: 'int',
-  brujo: 'car',
-  hechicero: 'car',
-  bardo: 'car',
-  paladin: 'car',
-  clerigo: 'sab',
-  druida: 'sab',
-  explorador: 'sab',
-  monje: 'sab',     // Ki usa SAB
-  guerrero: 'int',  // Caballero Arcano usa INT
-  picaro: 'int',    // Pícaro Arcano usa INT
-  barbaro: null,
-};
+import { ATRIBUTO_MAGICO_POR_CLASE } from '../../motor/datos/tablasSRD.js';
 
 const NOMBRE_ATRIBUTO = {
   int: 'Inteligencia',

@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Skull, TriangleAlert, User } from 'lucide-react';
+import { Backpack, BookOpen, Flag, Skull, TriangleAlert, User } from 'lucide-react';
 import { Buscador } from './Buscador.jsx';
 import { nombreClase } from './EmblemaClase.jsx';
 import { SECCIONES_DND } from './NavDnd.jsx';
 import { ModalDetalleMonstruo } from '../bestiario/ModalDetalleMonstruo.jsx';
+import { campanasParaBuscar } from '../../dominio/busqueda.js';
+import { EQUIPO } from '../../datos/equipo.js';
 import { HECHIZOS } from '../../datos/hechizos.js';
 import { CONDICIONES_INFO } from '../../datos/condiciones.js';
 
@@ -37,8 +39,26 @@ const CONDICIONES = Object.entries(CONDICIONES_INFO).map(([nombre, info]) => ({
   detalle: () => ({ texto: info.texto }),
 }));
 
+const OBJETOS = EQUIPO.map((o, i) => ({
+  id: `objeto-${i}`,
+  grupo: 'Equipo',
+  titulo: o.nombre,
+  subtitulo: [o.tipo, o.subtipo].filter(Boolean).join(', '),
+  Icono: Backpack,
+  detalle: () => ({
+    datos: [
+      ['Daño', o.daño],
+      ['Clase de armadura', o.ca_base],
+      ['Propiedades', o.propiedades],
+      ['Precio', o.coste],
+      ['Peso', o.peso],
+    ],
+    texto: o.descripcion,
+  }),
+}));
+
 // Todo lo consultable de D&D en un solo cuadro de búsqueda.
-export function BuscadorDnd({ abierto, onCerrar, personajes, monstruos, onNavegar, onAbrirPersonaje }) {
+export function BuscadorDnd({ abierto, onCerrar, personajes, monstruos, onNavegar, onAbrirPersonaje, dirigidas, jugadas, onAbrirCampana }) {
   const [monstruo, setMonstruo] = useState(null);
 
   const iniciales = useMemo(
@@ -52,8 +72,12 @@ export function BuscadorDnd({ abierto, onCerrar, personajes, monstruos, onNavega
         Icono: User,
         alElegir: () => onAbrirPersonaje(p),
       })),
+      ...campanasParaBuscar(dirigidas, jugadas, Flag, (campana, como) => {
+        onNavegar('master');
+        onAbrirCampana(campana, como);
+      }),
     ],
-    [personajes, onNavegar, onAbrirPersonaje]
+    [personajes, onNavegar, onAbrirPersonaje, dirigidas, jugadas, onAbrirCampana]
   );
   const elementos = useMemo(
     () => [
@@ -67,6 +91,7 @@ export function BuscadorDnd({ abierto, onCerrar, personajes, monstruos, onNavega
         alElegir: () => setMonstruo(m),
       })),
       ...CONJUROS,
+      ...OBJETOS,
       ...CONDICIONES,
     ],
     [iniciales, monstruos]
@@ -74,7 +99,7 @@ export function BuscadorDnd({ abierto, onCerrar, personajes, monstruos, onNavega
 
   return (
     <>
-      <Buscador abierto={abierto} onCerrar={onCerrar} elementos={elementos} iniciales={iniciales} ejemplo="Conjuro, monstruo…" />
+      <Buscador abierto={abierto} onCerrar={onCerrar} elementos={elementos} iniciales={iniciales} ejemplo="Conjuro, monstruo, objeto…" />
       {monstruo && <ModalDetalleMonstruo monstruo={monstruo} alCerrar={() => setMonstruo(null)} />}
     </>
   );

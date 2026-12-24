@@ -3,20 +3,13 @@ import { supabase } from '../supabaseClient.js';
 import { useAvisos } from '../contexto/ContextoAvisos.jsx';
 import { leerMesa, nombreDePerfil, PREFIJO_IMAGEN } from '../dominio/mesaCampana.js';
 import { avisarMesa, escucharMesa } from '../servicios/canalMesa.js';
-import { guardarLocal } from '../servicios/almacen.js';
+import { useCharla } from './useCharla.js';
+import { guardarFilasLocales, leerFilasLocales as leerLocal } from '../servicios/copiaTotal.js';
 
 const CAMPOS = 'clave_regla, titulo, descripcion, valor_regla, esta_activa, creado_en';
 // Repaso de seguridad con la campaña en pantalla, por si se ha perdido un aviso.
 const REPASO = 40000;
-
-const claveLocal = (id) => `mesa_campana_${id}`;
-const leerLocal = (id) => {
-  try {
-    return JSON.parse(localStorage.getItem(claveLocal(id))) || [];
-  } catch {
-    return [];
-  }
-};
+const NADIE = [];
 
 // Todo lo que comparte una campaña con quien está en ella, en directo. Sin sesión
 // lo mismo vive en el navegador. `enPantalla` indica que se está viendo la
@@ -160,7 +153,7 @@ export function useMesaCampana({ session, campana, enPantalla, fichas, recargarF
       };
       if (!usuarioId) {
         const lista = poner(leerLocal(id));
-        if (!guardarLocal(claveLocal(id), lista)) {
+        if (!guardarFilasLocales(id, lista)) {
           avisar.error('No queda espacio en este navegador.', { titulo: 'No se ha guardado' });
           return false;
         }
@@ -186,7 +179,7 @@ export function useMesaCampana({ session, campana, enPantalla, fichas, recargarF
       const sin = (lista) => lista.filter((f) => !claves.includes(f.clave_regla));
       if (!usuarioId) {
         const lista = sin(leerLocal(id));
-        guardarLocal(claveLocal(id), lista);
+        guardarFilasLocales(id, lista);
         setFilas(lista);
         return;
       }
@@ -213,9 +206,10 @@ export function useMesaCampana({ session, campana, enPantalla, fichas, recargarF
   );
 
   const mesa = useMemo(() => leerMesa(filas), [filas]);
+  const charla = useCharla({ id, usuarioId, dirijo, masterId, master, miembros: miembros || NADIE });
 
   return useMemo(
-    () => ({ ...mesa, id, dirijo, usuarioId, master, miembros: miembros || [], sabeMiembros: Boolean(miembros), conectados, fallo, cargada, esAjeno, guardar, quitar, pedirImagen, recargarMiembros: cargarMiembros }),
-    [mesa, id, dirijo, usuarioId, master, miembros, conectados, fallo, cargada, esAjeno, guardar, quitar, pedirImagen, cargarMiembros]
+    () => ({ ...mesa, id, dirijo, usuarioId, master, miembros: miembros || NADIE, charla, sabeMiembros: Boolean(miembros), conectados, fallo, cargada, esAjeno, guardar, quitar, pedirImagen, recargarMiembros: cargarMiembros }),
+    [mesa, id, dirijo, usuarioId, master, miembros, charla, conectados, fallo, cargada, esAjeno, guardar, quitar, pedirImagen, cargarMiembros]
   );
 }

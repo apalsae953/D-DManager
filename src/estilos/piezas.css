@@ -121,6 +121,12 @@ textarea.pz-campo { line-height: 1.5; resize: vertical; }
 .pz-pestanas button[aria-current='page'] { color: var(--pz-sobre-acento); background: var(--pz-acento); }
 @media (hover: hover) { .pz-pestanas button:not([aria-current]):hover { color: var(--pz-tinta); background: rgba(255, 255, 255, 0.06); } }
 
+.pz-pestanas .pz-desplegar { flex: 1 1 100%; justify-content: flex-start; padding-inline: 0.8rem; font-size: min(1rem, 5vw); color: var(--pz-tinta); }
+.pz-desplegar span { flex: 1 1 auto; min-width: 0; text-align: left; }
+.pz-desplegar small { min-width: 0; text-align: right; font-size: min(0.8rem, 4vw); font-weight: 400; color: var(--pz-tinta-2); }
+.pz-desplegar svg:last-child { transition: transform 160ms ease-out; }
+.pz-desplegar[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
+
 /* --- Campañas -------------------------------------------------------------- */
 
 .cp-listas, .cp-sala { display: grid; gap: 1rem; align-items: start; }

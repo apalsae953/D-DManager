@@ -12,12 +12,14 @@ export const AJUSTES_BASE = {
   letra: 'normal', // normal | grande | enorme
   letraSencilla: false,
   contraste: false,
+  acento: 'propio', // propio o una clave de dominio/aspecto
   modoInicial: 'ultimo', // ultimo | dnd | jujutsu
   botonDados: 'derecha', // derecha | izquierda | oculto
   dados3D: true,
   resultado: 'normal', // corto | normal | fijo
   tiradasAjenas: true,
   avisosTurno: true,
+  avisosCharla: true,
   turnosSolos: true,
   vibracion: true,
   pantallaEncendida: false,
@@ -38,7 +40,7 @@ export function guardarAjustes(ajustes) {
   guardarLocal(CLAVE, cambiados.length ? Object.fromEntries(cambiados) : null);
 }
 
-export function aplicarAjustes({ ilustraciones, animaciones, letra, letraSencilla, contraste, botonDados }) {
+export function aplicarAjustes({ ilustraciones, animaciones, letra, letraSencilla, contraste, acento, botonDados }) {
   const { dataset } = document.documentElement;
   const poner = (nombre, valor) => {
     if (valor) dataset[nombre] = valor;
@@ -49,6 +51,7 @@ export function aplicarAjustes({ ilustraciones, animaciones, letra, letraSencill
   poner('letra', letra !== 'normal' && letra);
   poner('letraSencilla', letraSencilla && 'si');
   poner('contraste', contraste && 'alto');
+  poner('acento', acento !== 'propio' && acento);
   poner('botonDados', botonDados !== 'derecha' && botonDados);
 }
 

@@ -63,14 +63,9 @@ export function BitacoraCampana({ partida, onGuardarBitacora }) {
 
   const actualizarYGuardar = (nuevaBitacora) => {
     setBitacora(nuevaBitacora);
-    if (partida?.id) {
-      try {
-        localStorage.setItem(`dnd_bitacora_${partida.id}`, JSON.stringify(nuevaBitacora));
-      } catch (e) {
-        console.error("Error al guardar en localStorage:", e);
-      }
-    }
-    onGuardarBitacora?.(nuevaBitacora);
+    // Solo lo suyo: en la bitácora viven también las historias y el mundo.
+    const { sesiones, combates } = nuevaBitacora;
+    onGuardarBitacora?.((previa) => ({ ...previa, sesiones, combates }));
   };
 
   const abrirCrearSesion = () => {

@@ -93,8 +93,8 @@ export function BarraEnergiaMaldita({
                 style={
                   lleno
                     ? {
-                        background: 'linear-gradient(180deg, #a678f7, #7431db)',
-                        boxShadow: '0 0 8px -1px rgba(139,79,240,0.75)',
+                        background: 'linear-gradient(180deg, rgb(var(--maldito-300)), rgb(var(--maldito-500)))',
+                        boxShadow: '0 0 8px -1px rgb(var(--maldito-400)/0.75)',
                       }
                     : esTemporal
                       ? { background: 'linear-gradient(180deg, #7ee7c7, #1fae83)' }
@@ -122,8 +122,8 @@ export function BarraEnergiaMaldita({
             className="jj-barra-relleno"
             style={{
               width: `${porcentaje}%`,
-              background: 'linear-gradient(90deg, #5b23ad, #8b4ff0 60%, #c4aaff)',
-              boxShadow: '0 0 14px -2px rgba(139,79,240,0.85)',
+              background: 'linear-gradient(90deg, rgb(var(--maldito-600)), rgb(var(--maldito-400)) 60%, rgb(var(--maldito-200)))',
+              boxShadow: '0 0 14px -2px rgb(var(--maldito-400)/0.85)',
             }}
           />
           {temporal > 0 && (

@@ -27,6 +27,10 @@ import { PanelExpediente } from './paneles/PanelExpediente.jsx';
 import { PanelProgresion } from './paneles/PanelProgresion.jsx';
 import { BarraEnergiaMaldita } from './paneles/BarraEnergiaMaldita.jsx';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
+import { atributosDe } from '../../dominio/aspecto.js';
+import { EfectoVida } from '../../components/ficha/EfectoVida.jsx';
+import { FondoFicha } from '../../components/ficha/FondoFicha.jsx';
+import { OpcionesFicha } from '../../components/ficha/OpcionesFicha.jsx';
 
 const PESTANIAS = [
   { clave: 'estadisticas', etiqueta: 'Estadísticas', kanji: '能力', Icono: Gauge },
@@ -41,7 +45,7 @@ const PESTANIAS = [
 // Ficha de hechicero: cabecera de expediente con retrato, grado y energía
 // maldita, más las seis secciones del sistema. La navegación por pestañas
 // mantiene los datos en memoria y guarda con retardo, igual que la ficha de D&D.
-export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLectura = false }) {
+export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, onDuplicar, soloLectura = false }) {
   const verRetrato = useRetrato();
   const ficha = useFichaHechicero(hechiceroInicial);
   const { hechicero, setHechicero, derivado } = ficha;
@@ -58,7 +62,10 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
   });
 
   return (
-    <div className="animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+    <>
+    <FondoFicha ficha={hechicero} />
+    <EfectoVida valor={derivado.puntosVida.actual} maximo={derivado.puntosVida.maximo} de={hechicero.id} />
+    <div className="ff-sobre animate-jj-aparecer mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6" {...atributosDe(hechicero)}>
       {/* --- Cabecera del expediente ------------------------------------------ */}
       <Placa energia className="relative mb-5 overflow-hidden px-4 py-4 sm:px-6 sm:py-5">
         <div className="jj-trama-olas pointer-events-none absolute inset-0 opacity-50" />
@@ -81,7 +88,7 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
               type="button"
               onClick={() => setRetratoAbierto(true)}
               aria-label="Ver o cambiar el retrato"
-              className="group relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-maldito-500/35 sm:h-20 sm:w-20"
+              className="con-marco group relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-maldito-500/35 sm:h-20 sm:w-20"
             >
               {verRetrato(hechicero.avatar) ? (
                 <FotoRetrato de={hechicero} />
@@ -137,8 +144,9 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
             />
           </div>
 
+          <div className="flex shrink-0 flex-wrap items-center gap-3 lg:flex-col lg:items-end lg:self-start">
           {!soloLectura && (
-            <div className="flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-widest text-[color:var(--jj-tinta-tenue)] lg:self-start">
+            <div className="flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-widest text-[color:var(--jj-tinta-tenue)]">
               {estadoGuardado === 'guardando' ? (
                 <>
                   <Loader2 className="h-3 w-3 animate-spin" /> Guardando
@@ -150,6 +158,14 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
               )}
             </div>
           )}
+          <OpcionesFicha
+            ficha={hechicero}
+            deJujutsu
+            historial={hechiceroInicial?.historial}
+            onCambiar={soloLectura ? null : (aspecto) => ficha.actualizarCampo('aspecto', aspecto)}
+            onDuplicar={soloLectura ? null : onDuplicar}
+          />
+          </div>
         </div>
       </Placa>
 
@@ -273,5 +289,6 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, soloLect
         />
       )}
     </div>
+    </>
   );
 }

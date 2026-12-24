@@ -33,6 +33,7 @@ export function AppJujutsu({
   onCrearHechicero,
   onGuardarHechicero,
   onEliminarHechicero,
+  onDuplicarHechicero,
   onAsignarCampana,
   onSacarDeCampana,
   onUnirseCampana,
@@ -138,6 +139,9 @@ export function AppJujutsu({
         maldiciones={maldiciones}
         onNavegar={navegar}
         onAbrirHechicero={abrirHechicero}
+        dirigidas={campanasDirigidas}
+        jugadas={campanas}
+        onAbrirCampana={acciones.abrir}
       />
 
       <main className="relative z-10">
@@ -198,6 +202,7 @@ export function AppJujutsu({
             key={hechiceroActivo.id}
             hechiceroInicial={hechiceroActivo}
             onGuardar={onGuardarHechicero}
+            onDuplicar={onDuplicarHechicero}
             onVolver={() => navegar(origen)}
           />
         )}

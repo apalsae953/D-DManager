@@ -18,6 +18,10 @@ import { VentanaRetrato } from '../comunes/VentanaRetrato.jsx';
 import { claveDe, obtenerDadoGolpe } from '../../motor/index.js';
 import { useDatosPersonalizados } from '../../hooks/useDatosPersonalizados.js';
 import { useRetrato } from '../../contexto/ContextoAjustes.jsx';
+import { atributosDe } from '../../dominio/aspecto.js';
+import { EfectoVida } from '../ficha/EfectoVida.jsx';
+import { FondoFicha } from '../ficha/FondoFicha.jsx';
+import { OpcionesFicha } from '../ficha/OpcionesFicha.jsx';
 
 const PESTANIAS = [
   { clave: 'combate', etiqueta: 'Combate', Icono: Swords },
@@ -28,7 +32,7 @@ const PESTANIAS = [
   { clave: 'notas', etiqueta: 'Diario', Icono: Scroll },
 ];
 
-export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLectura = false }) {
+export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, onDuplicar, modoLectura = false }) {
   const verRetrato = useRetrato();
   const { personaje, setPersonaje, derivado, actualizarCampo, alternarAnulacion, subirNivel } = useFichaPersonaje(personajeInicial);
   const { clases } = useDatosPersonalizados();
@@ -76,8 +80,13 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
     setMostrarModalSubclase(false);
   };
 
+  const opciones = <OpcionesFicha ficha={personaje} historial={personajeInicial?.historial} onCambiar={modoLectura ? null : (aspecto) => actualizarCampo('aspecto', aspecto)} onDuplicar={modoLectura ? null : onDuplicar} />;
+
   return (
-    <div className="animate-fade-in mx-auto flex h-full max-w-5xl flex-col p-3 sm:p-6">
+    <>
+    <FondoFicha ficha={personaje} />
+    <EfectoVida valor={derivado.puntosVida.actual} maximo={derivado.puntosVida.maximo} de={personaje.id} />
+    <div className="ff-sobre animate-fade-in mx-auto flex h-full max-w-5xl flex-col p-3 sm:p-6" {...atributosDe(personaje)}>
       {/* Permitimos clics en la cabecera para poder volver y cambiar pestañas */}
       <header className="mb-4 animate-fade-in sm:mb-6">
         <div className="flex items-start gap-3 sm:items-center sm:gap-4">
@@ -94,7 +103,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
             type="button"
             onClick={() => setModalFotoAbierto(true)}
             aria-label={modoLectura ? 'Ver el retrato' : 'Ver o cambiar el retrato'}
-            className="group relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-sangre-600 shadow-neon transition-transform hover:scale-105 sm:h-16 sm:w-16"
+            className="con-marco group relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-sangre-600 shadow-neon transition-transform hover:scale-105 sm:h-16 sm:w-16"
           >
             {verRetrato(personaje.avatar) ? (
               <FotoRetrato de={personaje} />
@@ -115,6 +124,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
               {nombreRaza(personaje.raza) || 'Sin raza'} {nombreClase(personaje.clase) || 'sin clase'}, nivel {personaje.nivel}
             </p>
           </div>
+          {modoLectura && opciones}
         </div>
         {!modoLectura && (
           <div className="mt-3 flex flex-col gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -128,6 +138,7 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
                   <CheckCircle2 className="h-4 w-4" /> Guardado
                 </span>
               )}
+              {opciones}
             </div>
 
             <MiniBarraXP
@@ -306,5 +317,6 @@ export function FichaPersonaje({ personajeInicial, onGuardar, onVolver, modoLect
         />
       )}
     </div>
+    </>
   );
 }

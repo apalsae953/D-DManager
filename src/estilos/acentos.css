@@ -1,0 +1,46 @@
+/* Los dos colores de acento, uno por modo, y los que se pueden elegir. `data-acento` va en
+   <html> (Ajustes) o en una ficha; dentro de ella manda el suyo. Tailwind los usa como
+   `sangre-*` y `maldito-*`. Cambian de tono, nunca de luz: el texto se lee igual. */
+
+:root, [data-acento='propio'] {
+  --sangre-50: 251 236 237; --sangre-100: 246 217 219; --sangre-200: 239 180 183; --sangre-300: 229 130 135; --sangre-400: 213 77 85; --sangre-500: 193 43 51; --sangre-600: 122 31 36; --sangre-700: 101 26 30; --sangre-800: 77 18 21; --sangre-900: 58 12 14;
+  --maldito-50: 243 238 255; --maldito-100: 226 214 255; --maldito-200: 196 170 255; --maldito-300: 166 120 247; --maldito-400: 139 79 240; --maldito-500: 116 49 219; --maldito-600: 91 35 173; --maldito-700: 67 26 128; --maldito-800: 45 17 87; --maldito-900: 26 10 51;
+}
+[data-acento='carmesi'] {
+  --sangre-50: 251 236 235; --sangre-100: 246 217 216; --sangre-200: 239 181 178; --sangre-300: 229 131 128; --sangre-400: 213 77 82; --sangre-500: 193 42 56; --sangre-600: 122 31 36; --sangre-700: 101 26 30; --sangre-800: 77 18 21; --sangre-900: 58 12 14;
+  --maldito-50: 254 236 235; --maldito-100: 253 210 207; --maldito-200: 253 156 153; --maldito-300: 243 93 97; --maldito-400: 227 20 55; --maldito-500: 191 2 42; --maldito-600: 150 0 30; --maldito-700: 112 2 21; --maldito-800: 78 0 11; --maldito-900: 48 1 5;
+}
+[data-acento='ambar'] {
+  --sangre-50: 247 239 230; --sangre-100: 239 222 205; --sangre-200: 225 191 155; --sangre-300: 208 150 83; --sangre-400: 180 113 13; --sangre-500: 152 94 6; --sangre-600: 98 59 2; --sangre-700: 82 48 0; --sangre-800: 62 35 0; --sangre-900: 47 25 0;
+  --maldito-50: 251 239 227; --maldito-100: 245 216 186; --maldito-200: 233 174 107; --maldito-300: 208 131 13; --maldito-400: 171 107 10; --maldito-500: 141 88 8; --maldito-600: 111 67 4; --maldito-700: 82 49 3; --maldito-800: 56 32 1; --maldito-900: 34 17 0;
+}
+[data-acento='esmeralda'] {
+  --sangre-50: 233 243 237; --sangre-100: 211 231 218; --sangre-200: 167 210 183; --sangre-300: 103 183 138; --sangre-400: 3 155 96; --sangre-500: 11 129 81; --sangre-600: 2 83 50; --sangre-700: 2 69 40; --sangre-800: 0 52 29; --sangre-900: 0 38 20;
+  --maldito-50: 231 245 236; --maldito-100: 196 232 210; --maldito-200: 127 207 162; --maldito-300: 10 178 112; --maldito-400: 12 146 92; --maldito-500: 8 121 75; --maldito-600: 5 94 57; --maldito-700: 0 70 40; --maldito-800: 0 47 26; --maldito-900: 0 28 13;
+}
+[data-acento='mar'] {
+  --sangre-50: 232 241 250; --sangre-100: 210 228 245; --sangre-200: 165 202 239; --sangre-300: 101 169 232; --sangre-400: 4 134 221; --sangre-500: 9 112 185; --sangre-600: 3 71 120; --sangre-700: 0 59 102; --sangre-800: 1 44 77; --sangre-900: 0 32 59;
+  --maldito-50: 232 243 253; --maldito-100: 196 225 254; --maldito-200: 130 193 253; --maldito-300: 25 156 251; --maldito-400: 1 127 210; --maldito-500: 2 105 175; --maldito-600: 2 81 137; --maldito-700: 0 59 103; --maldito-800: 1 40 70; --maldito-900: 0 22 45;
+}
+[data-acento='violeta'] {
+  --sangre-50: 241 238 250; --sangre-100: 227 221 245; --sangre-200: 201 189 238; --sangre-300: 170 147 231; --sangre-400: 141 103 219; --sangre-500: 121 76 202; --sangre-600: 76 50 127; --sangre-700: 63 41 105; --sangre-800: 47 30 80; --sangre-900: 34 21 60;
+  --maldito-50: 242 239 253; --maldito-100: 224 215 254; --maldito-200: 194 171 254; --maldito-300: 163 121 249; --maldito-400: 140 79 240; --maldito-500: 119 47 217; --maldito-600: 93 34 172; --maldito-700: 68 25 127; --maldito-800: 45 17 87; --maldito-900: 26 10 51;
+}
+[data-acento='rosa'] {
+  --sangre-50: 249 236 242; --sangre-100: 243 217 228; --sangre-200: 233 180 204; --sangre-300: 220 130 174; --sangre-400: 201 78 144; --sangre-500: 181 46 124; --sangre-600: 114 32 78; --sangre-700: 95 27 64; --sangre-800: 72 19 48; --sangre-900: 54 12 35;
+  --maldito-50: 254 235 243; --maldito-100: 252 207 227; --maldito-200: 246 154 198; --maldito-300: 229 94 166; --maldito-400: 212 31 142; --maldito-500: 180 0 118; --maldito-600: 141 3 92; --maldito-700: 106 0 68; --maldito-800: 74 0 46; --maldito-900: 44 2 26;
+}
+[data-acento='acero'] {
+  --sangre-50: 239 240 242; --sangre-100: 223 225 229; --sangre-200: 192 198 205; --sangre-300: 154 164 175; --sangre-400: 118 132 146; --sangre-500: 96 110 126; --sangre-600: 61 70 79; --sangre-700: 50 58 66; --sangre-800: 37 43 49; --sangre-900: 27 31 36;
+  --maldito-50: 239 241 243; --maldito-100: 217 222 227; --maldito-200: 178 188 199; --maldito-300: 137 152 168; --maldito-400: 107 125 145; --maldito-500: 85 104 123; --maldito-600: 65 80 96; --maldito-700: 48 59 70; --maldito-800: 31 39 47; --maldito-900: 17 22 27;
+}
+
+/* Lo que se deriva de ellos se vuelve a calcular en cada sitio donde cambian. */
+[data-sistema='dnd'], [data-sistema='dnd'] [data-acento] { --pz-acento: rgb(var(--sangre-500)); }
+[data-sistema='jujutsu'], [data-sistema='jujutsu'] [data-acento] {
+  --pz-acento: rgb(var(--maldito-500));
+  --jj-maldito: rgb(var(--maldito-400));
+  --jj-maldito-suave: rgb(var(--maldito-300));
+  --jj-maldito-profundo: rgb(var(--maldito-700));
+}
+[data-sistema='jujutsu'], [data-sistema='jujutsu']:not([data-contraste]) [data-acento] { --pz-borde: rgb(var(--maldito-300) / 0.26); }

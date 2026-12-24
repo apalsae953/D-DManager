@@ -45,21 +45,15 @@ export function BitacoraMision({ campana, onGuardarBitacora }) {
   // Al cambiar de campaña se recarga su propia bitácora.
   useEffect(() => {
     setBitacora(leerBitacora(campana));
-  }, [campana?.id]);
+  }, [campana?.id, campana?.bitacora]);
 
   const sesiones = bitacora.sesiones || [];
   const combates = bitacora.combates || [];
 
   const guardar = (nueva) => {
     setBitacora(nueva);
-    if (campana?.id) {
-      try {
-        localStorage.setItem(CLAVE_LOCAL(campana.id), JSON.stringify(nueva));
-      } catch {
-        /* almacenamiento no disponible */
-      }
-    }
-    onGuardarBitacora?.(nueva);
+    // Solo lo suyo: en la bitácora viven también las historias y el mundo.
+    onGuardarBitacora?.((previa) => ({ ...previa, sesiones: nueva.sesiones, combates: nueva.combates }));
   };
 
   // --- Sesiones --------------------------------------------------------------

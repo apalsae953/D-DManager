@@ -324,7 +324,7 @@ export function PanelEstadisticas({
                   checked={hechicero.avances.zona_activa}
                   disabled={soloLectura}
                   onChange={(e) => actualizarCampo('avances', { ...hechicero.avances, zona_activa: e.target.checked, zona_cargas: e.target.checked ? 1 : 0 })}
-                  className="h-4 w-4 accent-[#8b4ff0]"
+                  className="h-4 w-4 accent-maldito-400"
                 />
                 Activa
               </label>

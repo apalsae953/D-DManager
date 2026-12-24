@@ -1,0 +1,43 @@
+/* Charla de la campaña y biblioteca. Colores, de `--pz-*`. */
+
+.ch-quienes { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ch-quienes button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; max-width: 100%; padding: 0.3rem 0.75rem; font-size: 0.875rem; font-weight: 600; text-align: left; color: var(--pz-tinta-2); background: var(--pz-fondo-2); border: 1px solid transparent; border-radius: 99px; }
+.ch-quienes button[aria-checked='true'] { color: var(--pz-tinta); border-color: var(--pz-acento-2); }
+.ch-quienes span { min-width: 0; overflow-wrap: anywhere; }
+.ch-quienes svg { width: 0.9rem; height: 0.9rem; flex: none; }
+.ch-quienes b { display: grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding-inline: 0.3rem; font-size: 0.75rem; color: var(--pz-sobre-acento); background: var(--pz-acento); border-radius: 99px; }
+.ch-mensajes { display: flex; flex-direction: column; gap: 0.5rem; max-height: min(24rem, 55dvh); padding: 0.75rem; overflow-y: auto; overscroll-behavior: contain; background: var(--pz-fondo-2); border-radius: calc(var(--pz-radio) * 0.85); }
+.ch-mensajes > :first-child { margin-top: auto; }
+.ch-mensaje { display: grid; justify-items: start; gap: 0.15rem; }
+.ch-mensaje.es-seguido { margin-top: -0.3rem; }
+.ch-mensaje.es-mio { justify-items: end; }
+.ch-mensaje small { font-size: 0.78rem; color: var(--pz-tinta-2); }
+.ch-mensaje small b { color: var(--pz-acento-2); }
+.ch-mensaje > div { display: flex; align-items: center; gap: 0.25rem; max-width: 92%; }
+.es-mio.ch-mensaje > div { flex-direction: row-reverse; }
+.ch-mensaje > div > p { padding: 0.45rem 0.8rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--pz-fondo); border: 1px solid var(--pz-borde); border-radius: 0.9rem; border-top-left-radius: 0.25rem; }
+.es-mio.ch-mensaje > div > p { background: color-mix(in srgb, var(--pz-acento) 38%, var(--pz-fondo)); border-radius: 0.9rem; border-top-right-radius: 0.25rem; }
+.ch-mensaje button { display: grid; place-items: center; width: 2rem; height: 2rem; flex: none; color: var(--pz-tinta-2); border-radius: 50%; opacity: 0.55; }
+.ch-mensaje button svg { width: 0.85rem; height: 0.85rem; }
+@media (hover: hover) { .ch-mensaje button { opacity: 0; } .ch-mensaje:hover button, .ch-mensaje button:focus-visible { opacity: 1; } }
+.ch-mensaje .ch-dia { justify-self: center; margin-block: 0.4rem 0.2rem; font-size: 0.78rem; color: var(--pz-tinta-2); }
+.ch-dia::first-letter { text-transform: uppercase; }
+.ch-escribir { display: flex; align-items: flex-end; gap: 0.45rem; }
+.ch-escribir .pz-campo { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 8rem; resize: none; field-sizing: content; }
+.ch-escribir .pz-btn { min-height: 2.75rem; padding-inline: 0.9rem; }
+
+/* Con el teclado abierto, el dado flotante caería encima de «Enviar». */
+@media (pointer: coarse) { body:has(.ch-escribir:focus-within) .bandeja-boton { visibility: hidden; } }
+
+/* --- Biblioteca ------------------------------------------------------------------- */
+
+.bi-lista { display: grid; gap: 0.6rem; }
+.bi-lista li { display: grid; gap: 0.35rem; padding: 0.85rem 1rem; background: var(--pz-fondo-2); border-radius: var(--pz-radio); }
+.bi-lista b { font-family: var(--pz-titular); font-size: 1.05rem; overflow-wrap: anywhere; }
+.bi-lista p { line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.bi-lista small { color: var(--pz-tinta-2); }
+.bi-compartir { display: grid; gap: 0.7rem; padding-top: 1rem; border-top: 1px solid var(--pz-borde); }
+.bi-compartir h3 { font-family: var(--pz-titular); font-weight: 700; }
+.bi-buscar { position: relative; display: block; }
+.bi-buscar svg { position: absolute; left: 0.8rem; top: 50%; width: 1.05rem; height: 1.05rem; transform: translateY(-50%); color: var(--pz-tinta-2); pointer-events: none; }
+.bi-buscar .pz-campo { padding-left: 2.4rem; }

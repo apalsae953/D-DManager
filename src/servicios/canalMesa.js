@@ -72,7 +72,7 @@ function avisar(nombre, tipo, id) {
 
 // `oir` recibe { tipo, id }. Tipos: 'tirada', 'ficha' (ha cambiado o ha entrado),
 // 'salida' (la ficha ya no está), 'miembro' (alguien entra o se va), 'expulsion',
-// 'mesa' (tablón, normas, sesión o iniciativa), 'campana' (sus datos), 'conexion' y 'presentes' ({ ids }).
+// 'mesa' (tablón, normas, sesión o iniciativa), 'mensaje' (uno nuevo o borrado), 'campana' (sus datos), 'conexion' y 'presentes' ({ ids }).
 // Devuelve la baja.
 export const escucharMesa = (partidaId, oir) => escuchar(nombreMesa(partidaId), oir);
 export const avisarMesa = (partidaId, tipo, id) => avisar(nombreMesa(partidaId), tipo, id);

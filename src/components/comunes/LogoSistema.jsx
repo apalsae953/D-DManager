@@ -72,7 +72,7 @@ function MarcaJujutsu({ compacto }) {
         <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full">
           <polygon
             points="20,3 34,11.5 34,28.5 20,37 6,28.5 6,11.5"
-            fill="rgba(139,79,240,0.12)"
+            fill="rgb(var(--maldito-400)/0.12)"
             stroke="#8b4ff0"
             strokeWidth="1.2"
           />
