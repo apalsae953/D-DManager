@@ -6,7 +6,7 @@ import { PREFIJO_FACCION, PREFIJO_HISTORIA, PREFIJO_MISION, PREFIJO_PNJ, PREFIJO
 
 export const CLAVE_COMBATE = 'mesa:combate';
 export const CLAVE_SESION = 'mesa:sesion';
-// Qué suena en la mesa: { clave, volumen }.
+// Qué suena en la mesa: { clave } o, si es un audio de quien dirige, { clave: 'propio', huella, nombre }.
 export const CLAVE_AMBIENTE = 'mesa:ambiente';
 export const PREFIJO_NOTA = 'mesa:nota:';
 export const PREFIJO_NORMA = 'mesa:norma:';

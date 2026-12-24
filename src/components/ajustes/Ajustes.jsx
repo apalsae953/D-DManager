@@ -212,7 +212,7 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
               <span>
                 <b>Copia de seguridad</b>
                 <small>
-                  Un archivo con todo lo tuyo, de los dos modos: {personajes.length === 1 ? '1 ficha' : `${personajes.length} fichas`} y {campanas.length === 1 ? '1 campaña que diriges' : `${campanas.length} campañas que diriges`}, con sus historias y sus notas.
+                  Un archivo con todo lo tuyo, de los dos modos: {personajes.length === 1 ? '1 ficha' : `${personajes.length} fichas`} y {campanas.length === 1 ? '1 campaña que diriges' : `${campanas.length} campañas que diriges`}, con sus historias y sus notas. Los sonidos que añadas al ambiente no van dentro: guarda sus archivos.
                 </small>
               </span>
               <button

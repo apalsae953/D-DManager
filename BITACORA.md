@@ -2,18 +2,18 @@
 
 ## 1. Qué es
 Gestor de fichas, campañas y combates con dos modos independientes: D&D 5e y Jujutsu (reglas de fans, documentos CC BY-NC-SA).
-React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dados 3D. Se publica en Vercel desde `main`: https://dndmanager131.vercel.app
+React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D. Se publica en Vercel desde `main`: https://dndmanager131.vercel.app
 
 - Arrancar: `npm run dev` (en `.claude/launch.json`: `dnd-jujutsu-dev`, puerto 5178)
-- Probar: `npm test` (reglas, campañas y contenido, en `tests/`)
+- Probar: `npm test`
 - Compilar: `npm run build`
 
 ## 2. Mapa
 - `src/App.jsx`: sesión, carga y guardado, vistas de D&D. No hay router: la vista es estado.
 - `src/contexto/`: `ContextoSistema` (modo y entrada), `ContextoAvisos`, `ContextoDados`, `ContextoAjustes`.
 - `src/motor/`: reglas puras de 5e. `efectos`: contador de turnos, en los dos modos.
-- `src/dominio/`: lógica sin pantalla. `historias` (árbol de decisiones), `mundo` (misiones, PNJ, facciones, sucesos y consecuencias), `plantillas`, `generadores`, `campanaNueva` (asistente, copia y archivo), `objetos` (bolsa y entregas), `historialFicha`, `hoja` (imprimir), `mesaCampana` (lo que ven los jugadores), `participantes` (iniciativa), `ajustesMesa`…
-- `src/servicios/`: `canalMesa` (directo), `ambiente` (sonido generado, sin archivos), `copiaTotal`, `biblioteca`, `errores` (`faltaEnLaBase`), `almacen` (`guardarLocal`)…
+- `src/dominio/`: lógica sin pantalla. `historias` (árbol de decisiones), `mundo` (misiones, PNJ, facciones y sucesos), `plantillas`, `generadores`, `campanaNueva` (asistente, copia y archivo), `objetos` (bolsa y entregas), `sonidos`, `historialFicha`, `hoja` (imprimir), `mesaCampana` (lo que ven los jugadores), `participantes` (iniciativa), `ajustesMesa`…
+- `src/servicios/`: `canalMesa` (directo), `ambiente` (qué suena), `sonidosPropios` (audios de cada uno, en su navegador), `copiaTotal`, `biblioteca`, `errores` (`faltaEnLaBase`), `almacen` (`guardarLocal`)…
 - `src/hooks/`: `usePanelMaster` (iniciativa), `useDireccion` y `useMundo` (lo de quien dirige, en los dos modos), `useMesaCampana` (incluye `useCharla`), `useAvisosMesa`, `useVidaEnMesa`, `useTiradasMesa`, `useColaGuardado`…
 - `src/components/`: D&D y lo común a los dos modos: `historias/` (árbol, editor, dirigir, votar), `mundo/` (escritorio, generadores, ambiente, entregas), `ficha/` (aspecto, bolsa, camino de clase, cambios, imprimir), `campana/` (lista, asistente, sala del jugador, mesa de dirección, charla), `combate/`, `creador-personaje/`, `heroes/`, `normas/`, `ajustes/`, `comunes/` (`Ventana`, `Pestanas`, `CampoVivo`, `Biblioteca`; `FotoRetrato` y `Encuadre` para toda imagen), `dados/`.
 - `src/dados3d/`: dados con física. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas.
@@ -29,7 +29,8 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - No se inventan mecánicas: mandan los documentos. Lo que crea cada jugador es libre: el «repaso con el manual» avisa, nunca bloquea.
 - Los rasgos de clase no se guardan en la ficha: salen de `rasgosDeClase` según el nivel; solo se guarda lo elegido y lo gastado.
 - Compartir una técnica es `tecnica_compartida` en la ficha; la respuesta de quien dirige es una fila `mesa:tecnica:…` con la huella de lo que vio, y si la técnica cambia vuelve a revisión.
-- El mundo de quien dirige vive en `partidas.bitacora`, que los jugadores no reciben; lo público se copia sin notas a filas `mesa:…`. Una decisión puede cambiar facciones, misiones y la línea temporal, y se deshace al volver atrás.
+- El mundo de quien dirige vive en `partidas.bitacora`, que los jugadores no reciben; lo público se copia sin notas a filas `mesa:…`. Las consecuencias de una decisión se deshacen al volver atrás.
+- El ambiente se genera sin archivos. Los audios que añade cada uno se quedan en su IndexedDB (en la base no caben): a la mesa solo van nombre y huella, y a un jugador le suena si tiene el mismo.
 - El voto, lo que se ofrece y lo recogido van en la ficha de cada jugador: es lo único que puede escribir.
 - Lo que llega de un archivo o de la biblioteca pasa por `leerHistoria`, `leerMundo` o `leerTecnica`.
 - No se hacen, por decisión del usuario: mapas interactivos, modo claro/oscuro ni asistente de IA.
@@ -39,32 +40,31 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es solo para los dado
 - A qué campaña pertenece una ficha lo dice solo la columna `partida_id`, y guardar la ficha nunca la toca: así se salían los jugadores.
 - Nada escribe en la cuenta sin comprobar el error; fichas, notas y bitácora pasan por `useColaGuardado`.
 - Una campaña está en tres listas de `App.jsx`: se cambia siempre con `cambiarCampana`. `useBestiario` se llama solo ahí; las criaturas se distinguen por `id`.
-- En directo: los canales solo avisan (tipo e id, nunca datos) y cada cliente lee con sus permisos. Canal `mesa:` por campaña y `cuenta:` entre los dispositivos de una persona. Lo que llega de fuera no se vuelve a guardar.
+- En directo: los canales solo avisan (tipo e id, nunca datos) y cada cliente lee con sus permisos. Canal `mesa:` por campaña y `cuenta:` entre los dispositivos de una persona.
 - Los jugadores no reciben cifras de las criaturas ni las ocultas (`combateParaJugadores`).
 - La vida de un personaje vive en su ficha; quien dirige añade un ajuste a `datos_ficha.ajustes_mesa` y cada copia aplica los que le falten. Los turnos de la ficha bajan igual, con un id fijo por combate y ronda para que dos aparatos cuenten uno.
 - El retrato guarda `avatar_foco` (qué no se corta) y `avatar_fecha`: la mesa solo vuelve a pedir la foto si cambia la fecha.
 - La CSP solo permite scripts propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
-- Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`. Debe caber también con la letra «Muy grande».
+- Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`. También con la letra «Muy grande».
 - Una clase que no aparezca en un JSX no va en `index.css`: Tailwind la quita. Muchos archivos usan CRLF.
 
 ## 4. Estado actual
-- Funciona y está publicado todo lo del historial. Revisado con cuentas simuladas, no con móviles de verdad.
+- Todo lo del historial está publicado. Revisado con cuentas simuladas, no con móviles de verdad.
 - Migraciones 1 y 2 aplicadas en Supabase. La 3 (charla con privados y biblioteca) está probada en local y espera permiso; sin ella la web no enseña esas dos cosas. A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
 - Una tarea diaria externa consulta `monstruos` y evita que Supabase se pause.
-- Las criaturas «visibles» las ve toda la web, no solo la campaña.
+- Las criaturas «visibles» las ve toda la web, no solo la campaña (cambiarlo toca la base).
 
 ## 5. Próximos pasos
 - Aplicar `db/migraciones/2026-12-24-3-charla-y-biblioteca.sql` cuando el usuario lo apruebe.
 - Probar una partida real con varios móviles.
 - Pasar las 16 fichas de shikigamis y compañeros del manual (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
-- Idea: criaturas solo para la campaña (cambia la base).
 
 ## 6. Historial
-- 2026-12-24: historias con árbol de decisiones, mundo, asistente y plantillas de campaña, escritorio, generadores, ambiente, bolsa y entregas, aspecto de la ficha, camino de clase, imprimir, copias, charla y biblioteca.
+- 2026-12-24: sonidos propios para el ambiente, guardados en cada aparato.
+- 2026-12-24: historias con árbol de decisiones, mundo, asistente de campaña, escritorio, generadores, ambiente, entregas, aspecto de la ficha, imprimir, copias, charla y biblioteca.
 - 2026-12-23: medidas y encuadre de las imágenes, y turnos que bajan solos.
-- 2026-12-23: migraciones 1 y 2 aplicadas en la base real.
-- 2026-12-23: rasgos de clase de Jujutsu, contador de turnos y técnicas compartidas.
+- 2026-12-23: rasgos de clase de Jujutsu, contador de turnos y técnicas compartidas (migraciones 1 y 2).
 - 2026-12-23: taller de técnicas, raza, clase, trasfondo y armas propias en Jujutsu.
 - 2026-12-23: creador de personajes rehecho; monstruos de las normas al bestiario con un botón.
 - 2026-12-23: tiradas para toda la mesa y catálogo de equipo de Jujutsu.

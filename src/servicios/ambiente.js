@@ -1,8 +1,11 @@
+import { AMBIENTE_PROPIO, sonidoDeMesa } from '../dominio/sonidos.js';
 import { guardarLocal } from './almacen.js';
+import { cargarSonidos, escucharSonidos, estadoSonidos } from './sonidosPropios.js';
 
 // Sonido de fondo hecho aquí mismo con ruido y osciladores: no hay archivos que
-// descargar ni música de nadie. Lo elige quien dirige y cada persona decide en su
-// aparato si lo oye y a qué volumen. El navegador no deja sonar nada hasta que se toca
+// descargar ni música de nadie. También suenan los audios que cada persona añada en su
+// aparato. Lo elige quien dirige; cada jugador decide si lo oye, a qué volumen, o si se
+// pone otra cosa solo para él. El navegador no deja sonar nada hasta que se toca
 // la página, así que si hace falta se espera al primer toque.
 
 export const AMBIENTES = [
@@ -23,7 +26,8 @@ function leerPreferencia() {
   }
 }
 
-let estado = { ...leerPreferencia(), pide: null, espera: false };
+// `pide` es lo que suena en la mesa; `propio`, el audio que alguien se pone solo para sí.
+let estado = { ...leerPreferencia(), pide: null, propio: null, espera: false };
 const oyentes = new Set();
 const publicar = (cambios) => {
   estado = { ...estado, ...cambios };
@@ -37,7 +41,7 @@ export const escucharAmbiente = (f) => {
 
 let ctx = null;
 let salida = null;
-let sonando = null; // { clave, parar }
+let sonando = null; // { clave, ganancia, parar, tocar?, callado? }
 let ruidos = {};
 
 // --- Piezas -----------------------------------------------------------------------
@@ -266,6 +270,44 @@ const RECETAS = {
   },
 };
 
+// --- Los audios de cada uno ---------------------------------------------------------
+
+function deArchivo(sonido, destino) {
+  const url = URL.createObjectURL(sonido.blob);
+  const audio = new Audio(url);
+  audio.loop = true;
+  // Una canción suena mucho más fuerte que los ambientes hechos aquí.
+  const nivel = ctx.createGain();
+  nivel.gain.value = 0.6;
+  nivel.connect(destino);
+  ctx.createMediaElementSource(audio).connect(nivel);
+  let vivo = true;
+  const pieza = {
+    callado: false,
+    tocar() {
+      audio.play().then(
+        () => {
+          pieza.callado = false;
+          // Si se para desde los mandos del móvil, aquí consta como silenciado.
+          audio.onpause = () => vivo && ajustarAmbiente({ oir: false });
+          vigilar();
+        },
+        (error) => {
+          pieza.callado = vivo && error.name === 'NotAllowedError';
+          vigilar();
+        }
+      );
+    },
+    parar() {
+      vivo = false;
+      audio.pause();
+      audio.removeAttribute('src');
+      URL.revokeObjectURL(url);
+    },
+  };
+  return pieza;
+}
+
 // --- Encender y apagar -------------------------------------------------------------
 
 function apagar() {
@@ -283,23 +325,44 @@ function apagar() {
   }, FUNDIDO * 1000 + 100);
 }
 
-function encender(clave) {
+function encender({ clave, sonido }) {
   const ganancia = ctx.createGain();
   ganancia.gain.setValueAtTime(0, ctx.currentTime);
   ganancia.gain.linearRampToValueAtTime(1, ctx.currentTime + FUNDIDO);
   ganancia.connect(salida);
-  const piezas = taller(ganancia);
-  RECETAS[clave](piezas);
-  sonando = { clave, ganancia, parar: piezas.parar };
+  const piezas = sonido ? deArchivo(sonido, ganancia) : taller(ganancia);
+  if (!sonido) RECETAS[clave](piezas);
+  sonando = Object.assign(piezas, { clave, ganancia });
+  piezas.tocar?.();
 }
 
 function alTocar() {
   ctx?.resume();
+  if (sonando?.callado) sonando.tocar();
 }
 const GESTOS = ['pointerup', 'keydown'];
 
+// Mientras el navegador no deje sonar, se espera al primer toque.
+function vigilar() {
+  const espera = Boolean(sonando) && (ctx.state !== 'running' || Boolean(sonando.callado));
+  GESTOS.forEach((g) => (espera ? window.addEventListener(g, alTocar) : window.removeEventListener(g, alTocar)));
+  if (espera !== estado.espera) publicar({ espera });
+}
+
+function queToca() {
+  const { oir, propio, pide } = estado;
+  if (!oir) return null;
+  if (propio || pide?.clave === AMBIENTE_PROPIO) {
+    cargarSonidos();
+    const { sonidos } = estadoSonidos();
+    const sonido = sonidos.find((s) => s.id === propio) || sonidoDeMesa(pide, sonidos);
+    if (sonido) return { clave: sonido.id, sonido };
+  }
+  return Object.hasOwn(RECETAS, pide?.clave) ? { clave: pide.clave } : null;
+}
+
 function ponerAlDia() {
-  const quiere = estado.oir && RECETAS[estado.pide] ? estado.pide : null;
+  const quiere = queToca();
   if (!quiere) {
     apagar();
     return;
@@ -313,14 +376,10 @@ function ponerAlDia() {
     const freno = ctx.createDynamicsCompressor();
     salida.connect(freno);
     freno.connect(ctx.destination);
-    ctx.onstatechange = () => {
-      const espera = Boolean(sonando) && ctx.state !== 'running';
-      GESTOS.forEach((g) => (espera ? window.addEventListener(g, alTocar) : window.removeEventListener(g, alTocar)));
-      if (espera !== estado.espera) publicar({ espera });
-    };
+    ctx.onstatechange = vigilar;
   }
   salida.gain.setTargetAtTime(estado.volumen * 1.4, ctx.currentTime, 0.1);
-  if (sonando?.clave !== quiere) {
+  if (sonando?.clave !== quiere.clave) {
     apagar();
     encender(quiere);
   }
@@ -329,11 +388,24 @@ function ponerAlDia() {
   if (ctx.state !== 'running') GESTOS.forEach((g) => window.addEventListener(g, alTocar));
 }
 
-// Lo que suena en la mesa, o null.
-export function pedirAmbiente(clave) {
-  if (clave === estado.pide) return;
-  publicar({ pide: clave || null });
+// Al cargar, añadir o borrar un audio puede cambiar lo que toca.
+escucharSonidos(() => {
+  const { sonidos, cargados } = estadoSonidos();
+  if (estado.propio && cargados && !sonidos.some((s) => s.id === estado.propio)) publicar({ propio: null });
   ponerAlDia();
+});
+
+// Lo que suena en la mesa, o null: { clave } y, si es un audio, su huella y su nombre.
+export function pedirAmbiente(pide) {
+  publicar({ pide });
+  ponerAlDia();
+}
+// Un audio solo para este aparato, por encima de lo que suene en la mesa. Con null se quita.
+export function ponerPropio(id) {
+  if (id === estado.propio) return;
+  publicar({ propio: id });
+  if (id) ajustarAmbiente({ oir: true });
+  else ponerAlDia();
 }
 export function ajustarAmbiente(cambios) {
   publicar(cambios);

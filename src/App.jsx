@@ -1100,7 +1100,7 @@ export default function App() {
   });
   refMesa.current = mesaCampana;
   useAvisosMesa(mesaCampana, personajes, contarTurno, personajesPartida);
-  useAmbienteDeMesa(mesaCampana.ambiente);
+  useAmbienteDeMesa(mesaCampana.ambiente, campanaDeMesa?.id);
 
   // Fichas separadas por sistema: cada modo solo ve las suyas.
   const personajesDnd = personajes.filter(esFichaDe(SISTEMA_DND));
