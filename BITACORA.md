@@ -21,7 +21,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - `src/datos/`: contenido de D&D y plantillas de campaña; `datos/jujutsu/` para el otro modo.
 - `public/normas/{2024,2014}/`: reglamento oficial, un JSON por capítulo (`dominio/normas.js`).
 - `src/estilos/`: uno por zona (`piezas`, `mundo`, `ficha`, `charla`, `taller`…), con variables `--pz-*` por modo; `acentos.css` cambia el color de la web o de una ficha. `public/tema.js` aplica modo y ajustes antes de pintar.
-- `db/esquema.sql`: referencia. `db/migraciones/`: cambios de la base (la 3, sin aplicar). `vercel.json`: cabeceras y CSP.
+- `db/esquema.sql`: referencia. `db/migraciones/`: cambios de la base (las 3, aplicadas). `vercel.json`: cabeceras y CSP.
 
 ## 3. Decisiones y convenciones
 - Lo visible y los comentarios, en español de España. El inglés, solo como subtítulo pequeño.
@@ -50,17 +50,17 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 
 ## 4. Estado actual
 - Todo lo del historial está publicado. Revisado con cuentas simuladas, no con móviles de verdad.
-- Migraciones 1 y 2 aplicadas en Supabase. La 3 (charla con privados y biblioteca) está probada en local y espera permiso; sin ella la web no enseña esas dos cosas. A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
+- Migraciones 1, 2 y 3 aplicadas en Supabase; la 3 trae la charla con privados y la biblioteca. Si faltaran esas tablas, la web las oculta sola. A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
 - Una tarea diaria externa consulta `monstruos` y evita que Supabase se pause.
 - Las criaturas «visibles» las ve toda la web, no solo la campaña (cambiarlo toca la base).
 
 ## 5. Próximos pasos
-- Aplicar `db/migraciones/2026-12-24-3-charla-y-biblioteca.sql` cuando el usuario lo apruebe.
 - Probar una partida real con varios móviles.
 - Pasar las 16 fichas de shikigamis y compañeros del manual (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
 
 ## 6. Historial
+- 2026-12-24: migración 3 aplicada: charla y biblioteca activas.
 - 2026-12-24: sonidos propios para el ambiente, guardados en cada aparato.
 - 2026-12-24: historias con árbol de decisiones, mundo, asistente de campaña, escritorio, generadores, ambiente, entregas, aspecto de la ficha, imprimir, copias, charla y biblioteca.
 - 2026-12-23: medidas y encuadre de las imágenes, y turnos que bajan solos.
@@ -70,4 +70,3 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - 2026-12-23: tiradas para toda la mesa y catálogo de equipo de Jujutsu.
 - 2026-12-23: datos de cada herramienta maldita y ventaja en los dados 3D.
 - 2026-12-23: campañas rehechas, héroes hechos y al azar, normas oficiales y ajustes.
-- 2026-12-23: entrada de D&D con tres escenas y repaso de lo online.
