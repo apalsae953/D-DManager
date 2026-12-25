@@ -1,8 +1,8 @@
 # Bitácora de D&D Manager
 
 ## 1. Qué es
-Gestor de fichas, campañas y combates con dos modos independientes: D&D 5e y Jujutsu (reglas de fans, documentos CC BY-NC-SA).
-React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D. Se publica en Vercel desde `main`: https://dndmanager131.vercel.app
+Gestor de fichas, campañas y combates con dos modos: D&D 5e y Jujutsu (reglas de fans, CC BY-NC-SA).
+React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D. Se publica en Vercel desde `main`: https://veintenatural.vercel.app (la antigua, dndmanager131, redirige ahí)
 
 - Arrancar: `npm run dev` (en `.claude/launch.json`: `dnd-jujutsu-dev`, puerto 5178)
 - Probar: `npm test`
@@ -30,7 +30,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - No se inventan mecánicas: mandan los documentos. Lo que crea cada jugador es libre: el «repaso con el manual» avisa, nunca bloquea.
 - Los rasgos de clase no se guardan en la ficha: salen de `rasgosDeClase` según el nivel; solo se guarda lo elegido y lo gastado.
 - Compartir una técnica es `tecnica_compartida` en la ficha; la respuesta de quien dirige es una fila `mesa:tecnica:…` con la huella de lo que vio, y si la técnica cambia vuelve a revisión.
-- El mundo de quien dirige vive en `partidas.bitacora`, que los jugadores no reciben; lo público se copia sin notas a filas `mesa:…`. Las consecuencias de una decisión se deshacen al volver atrás.
+- El mundo de quien dirige vive en `partidas.bitacora`, que los jugadores no reciben; lo público va sin notas a filas `mesa:…`. Las consecuencias de una decisión se deshacen al volver atrás.
 - El ambiente se genera sin archivos. Los audios que añade cada uno se quedan en su IndexedDB (en la base no caben): a la mesa solo van nombre y huella, y a un jugador le suena si tiene el mismo.
 - El voto, lo que se ofrece y lo recogido van en la ficha de cada jugador: es lo único que puede escribir.
 - Lo que llega de un archivo o de la biblioteca pasa por `leerHistoria`, `leerMundo` o `leerTecnica`.
@@ -52,23 +52,24 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 
 ## 4. Estado actual
 - Todo lo del historial está publicado. Revisado con cuentas simuladas.
+- Lo guardado en modo local va por dirección: lo de dndmanager131 no se ve en la nueva.
 - Migraciones 1, 2 y 3 aplicadas en Supabase; la 3 trae la charla y la biblioteca. A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
-- Una tarea diaria externa evita que Supabase se pause.
+- Una tarea diaria evita que Supabase se pause.
 - Las criaturas «visibles» las ve toda la web, no solo la campaña (cambiarlo toca la base).
 
 ## 5. Próximos pasos
 - Probar una partida real con varios móviles.
-- Pasar las 16 fichas de shikigamis y compañeros del manual (son imágenes).
+- Pasar las 16 fichas de shikigamis del manual (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
 
 ## 6. Historial
 - 2026-12-25: guía de uso con capturas y ejemplos, en los dos modos.
 - 2026-12-24: migración 3 aplicada: charla y biblioteca activas.
 - 2026-12-24: sonidos propios para el ambiente.
-- 2026-12-24: historias con decisiones, mundo, asistente, escritorio, generadores, ambiente, entregas, charla y biblioteca.
-- 2026-12-23: encuadre de las imágenes y turnos que bajan solos.
+- 2026-12-24: historias con decisiones, mundo, asistente, generadores, ambiente y charla.
+- 2026-12-23: encuadre de imágenes y turnos que bajan solos.
 - 2026-12-23: rasgos de clase de Jujutsu, turnos y técnicas compartidas.
-- 2026-12-23: taller de técnicas, raza, clase, trasfondo y armas propias en Jujutsu.
-- 2026-12-23: creador de personajes rehecho; monstruos de las normas al bestiario.
+- 2026-12-23: taller de técnicas y contenido propio en Jujutsu.
+- 2026-12-23: creador de personajes rehecho; monstruos al bestiario.
 - 2026-12-23: tiradas para toda la mesa y equipo de Jujutsu.
-- 2026-12-23: datos de las herramientas malditas y ventaja en 3D.
+- 2026-12-23: datos de las herramientas malditas.
