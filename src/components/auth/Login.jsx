@@ -55,7 +55,7 @@ function FondoEscena() {
   );
 }
 
-export function Login({ onModoLocal, invitado }) {
+export function Login({ onModoLocal, onVerGuia, invitado }) {
   const { sistema } = useSistema();
   const esJujutsu = sistema === SISTEMA_JUJUTSU;
   const estilos = esJujutsu ? ESTILOS.jujutsu : ESTILOS.dnd;
@@ -313,6 +313,9 @@ export function Login({ onModoLocal, invitado }) {
             <div className="mt-8 border-t border-white/5 pt-6 text-center">
               <button type="button" onClick={onModoLocal} className={`${estilos.enlace} font-semibold`}>
                 Continuar en Modo Local (Sin sincronización)
+              </button>
+              <button type="button" onClick={onVerGuia} className={`${estilos.enlace} mt-4 block w-full`}>
+                ¿Qué se puede hacer aquí? Mira la guía
               </button>
             </div>
           </form>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, Library, Flag, LogOut, LogIn, Menu, Settings, X } from 'lucide-react';
+import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, CircleHelp, Library, Flag, LogOut, LogIn, Menu, Settings, X } from 'lucide-react';
 import { LogoSistema } from '../../components/comunes/LogoSistema.jsx';
 import { BotonBuscar } from '../../components/comunes/Buscador.jsx';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
@@ -79,6 +79,16 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
             <BotonBuscar onClick={onBuscar} />
             <button
               type="button"
+              onClick={() => navegar('guia')}
+              aria-label="Guía"
+              aria-current={vista === 'guia' ? 'page' : undefined}
+              title="Guía: todo lo que puedes hacer"
+              className={`hidden rounded-md p-2 transition-colors hover:bg-white/5 hover:text-white xl:block ${vista === 'guia' ? 'bg-white/5 text-white' : 'text-[color:var(--jj-tinta-tenue)]'}`}
+            >
+              <CircleHelp className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
               onClick={abrirAjustes}
               aria-label="Ajustes"
               title="Ajustes"
@@ -95,7 +105,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
                   type="button"
                   onClick={onSalirModoLocal}
                   title="Salir del modo local e iniciar sesión. Lo guardado en este navegador no se borra."
-                  className="jj-btn px-2.5 py-2 text-xs sm:text-sm"
+                  className="nav-entrar jj-btn px-2.5 py-2 text-xs sm:text-sm"
                 >
                   <LogIn className="h-4 w-4 shrink-0" />
                   Iniciar sesión
@@ -168,13 +178,16 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
                   </span>
                 </button>
               ))}
+              <button type="button" onClick={() => navegar('guia')} aria-current={vista === 'guia' ? 'page' : undefined} className="jj-btn mt-3 w-full">
+                <CircleHelp className="h-4 w-4" /> Guía
+              </button>
               <button
                 type="button"
                 onClick={() => {
                   setMenuAbierto(false);
                   abrirAjustes();
                 }}
-                className="jj-btn mt-3 w-full"
+                className="jj-btn mt-2 w-full"
               >
                 <Settings className="h-4 w-4" /> Ajustes
               </button>

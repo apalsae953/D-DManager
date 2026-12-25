@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Backpack, Flag, Skull, Sparkles, Swords, TriangleAlert, User } from 'lucide-react';
+import { Backpack, CircleHelp, Flag, Skull, Sparkles, Swords, TriangleAlert, User } from 'lucide-react';
 import { Buscador } from '../../components/comunes/Buscador.jsx';
 import { VISTAS_JUJUTSU } from './NavJujutsu.jsx';
 import { TECNICAS_INNATAS } from '../../datos/jujutsu/tecnicasInnatas.js';
@@ -119,6 +119,7 @@ export function BuscadorJujutsu({ abierto, onCerrar, hechiceros, maldiciones, on
   const iniciales = useMemo(
     () => [
       ...VISTAS_JUJUTSU.map((v) => ({ id: `ir-${v.clave}`, grupo: 'Secciones', titulo: v.etiqueta, Icono: v.Icono, alElegir: () => onNavegar(v.clave) })),
+      { id: 'ir-guia', grupo: 'Secciones', titulo: 'Guía', subtitulo: 'Todo lo que puedes hacer', claves: 'ayuda tutorial cómo se usa', Icono: CircleHelp, alElegir: () => onNavegar('guia') },
       ...hechiceros.map((h) => ({
         id: `hechicero-${h.id}`,
         grupo: 'Hechiceros',

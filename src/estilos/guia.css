@@ -1,0 +1,76 @@
+/* Guía de uso. El armazón (índice, hoja y pasar página) es el de las normas. */
+
+.gu { gap: 1.5rem; }
+.gu-barra { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 1rem; background: var(--pz-fondo); border-bottom: 1px solid var(--pz-borde); }
+
+/* --- Portada --------------------------------------------------------------- */
+
+.gu-grupo { display: grid; gap: 0.75rem; min-width: 0; }
+.gu-grupo > h2 { font-family: var(--pz-titular); font-size: 1.25rem; font-weight: 700; }
+.gu-grupo > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.9rem; }
+.gu-grupo > ul > li { display: grid; min-width: 0; }
+.gu-tarjeta { display: grid; grid-template-rows: auto auto 1fr; align-content: start; min-width: 0; overflow: hidden; padding-bottom: 0.9rem; text-align: left; background: var(--pz-fondo); border: 1px solid var(--pz-borde); border-radius: var(--pz-radio); transition: border-color 140ms ease-out; }
+.gu-tarjeta img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: left top; border-bottom: 1px solid var(--pz-borde); }
+.gu-tarjeta b { padding: 0.75rem 0.9rem 0; font-family: var(--pz-titular); font-size: 1.05rem; line-height: 1.3; }
+.gu-tarjeta span { padding: 0.25rem 0.9rem 0; font-size: 0.9rem; line-height: 1.45; color: var(--pz-tinta-2); }
+@media (hover: hover) { .gu-tarjeta:hover { border-color: var(--pz-acento-2); } }
+
+/* --- Índice ---------------------------------------------------------------- */
+
+.gu .nm-capitulos svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.gu-capitulos { margin-top: 0.6rem; }
+.gu-capitulos > h2 { padding: 0.35rem 0.75rem 0.2rem; font-size: 0.85rem; font-weight: 700; color: var(--pz-acento-2); }
+@media (min-width: 900px) {
+  .gu .nm-indice { top: calc(var(--alto-barra, 4rem) + 1rem); max-height: calc(100dvh - var(--alto-barra, 4rem) - 2rem); }
+}
+
+/* --- Capítulo -------------------------------------------------------------- */
+
+.gu-texto { line-height: 1.65; overflow-wrap: break-word; }
+.gu-texto h1 { font-family: var(--pz-titular); font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.3rem); font-weight: 700; line-height: 1.15; outline: none; }
+.gu-entradilla { margin-top: 0.4rem; font-size: 1.1rem; color: var(--pz-tinta-2); }
+.gu-texto section { margin-top: 2.5rem; }
+.gu-texto section > h2 { font-family: var(--pz-titular); font-size: 1.35rem; font-weight: 700; line-height: 1.25; color: var(--pz-acento-2); }
+.gu-texto section > :is(p, ul) { max-width: 72ch; margin-top: 0.75rem; }
+.gu-texto section > ul { padding-left: 1.25rem; list-style: disc; }
+.gu-texto section > ul > li + li { margin-top: 0.4rem; }
+.gu-texto b { color: #fff; }
+
+.gu-captura { margin-top: 1.1rem; }
+.gu-foto { position: relative; display: block; width: 100%; }
+button.gu-foto { cursor: zoom-in; }
+.gu-foto img { display: block; width: 100%; height: auto; border: 1px solid var(--pz-borde); border-radius: var(--pz-radio); }
+/* El anillo oscuro separa el número de lo que haya debajo, sea del color que sea. */
+.gu-pin, .gu-numero { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; font-size: 0.875rem; font-weight: 800; line-height: 1; color: #17120a; background: var(--pz-acento-2); border-radius: 999px; }
+.gu-pin { position: absolute; margin: -0.8rem 0 0 -0.8rem; box-shadow: 0 0 0 2px #0a0a0c, 0 2px 8px rgba(0, 0, 0, 0.6); transition: transform 160ms ease-out, background-color 160ms ease-out; pointer-events: none; }
+.gu-pin.esta-activo { z-index: 1; background: #fff; transform: scale(1.35); }
+.gu-captura figcaption { margin-top: 0.9rem; }
+.gu-captura figcaption > p { max-width: 72ch; font-size: 0.95rem; color: var(--pz-tinta-2); }
+.gu-senas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.7rem 1.5rem; }
+.gu-captura figcaption > * + * { margin-top: 0.7rem; }
+.gu-senas li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0.65rem; align-items: start; line-height: 1.5; }
+.gu-numero.es-suelta { width: 0.45rem; height: 0.45rem; margin: 0.55rem auto 0; background: var(--pz-tinta-2); }
+
+.gu-ejemplo { max-width: 72ch; margin-top: 1.1rem; padding: 0.85rem 1.1rem 1rem; background: var(--pz-fondo-2); border-radius: var(--pz-radio); }
+.gu-ejemplo h3 { font-family: var(--pz-titular); font-weight: 700; }
+.gu-ejemplo p { margin-top: 0.2rem; }
+
+.gu-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2.25rem; }
+
+/* La captura ampliada se ve a su tamaño; si no cabe, se desplaza dentro. */
+.pz-ventana.gu-ampliada { max-width: min(96vw, 64rem); }
+.gu-ampliada .gu-foto { width: 100%; max-width: calc(var(--ancho) * 1.25px); margin-inline: auto; }
+
+/* En el móvil la hoja no lleva caja: las capturas ganan todo el ancho. */
+@media (max-width: 639px) {
+  .gu .nm-hoja { padding: 0; background: none; border: 0; }
+  .gu-pin { width: 1.45rem; height: 1.45rem; margin: -0.72rem 0 0 -0.72rem; font-size: 0.8rem; }
+}
+
+/* --- Accesos --------------------------------------------------------------- */
+
+.gu-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; max-width: 70rem; margin: 1rem auto 0; padding: 0.7rem 0.6rem 0.7rem 1rem; color: var(--pz-tinta); background: var(--pz-fondo-2); border: 1px solid var(--pz-borde); border-radius: var(--pz-radio); }
+.gu-aviso > svg { width: 1.4rem; height: 1.4rem; flex-shrink: 0; color: var(--pz-acento-2); }
+.gu-aviso p { flex: 1 1 15rem; min-width: 0; line-height: 1.45; color: var(--pz-tinta-2); }
+.gu-aviso b { color: var(--pz-tinta); }
+.gu-aviso .pz-cerrar svg { width: 1.1rem; height: 1.1rem; }

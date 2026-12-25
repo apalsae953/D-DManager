@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Backpack, BookOpen, Flag, Skull, TriangleAlert, User } from 'lucide-react';
+import { Backpack, BookOpen, CircleHelp, Flag, Skull, TriangleAlert, User } from 'lucide-react';
 import { Buscador } from './Buscador.jsx';
 import { nombreClase } from './EmblemaClase.jsx';
 import { SECCIONES_DND } from './NavDnd.jsx';
@@ -64,6 +64,7 @@ export function BuscadorDnd({ abierto, onCerrar, personajes, monstruos, onNavega
   const iniciales = useMemo(
     () => [
       ...SECCIONES_DND.map((s) => ({ id: `ir-${s.clave}`, grupo: 'Secciones', titulo: s.etiqueta, Icono: s.Icono, alElegir: () => onNavegar(s.clave) })),
+      { id: 'ir-guia', grupo: 'Secciones', titulo: 'Guía', subtitulo: 'Todo lo que puedes hacer', claves: 'ayuda tutorial cómo se usa', Icono: CircleHelp, alElegir: () => onNavegar('guia') },
       ...personajes.map((p) => ({
         id: `pj-${p.id}`,
         grupo: 'Personajes',

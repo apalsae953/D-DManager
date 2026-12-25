@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Users, Settings, Shield, Skull, LogOut, LogIn, Menu, X } from 'lucide-react';
+import { BookOpen, CircleHelp, Users, Settings, Shield, Skull, LogOut, LogIn, Menu, X } from 'lucide-react';
 import { LogoSistema } from './LogoSistema.jsx';
 import { BotonBuscar } from './Buscador.jsx';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
@@ -51,7 +51,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
                 type="button"
                 onClick={() => navegar(clave)}
                 aria-current={seccionActiva === clave ? 'page' : undefined}
-                className={`flex items-center gap-2 rounded-lg px-2 py-2 font-cinzel text-[13px] font-semibold transition-all xl:px-4 xl:text-sm ${
+                className={`flex items-center gap-2 rounded-lg px-1.5 py-2 font-cinzel text-[13px] font-semibold transition-all lg:px-2 xl:px-2.5 xl:text-sm 2xl:px-4 ${
                   seccionActiva === clave
                     ? 'bg-sangre-700 text-white shadow-md'
                     : 'text-stone-400 hover:bg-white/10 hover:text-stone-200'
@@ -59,15 +59,25 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
               >
                 {/* En pantallas medianas, sin icono y con el rótulo corto: así las
                     secciones caben en una sola línea junto al logotipo. */}
-                <Icono className="hidden h-4 w-4 shrink-0 xl:block" />
-                <span className="xl:hidden">{corta}</span>
-                <span className="hidden xl:inline">{etiqueta}</span>
+                <Icono className="nav-larga hidden h-4 w-4 shrink-0 xl:block" />
+                <span className="nav-corta xl:hidden">{corta}</span>
+                <span className="nav-larga hidden xl:inline">{etiqueta}</span>
               </button>
             ))}
           </nav>
 
-          <div className={`ml-auto flex items-center gap-2 ${sinMargen}`}>
+          <div className={`ml-auto flex items-center gap-2 md:gap-1 lg:gap-2 ${sinMargen}`}>
             <BotonBuscar onClick={onBuscar} />
+            <button
+              type="button"
+              onClick={() => navegar('guia')}
+              aria-label="Guía"
+              aria-current={vista === 'guia' ? 'page' : undefined}
+              title="Guía: todo lo que puedes hacer"
+              className={`hidden rounded-lg p-2 transition-colors hover:bg-white/10 hover:text-white ${vista === 'guia' ? 'bg-white/10 text-white' : 'text-stone-400'} ${barra}`}
+            >
+              <CircleHelp className="h-5 w-5" />
+            </button>
             <button
               type="button"
               onClick={abrirAjustes}
@@ -79,7 +89,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
             </button>
             {modoLocal ? (
               <>
-                <span className="hidden rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-500 sm:inline-block sm:text-xs">
+                <span className="nav-nombre hidden rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-500 sm:inline-block sm:text-xs">
                   Modo local
                 </span>
                 <button
@@ -156,11 +166,19 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
               ))}
               <button
                 type="button"
+                onClick={() => navegar('guia')}
+                aria-current={vista === 'guia' ? 'page' : undefined}
+                className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3.5 text-left font-cinzel text-base font-semibold text-stone-300 transition-all hover:bg-white/[0.06]"
+              >
+                <CircleHelp className="h-5 w-5 shrink-0" /> Guía
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setMenuAbierto(false);
                   abrirAjustes();
                 }}
-                className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3.5 text-left font-cinzel text-base font-semibold text-stone-300 transition-all hover:bg-white/[0.06]"
+                className="mt-2 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3.5 text-left font-cinzel text-base font-semibold text-stone-300 transition-all hover:bg-white/[0.06]"
               >
                 <Settings className="h-5 w-5 shrink-0" /> Ajustes
               </button>

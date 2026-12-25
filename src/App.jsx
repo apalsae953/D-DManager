@@ -48,6 +48,8 @@ import { avisarCuenta, avisarMesa, escucharCuenta, identificarse } from './servi
 import { rehidratarFicha } from './dominio/rehidratar.js';
 import { marcarDeFuera } from './dominio/vidaFicha.js';
 import { invitacionPendiente, olvidarInvitacion } from './servicios/invitacion.js';
+import { guiaDelEnlace, recordarCapitulo } from './servicios/guia.js';
+import { AvisoGuia } from './components/guia/AvisoGuia.jsx';
 import { guardarLocal } from './servicios/almacen.js';
 import { mandaLaCopiaLocal, marcarGuardada, marcarSinGuardar } from './servicios/sinGuardar.js';
 import { reducirImagen, retratoPesado } from './servicios/imagenes.js';
@@ -59,6 +61,7 @@ const CLAVE_PARTIDAS_LOCALES = 'dnd_partidas_locales';
 // solo usa D&D no debería descargarlos.
 const AppJujutsu = lazy(cargarJujutsu);
 const Ajustes = lazy(() => import('./components/ajustes/Ajustes.jsx'));
+const Guia = lazy(() => import('./components/guia/Guia.jsx'));
 const Normas = lazy(() => import('./components/normas/Normas.jsx'));
 const CreadorPersonaje = lazy(() => import('./components/creador-personaje/CreadorPersonaje.jsx').then((m) => ({ default: m.CreadorPersonaje })));
 const HeroesDnd = lazy(() => import('./components/heroes/HeroesDnd.jsx').then((m) => ({ default: m.HeroesDnd })));
@@ -131,7 +134,7 @@ export default function App() {
   const bestiario = useBestiario(session);
   const [criaturaBuscada, setCriaturaBuscada] = useState(''); // con qué nombre se abre el bestiario
 
-  const [vista, setVista] = useState('listaPersonajes'); // listaPersonajes, creadorPersonaje, ficha, master, bestiario, normas
+  const [vista, setVista] = useState('listaPersonajes'); // listaPersonajes, creadorPersonaje, ficha, master, bestiario, normas, guia
   const [eligiendoHeroe, setEligiendoHeroe] = useState(false); // ventana de héroes ya hechos y al azar
   // Una campaña propia en la que también se juega se puede ver como jugador.
   const [comoJugador, setComoJugador] = useState(false);
@@ -1140,6 +1143,20 @@ export default function App() {
     if (invitacionLista) atenderInvitacion.current();
   }, [invitacionLista, sistema]);
 
+  // La guía también se abre con un enlace, y sin cuenta se lee antes de entrar.
+  const [guiaPedida, setGuiaPedida] = useState(guiaDelEnlace);
+  const [guiaSinCuenta, setGuiaSinCuenta] = useState(false);
+  const dentro = Boolean(session) || modoLocal;
+  useEffect(() => {
+    if (!guiaPedida || loadingAuth) return;
+    recordarCapitulo(sistema, guiaPedida.capitulo);
+    setGuiaPedida(null);
+    if (dentro) {
+      setVista('guia');
+      setSeccionJujutsu({ clave: 'guia' });
+    } else setGuiaSinCuenta(true);
+  }, [guiaPedida, loadingAuth, sistema, dentro]);
+
   const nombreUsuario =
     session?.user?.user_metadata?.display_name ||
     session?.user?.user_metadata?.full_name ||
@@ -1215,11 +1232,17 @@ export default function App() {
     );
   }
 
-  if (!session && !modoLocal) {
+  if (!dentro) {
     return (
       <>
         <TransicionSistema />
-        <Login onModoLocal={() => setModoLocal(true)} invitado={Boolean(invitacion)} />
+        {guiaSinCuenta ? (
+          <Suspense fallback={null}>
+            <Guia key={sistema} onEntrar={() => setGuiaSinCuenta(false)} />
+          </Suspense>
+        ) : (
+          <Login onModoLocal={() => setModoLocal(true)} onVerGuia={() => setGuiaSinCuenta(true)} invitado={Boolean(invitacion)} />
+        )}
       </>
     );
   }
@@ -1292,6 +1315,12 @@ export default function App() {
         jugadas={campanasJugador}
         onAbrirCampana={accionesCampana.abrir}
       />
+
+      {vista === 'listaPersonajes' && (
+        <div className="px-4 sm:px-6">
+          <AvisoGuia onAbrir={() => navegarDnd('guia')} />
+        </div>
+      )}
 
       {vista === 'listaPersonajes' && (
         <ListaPersonajes
@@ -1396,6 +1425,12 @@ export default function App() {
               setCriaturaBuscada(criatura.nombre);
             }}
           />
+        </Suspense>
+      )}
+
+      {vista === 'guia' && (
+        <Suspense fallback={null}>
+          <Guia onIr={navegarDnd} />
         </Suspense>
       )}
 

@@ -3,6 +3,7 @@ import { CLAVE_STORAGE_SISTEMA, SISTEMAS, SISTEMA_DND, SISTEMA_JUJUTSU, sistemaO
 import { entradaDnd } from '../escenasDnd/preferencia.js';
 import { entradaJujutsu } from '../jujutsu/escenas/preferencia.js';
 import { leerAjustes, menosMovimiento, sinIlustraciones } from '../servicios/ajustes.js';
+import { guiaDelEnlace } from '../servicios/guia.js';
 
 const ContextoSistema = createContext(null);
 
@@ -13,6 +14,7 @@ const MOMENTO_CAMBIO = 520; // instante en el que la interfaz de debajo ya ha ca
 const VELO_ENTRADA = 380; // lo que tarda la entrada de un modo en tapar la pantalla
 
 function leerSistemaGuardado() {
+  if (guiaDelEnlace?.modo) return guiaDelEnlace.modo;
   try {
     const { modoInicial } = leerAjustes();
     const guardado = modoInicial !== 'ultimo' ? modoInicial : localStorage.getItem(CLAVE_STORAGE_SISTEMA);

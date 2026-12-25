@@ -56,7 +56,7 @@ function MarcaDnd({ compacto }) {
     <>
       <Swords className="h-6 w-6 text-sangre-500 transition-transform group-hover:rotate-12" />
       {!compacto && (
-        <span className="hidden font-cinzel text-xl font-bold tracking-wider text-stone-100 sm:inline-block">
+        <span className="nav-marca hidden font-cinzel text-xl font-bold tracking-wider text-stone-100 sm:inline-block">
           D&amp;D Manager
         </span>
       )}

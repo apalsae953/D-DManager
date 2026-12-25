@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { AvisoGuia } from '../components/guia/AvisoGuia.jsx';
 import { NavJujutsu } from './componentes/NavJujutsu.jsx';
 import { DashboardJujutsu } from './componentes/DashboardJujutsu.jsx';
 import { ListaHechiceros } from './componentes/ListaHechiceros.jsx';
@@ -14,6 +15,8 @@ import { CompendioReglas } from './componentes/compendio/CompendioReglas.jsx';
 import { ResumenDocumentos } from './componentes/compendio/ResumenDocumentos.jsx';
 import { BuscadorJujutsu } from './componentes/BuscadorJujutsu.jsx';
 import { useMaldiciones } from './hooks/useMaldiciones.js';
+
+const Guia = lazy(() => import('../components/guia/Guia.jsx'));
 
 const CLAVE_VISTA = 'jujutsu_vista';
 
@@ -145,6 +148,12 @@ export function AppJujutsu({
       />
 
       <main className="relative z-10">
+        {(vista === 'inicio' || vista === 'hechiceros') && (
+          <div className="px-3 sm:px-6">
+            <AvisoGuia onAbrir={() => navegar('guia')} />
+          </div>
+        )}
+
         {vista === 'inicio' && (
           <DashboardJujutsu
             usuario={usuario}
@@ -234,6 +243,11 @@ export function AppJujutsu({
         {vista === 'grados' && <CompendioGrados />}
         {vista === 'reglas' && <CompendioReglas />}
         {vista === 'manuales' && <ResumenDocumentos onNavegar={navegar} />}
+        {vista === 'guia' && (
+          <Suspense fallback={null}>
+            <Guia onIr={navegar} />
+          </Suspense>
+        )}
       </main>
     </div>
   );

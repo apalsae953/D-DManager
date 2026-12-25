@@ -15,11 +15,12 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - `src/dominio/`: lógica sin pantalla. `historias` (árbol de decisiones), `mundo` (misiones, PNJ, facciones y sucesos), `plantillas`, `generadores`, `campanaNueva` (asistente, copia y archivo), `objetos` (bolsa y entregas), `sonidos`, `historialFicha`, `hoja` (imprimir), `mesaCampana` (lo que ven los jugadores), `participantes` (iniciativa), `ajustesMesa`…
 - `src/servicios/`: `canalMesa` (directo), `ambiente` (qué suena), `sonidosPropios` (audios de cada uno, en su navegador), `copiaTotal`, `biblioteca`, `errores` (`faltaEnLaBase`), `almacen` (`guardarLocal`)…
 - `src/hooks/`: `usePanelMaster` (iniciativa), `useDireccion` y `useMundo` (lo de quien dirige, en los dos modos), `useMesaCampana` (incluye `useCharla`), `useAvisosMesa`, `useVidaEnMesa`, `useTiradasMesa`, `useColaGuardado`…
-- `src/components/`: D&D y lo común a los dos modos: `historias/` (árbol, editor, dirigir, votar), `mundo/` (escritorio, generadores, ambiente, entregas), `ficha/` (aspecto, bolsa, camino de clase, cambios, imprimir), `campana/` (lista, asistente, sala del jugador, mesa de dirección, charla), `combate/`, `creador-personaje/`, `heroes/`, `normas/`, `ajustes/`, `comunes/` (`Ventana`, `Pestanas`, `CampoVivo`, `Biblioteca`; `FotoRetrato` y `Encuadre` para toda imagen), `dados/`.
+- `src/components/`: D&D y lo común a los dos modos: `historias/` (árbol, editor, dirigir, votar), `mundo/` (escritorio, generadores, ambiente, entregas), `ficha/` (aspecto, bolsa, camino de clase, cambios, imprimir), `campana/` (lista, asistente, sala del jugador, mesa de dirección, charla), `combate/`, `creador-personaje/`, `heroes/`, `normas/`, `ajustes/`, `guia/`, `comunes/` (`Ventana`, `Pestanas`, `CampoVivo`, `Biblioteca`; `FotoRetrato` y `Encuadre` para toda imagen), `dados/`.
 - `src/dados3d/`: dados con física. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas.
 - `src/jujutsu/`: modo Jujutsu, bajo demanda. `motor/` (`propias`: técnica, raza, clase y trasfondo propios; `clase`: rasgos por nivel; `enJuego`: usar un rasgo), `componentes/` (`taller/`, `mesa/`), `personajes/`.
 - `src/datos/`: contenido de D&D y plantillas de campaña; `datos/jujutsu/` para el otro modo.
 - `public/normas/{2024,2014}/`: reglamento oficial, un JSON por capítulo (`dominio/normas.js`).
+- Guía de uso: textos en `src/datos/guia.js`, enlace y aviso en `servicios/guia.js`, capturas en `public/guia/{dnd,jujutsu}/<toma>-{e|m}.webp` (ordenador y móvil) con sus números en `datos/guiaImagenes.json`.
 - `src/estilos/`: uno por zona (`piezas`, `mundo`, `ficha`, `charla`, `taller`…), con variables `--pz-*` por modo; `acentos.css` cambia el color de la web o de una ficha. `public/tema.js` aplica modo y ajustes antes de pintar.
 - `db/esquema.sql`: referencia. `db/migraciones/`: cambios de la base (las 3, aplicadas). `vercel.json`: cabeceras y CSP.
 
@@ -46,12 +47,13 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - El retrato guarda `avatar_foco` (qué no se corta) y `avatar_fecha`: la mesa solo vuelve a pedir la foto si cambia la fecha.
 - La CSP solo permite scripts propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
 - Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`. También con la letra «Muy grande».
+- La guía se lee sin cuenta y se enlaza con `/?guia=capitulo&modo=jujutsu`. Capturas de cuentas simuladas, sin ilustraciones ajenas. Si cambia una pantalla, se cambian su texto y sus dos capturas; lo vigila `tests/guia.test.js`.
 - Una clase que no aparezca en un JSX no va en `index.css`: Tailwind la quita. Muchos archivos usan CRLF.
 
 ## 4. Estado actual
-- Todo lo del historial está publicado. Revisado con cuentas simuladas, no con móviles de verdad.
-- Migraciones 1, 2 y 3 aplicadas en Supabase; la 3 trae la charla con privados y la biblioteca. Si faltaran esas tablas, la web las oculta sola. A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
-- Una tarea diaria externa consulta `monstruos` y evita que Supabase se pause.
+- Todo lo del historial está publicado. Revisado con cuentas simuladas.
+- Migraciones 1, 2 y 3 aplicadas en Supabase; la 3 trae la charla y la biblioteca. A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
+- Una tarea diaria externa evita que Supabase se pause.
 - Las criaturas «visibles» las ve toda la web, no solo la campaña (cambiarlo toca la base).
 
 ## 5. Próximos pasos
@@ -60,13 +62,13 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - Activar Web Analytics en el panel de Vercel.
 
 ## 6. Historial
+- 2026-12-25: guía de uso con capturas y ejemplos, en los dos modos.
 - 2026-12-24: migración 3 aplicada: charla y biblioteca activas.
-- 2026-12-24: sonidos propios para el ambiente, guardados en cada aparato.
-- 2026-12-24: historias con árbol de decisiones, mundo, asistente de campaña, escritorio, generadores, ambiente, entregas, aspecto de la ficha, imprimir, copias, charla y biblioteca.
-- 2026-12-23: medidas y encuadre de las imágenes, y turnos que bajan solos.
-- 2026-12-23: rasgos de clase de Jujutsu, contador de turnos y técnicas compartidas (migraciones 1 y 2).
+- 2026-12-24: sonidos propios para el ambiente.
+- 2026-12-24: historias con decisiones, mundo, asistente, escritorio, generadores, ambiente, entregas, charla y biblioteca.
+- 2026-12-23: encuadre de las imágenes y turnos que bajan solos.
+- 2026-12-23: rasgos de clase de Jujutsu, turnos y técnicas compartidas.
 - 2026-12-23: taller de técnicas, raza, clase, trasfondo y armas propias en Jujutsu.
-- 2026-12-23: creador de personajes rehecho; monstruos de las normas al bestiario con un botón.
-- 2026-12-23: tiradas para toda la mesa y catálogo de equipo de Jujutsu.
-- 2026-12-23: datos de cada herramienta maldita y ventaja en los dados 3D.
-- 2026-12-23: campañas rehechas, héroes hechos y al azar, normas oficiales y ajustes.
+- 2026-12-23: creador de personajes rehecho; monstruos de las normas al bestiario.
+- 2026-12-23: tiradas para toda la mesa y equipo de Jujutsu.
+- 2026-12-23: datos de las herramientas malditas y ventaja en 3D.

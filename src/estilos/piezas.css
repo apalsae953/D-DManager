@@ -477,6 +477,14 @@ button.hr-heroe:active { transform: scale(0.99); }
 
 /* Con letra grande las secciones necesitan el sitio del nombre. */
 @media (min-width: 768px) and (max-width: 1535.98px) { :is([data-letra='grande'], [data-letra='enorme']) .nav-nombre { display: none; } }
+/* Con la letra grande, la barra de D&D usa los rótulos cortos más tiempo para no partirse. */
+@media (min-width: 768px) and (max-width: 1699.98px) {
+  :is([data-letra='grande'], [data-letra='enorme']) .nav-larga { display: none; }
+  :is([data-letra='grande'], [data-letra='enorme']) .nav-corta { display: inline; }
+}
+@media (min-width: 768px) and (max-width: 1365.98px) { :is([data-letra='grande'], [data-letra='enorme']) .nav-marca { display: none; } }
+/* En un móvil muy estrecho no cabe: sigue estando dentro del menú. */
+@media (max-width: 359.98px) { [data-letra='enorme'] .nav-entrar.jj-btn { display: none; } }
 [data-letra-sencilla] { --pz-titular: 'Inter', system-ui, sans-serif; }
 [data-letra-sencilla] :is(h1, h2, h3, h4, .font-cinzel, .font-serif, .font-mincho) { font-family: 'Inter', system-ui, sans-serif !important; letter-spacing: normal !important; }
 
