@@ -31,7 +31,8 @@ export function Escena({ escena, imagen, encuadre, foco, ...resto }) {
   const { ilustraciones } = useAjustes().ajustes;
   // Las miniaturas de los selectores se ven siempre.
   if (!ilustraciones && !resto.quieta) return null;
-  if (escena === 'imagen') return <img src={imagen} alt="" className="escena-foto" style={{ objectPosition: encuadre }} />;
+  // La propia tarda un instante en abrirse: hasta entonces se queda el fondo.
+  if (escena === 'imagen') return imagen ? <img src={imagen} alt="" className="escena-foto" style={{ objectPosition: encuadre }} /> : null;
   const personaje = PERSONAJE_POR_CLAVE[escena];
   return (
     <>

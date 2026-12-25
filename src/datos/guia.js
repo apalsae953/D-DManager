@@ -478,6 +478,18 @@ const comunes = (jj) => {
         ],
       },
       {
+        titulo: 'Tus imágenes al abrir la web',
+        textos: [
+          `Cada modo se abre con una escena, y puede ser una imagen tuya. ${d('En «Mis Personajes», abajo del todo, pulsa «Cambiar la escena de entrada».', 'En la portada, pulsa «Cambiar escena».')} También está en «Aspecto», dentro de los ajustes.`,
+        ],
+        toma: 'imagenes',
+        senas: [
+          'La primera se guarda en tu cuenta y te sale en todos tus aparatos. Puedes cambiarla por otra cuando quieras.',
+          'Añade todas las que quieras, varias a la vez. Estas se quedan solo en ese navegador.',
+          'Que salga una distinta cada vez. O toca una para dejarla fija y elegir qué parte no se puede cortar.',
+        ],
+      },
+      {
         titulo: 'Guarda una copia',
         textos: ['En «Tus datos» descargas un archivo con todas tus fichas y campañas, de los dos modos. Al recuperarlo se añade lo que haya dentro, sin borrar lo que ya tienes.'],
         toma: 'copia',

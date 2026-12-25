@@ -64,7 +64,7 @@ export function MedidasEntrada({ sistema }) {
     <Medidas figura={<FiguraEntrada medida={medida} />} medida={medida} texto={textoParaEntrada(sistema, medida)}>
       <p>Es lo ideal para esta pantalla. Lo importante, en la mitad de arriba: abajo va el título.</p>
       <p>
-        Para {otra.aparato}, {textoMedida(otra)}. Cada aparato guarda su propia imagen.
+        Para {otra.aparato}, {textoMedida(otra)}. Cada aparato recuerda la que elijas en él.
       </p>
     </Medidas>
   );

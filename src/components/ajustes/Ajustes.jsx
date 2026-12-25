@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
-import { Database, Dices, Eye, ImagePlus, LogOut, Swords, UserRound } from 'lucide-react';
+import { Database, Dices, Eye, LogOut, Swords, UserRound } from 'lucide-react';
 import { supabase } from '../../supabaseClient.js';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { useDados } from '../../contexto/ContextoDados.jsx';
 import { entradaDnd, ESCENAS_DND } from '../../escenasDnd/preferencia.js';
 import { entradaJujutsu, ESCENAS } from '../../jujutsu/escenas/preferencia.js';
-import { EncuadreEntrada, SubirImagenEntrada } from '../comunes/ElegirEscena.jsx';
+import { MisImagenes } from '../comunes/MisImagenes.jsx';
+import { clavePropia, MIAS } from '../../dominio/imagenesEntrada.js';
 import { medidaDeEstaPantalla, textoMedida } from '../../dominio/medidasImagen.js';
 import { Ventana } from '../comunes/Ventana.jsx';
 import { ElegirColor } from '../ficha/ElegirColor.jsx';
@@ -68,22 +69,15 @@ function Lista({ titulo, valor, opciones, onCambiar, disabled }) {
 }
 
 // La entrada de un modo: si se ve, con qué escena y la imagen propia.
-function AjustesEntrada({ modo, sistema, preferencia, escenas, visibles, animadas }) {
-  const { elegida, imagen, foco, entrada } = preferencia.usePreferencia();
-  const opciones = [['azar', 'Una distinta cada vez'], ...escenas.map((e) => [e.clave, e.nombre]), ...(imagen ? [['imagen', 'Tu imagen']] : [])];
+function AjustesEntrada({ modo, preferencia, escenas, visibles, animadas }) {
+  const { elegida, propias, entrada } = preferencia.usePreferencia();
+  const mias = propias.map((p, i) => [clavePropia(p.id), propias.length > 1 ? `Tu imagen ${i + 1}` : 'Tu imagen']);
+  const opciones = [['azar', 'Una distinta cada vez'], ...escenas.map((e) => [e.clave, e.nombre]), ...mias, ...(mias.length ? [[MIAS, 'Una de mis imágenes cada vez']] : [])];
   return (
     <>
       <Interruptor titulo={`Pantalla de entrada de ${modo}`} valor={entrada} onCambiar={preferencia.guardarEntrada} disabled={!visibles || !animadas} />
       <Lista titulo={`Escena de ${modo}`} valor={elegida} onCambiar={preferencia.guardarEscena} opciones={opciones} disabled={!visibles} />
-      <SubirImagenEntrada preferencia={preferencia}>
-        {(pedir, cargando) => (
-          <button type="button" className="pz-btn" onClick={pedir} disabled={!visibles || cargando}>
-            <ImagePlus aria-hidden="true" /> {imagen ? `Cambiar tu imagen de ${modo}` : `Poner una imagen tuya en ${modo}`}
-          </button>
-        )}
-      </SubirImagenEntrada>
-      <p className="im-nota">Ideal para esta pantalla: {textoMedida(medidaDeEstaPantalla().medida)}. Lo importante, en la mitad de arriba.</p>
-      {visibles && elegida === 'imagen' && <EncuadreEntrada key={imagen.length} preferencia={preferencia} imagen={imagen} foco={foco} sistema={sistema} />}
+      {visibles && <MisImagenes preferencia={preferencia} titulo={`Tus imágenes de ${modo}`} />}
     </>
   );
 }
@@ -145,9 +139,10 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
             <Interruptor titulo="Letra sencilla" texto="Cambia los títulos decorados por una letra más fácil de leer." valor={ajustes.letraSencilla} onCambiar={poner('letraSencilla')} />
             <Interruptor titulo="Más contraste" texto="Textos más claros y bordes más marcados." valor={ajustes.contraste} onCambiar={poner('contraste')} />
             <h3>Al abrir la web</h3>
+            <p className="im-nota">Si pones una imagen tuya, la ideal para esta pantalla mide {textoMedida(medidaDeEstaPantalla().medida)}. Lo importante, en la mitad de arriba.</p>
             <Opciones titulo="Modo" valor={ajustes.modoInicial} onCambiar={poner('modoInicial')} opciones={[['ultimo', 'El último que usé'], ['dnd', 'D&D'], ['jujutsu', 'Jujutsu']]} />
-            <AjustesEntrada modo="D&D" sistema="dnd" preferencia={entradaDnd} escenas={ESCENAS_DND} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
-            <AjustesEntrada modo="Jujutsu" sistema="jujutsu" preferencia={entradaJujutsu} escenas={ESCENAS} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
+            <AjustesEntrada modo="D&D" preferencia={entradaDnd} escenas={ESCENAS_DND} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
+            <AjustesEntrada modo="Jujutsu" preferencia={entradaJujutsu} escenas={ESCENAS} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
           </>
         )}
 

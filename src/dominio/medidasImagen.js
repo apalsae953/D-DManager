@@ -14,8 +14,8 @@ const PANTALLAS = [
   { desde: 0, medida: MOVIL },
 ];
 
-// La medida para llenar esta pantalla y la del otro tipo de aparato: cada uno
-// guarda su propia imagen. Un móvil cuenta como vertical aunque esté tumbado.
+// La medida para llenar esta pantalla y la del otro tipo de aparato: en cada uno se
+// elige la suya. Un móvil cuenta como vertical aunque esté tumbado.
 export function medidasEntrada({ ancho, alto }) {
   const corto = Math.min(ancho, alto);
   const proporcion = corto < 600 ? corto / Math.max(ancho, alto) : ancho / alto;

@@ -49,6 +49,7 @@ import { rehidratarFicha } from './dominio/rehidratar.js';
 import { marcarDeFuera } from './dominio/vidaFicha.js';
 import { invitacionPendiente, olvidarInvitacion } from './servicios/invitacion.js';
 import { guiaDelEnlace, recordarCapitulo } from './servicios/guia.js';
+import { ponerCuenta } from './servicios/imagenesEntrada.js';
 import { AvisoGuia } from './components/guia/AvisoGuia.jsx';
 import { guardarLocal } from './servicios/almacen.js';
 import { mandaLaCopiaLocal, marcarGuardada, marcarSinGuardar } from './servicios/sinGuardar.js';
@@ -247,6 +248,11 @@ export default function App() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Las imágenes propias de la entrada bajan de la cuenta, y se van al salir de ella.
+  useEffect(() => {
+    if (!loadingAuth) ponerCuenta(usuarioId);
+  }, [loadingAuth, usuarioId]);
 
   const subirBitacora = useCallback(
     (id, bitacora) =>

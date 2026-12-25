@@ -444,6 +444,25 @@ body:has(> .mesa3d) .ajenas { bottom: calc(15.5rem + env(safe-area-inset-bottom)
 [data-sistema='dnd'] .selector-escena { background: #12090a; }
 [data-sistema='dnd'] .selector-escena strong { font-family: 'Cinzel', serif; }
 [data-sistema='dnd'] .selector-escena[aria-pressed='true'] { outline-color: rgb(var(--sangre-500)); }
+/* Imágenes propias: una fila de miniaturas y, debajo, la que se ha tocado. */
+.mis-imagenes-titulo { font-family: var(--pz-titular); font-size: 1.05rem; font-weight: 700; }
+.mis-imagenes > .im-nota { margin-top: 0.3rem; }
+.mis-imagenes > .pz-btn { margin-top: 0.9rem; }
+.mis-imagenes-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 44%), 1fr)); gap: 0.75rem; margin-top: 0.9rem; }
+.mi-imagen { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 0.5rem; background: rgb(255 255 255 / 0.05); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 140ms; }
+.mi-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mi-imagen.es-abierta { outline-color: var(--pz-tinta-2); }
+.mi-imagen[aria-pressed='true'] { outline-color: var(--pz-acento); }
+.mi-imagen:focus-visible { outline-color: #f6ead0; }
+.mi-imagen-cuenta { position: absolute; left: 0.4rem; bottom: 0.4rem; display: inline-flex; align-items: center; gap: 0.3rem; max-width: calc(100% - 0.8rem); padding: 0.15rem 0.5rem; font-size: 0.75rem; line-height: 1.35; text-align: left; color: #f6ead0; border-radius: 0.35rem; background: rgb(6 5 11 / 0.82); }
+.mi-imagen-cuenta svg { width: 0.85rem; height: 0.85rem; flex: none; }
+.mi-imagen-falta { display: block; padding: 0.6rem; font-size: 0.8rem; line-height: 1.35; color: var(--pz-tinta-2); }
+.mi-imagen.es-nueva { aspect-ratio: auto; min-height: 5.8rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.5rem; font-size: 0.85rem; line-height: 1.3; text-align: center; color: var(--pz-tinta-2); border: 1px dashed currentColor; }
+.mi-imagen.es-nueva:hover:not(:disabled) { color: inherit; }
+.mi-imagen.es-nueva svg { width: 1.6rem; height: 1.6rem; }
+.mis-imagenes-una { margin-top: 1.2rem; }
+.mis-imagenes + .mis-imagenes-titulo { margin: 1.5rem 0 0.7rem; }
+.aj-panel > .mis-imagenes { min-width: 0; margin-block: 0.9rem 1.4rem; }
 
 /* --- Personajes en las secciones ------------------------------------------- */
 

@@ -1,11 +1,11 @@
 import { esAudio, LARGO_NOMBRE, nombreDeSonido } from '../dominio/sonidos.js';
+import { crearCajon, pedirQueSeQuede } from './cajonLocal.js';
 
 // Los audios que alguien añade para el ambiente se guardan en su navegador, en IndexedDB:
 // una canción pesa varios megas y en la base de datos no cabrían. Aquí se leen, se
 // añaden y se borran; nunca salen del aparato.
 
-const BASE = 'sonidos-propios';
-const CAJON = 'sonidos';
+const hacer = crearCajon('sonidos-propios', 'sonidos');
 
 let estado = { sonidos: [], cargados: false };
 const oyentes = new Set();
@@ -18,38 +18,6 @@ export const escucharSonidos = (f) => {
   oyentes.add(f);
   return () => oyentes.delete(f);
 };
-
-let conexion = null;
-function abrir() {
-  if (conexion) return conexion;
-  const intento = new Promise((bien, mal) => {
-    const peticion = indexedDB.open(BASE, 1);
-    peticion.onupgradeneeded = () => peticion.result.createObjectStore(CAJON, { keyPath: 'id' });
-    peticion.onsuccess = () => {
-      // El móvil puede cerrarla con la página en segundo plano: la próxima vez se abre otra.
-      peticion.result.onclose = () => {
-        conexion = null;
-      };
-      bien(peticion.result);
-    };
-    peticion.onerror = () => mal(peticion.error);
-  });
-  conexion = intento;
-  intento.catch(() => {
-    conexion = null;
-  });
-  return intento;
-}
-
-async function hacer(modo, tarea) {
-  const base = await abrir();
-  return new Promise((bien, mal) => {
-    const paso = base.transaction(CAJON, modo);
-    const peticion = tarea(paso.objectStore(CAJON));
-    paso.oncomplete = () => bien(peticion.result);
-    paso.onabort = () => mal(paso.error || peticion.error);
-  });
-}
 
 const enOrden = (lista) => [...lista].sort((a, b) => a.creado - b.creado);
 
@@ -125,8 +93,7 @@ export async function anadirSonidos(archivos) {
     else if (r.repetido) repetidos.push(r.repetido);
     else fallos.push({ archivo: archivo.name, motivo: r.motivo });
   }
-  // Pide que el navegador no los borre por su cuenta cuando ande justo de sitio.
-  if (nuevos.length) navigator.storage?.persist?.().catch(() => {});
+  if (nuevos.length) pedirQueSeQuede();
   return { nuevos, repetidos, fallos };
 }
 
