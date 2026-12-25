@@ -19,7 +19,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - `src/dados3d/`: dados con física. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas.
 - `src/jujutsu/`: modo Jujutsu, bajo demanda. `motor/` (`propias`: técnica, raza, clase y trasfondo propios; `clase`: rasgos por nivel; `enJuego`: usar un rasgo), `componentes/` (`taller/`, `mesa/`), `personajes/`.
 - `src/datos/`: contenido de D&D y plantillas de campaña; `datos/jujutsu/` para el otro modo.
-- `public/normas/{2024,2014}/`: reglamento oficial, un JSON por capítulo (`dominio/normas.js`).
+- `public/normas/{2024,2014}/`: reglamento, un JSON por capítulo.
 - Guía de uso: textos en `src/datos/guia.js`, enlace y aviso en `servicios/guia.js`, capturas en `public/guia/{dnd,jujutsu}/<toma>-{e|m}.webp` (ordenador y móvil) con sus números en `datos/guiaImagenes.json`.
 - `src/estilos/`: uno por zona (`piezas`, `mundo`, `ficha`, `charla`, `taller`…), con variables `--pz-*` por modo; `acentos.css` cambia el color de la web o de una ficha. `public/tema.js` aplica modo y ajustes antes de pintar.
 - `db/esquema.sql`: referencia. `db/migraciones/`: cambios de la base (las 4, aplicadas). `vercel.json`: cabeceras y CSP.
@@ -56,10 +56,10 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - Lo guardado en el navegador va por dirección: lo de dndmanager131 no se ve en la nueva.
 - A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
 - Una tarea diaria evita que Supabase se pause.
-- Las criaturas «visibles» las ve toda la web, no solo la campaña (cambiarlo toca la base).
+- Las criaturas «visibles» las ve toda la web, no solo la campaña.
 
 ## 5. Próximos pasos
-- Probar una partida real con varios móviles, y entrar con Google desde la dirección nueva.
+- Probar con cuentas reales: una partida con varios móviles, la imagen de la cuenta en otro aparato y entrar con Google en la dirección nueva.
 - Pasar las 16 fichas de shikigamis del manual (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
 
