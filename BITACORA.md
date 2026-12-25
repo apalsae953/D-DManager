@@ -58,18 +58,18 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D.
 - Las criaturas «visibles» las ve toda la web, no solo la campaña (cambiarlo toca la base).
 
 ## 5. Próximos pasos
-- Probar una partida real con varios móviles.
+- Probar una partida real con varios móviles, y entrar con Google desde la dirección nueva.
 - Pasar las 16 fichas de shikigamis del manual (son imágenes).
 - Activar Web Analytics en el panel de Vercel.
 
 ## 6. Historial
-- 2026-12-25: guía de uso con capturas y ejemplos, en los dos modos.
-- 2026-12-24: migración 3 aplicada: charla y biblioteca activas.
+- 2026-12-25: guía de uso con capturas; la barra de D&D ya no se parte; dirección nueva.
+- 2026-12-24: migración 3: charla y biblioteca.
 - 2026-12-24: sonidos propios para el ambiente.
 - 2026-12-24: historias con decisiones, mundo, asistente, generadores, ambiente y charla.
 - 2026-12-23: encuadre de imágenes y turnos que bajan solos.
-- 2026-12-23: rasgos de clase de Jujutsu, turnos y técnicas compartidas.
+- 2026-12-23: rasgos de clase y técnicas compartidas.
 - 2026-12-23: taller de técnicas y contenido propio en Jujutsu.
 - 2026-12-23: creador de personajes rehecho; monstruos al bestiario.
-- 2026-12-23: tiradas para toda la mesa y equipo de Jujutsu.
+- 2026-12-23: tiradas para toda la mesa.
 - 2026-12-23: datos de las herramientas malditas.
