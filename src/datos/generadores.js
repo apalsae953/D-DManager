@@ -4,6 +4,7 @@
 export const TIPOS_NOMBRE = {
   dnd: [['personaje', 'Personaje'], ['ciudad', 'Ciudad o pueblo'], ['taberna', 'Taberna'], ['reino', 'Reino'], ['objeto', 'Objeto'], ['grupo', 'Gremio o banda']],
   jujutsu: [['personaje', 'Persona'], ['maldicion', 'Maldición'], ['lugar', 'Lugar'], ['local', 'Bar o local'], ['objeto', 'Herramienta maldita'], ['grupo', 'Grupo']],
+  tierramedia: [['personaje', 'Personaje'], ['ciudad', 'Pueblo'], ['taberna', 'Posada'], ['lugar', 'Ruina'], ['objeto', 'Reliquia'], ['grupo', 'Compañía']],
 };
 
 export const CIUDADES = {

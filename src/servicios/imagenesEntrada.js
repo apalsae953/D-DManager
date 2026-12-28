@@ -141,7 +141,7 @@ export async function anadirImagenes(sistema, archivos, alAvanzar) {
   }
   let cuenta = null;
   if (nuevas.length) pedirQueSeQuede();
-  if (nuevas.length && eraLaPrimera && dueno && estado.hayTabla) {
+  if (nuevas.length && eraLaPrimera && dueno && estado.hayTabla && cabeEnCuenta(sistema)) {
     cuenta = seSabe ? await guardarEnCuenta(nuevas[0].id).then(() => 'si', () => 'fallo') : 'fallo';
   }
   return { nuevas, fallos, cuenta };
@@ -168,6 +168,9 @@ export function guardarFoco(id, foco) {
 }
 
 // --- La cuenta -----------------------------------------------------------------
+
+// La tabla solo admite D&D y Jujutsu: las de la Tierra Media se quedan en el navegador.
+export const cabeEnCuenta = (sistema) => ['dnd', 'jujutsu'].includes(sistema);
 
 export const estaEnCuenta = (id) => Boolean(estado.cuenta) && estado.imagenes.some((i) => i.id === id && i.cuenta === estado.cuenta);
 

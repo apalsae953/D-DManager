@@ -1,0 +1,35 @@
+# Cofre de tablas con herrajes. Las piezas «tapa_…» giran sobre la bisagra (y = 0.36, z = 0.5).
+w = 1.2
+d = 0.72
+h = 0.5
+t = 0.05
+def plank(sx, sy, sz, x, y, z) = box(sx, sy, sz) | bevel(all, 0.009, segs=2) | move(x, y, z)
+_ph = h / 3
+_f = [plank(w, t, _ph - 0.006, 0, -d/2 + t/2, _ph * (i + 0.5)) for i in range(3)]
+_b = [plank(w, t, _ph - 0.006, 0, d/2 - t/2, _ph * (i + 0.5)) for i in range(3)]
+_l = [plank(t, d - 2*t + 0.01, _ph - 0.006, -w/2 + t/2, 0, _ph * (i + 0.5)) for i in range(3)]
+_r = [plank(t, d - 2*t + 0.01, _ph - 0.006, w/2 - t/2, 0, _ph * (i + 0.5)) for i in range(3)]
+caja_madera = union(_f + _b + _l + _r) | add(box(w - 0.06, d - 0.06, 0.05) | move(0, 0, 0.035)) | add(box(w - 0.05, d - 0.05, h - 0.03) | cut(box(w - 0.11, d - 0.11, h) | move(0, 0, 0.04)) | move(0, 0, h/2)) | mat("madera", color=(0.30, 0.17, 0.09), metallic=0.0, roughness=0.72)
+R = 0.379
+cz = h - 0.119 + 0.004
+def parc(r, a) = (r * sin(a * pi / 180), cz + r * cos(a * pi / 180))
+def stave(a0, a1) = extrude2d([parc(R, a0), parc(R, (a0 + a1) / 2), parc(R, a1), parc(R - 0.045, a1), parc(R - 0.045, a0)], -w/2, w/2, plane="yz") | bevel(sharp, 0.005)
+_n = 8
+_a = 143.6 / _n
+tapa_madera = union([stave(-71.8 + i * _a + 0.5, -71.8 + (i + 1) * _a - 0.5) for i in range(_n)] + [extrude2d([parc(R - 0.04, -71 + 142 * i / 20) for i in range(21)], x, x + 0.045, plane="yz") for x in [-w/2 + 0.004, w/2 - 0.049]]) | mat("madera", color=(0.33, 0.19, 0.10), metallic=0.0, roughness=0.70)
+def arco(r0, r1, x0, x1) = extrude2d([parc(r1, -72.5 + 145 * i / 28) for i in range(29)] + [parc(r0, 72.5 - 145 * i / 28) for i in range(29)], x0, x1, plane="yz") | bevel(sharp, 0.0015)
+_ra = [sphere(0.0125, segs=10, rings=6) | move(x, (R + 0.014) * sin(a * pi / 180), cz + (R + 0.014) * cos(a * pi / 180)) for x in [-0.36, 0.36] for a in [-62, -37, -12, 12, 37, 62]]
+_aldaba = extrude2d(fillet2d([(-0.045, 0.10, 0.01), (0.045, 0.10, 0.01), (0.045, -0.09, 0.03), (0, -0.115, 0.02), (-0.045, -0.09, 0.03)], segs=4), -0.012, 0.012, plane="xz") | move(0, -d/2 - 0.036, h + 0.02)
+_lomo = box(0.09, 0.12, 0.022) | move(0, -d/2 + 0.022, h + 0.108) 
+tapa_hierro = union([arco(R - 0.004, R + 0.014, x - 0.04, x + 0.04) for x in [-0.36, 0.36]] + [arco(R - 0.004, R + 0.012, -w/2 - 0.012, -w/2 + 0.05), arco(R - 0.004, R + 0.012, w/2 - 0.05, w/2 + 0.012)] + _ra + [_aldaba, _lomo]) | mat("hierro", color=(0.20, 0.20, 0.21), metallic=0.95, roughness=0.48)
+def fleje(x) = box(0.08, d + 0.03, h - 0.004) | cut(box(0.2, d - 0.004, h + 0.1)) | move(x, 0, h/2)
+def esq(sx, sy) = box(0.085, 0.085, h) | cut(box(0.085, 0.085, h + 0.1) | move(-sx * 0.014, -sy * 0.014, 0)) | move(sx * (w/2 - 0.03), sy * (d/2 - 0.03), h/2)
+_zoc = box(w + 0.028, d + 0.028, 0.055) | cut(box(w - 0.004, d - 0.004, 0.2)) | move(0, 0, 0.03)
+_can = box(w + 0.026, d + 0.026, 0.045) | cut(box(w - 0.004, d - 0.004, 0.2)) | move(0, 0, h - 0.026)
+_rc = [sphere(0.0125, segs=10, rings=6) | move(x, s * (d/2 + 0.014), z) for x in [-0.36, 0.36, -0.57, 0.57] for z in [0.13, 0.25, 0.37] for s in [-1, 1]]
+_rl = [sphere(0.0125, segs=10, rings=6) | move(s * (w/2 + 0.013), y, z) for s in [-1, 1] for y in [-0.33, 0.33] for z in [0.13, 0.25, 0.37]]
+_asa = [torus(0.075, 0.012, segs=20, rings=8) | rot(0, 90, 0) | move(s * (w/2 + 0.026), 0, 0.24) for s in [-1, 1]]
+_apo = [box(0.02, 0.10, 0.05) | bevel(all, 0.006) | move(s * (w/2 + 0.012), 0, 0.315) for s in [-1, 1]]
+caja_hierro = union([fleje(-0.36), fleje(0.36), esq(1,1), esq(-1,1), esq(1,-1), esq(-1,-1), _zoc, _can] + _rc + _rl + _asa + _apo) | mat("hierro", color=(0.20, 0.20, 0.21), metallic=0.95, roughness=0.48)
+_esc = fillet2d([(-0.085, 0.085, 0.015), (0.085, 0.085, 0.015), (0.085, -0.04, 0.03), (0, -0.11, 0.02), (-0.085, -0.04, 0.03)], segs=4)
+caja_laton = extrude2d(_esc, -0.012, 0.012, plane="xz") | cut(cyl(0.014, 0.2, segs=12, axis=y) | move(0, 0, -0.03)) | cut(box(0.011, 0.2, 0.045) | move(0, 0, -0.055)) | bevel(sharp, 0.003) | move(0, -d/2 - 0.018, 0.385) | mat("laton", color=(0.80, 0.58, 0.24), metallic=0.95, roughness=0.32)

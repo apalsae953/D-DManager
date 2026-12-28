@@ -1,0 +1,5 @@
+# Moneda con canto y un sol de ocho puntas en relieve.
+_c = revolve([(0, 0), (0.93, 0), (0.96, -0.025), (1.0, -0.01), (1.0, 0.15), (0.96, 0.165), (0.93, 0.14), (0, 0.14)], segs=22)
+_s = extrude2d([((0.62 if i % 2 == 0 else 0.27) * cos(i * pi / 8), (0.62 if i % 2 == 0 else 0.27) * sin(i * pi / 8)) for i in range(16)], 0.13, 0.175)
+_a = pipe(0.80, 0.755, 0.04, segs=22) | move(0, 0, 0.15)
+moneda = _c | add(_s) | add(_a) | scale(0.06, 0.06, 0.06) | mat("oro", color=(0.95, 0.68, 0.22), metallic=1.0, roughness=0.24)

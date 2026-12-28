@@ -13,8 +13,9 @@ const leerLocal = (clave) => {
 };
 
 // Qué escena abre cada modo y si se enseña. La elección es de cada navegador.
-// `sistema` separa los dos modos; `alAzar` son las claves que entran en el sorteo.
-export function crearPreferenciaEscena(sistema, alAzar) {
+// `sistema` separa los modos; `alAzar` son las claves que entran en el sorteo y `escenas`,
+// todas las que se pueden elegir, por si se retira alguna.
+export function crearPreferenciaEscena(sistema, alAzar, escenas) {
   const CLAVE = { escena: `${sistema}_escena`, entrada: `${sistema}_entrada`, ultima: `${sistema}_escena_ultima`, ultimaPropia: `${sistema}_escena_ultima_propia`, antigua: `${sistema}_escena_imagen` };
   const AVISO = `${sistema}-escena`;
 
@@ -34,7 +35,7 @@ export function crearPreferenciaEscena(sistema, alAzar) {
   const leer = () => {
     const propias = imagenesDe(sistema);
     const antigua = leerLocal(CLAVE.antigua);
-    const elegida = eleccionValida(leerLocal(CLAVE.escena), propias, Boolean(antigua));
+    const elegida = eleccionValida(leerLocal(CLAVE.escena), propias, Boolean(antigua), escenas);
     const propia = elegida === MIAS ? sortearPropia(propias) : propiaElegida(elegida, propias);
     return {
       elegida,

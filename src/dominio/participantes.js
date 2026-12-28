@@ -1,6 +1,6 @@
 import { normalizar } from './busqueda.js';
 
-// Cuentas para meter gente en la iniciativa. Sirven para los dos modos.
+// Cuentas para meter gente en la iniciativa. Sirven para todos los modos.
 
 export const tirarIniciativa = (modificador = 0) => 1 + Math.floor(Math.random() * 20) + (Number(modificador) || 0);
 
@@ -41,14 +41,17 @@ export const TRAMOS_DESAFIO = [
 const FRACCIONES = { 0.125: '⅛', 0.25: '¼', 0.5: '½' };
 export const textoDesafio = (nd) => (nd === null || nd === undefined || nd === '' ? '—' : FRACCIONES[nd] || String(nd));
 
-// `criaturas`: { nombre, original, detalle, grupo, desafio (número o null), propia }.
+// Grupo aparte: las que se han fichado en la campaña desde la Bichopedia.
+export const FICHADAS = 'fichadas';
+
+// `criaturas`: { nombre, original, detalle, grupo, desafio (número o null), propia, fichada }.
 export function filtrarCriaturas(criaturas, { texto = '', grupo = '', tramo = '', propias = false }) {
   const palabras = normalizar(texto).split(/\s+/).filter(Boolean);
   const rango = TRAMOS_DESAFIO.find((t) => t.clave === tramo);
   return criaturas
     .filter((c) => {
       if (propias && !c.propia) return false;
-      if (grupo && c.grupo !== grupo) return false;
+      if (grupo && c.grupo !== grupo && !(grupo === FICHADAS && c.fichada)) return false;
       if (rango && !(c.desafio >= rango.desde && c.desafio <= rango.hasta && c.desafio !== null)) return false;
       const donde = normalizar(`${c.nombre} ${c.original || ''} ${c.detalle || ''}`);
       return palabras.every((p) => donde.includes(p));

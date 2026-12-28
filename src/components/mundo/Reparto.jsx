@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Gift, HandCoins } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
-import { decirCosas, esperandoA, hayCosas, limpiarOfertas, MONEDAS, objetosDe, ofrecer, recoger, retirarOferta } from '../../dominio/objetos.js';
+import { decirCosas, esperandoA, hayCosas, limpiarOfertas, monedasDe, objetosDe, ofrecer, recoger, retirarOferta } from '../../dominio/objetos.js';
 import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
 import '../../estilos/mundo.css';
 
@@ -147,7 +147,7 @@ function Dar({ mios, ajenas, sistema, onGuardar, onCerrar }) {
           <label className="mu-campo">
             <span className="mu-rotulo">De</span>
             <select className="pz-campo" value={moneda} onChange={(e) => setMoneda(e.target.value)}>
-              {MONEDAS.map(([m, etiqueta]) => (
+              {monedasDe(sistema).map(([m, etiqueta]) => (
                 <option key={m} value={m}>
                   {etiqueta.toLowerCase()}
                 </option>

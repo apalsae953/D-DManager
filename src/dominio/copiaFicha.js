@@ -1,5 +1,5 @@
 import { retirarOferta } from './objetos.js';
-import { SISTEMA_JUJUTSU, sistemaDeFicha } from './sistemas.js';
+import { sistemaDeFicha, SISTEMAS, SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from './sistemas.js';
 import { reducirImagen, retratoPesado } from '../servicios/imagenes.js';
 
 // Copias de seguridad de fichas en un archivo JSON, para guardarlas aparte o
@@ -13,6 +13,10 @@ export const FORMATO_TOTAL = 'dnd-manager-copia';
 const TAMANO_MAXIMO = 20 * 1024 * 1024;
 // Lo que ata la ficha a una cuenta o campaña no viaja en el archivo, ni lo que le pasó.
 const CAMPOS_PRIVADOS = ['id', 'usuario_id', 'partida_id', 'historial', 'ofrece', 'recogidos', 'voto', 'ajustes_mesa'];
+
+// Cómo se nombra cada modo en un mensaje.
+const NOMBRE_MODO = { [SISTEMA_JUJUTSU]: 'Jujutsu', [SISTEMA_TIERRA_MEDIA]: 'la Tierra Media' };
+const nombreModo = (sistema) => NOMBRE_MODO[sistema] || SISTEMAS[sistema]?.marcaCorta || 'D&D';
 
 const esObjeto = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
@@ -49,7 +53,7 @@ export function leerCopia(texto, sistema) {
   }
   const ficha = { ...datos.ficha };
   if (sistemaDeFicha(ficha) !== sistema) {
-    throw new Error(`Esa ficha es de ${sistema === SISTEMA_JUJUTSU ? 'D&D' : 'Jujutsu'}. Cambia de modo e impórtala allí.`);
+    throw new Error(`Esa ficha es de ${nombreModo(sistemaDeFicha(ficha))}. Cambia de modo e impórtala allí.`);
   }
   CAMPOS_PRIVADOS.forEach((campo) => delete ficha[campo]);
   ['nombre', 'raza', 'clase'].forEach((campo) => {
@@ -61,7 +65,7 @@ export function leerCopia(texto, sistema) {
   return ficha;
 }
 
-// Un archivo puede traer todas las fichas de una persona, de los dos modos: se
+// Un archivo puede traer todas las fichas de una persona, de todos los modos: se
 // devuelven las del modo en el que se importa.
 export function leerCopias(texto, sistema) {
   let datos = null;
@@ -72,7 +76,7 @@ export function leerCopias(texto, sistema) {
   }
   if (![FORMATO_VARIAS, FORMATO_TOTAL].includes(datos?.formato) || !Array.isArray(datos.fichas)) return [leerCopia(texto, sistema)];
   const deEsteModo = datos.fichas.filter((copia) => sistemaDeFicha(copia?.ficha) === sistema);
-  if (!deEsteModo.length) throw new Error(`En ese archivo no hay fichas de ${sistema === SISTEMA_JUJUTSU ? 'Jujutsu' : 'D&D'}.`);
+  if (!deEsteModo.length) throw new Error(`En ese archivo no hay fichas de ${nombreModo(sistema)}.`);
   return deEsteModo.map((copia) => leerCopia(JSON.stringify(copia), sistema));
 }
 

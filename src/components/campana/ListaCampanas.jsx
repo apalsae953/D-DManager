@@ -17,7 +17,7 @@ export function ListaCampanas({ dirigidas, jugadas, personajes, conSesion, ejemp
   const [codigo, setCodigo] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [asistente, setAsistente] = useState(false);
-  const hayBiblioteca = useHayBiblioteca();
+  const hayBiblioteca = useHayBiblioteca(sistema);
   const [biblioteca, setBiblioteca] = useState(false);
   const paraCompartir = async (campana) => {
     const filas = await leerFilas(campana.id, conSesion);

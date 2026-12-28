@@ -1,10 +1,11 @@
-// La aplicación aloja dos sistemas de juego independientes que comparten
+// La aplicación aloja tres sistemas de juego independientes que comparten
 // infraestructura (autenticación, Supabase, campañas) pero no interfaz ni
 // reglas. Este módulo centraliza la identidad de cada sistema y el criterio
 // para saber a cuál pertenece una ficha guardada.
 
 export const SISTEMA_DND = 'dnd';
 export const SISTEMA_JUJUTSU = 'jujutsu';
+export const SISTEMA_TIERRA_MEDIA = 'tierramedia';
 
 export const SISTEMAS = {
   [SISTEMA_DND]: {
@@ -12,7 +13,7 @@ export const SISTEMAS = {
     marca: 'D&D Manager',
     marcaCorta: 'D&D',
     lema: 'Gestor de campañas de D&D 5e',
-    tooltipCambio: 'Entrar en Jujutsu Mode',
+    resumen: 'La quinta edición de siempre',
     claveStorage: 'dnd',
   },
   [SISTEMA_JUJUTSU]: {
@@ -20,23 +21,33 @@ export const SISTEMAS = {
     marca: 'JUJUTSU ARCHIVE',
     marcaCorta: 'JUJUTSU',
     lema: '呪術 · Archivo de hechiceros y maldiciones',
-    tooltipCambio: 'Volver a D&D Mode',
+    resumen: 'Hechiceros, maldiciones y energía maldita',
     claveStorage: 'jujutsu',
   },
+  [SISTEMA_TIERRA_MEDIA]: {
+    clave: SISTEMA_TIERRA_MEDIA,
+    marca: 'TIERRA MEDIA',
+    marcaCorta: 'TIERRA MEDIA',
+    lema: 'El Señor de los Anillos con reglas de 5e',
+    resumen: 'Viajes, compañía y la Sombra',
+    claveStorage: 'tierramedia',
+  },
 };
+const conocido = (clave) => Object.hasOwn(SISTEMAS, clave ?? '');
 
 export const CLAVE_STORAGE_SISTEMA = 'app_sistema_activo';
 
-// El sistema contrario al indicado (el cambio siempre es un alternar binario).
-export function sistemaOpuesto(sistema) {
-  return sistema === SISTEMA_JUJUTSU ? SISTEMA_DND : SISTEMA_JUJUTSU;
-}
+// A cuáles se puede ir desde el indicado.
+export const otrosSistemas = (sistema) => Object.values(SISTEMAS).filter((s) => s.clave !== sistema);
+
+// Una clave guardada o recibida de fuera. Si no se conoce, es D&D.
+export const leerSistema = (clave) => (conocido(clave) ? clave : SISTEMA_DND);
 
 // Las fichas de D&D anteriores a Jujutsu Mode no llevan discriminador, así que
 // la ausencia del campo `sistema` significa siempre "D&D". Nunca se reescriben
 // fichas existentes para añadirlo.
 export function sistemaDeFicha(ficha) {
-  return ficha?.sistema === SISTEMA_JUJUTSU ? SISTEMA_JUJUTSU : SISTEMA_DND;
+  return leerSistema(ficha?.sistema);
 }
 
 export function esFichaDe(sistema) {
@@ -46,7 +57,7 @@ export function esFichaDe(sistema) {
 // -----------------------------------------------------------------------------
 // Campañas
 //
-// La tabla `partidas` es común a los dos sistemas, pero una campaña pertenece a
+// La tabla `partidas` es común a los tres sistemas, pero una campaña pertenece a
 // uno solo: las creadas en Jujutsu no deben aparecer en D&D ni al revés. El
 // discriminador viaja dentro de `configuracion` (jsonb ya existente), así que no
 // hace falta ninguna migración. Igual que con las fichas, la ausencia del campo
@@ -62,7 +73,7 @@ export const CONFIGURACION_PARTIDA_POR_DEFECTO = {
 };
 
 export function sistemaDeCampana(campana) {
-  return campana?.configuracion?.sistema === SISTEMA_JUJUTSU ? SISTEMA_JUJUTSU : SISTEMA_DND;
+  return leerSistema(campana?.configuracion?.sistema);
 }
 
 export function esCampanaDe(sistema) {

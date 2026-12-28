@@ -70,7 +70,7 @@ function Casilla({ marcada, onCambiar, children }) {
   );
 }
 
-// Alta de participantes en la iniciativa, igual en los dos modos. Las criaturas se
+// Alta de participantes en la iniciativa, igual en todos los modos. Las criaturas se
 // eligen por tarjetas, tantas como haga falta y de una vez.
 //  - `criaturas`: { id, nombre, original, detalle, grupo, desafio, vida, armadura,
 //    iniciativa, propia, color, Icono, extra }. `extra` va tal cual al participante.

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { FOCO_RETRATO, MEDIDA_RETRATO, revisarImagen } from '../../dominio/medidasImagen.js';
-import { sistemaDeFicha, SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+import { sistemaDeFicha, SISTEMA_DND, SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
 import { reducirImagen } from '../../servicios/imagenes.js';
 import { nombreClase, nombreRaza } from './EmblemaClase.jsx';
 import { Encuadre } from './Encuadre.jsx';
@@ -13,17 +13,19 @@ const LADO_MINIMO = 500;
 const VISTAS = {
   dnd: [['En las listas', 'es-franja'], ['En la ficha y la mesa', 'es-redonda']],
   jujutsu: [['En las listas', 'es-franja'], ['En la ficha', 'es-cuadrada'], ['En la mesa', 'es-redonda']],
+  tierramedia: [['En las listas', 'es-franja'], ['En la ficha y la mesa', 'es-redonda']],
 };
 
-// El retrato de un personaje, en los dos modos: qué medidas conviene que tenga, subirlo
+// El retrato de un personaje, en todos los modos: qué medidas conviene que tenga, subirlo
 // y elegir qué parte se ve. `onCambiar` recibe los campos de la ficha que cambian; sin
 // él solo se mira. En Jujutsu también vale la dirección de una imagen.
 export function VentanaRetrato({ ficha, onCambiar, onCerrar }) {
   const { avisar, confirmar } = useAvisos();
   const { avatar, avatar_foco: foco, nombre } = ficha;
-  const deJujutsu = sistemaDeFicha(ficha) === SISTEMA_JUJUTSU;
-  const sistema = deJujutsu ? 'jujutsu' : 'dnd';
-  const descripcion = (deJujutsu ? [ficha.raza, ficha.clase] : [nombreRaza(ficha.raza), nombreClase(ficha.clase)]).filter(Boolean).join(', ');
+  const sistema = sistemaDeFicha(ficha);
+  const deJujutsu = sistema === SISTEMA_JUJUTSU;
+  // Solo las de D&D guardan claves: las demás ya llevan el nombre escrito.
+  const descripcion = (sistema === SISTEMA_DND ? [nombreRaza(ficha.raza), nombreClase(ficha.clase)] : [ficha.raza, ficha.clase]).filter(Boolean).join(', ');
   const [medidas, setMedidas] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [direccion, setDireccion] = useState('');

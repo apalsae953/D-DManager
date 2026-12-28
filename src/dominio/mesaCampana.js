@@ -8,6 +8,8 @@ export const CLAVE_COMBATE = 'mesa:combate';
 export const CLAVE_SESION = 'mesa:sesion';
 // Qué suena en la mesa: { clave } o, si es un audio de quien dirige, { clave: 'propio', huella, nombre }.
 export const CLAVE_AMBIENTE = 'mesa:ambiente';
+// La compañía de Tierra Media: fase, patrono, refugio y el viaje en curso.
+export const CLAVE_COMPANIA = 'mesa:compania';
 export const PREFIJO_NOTA = 'mesa:nota:';
 export const PREFIJO_NORMA = 'mesa:norma:';
 // Lo que se contesta a la técnica propia de una ficha (solo en Jujutsu).
@@ -46,6 +48,7 @@ export function leerMesa(filas) {
     sesion: sesion?.valor_regla?.fecha ? { fecha: sesion.valor_regla.fecha, nota: sesion.descripcion || '' } : null,
     combate: combate?.esta_activa ? combate.valor_regla : null,
     ambiente: de(CLAVE_AMBIENTE)?.valor_regla || null,
+    compania: de(CLAVE_COMPANIA)?.valor_regla || null,
     historias: conDatos(PREFIJO_HISTORIA),
     misiones: conDatos(PREFIJO_MISION).reverse(),
     pnj: conDatos(PREFIJO_PNJ).reverse(),

@@ -1,0 +1,87 @@
+/* Escenas 3D: las que van dentro de un panel y los momentos a pantalla completa. */
+
+.p3 { position: relative; width: 100%; height: clamp(11rem, 26vw, 17rem); overflow: hidden; border-radius: var(--pz-radio, 0.6rem); background: #0b0807; border: 1px solid var(--pz-borde, rgba(255, 255, 255, 0.12)); }
+.p3 canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 420ms ease-out; }
+.p3.esta-lista canvas { opacity: 1; }
+/* Los bordes se oscurecen para que la escena se funda con el panel. */
+.p3:not(.es-entera)::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 3.2rem 0.4rem rgba(5, 4, 3, 0.75); }
+.p3.es-entera { position: absolute; inset: 0; height: 100%; border: 0; border-radius: 0; background: none; }
+.p3 + * { margin-top: 1rem; }
+
+.momento { position: fixed; inset: 0; z-index: 9600; pointer-events: none; opacity: 0; transition: opacity 360ms ease-in; }
+.momento.esta-lista { opacity: 1; transition: opacity 90ms ease-out; }
+.momento.es-tapa.esta-lista { pointer-events: auto; cursor: pointer; transition: opacity 300ms ease-out; background: #050409; }
+.momento.esta-saliendo, .momento.es-tapa.esta-saliendo { opacity: 0; pointer-events: none; transition: opacity 360ms ease-in; }
+.momento::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 46%, rgba(6, 4, 4, 0.86), rgba(6, 4, 4, 0.62) 55%, rgba(6, 4, 4, 0.2)); }
+.momento.es-tapa::before { display: none; }
+.momento p { position: absolute; inset-inline: 0; bottom: max(17vh, 6rem); padding-inline: 1rem; text-align: center; font-family: var(--pz-titular, serif); font-size: clamp(2rem, 1.2rem + 4.6vw, 4.6rem); font-weight: 800; line-height: 1.05; color: #fff2d6; text-shadow: 0 3px 22px #000, 0 0 3px #000; animation: momento-texto 620ms 330ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.momento.de-tajo p { bottom: auto; top: 56%; animation: momento-texto 300ms 150ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.momento.de-golpe p { animation-delay: 760ms; }
+.momento.de-amanecer p { bottom: auto; top: 13vh; animation-duration: 1100ms; }
+@keyframes momento-texto { from { opacity: 0; transform: scale(1.32); letter-spacing: 0.16em; } }
+
+/* Entrada de un modo con escena 3D: se queda en negro hasta que está lista. */
+.entrada-modo-escena .p3.es-entera { background: #060404; }
+.entrada-modo .p3 canvas { transition-duration: 260ms; }
+/* En el umbral, las sombras del grupo caen justo bajo el título: el velo se aclara para que se vean. */
+.entrada-modo.en-3d-umbral .entrada-modo-rotulo::before { background: linear-gradient(0deg, rgba(5, 4, 9, 0.8) 6%, rgba(5, 4, 9, 0.3) 45%, transparent 85%); }
+
+/* Tierra Media entra como una película: franjas que se abren, polvo de luz y un brillo que
+   recorre el título. */
+.entrada-modo.de-tierramedia::before, .entrada-modo.de-tierramedia::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; height: 50%; background: #050409; animation: franja 1500ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+.entrada-modo.de-tierramedia::before { top: 0; transform-origin: top; }
+.entrada-modo.de-tierramedia::after { bottom: 0; transform-origin: bottom; }
+@keyframes franja { to { transform: scaleY(0.17); } }
+.de-tierramedia .entrada-modo-rotulo, .de-tierramedia .entrada-modo-saltar { z-index: 2; }
+.entrada-modo-pavesas { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; }
+.de-tierramedia .entrada-modo-titulo { color: transparent; background: linear-gradient(100deg, #f1dfb0 0 42%, #fffdf2 50%, #f1dfb0 58% 100%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; text-shadow: none; filter: drop-shadow(0 2px 14px rgba(5, 4, 9, 0.95)); animation: entrada-modo-titulo 1.3s 900ms cubic-bezier(0.16, 1, 0.3, 1) both, titulo-brilla 1.7s 1.25s ease-in-out both; }
+@keyframes titulo-brilla { to { background-position: 0 0; } }
+
+/* Cambio de modo sin entrada: cada destino a su manera. */
+.tr { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; }
+.tr-hoja { position: absolute; inset-block: 0; width: 50.2%; background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 7% 93%, rgba(0, 0, 0, 0.6)), repeating-linear-gradient(90deg, #2b1509 0 0.2rem, #4a2814 0.35rem 6.8vw, #57301a 7vw 13.4vw, #2b1509 13.6vw); box-shadow: 0 0 4rem 1rem #000; }
+.tr-hoja::before, .tr-hoja::after { content: ''; position: absolute; inset-inline: 0; height: max(1.6rem, 4.6vh); background: radial-gradient(circle at 50% 38%, #8d8d92 0 0.22rem, transparent 0.3rem) 0 0 / 3.4rem 100%, linear-gradient(#55565b, #2a2a2e 55%, #1b1b1e); box-shadow: 0 0.35rem 0.9rem rgba(0, 0, 0, 0.7); }
+.tr-hoja::before { top: 19%; }
+.tr-hoja::after { bottom: 19%; }
+.tr-hoja.es-izq { left: 0; }
+.tr-hoja.es-der { right: 0; }
+.tr.cerrando .es-izq { animation: tr-izq 400ms cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+.tr.cerrando .es-der { animation: tr-der 400ms cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+.tr.abriendo .es-izq { animation: tr-izq 520ms 60ms cubic-bezier(0.6, 0, 0.3, 1) reverse both; }
+.tr.abriendo .es-der { animation: tr-der 520ms 60ms cubic-bezier(0.6, 0, 0.3, 1) reverse both; }
+@keyframes tr-izq { from { transform: translateX(-104%); } }
+@keyframes tr-der { from { transform: translateX(104%); } }
+.tr-rendija { position: absolute; inset-block: 0; left: 50%; width: 0.4rem; translate: -50% 0; background: #ffd58a; box-shadow: 0 0 3rem 1.4rem rgba(255, 176, 72, 0.75); opacity: 0; }
+.tr.cerrando .tr-rendija { animation: tr-luz 170ms 390ms ease-out both; }
+@keyframes tr-luz { 40% { opacity: 1; } to { opacity: 0; } }
+/* El aro y el hueco comparten medida, así se abren a la vez. */
+@property --hueco { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.tr.de-tierramedia { --hueco: 21.2vmin; }
+.tr.de-tierramedia.abriendo { animation: tr-hueco 560ms cubic-bezier(0.6, 0, 0.85, 0.5) both; }
+@keyframes tr-hueco { from { --hueco: 21.2vmin; } to { --hueco: 76vmax; } }
+.tr-aro { position: absolute; top: 50%; left: 50%; width: calc(var(--hueco) * 2.174); height: calc(var(--hueco) * 2.174); translate: -50% -50%; overflow: visible; }
+.tr-aro circle { fill: none; stroke: #e7c26a; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 100; filter: drop-shadow(0 0 6px #ff9a3c); }
+.tr.cerrando .tr-aro circle { animation: tr-traza 500ms cubic-bezier(0.6, 0, 0.3, 1) both; }
+@keyframes tr-traza { from { stroke-dashoffset: 100; } }
+.tr.abriendo .tr-aro circle { stroke-dasharray: none; stroke-width: 1.1vmin; vector-effect: non-scaling-stroke; }
+.tr-velo { position: absolute; inset: 0; background: radial-gradient(circle at center, #0f0d08, #050403 70%); }
+.tr.abriendo .tr-velo { -webkit-mask-image: radial-gradient(circle at center, transparent var(--hueco), #000 calc(var(--hueco) + 1px)); mask-image: radial-gradient(circle at center, transparent var(--hueco), #000 calc(var(--hueco) + 1px)); }
+.tr.abriendo .tr-velo.es-dentro { -webkit-mask-image: none; mask-image: none; animation: tr-luz-fuera 260ms ease-out both; }
+@keyframes tr-luz-fuera { to { opacity: 0; } }
+.tr.de-tierramedia.cerrando .tr-velo { animation: entrada-modo-velo 260ms ease-out; }
+.tr-sello { position: absolute; inset: 0; display: grid; place-items: center; color: #e7c26a; animation: tr-sello 480ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.tr.abriendo .tr-sello { animation: tr-sello-fuera 240ms ease-in both; }
+@keyframes tr-sello { from { opacity: 0; transform: scale(0.8); } }
+@keyframes tr-sello-fuera { to { opacity: 0; transform: scale(1.5); } }
+
+/* Tarjeta de una tirada: el crítico estalla y la pifia se raja. */
+.tirada-dado::before { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; }
+.tirada-critico .tirada-dado::before { animation: tirada-estalla 760ms ease-out; box-shadow: 0 0 0 2px var(--pz-acento-2, #ffd27a), 0 0 26px 6px var(--pz-acento, #ffb040); }
+@keyframes tirada-estalla { from { opacity: 1; transform: scale(0.5); } to { opacity: 0; transform: scale(2.7); } }
+.tirada-pifia .tirada-dado { animation: tirada-cae 520ms cubic-bezier(0.36, 0, 0.66, 1); }
+@keyframes tirada-cae { 0% { transform: translateY(-0.5rem) rotate(0); } 34% { transform: translateY(0.3rem) rotate(-15deg); } 56% { transform: translateY(0) rotate(9deg); } 78% { transform: rotate(-4deg); } to { transform: none; } }
+.tirada-normal .tirada-total { animation: tirada-planta 260ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes tirada-planta { from { transform: scale(1.35); } }
+
+@media (prefers-reduced-motion: reduce) { .p3 canvas, .momento { transition: none; } }
+[data-animaciones='no'] :is(.p3 canvas, .momento) { transition: none; }

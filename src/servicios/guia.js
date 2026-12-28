@@ -1,4 +1,4 @@
-import { SISTEMA_DND, SISTEMA_JUJUTSU } from '../dominio/sistemas.js';
+import { SISTEMAS } from '../dominio/sistemas.js';
 import { guardarLocal } from './almacen.js';
 
 // Enlace que abre la guía, también sin cuenta: /?guia o /?guia=combate&modo=jujutsu.
@@ -9,7 +9,7 @@ const recoger = () => {
     if (!url.searchParams.has('guia')) return null;
     const capitulo = url.searchParams.get('guia').toLowerCase();
     // Sin modo se abre en el que tenga puesto quien lo recibe.
-    const modo = [SISTEMA_DND, SISTEMA_JUJUTSU].find((m) => m === url.searchParams.get('modo')) || null;
+    const modo = Object.keys(SISTEMAS).find((m) => m === url.searchParams.get('modo')) || null;
     url.searchParams.delete('guia');
     url.searchParams.delete('modo');
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);

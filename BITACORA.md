@@ -1,76 +1,76 @@
 # Bitácora de D&D Manager
 
 ## 1. Qué es
-Gestor de fichas, campañas y combates con dos modos: D&D 5e y Jujutsu (reglas de fans, CC BY-NC-SA).
-React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados 3D. Se publica en Vercel desde `main`: https://veintenatural.vercel.app (la antigua, dndmanager131, redirige ahí)
+Fichas, campañas y combates con tres modos: D&D 5e, Jujutsu (de fans, CC BY-NC-SA) y Tierra Media. Star Wars, anunciado.
+React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y las animaciones 3D. Se publica en Vercel desde `main`: https://veintenatural.vercel.app
 
-- Arrancar: `npm run dev` (en `.claude/launch.json`: `dnd-jujutsu-dev`, puerto 5178)
+- Arrancar: `npm run dev` (`dnd-jujutsu-dev`, puerto 5178)
 - Probar: `npm test`
 - Compilar: `npm run build`
+- Rehacer los modelos 3D: `node scripts/modelos.mjs` (necesita `sculta`). Los héroes del umbral, con Blender: `blender -b --factory-startup -P scripts/heroes.py -- maga paladin enano exploradora`
+- Rehacer los datos y siluetas de la Bichopedia: `node scripts/bichopedia.mjs`
 
 ## 2. Mapa
 - `src/App.jsx`: sesión, carga y guardado, vistas de D&D. No hay router: la vista es estado.
 - `src/contexto/`: `ContextoSistema` (modo y entrada), `ContextoAvisos`, `ContextoDados`, `ContextoAjustes`.
-- `src/motor/`: reglas puras de 5e. `efectos`: contador de turnos, en los dos modos.
-- `src/dominio/`: lógica sin pantalla. `historias` (árbol de decisiones), `mundo` (misiones, PNJ, facciones y sucesos), `plantillas`, `generadores`, `campanaNueva` (asistente, copia y archivo), `objetos` (bolsa y entregas), `sonidos`, `historialFicha`, `hoja` (imprimir), `mesaCampana` (lo que ven los jugadores), `participantes` (iniciativa), `ajustesMesa`…
-- `src/servicios/`: `canalMesa` (directo), `ambiente` (qué suena), `sonidosPropios` e `imagenesEntrada` (de cada uno, en IndexedDB con `cajonLocal`), `copiaTotal`, `biblioteca`, `errores` (`faltaEnLaBase`), `almacen` (`guardarLocal`)…
-- `src/hooks/`: `usePanelMaster` (iniciativa), `useDireccion` y `useMundo` (lo de quien dirige, en los dos modos), `useMesaCampana` (incluye `useCharla`), `useAvisosMesa`, `useVidaEnMesa`, `useTiradasMesa`, `useColaGuardado`…
-- `src/components/`: D&D y lo común a los dos modos: `historias/` (árbol, editor, dirigir, votar), `mundo/` (escritorio, generadores, ambiente, entregas), `ficha/` (aspecto, bolsa, camino de clase, cambios, imprimir), `campana/` (lista, asistente, sala del jugador, mesa de dirección, charla), `combate/`, `creador-personaje/`, `heroes/`, `normas/`, `ajustes/`, `guia/`, `comunes/` (`Ventana`, `Pestanas`, `CampoVivo`, `Biblioteca`, `MisImagenes`; `FotoRetrato` y `Encuadre` para toda imagen), `dados/`.
-- `src/dados3d/`: dados con física. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas.
-- `src/jujutsu/`: modo Jujutsu, bajo demanda. `motor/` (`propias`: técnica, raza, clase y trasfondo propios; `clase`: rasgos por nivel; `enJuego`: usar un rasgo), `componentes/` (`taller/`, `mesa/`), `personajes/`.
-- `src/datos/`: contenido de D&D y plantillas de campaña; `datos/jujutsu/` para el otro modo.
-- `public/normas/{2024,2014}/`: reglamento, un JSON por capítulo.
-- Guía de uso: textos en `src/datos/guia.js`, enlace y aviso en `servicios/guia.js`, capturas en `public/guia/{dnd,jujutsu}/<toma>-{e|m}.webp` (ordenador y móvil) con sus números en `datos/guiaImagenes.json`.
-- `src/estilos/`: uno por zona (`piezas`, `mundo`, `ficha`, `charla`, `taller`…), con variables `--pz-*` por modo; `acentos.css` cambia el color de la web o de una ficha. `public/tema.js` aplica modo y ajustes antes de pintar.
-- `db/esquema.sql`: referencia. `db/migraciones/`: cambios de la base (las 4, aplicadas). `vercel.json`: cabeceras y CSP.
+- `src/motor/`: reglas puras de 5e; `efectos` (turnos) sirve a todos los modos.
+- `src/dominio/`: lógica sin pantalla: `historias`, `mundo`, `generadores`, `objetos` (bolsa y entregas), `hoja` (imprimir), `mesaCampana` (lo que ven los jugadores), `participantes` (iniciativa)…
+- `src/servicios/`: `canalMesa` (directo), `ambiente`, `sonidosPropios` e `imagenesEntrada` (en IndexedDB, con `cajonLocal`), `copiaTotal`, `biblioteca`…
+- `src/hooks/`: `usePanelMaster` (iniciativa), `useDireccion` y `useMundo` (lo de quien dirige), `useMesaCampana`, `useColaGuardado`…
+- `src/components/`: D&D y lo común, una carpeta por zona. En `comunes/`: `Ventana`, `Pestanas`, `CampoVivo`, `Biblioteca`; `FotoRetrato` y `Encuadre` para toda imagen.
+- Bichopedia (en «Bestiario»): datos en `src/datos/bichopedia/`, lógica en `dominio/`, pantalla en `components/bichopedia/` (`ZonaBestiario` la junta con «Mi bestiario») y siluetas en `public/bichopedia/`.
+- `components/comunes/StarWarsProximamente`: su anuncio, desde el menú de modos; «atrás» lo cierra.
+- `src/dados3d/`: dados con física. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas en 2D, de reserva.
+- `src/piezas3d/`: animaciones 3D, bajo demanda: `modelos/`, `escenas/` (`cielo` y `decorado`, compartidos), `contraluz` (telas, filo de luz y bruma), `Pieza3D` (en una pantalla), `Momentos` (a pantalla completa, con `lanzarMomento`) y `entradas.js` (qué entradas van en 3D y sus `miniaturas/`).
+- `src/jujutsu/`: modo Jujutsu, bajo demanda: `motor/` (`propias`, `clase`, `enJuego`), `componentes/` (`taller/`, `mesa/`), `personajes/`.
+- `src/tierramedia/`: modo Tierra Media, bajo demanda: `motor/`, `componentes/` (`paneles/` de la ficha, `mesa/`, `compendio/`), `hooks/`, `escenas/`, `fotos/`.
+- `src/datos/`: contenido de D&D y plantillas de campaña; `jujutsu/` y `tierramedia/`, para los otros.
+- Guía de uso: textos en `src/datos/guia.js` y `guiaTierraMedia.js`; capturas en `public/guia/<modo>/<toma>-{e|m}.webp`, con sus números en `datos/guiaImagenes.json`; `leyenda` explica iconos y siglas.
+- `src/estilos/`: uno por zona, con variables `--pz-*` por modo; `acentos.css` cambia el color. `public/tema.js` aplica modo y ajustes antes de pintar.
+- `db/esquema.sql`: referencia. `db/migraciones/`: las 4, aplicadas. `vercel.json`: cabeceras y CSP.
 
 ## 3. Decisiones y convenciones
-- Lo visible y los comentarios, en español de España. El inglés, solo como subtítulo pequeño.
-- Los dos modos no se mezclan: las campañas se distinguen por `configuracion.sistema`.
-- No se inventan mecánicas: mandan los documentos. Lo que crea cada jugador es libre: el «repaso con el manual» avisa, nunca bloquea.
-- Los rasgos de clase no se guardan en la ficha: salen de `rasgosDeClase` según el nivel; solo se guarda lo elegido y lo gastado.
-- Compartir una técnica es `tecnica_compartida` en la ficha; quien dirige responde en una fila `mesa:tecnica:…` con la huella de lo que vio: si cambia, vuelve a revisión.
-- El mundo de quien dirige vive en `partidas.bitacora`, que los jugadores no reciben; lo público va sin notas a filas `mesa:…`. Las consecuencias de una decisión se deshacen al volver atrás.
-- El ambiente se genera sin archivos. Los audios propios se quedan en el navegador: a la mesa solo van nombre y huella, y a un jugador le suena si tiene el mismo.
-- Imágenes de la entrada: todas las que se quieran, en el navegador; en la cuenta, una por modo (`imagenes_entrada`, solo la lee su dueño). La copia que baja de la cuenta se quita al salir.
-- El voto, lo que se ofrece y lo recogido van en la ficha de cada jugador: es lo único que puede escribir.
+- Todo en español de España; el inglés, solo de subtítulo.
+- Los modos no se mezclan: las campañas se distinguen por `configuracion.sistema`.
+- No se inventan mecánicas: mandan los documentos. Lo que crea cada jugador es libre: el «repaso con el manual» solo avisa.
+- Técnica compartida: en la ficha (`tecnica_compartida`); la respuesta, en `mesa:tecnica:…`.
+- El mundo de quien dirige vive en `partidas.bitacora`, que no reciben los jugadores; lo público, en filas `mesa:…`.
+- Imágenes de la entrada: en la cuenta, una por modo; las demás, en el navegador.
+- Un jugador solo escribe en su ficha: ahí van su voto, lo ofrecido y lo recogido.
 - Lo que llega de un archivo o de la biblioteca pasa por `leerHistoria`, `leerMundo` o `leerTecnica`.
-- No se hacen, por decisión del usuario: mapas interactivos, modo claro/oscuro ni asistente de IA.
-- Una maldición propia es una fila de `monstruos` con `fuente: 'jujutsu'`; el bestiario de D&D las aparta.
-- Las normas de D&D son los SRD 5.2.1 y 5.1 (CC BY 4.0). En los perfiles, que ve cualquier cuenta, no va el nombre real.
+- Por decisión del usuario no hay mapas interactivos, modo claro/oscuro ni asistente de IA.
+- Maldiciones y adversarios propios son filas de `monstruos` con `fuente` `jujutsu` o `tierramedia`; el bestiario de D&D los aparta.
+- Normas de D&D: SRD 5.2.1 y 5.1 (CC BY 4.0), en `public/normas/`. En los perfiles, públicos, no va el nombre real.
 - Lo nuevo de una ficha va en `personajes.datos_ficha` (jsonb), sin migraciones. Lo que comparte quien dirige son filas de `reglas_personalizadas` con clave `mesa:…`.
-- A qué campaña pertenece una ficha lo dice solo la columna `partida_id`, y guardar la ficha nunca la toca: así se salían los jugadores.
-- Nada escribe en la cuenta sin comprobar el error; fichas, notas y bitácora pasan por `useColaGuardado`.
-- Una campaña está en tres listas de `App.jsx`: se cambia siempre con `cambiarCampana`. `useBestiario` se llama solo ahí; las criaturas se distinguen por `id`.
-- En directo: los canales solo avisan (tipo e id, nunca datos) y cada cliente lee con sus permisos. Canal `mesa:` por campaña y `cuenta:` entre los dispositivos de una persona.
+- A qué campaña pertenece una ficha lo dice solo la columna `partida_id`; guardar la ficha nunca la toca.
+- Nada escribe en la cuenta sin comprobar el error; fichas, notas y bitácora pasan por `useColaGuardado`; las campañas, por `cambiarCampana`.
+- Los canales en directo solo avisan (tipo e id); cada cliente lee con sus permisos.
 - Los jugadores no reciben cifras de las criaturas ni las ocultas (`combateParaJugadores`).
-- La vida de un personaje vive en su ficha; quien dirige añade un ajuste a `datos_ficha.ajustes_mesa` y cada copia aplica los que le falten. Los turnos bajan igual, con un id fijo por combate y ronda.
-- El retrato guarda `avatar_foco` (qué no se corta) y `avatar_fecha`: la mesa solo vuelve a pedir la foto si cambia la fecha.
+- La vida de un personaje vive en su ficha; quien dirige añade un ajuste a `datos_ficha.ajustes_mesa` y cada copia aplica los que le falten.
 - La CSP solo permite scripts propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
-- Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`. También con la letra «Muy grande».
-- La guía se lee sin cuenta y se enlaza con `/?guia=capitulo&modo=jujutsu`. Capturas de cuentas simuladas, sin ilustraciones ajenas. Si cambia una pantalla, se cambian su texto y sus dos capturas.
-- Una clase que no aparezca en un JSX no va en `index.css`: Tailwind la quita. Muchos archivos usan CRLF.
+- Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`; también con letra «Muy grande».
+- Guía: se enlaza con `/?guia=capitulo&modo=jujutsu`; capturas sin ilustraciones ajenas. Si cambia una pantalla, cambian su texto y sus dos capturas; los números no tapan lo que señalan.
+- Tierra Media: cifras del manual de Free League (comercial) con redacción propia; cada ficha dice su página. Imágenes: solo las cuatro que dio el usuario, recortadas. La compañía: fila `mesa:compania`.
+- Bichopedia: no es un modo. Cada criatura dice su colaboración y el origen de sus cifras (`PROCEDENCIAS`). Textos propios, sin prosa ni arte ajenos; medidas en pies. Siluetas de game-icons.net (CC BY 3.0) y propias (`…-propio`); OGL en `public/licencias/`.
+- «Fichar» una criatura guarda su resumen en `partidas.bitacora.fichados`, privado.
+- Star Wars no entra en `SISTEMAS` hasta tener contenido (libros anunciados para 2027).
+- Animaciones 3D: diseño propio, nunca copias de películas o anime. Respetan los ajustes; si fallan o tardan más de 2,6 s, queda el 2D. `Motor` espera a `compileAsync` para no parar la página. El título tapa el tercio de abajo. Si cambia una entrada, rehacer su miniatura.
+- Una clase que no esté en un JSX no va en `index.css`: Tailwind la quita. Hay archivos en CRLF.
 
 ## 4. Estado actual
-- Todo lo del historial está publicado y revisado con cuentas simuladas.
-- Lo guardado en el navegador va por dirección: lo de dndmanager131 no se ve en la nueva.
-- A una campaña solo se entra con `unirse_a_partida_por_codigo`, y cada cuenta ve solo las suyas.
-- Una tarea diaria evita que Supabase se pause.
-- Las criaturas «visibles» las ve toda la web, no solo la campaña.
+- **Bichopedia (608 criaturas), su Guía, anuncio de Star Wars, Tierra Media y animaciones 3D: publicados el 2026-12-28.** Pasan los tests y compilan. Sin probar: un móvil real (ni «El umbral»), la Bichopedia con cuenta y el crítico de D&D desde la ficha. La portada de Jujutsu sigue en 2D.
+- `biblioteca` e `imagenes_entrada` solo admiten `dnd` y `jujutsu`: en Tierra Media las imágenes de entrada se quedan en el navegador (`cabeEnCuenta`).
+- A una campaña solo se entra con `unirse_a_partida_por_codigo`.
 
 ## 5. Próximos pasos
-- Probar con cuentas reales: una partida con varios móviles, la imagen de la cuenta en otro aparato y entrar con Google en la dirección nueva.
-- Pasar las 16 fichas de shikigamis del manual (son imágenes).
-- Activar Web Analytics en el panel de Vercel.
+- Tierra Media está en la web por decisión del usuario; manual, marca e imágenes son ajenos: en Android, fuera, como Jujutsu. El PDF de Minecraft es de uso personal, no comercial.
+- Migración para que `biblioteca` e `imagenes_entrada` admitan `tierramedia`.
+- Probar una partida con cuentas y móviles reales. Web Analytics.
 
 ## 6. Historial
-- 2026-12-25: varias imágenes propias en la entrada, una en la cuenta (migración 4).
-- 2026-12-25: guía de uso con capturas; dirección nueva.
-- 2026-12-24: charla y biblioteca (migración 3).
-- 2026-12-24: sonidos propios para el ambiente.
-- 2026-12-24: historias con decisiones, mundo, asistente, generadores y ambiente.
-- 2026-12-23: encuadre de imágenes y turnos que bajan solos.
-- 2026-12-23: rasgos de clase y técnicas compartidas.
-- 2026-12-23: taller de técnicas y contenido propio en Jujutsu.
-- 2026-12-23: creador de personajes rehecho; monstruos al bestiario.
-- 2026-12-23: tiradas para toda la mesa.
+- 2026-12-28: héroes de «El umbral» esculpidos de nuevo, a contraluz y con sombras; el 3D monta antes.
+- 2026-12-28: la Guía explica cifras, cromos e iconos.
+- 2026-12-28: animaciones y entradas en 3D; Bichopedia; Star Wars, anunciado; Tierra Media con el manual.
+- 2026-12-27: tercer modo, Tierra Media.
+- 2026-12-25: imágenes propias en la entrada; guía de uso y dirección nueva.
+- 2026-12-24: historias, mundo y biblioteca.

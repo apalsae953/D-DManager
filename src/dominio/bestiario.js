@@ -1,7 +1,9 @@
-// Las maldiciones propias de Jujutsu comparten tabla con las criaturas de D&D, pero
-// no salen en su bestiario.
+// Las criaturas propias de los otros modos comparten tabla con las de D&D, pero no
+// salen en su bestiario.
 export const FUENTE_JUJUTSU = 'jujutsu';
-export const esDeDnd = (fila) => Boolean(fila?.nombre) && fila.fuente !== FUENTE_JUJUTSU;
+export const FUENTE_TIERRA_MEDIA = 'tierramedia';
+const DE_OTROS_MODOS = [FUENTE_JUJUTSU, FUENTE_TIERRA_MEDIA];
+export const esDeDnd = (fila) => Boolean(fila?.nombre) && !DE_OTROS_MODOS.includes(fila.fuente);
 
 const clave = (m) => m.nombre.trim().toLowerCase();
 

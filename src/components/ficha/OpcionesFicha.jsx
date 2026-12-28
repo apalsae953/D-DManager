@@ -87,7 +87,7 @@ function Cambios({ historial }) {
 
 // Lo que se puede hacer con una ficha aparte de jugar: su aspecto, qué ha cambiado,
 // imprimirla y duplicarla. `historial` va aparte porque la ficha abierta no lo lleva al día.
-export function OpcionesFicha({ ficha, deJujutsu = false, historial, onCambiar, onDuplicar, className = 'pz-btn' }) {
+export function OpcionesFicha({ ficha, historial, onCambiar, onDuplicar, className = 'pz-btn' }) {
   const { avisar } = useAvisos();
   const [abierta, setAbierta] = useState(false);
   const pestanas = onCambiar ? PESTANAS : PESTANAS.filter((p) => p.clave !== 'aspecto');
@@ -111,7 +111,7 @@ export function OpcionesFicha({ ficha, deJujutsu = false, historial, onCambiar, 
       </button>
       {imprimiendo && (
         <Suspense fallback={null}>
-          <HojaImprimible ficha={ficha} deJujutsu={deJujutsu} onAcabar={() => setImprimiendo(false)} />
+          <HojaImprimible ficha={ficha} onAcabar={() => setImprimiendo(false)} />
         </Suspense>
       )}
       {abierta && (

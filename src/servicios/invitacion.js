@@ -1,4 +1,4 @@
-import { SISTEMA_DND, SISTEMA_JUJUTSU } from '../dominio/sistemas.js';
+import { leerSistema, SISTEMA_DND } from '../dominio/sistemas.js';
 
 // Enlace para entrar en una campaña: /?unirse=CODIGO&modo=jujutsu. El código se
 // aparta nada más cargar, para que sobreviva al inicio de sesión y no se quede
@@ -10,7 +10,7 @@ const recoger = () => {
     const url = new URL(window.location.href);
     const codigo = url.searchParams.get('unirse')?.trim().toUpperCase();
     if (codigo && /^[A-Z0-9-]{4,20}$/.test(codigo)) {
-      const modo = url.searchParams.get('modo') === SISTEMA_JUJUTSU ? SISTEMA_JUJUTSU : SISTEMA_DND;
+      const modo = leerSistema(url.searchParams.get('modo'));
       // En el almacén local y no en el de la pestaña: entrar con Google puede volver en otra.
       localStorage.setItem(CLAVE, JSON.stringify({ codigo, modo, hora: Date.now() }));
       url.searchParams.delete('unirse');
@@ -35,4 +35,4 @@ export function olvidarInvitacion() {
 }
 
 export const enlaceInvitacion = (codigo, sistema) =>
-  `${window.location.origin}/?unirse=${encodeURIComponent(codigo)}${sistema === SISTEMA_JUJUTSU ? `&modo=${SISTEMA_JUJUTSU}` : ''}`;
+  `${window.location.origin}/?unirse=${encodeURIComponent(codigo)}${leerSistema(sistema) === SISTEMA_DND ? '' : `&modo=${sistema}`}`;

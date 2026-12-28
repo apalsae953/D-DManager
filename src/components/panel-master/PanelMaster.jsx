@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { Users, Swords, Skull, Calculator, Scroll, BookOpen, Megaphone, LayoutDashboard, GitBranch, Globe, Dices } from 'lucide-react';
 import { usePanelMaster } from '../../hooks/usePanelMaster.js';
 import { useDireccion } from '../../hooks/useDireccion.js';
@@ -13,10 +13,13 @@ import { Pestanas } from '../comunes/Pestanas.jsx';
 import { Escritorio, Generadores, Historias, Mundo } from '../mundo/diferidas.jsx';
 import { SISTEMA_DND } from '../../dominio/sistemas.js';
 import { cargarObjetosDnd } from './objetosDnd.js';
-import { Bestiario } from '../bestiario/Bestiario.jsx';
+import { conFichada, leerFichadas, resumenParaCampana } from '../../dominio/fichadas.js';
+import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { CalculadoraEncuentros } from '../bestiario/CalculadoraEncuentros.jsx';
 import { BitacoraCampana } from './BitacoraCampana.jsx';
 import { FichaPersonaje } from '../ficha-personaje/FichaPersonaje.jsx';
+
+const ZonaBestiario = lazy(() => import('../bichopedia/ZonaBestiario.jsx').then((m) => ({ default: m.ZonaBestiario })));
 
 const PESTANIAS = [
   { clave: 'mesa', etiqueta: 'Mesa', Icono: Megaphone },
@@ -46,7 +49,7 @@ const PALABRAS_ESCRITORIO = { varios: 'personajes', pestanaCombate: 'combate' };
 const SIN_MARCO = ['mesa', 'escritorio', 'historia', 'mundo', 'generadores'];
 
 // Puesto de mando de quien dirige una campaña de D&D.
-export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExpulsarPersonaje, onExpulsarJugador, onGuardarDescripcion, onGuardarNotas, onGuardarBitacora, onAjustarVida }) {
+export function PanelMaster({ bestiario, partida, empezarEn = 'mesa', personajes, mesaCampana, onExpulsarPersonaje, onExpulsarJugador, onGuardarDescripcion, onGuardarNotas, onGuardarBitacora, onAjustarVida }) {
   const {
     resumenesPersonajes,
     participantes,
@@ -63,16 +66,25 @@ export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExp
     turnoAnterior,
     terminarCombate,
   } = usePanelMaster(personajes, { alAjustarVida: onAjustarVida, campanaId: partida.id });
-  const criaturas = useMemo(() => criaturasDnd(bestiario.todos, bestiario.userId), [bestiario.todos, bestiario.userId]);
+  // A las del bestiario se suman las que se han fichado en la Bichopedia para esta campaña.
+  const { avisar } = useAvisos();
+  const guardados = partida.bitacora?.fichados;
+  const fichados = useMemo(() => leerFichadas(guardados), [guardados]);
+  const monstruos = useMemo(() => {
+    const fichas = new Set(fichados.map((f) => f.id));
+    return [...fichados, ...bestiario.todos.filter((m) => !fichas.has(m.id))];
+  }, [bestiario.todos, fichados]);
+  const criaturas = useMemo(() => criaturasDnd(monstruos, bestiario.userId), [monstruos, bestiario.userId]);
   const grupos = useMemo(() => gruposDnd(criaturas), [criaturas]);
 
   const { mundo, cambiar, llevarCriaturas, llevarPnj } = useDireccion({ campana: partida, mesa: mesaCampana, fichas: personajes, criaturas, participantes, agregarParticipante, onGuardarBitacora });
   const media = Math.round(resumenesPersonajes.reduce((n, r) => n + (r.nivel || 1), 0) / (resumenesPersonajes.length || 1));
 
-  const [pestaniaActiva, setPestaniaActiva] = useState('mesa');
+  const [pestaniaActiva, setPestaniaActiva] = useState(empezarEn);
   const [modalAgregarAbierto, setModalAgregarAbierto] = useState(false);
   const [personajeInspeccionadoId, setPersonajeInspeccionadoId] = useState(null);
 
+  const idsFichados = useMemo(() => new Set(fichados.map((f) => f.id)), [fichados]);
   const personajeInspeccionado = useFichaInspeccionada(personajes.find((p) => p.id === personajeInspeccionadoId));
 
   if (personajeInspeccionado) {
@@ -90,6 +102,22 @@ export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExp
   }
 
   const agregarMonstruoAIniciativa = (monstruo) => llevarCriaturas([{ id: monstruo.id || monstruo.nombre }]);
+  const fichar = (cromo) => onGuardarBitacora((bitacora) => ({ ...bitacora, fichados: conFichada(bitacora.fichados, cromo) }));
+  const bichopedia = {
+    heroes: resumenesPersonajes.length,
+    nivel: media,
+    fichados: idsFichados,
+    onFichar: (cromo) => {
+      fichar(cromo);
+      avisar.exito('Lo tienes en «Fichados aquí» y al añadir a la iniciativa.', { titulo: `${cromo.nombre}, fichado` });
+    },
+    onSoltar: ({ id }) => onGuardarBitacora((bitacora) => ({ ...bitacora, fichados: leerFichadas(bitacora.fichados).filter((f) => f.id !== id) })),
+    // Queda también fichado: así su ficha está a mano durante el combate.
+    onAIniciativa: (cromo, cantidad) => {
+      if (cromo.colab !== 'propias') fichar(cromo);
+      llevarCriaturas([{ id: cromo.id, cantidad }], criaturasDnd([resumenParaCampana(cromo)]));
+    },
+  };
 
   return (
     <div className="space-y-4">
@@ -137,6 +165,7 @@ export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExp
             {pestaniaActiva === 'combate' && (
               <TrackerIniciativa
                 participantes={participantes}
+                monstruos={bestiario.todos}
                 ronda={ronda}
                 turnoActivoId={turnoActivoId}
                 combateIniciado={combateIniciado}
@@ -151,11 +180,13 @@ export function PanelMaster({ bestiario, partida, personajes, mesaCampana, onExp
               />
             )}
             {pestaniaActiva === 'bestiario' && (
-              <Bestiario bestiario={bestiario} onAgregarAIniciativa={agregarMonstruoAIniciativa} />
+              <Suspense fallback={<p className="cp-vacio cp-hueco">Abriendo la Bichopedia…</p>}>
+                <ZonaBestiario bestiario={bestiario} onAgregarAIniciativa={agregarMonstruoAIniciativa} campana={bichopedia} />
+              </Suspense>
             )}
             {pestaniaActiva === 'calculadora' && (
               <CalculadoraEncuentros
-                monstruosDisponibles={bestiario.todos}
+                monstruosDisponibles={monstruos}
                 grupo={{ cantidad: resumenesPersonajes.length, nivel: media }}
                 onAIniciativa={(lista) => {
                   llevarCriaturas(lista);

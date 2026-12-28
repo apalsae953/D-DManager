@@ -16,7 +16,7 @@ function lienzoDe(lado, pintar) {
   return new CanvasTexture(lienzo);
 }
 
-// Grano fino del fondo: cuero en D&D, piedra pulida en Jujutsu.
+// Grano fino del fondo: cuero en D&D y la Tierra Media, piedra pulida en Jujutsu.
 function crearGrano() {
   const textura = lienzoDe(256, (ctx, n) => {
     const datos = ctx.createImageData(n, n);
@@ -34,7 +34,8 @@ function crearGrano() {
 }
 
 // Sello del centro: un d20 inscrito en un círculo graduado. En Jujutsu el
-// círculo se abre en los trazos de una barrera.
+// círculo se abre en los trazos de una barrera, y en la Tierra Media es un anillo con
+// ocho estrellas.
 function crearSello(sistema) {
   const textura = lienzoDe(1024, (ctx, n) => {
     const c = n / 2;
@@ -55,6 +56,20 @@ function crearSello(sistema) {
     if (sistema === 'jujutsu') {
       for (let i = 0; i < 4; i++) circulo(470, 9, (i * Math.PI) / 2 + 0.12, ((i + 1) * Math.PI) / 2 - 0.12);
       for (let i = 0; i < 6; i++) circulo(420, 3, (i * Math.PI) / 3 + 0.3, (i * Math.PI) / 3 + 0.9);
+    } else if (sistema === 'tierramedia') {
+      circulo(470, 16);
+      circulo(444, 3);
+      circulo(400, 3);
+      ctx.fillStyle = ESTILOS[sistema].sello;
+      for (let i = 0; i < 8; i++) {
+        const [x, y] = [Math.cos((i * Math.PI) / 4) * 422, Math.sin((i * Math.PI) / 4) * 422];
+        ctx.beginPath();
+        for (let j = 0; j < 16; j++) {
+          const r = j % 2 ? 6 : 17;
+          ctx.lineTo(x + Math.cos((j * Math.PI) / 8) * r, y + Math.sin((j * Math.PI) / 8) * r);
+        }
+        ctx.fill();
+      }
     } else {
       circulo(478, 6);
       circulo(410, 3);

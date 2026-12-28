@@ -1,5 +1,5 @@
 import { juntarObjetos } from './heroes.js';
-import { SISTEMA_JUJUTSU } from './sistemas.js';
+import { SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from './sistemas.js';
 
 // Pasar cosas de unas manos a otras. Lo que entrega quien dirige es una fila
 // `mesa:regalo:…`; lo que da un jugador va en su propia ficha (`ofrece`), que es la única
@@ -7,6 +7,8 @@ import { SISTEMA_JUJUTSU } from './sistemas.js';
 // así nada se coge dos veces.
 
 export const MONEDAS = [['pt', 'Platino'], ['po', 'Oro'], ['pe', 'Electro'], ['pp', 'Plata'], ['pc', 'Cobre']];
+// En la Tierra Media no se acuñan ni platino ni electro.
+export const monedasDe = (sistema) => (sistema === SISTEMA_TIERRA_MEDIA ? MONEDAS.filter(([m]) => ['po', 'pp', 'pc'].includes(m)) : MONEDAS);
 const MAX_RECOGIDOS = 80;
 const entero = (n) => Math.max(0, Math.floor(Number(n) || 0));
 

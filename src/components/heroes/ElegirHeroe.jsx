@@ -3,7 +3,7 @@ import { Dices, PencilRuler, RefreshCw } from 'lucide-react';
 import { Ventana } from '../comunes/Ventana.jsx';
 import { Pestanas } from '../comunes/Pestanas.jsx';
 
-// Cómo empezar un personaje, en los dos modos: paso a paso, uno ya hecho o uno al
+// Cómo empezar un personaje, en todos los modos: paso a paso, uno ya hecho o uno al
 // azar. Cada modo pasa sus listas y sabe montar la ficha a partir del plan:
 //   listos:  [{ clave, nombre, linea, texto, plan }]
 //   razas, clases: [{ clave, nombre }]
@@ -11,7 +11,7 @@ import { Pestanas } from '../comunes/Pestanas.jsx';
 //   resumir(plan) → { nombre, linea, datos: [[nombre, valor]], detalle: [texto] }
 //   emblema(plan) → dibujo de su clase
 //   onElegir(plan) → promesa
-export function ElegirHeroe({ titulo, palabra, listos, razas, clases, alAzar, resumir, emblema, onElegir, onPasoAPaso, onCerrar }) {
+export function ElegirHeroe({ titulo, palabra, listos, razas, clases, alAzar, resumir, emblema, onElegir, onPasoAPaso, onCerrar, etiquetas = ['Raza', 'Clase'] }) {
   const [pestana, setPestana] = useState('listos');
   const [elegido, setElegido] = useState(null);
   const [filtros, setFiltros] = useState({ raza: '', clase: '', tirarDados: false });
@@ -80,14 +80,14 @@ export function ElegirHeroe({ titulo, palabra, listos, razas, clases, alAzar, re
         <>
           <div className="hr-azar">
             <label>
-              Raza
+              {etiquetas[0]}
               <select className="pz-campo" value={filtros.raza} onChange={(e) => cambiarFiltro({ raza: e.target.value })}>
                 <option value="">La que salga</option>
                 {razas.map((r) => <option key={r.clave} value={r.clave}>{r.nombre}</option>)}
               </select>
             </label>
             <label>
-              Clase
+              {etiquetas[1]}
               <select className="pz-campo" value={filtros.clase} onChange={(e) => cambiarFiltro({ clase: e.target.value })}>
                 <option value="">La que salga</option>
                 {clases.map((c) => <option key={c.clave} value={c.clave}>{c.nombre}</option>)}

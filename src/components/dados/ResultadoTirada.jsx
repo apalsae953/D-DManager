@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { IconoD20 } from './IconoD20.jsx';
 import { menosMovimiento as sinMovimiento } from '../../servicios/ajustes.js';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
+import { lanzarMomento, prepararMomento } from '../../piezas3d/momentos.js';
 
 const GIRO_MS = 620;
 const ROTULO_MODO = { ventaja: 'Ventaja', desventaja: 'Desventaja' };
@@ -32,6 +33,14 @@ export function ResultadoTirada({ tirada, onCerrar }) {
       clearTimeout(fin);
     };
   }, [girando, tirada]);
+
+  // Un ataque crítico se celebra a lo grande, justo cuando el dado se para.
+  const celebra = Boolean(tirada.critico && tirada.esAtaque);
+  useEffect(() => {
+    if (!celebra) return;
+    if (girando) prepararMomento('critico');
+    else lanzarMomento('critico', tirada.rotuloCritico);
+  }, [celebra, girando, tirada.rotuloCritico]);
 
   useEffect(() => {
     if (girando || pausado) return undefined;

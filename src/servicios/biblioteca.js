@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient.js';
 import { nombreDePerfil } from '../dominio/mesaCampana.js';
+import { SISTEMA_DND, SISTEMA_JUJUTSU } from '../dominio/sistemas.js';
 import { faltaEnLaBase } from './errores.js';
 
 // La biblioteca de lo que comparte la gente. Hace falta sesión y que la base de datos
@@ -18,7 +19,9 @@ async function comprobar() {
   return !error;
 }
 
-export function useHayBiblioteca() {
+// La tabla solo admite D&D y Jujutsu: para la Tierra Media hace falta una migración.
+const CON_BIBLIOTECA = [SISTEMA_DND, SISTEMA_JUJUTSU];
+export function useHayBiblioteca(sistema) {
   const [hay, setHay] = useState(Boolean(tabla));
   useEffect(() => {
     let vivo = true;
@@ -27,7 +30,7 @@ export function useHayBiblioteca() {
       vivo = false;
     };
   }, []);
-  return hay;
+  return hay && CON_BIBLIOTECA.includes(sistema);
 }
 
 export async function listarBiblioteca(sistema, tipo) {

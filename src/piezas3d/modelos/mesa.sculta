@@ -1,0 +1,30 @@
+# Lo que hay en una mesa de juego, a la escala del dado (el d20 mide 2 de alto).
+def lomo(r, k) = [(-1.6 - r * k * sin(a * pi / 12), 0.42 + r * cos(a * pi / 12)) for a in range(13)]
+def media(r1, r0, k) = lomo(r1, k) + [(-1.6 - r0 * k * sin((12 - a) * pi / 12), 0.42 + r0 * cos((12 - a) * pi / 12)) for a in range(13)]
+_lomo = extrude2d(media(0.42, 0.33, 0.55), -2.2, 2.2, plane="xz")
+_tapas = [box(3.42, 4.4, 0.09) | bevel(sharp, 0.025) | move(0.09, 0, z) for z in [0.045, 0.795]]
+_nerv = [extrude2d(media(0.47, 0.38, 0.56), y - 0.07, y + 0.07, plane="xz") for y in [-1.5, -0.5, 0.5, 1.5]]
+libro_tapa = union(_tapas + [_lomo] + _nerv) | mat("cuero", color=(0.35, 0.1, 0.1), metallic=0.0, roughness=0.6)
+libro_hojas = box(3.24, 4.2, 0.68) | bevel(sharp, 0.02) | move(0.06, 0, 0.42) | mat("papel", color=(0.85, 0.77, 0.6), metallic=0.0, roughness=0.9)
+_esq = extrude2d(fillet2d([(0, 0, 0.03), (0.72, 0, 0.03), (0.60, 0.16, 0.05), (0.16, 0.60, 0.05), (0, 0.72, 0.03)], segs=4), 0.775, 0.865) | cut(cyl(0.07, 0.4, segs=14) | move(0.20, 0.20, 0.82))
+_esqs = [_esq | rot(0, 0, 180) | move(1.83, s * 2.23, 0) if s > 0 else _esq | rot(0, 0, 90) | move(1.83, s * 2.23, 0) for s in [-1, 1]]
+_rombo = extrude2d([(0.62 * cos(i * pi / 8) if i % 2 == 0 else 0.34 * cos(i * pi / 8), 0.62 * sin(i * pi / 8) if i % 2 == 0 else 0.34 * sin(i * pi / 8)) for i in range(16)], 0.82, 0.865)
+_aro = torus(0.80, 0.035, segs=44, rings=8) | move(0, 0, 0.845)
+_joya = sphere(0.20, segs=20, rings=12) | scale(1, 1, 0.5) | move(0, 0, 0.865)
+_cier = [union([box(0.34, 0.30, 0.05) | bevel(sharp, 0.015) | move(1.68, y, 0.855), box(0.05, 0.24, 0.74) | bevel(sharp, 0.012) | move(1.825, y, 0.46), box(0.34, 0.30, 0.05) | bevel(sharp, 0.015) | move(1.68, y, -0.012)]) for y in [-1.0, 1.0]]
+libro_metal = union(_esqs + _cier + [_rombo, _aro, _joya]) | mat("laton", color=(0.8, 0.6, 0.25), metallic=1.0, roughness=0.4)
+
+# Vela a medio gastar en su palmatoria.
+_cera = revolve([(0, 0.18), (0.50, 0.18), (0.46, 0.34), (0.44, 1.2), (0.45, 2.30), (0.47, 2.44), (0.41, 2.50), (0.30, 2.36), (0.12, 2.30), (0, 2.30)], segs=36)
+_got = [union([sweep(circle2d(0.075, segs=10), [(0.44 * cos(a), 0.44 * sin(a), 2.42), (0.475 * cos(a), 0.475 * sin(a), 2.42 - l * 0.4), (0.465 * cos(a), 0.465 * sin(a), 2.42 - l)], scales=[1.0, 0.8, 0.95]), sphere(0.095, segs=12, rings=9) | scale(1, 1, 1.35) | move(0.47 * cos(a), 0.47 * sin(a), 2.40 - l)]) for (a, l) in [(0.3, 0.9), (1.1, 0.45), (1.9, 1.35), (2.8, 0.7), (3.6, 1.6), (4.3, 0.55), (4.9, 1.1), (5.7, 0.35)]]
+vela_cera = union([_cera] + _got) | mat("cera", color=(0.93, 0.85, 0.68), metallic=0.0, roughness=0.5)
+vela_pabilo = sweep(circle2d(0.028, segs=8), [(0, 0, 2.26), (0.01, 0, 2.42), (0.05, 0, 2.58)]) | mat("ascua", color=(0.1, 0.06, 0.05), metallic=0.0, roughness=1.0)
+_plato = revolve([(0, 0.02), (0.62, 0.02), (0.98, 0.10), (1.16, 0.26), (1.21, 0.27), (1.21, 0.31), (1.13, 0.31), (0.94, 0.17), (0.60, 0.09), (0.56, 0.12), (0.56, 0.42), (0.50, 0.42), (0.50, 0.12), (0, 0.12)], segs=48)
+_asa = torus(0.26, 0.045, segs=28, rings=9) | rot(90, 0, 0) | move(1.42, 0, 0.30)
+vela_plato = union([_plato, _asa]) | mat("laton", color=(0.8, 0.6, 0.25), metallic=1.0, roughness=0.4)
+
+# Poción.
+frasco = revolve([(0, 0.0), (0.42, 0.0), (0.62, 0.10), (0.74, 0.34), (0.72, 0.62), (0.55, 0.90), (0.27, 1.08), (0.20, 1.20), (0.20, 1.52), (0.29, 1.56), (0.29, 1.64), (0.15, 1.64), (0.15, 1.18), (0.22, 1.04), (0.49, 0.86), (0.65, 0.60), (0.67, 0.35), (0.57, 0.14), (0.40, 0.06), (0, 0.06)], segs=40) | mat("vidrio", color=(0.7, 0.85, 0.85, 0.3), metallic=0.0, roughness=0.08)
+pocion = revolve([(0, 0.07), (0.39, 0.07), (0.555, 0.15), (0.655, 0.355), (0.635, 0.60), (0, 0.60)], segs=36) | mat("pocion", color=(0.7, 0.05, 0.12), metallic=0.0, roughness=0.2)
+_corcho = cone(0.145, 0.185, 0.36, segs=18) | move(0, 0, 1.70)
+corcho = _corcho | mat("madera", color=(0.55, 0.38, 0.22), metallic=0.0, roughness=0.95)

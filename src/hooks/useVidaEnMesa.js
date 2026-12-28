@@ -14,6 +14,8 @@ const CAMPOS_VIVOS = [
   ...['nombre', 'clase', 'subclase', 'clase_jjk', 'grado', 'nivel', 'caracteristicas', 'clase_armadura'],
   ...['puntos_vida', 'condiciones', 'ajustes_mesa', 'salvaciones_muerte', 'concentracion', 'energia_maldita', 'asistencia', 'tecnica_compartida'],
   'avatar_foco', 'avatar_fecha', 'voto', 'ofrece', 'recogidos',
+  // Tierra Media: de aquí salen la Comunidad y lo que ve quien dirige.
+  ...['sistema', 'vocacion', 'senda', 'cultura', 'subcultura', 'virtudes', 'equipo', 'sombra', 'comunidad'],
 ];
 const SELECCION_VIVA = ['id', ...CAMPOS_VIVOS.map((c) => `${c}:datos_ficha->${c}`)].join(',');
 const INTENTOS = 5;

@@ -1,3 +1,4 @@
+import { SISTEMA_TIERRA_MEDIA } from '../dominio/sistemas.js';
 import { AMBIENTE_PROPIO, sonidoDeMesa } from '../dominio/sonidos.js';
 import { guardarLocal } from './almacen.js';
 import { cargarSonidos, escucharSonidos, estadoSonidos } from './sonidosPropios.js';
@@ -8,11 +9,17 @@ import { cargarSonidos, escucharSonidos, estadoSonidos } from './sonidosPropios.
 // pone otra cosa solo para él. El navegador no deja sonar nada hasta que se toca
 // la página, así que si hace falta se espera al primer toque.
 
-export const AMBIENTES = [
+const AMBIENTES = [
   ['taberna', 'Taberna'], ['bosque', 'Bosque'], ['exploracion', 'Exploración'], ['tormenta', 'Tormenta'], ['combate', 'Combate'],
   ['misterio', 'Misterio'], ['cueva', 'Cueva'], ['mar', 'Mar'], ['desierto', 'Desierto'], ['metro', 'Metro'],
 ];
-export const nombreAmbiente = (clave) => AMBIENTES.find(([c]) => c === clave)?.[1] || null;
+// Los mismos sonidos, con nombres de la Tierra Media y sin los que allí no pintan nada.
+const AMBIENTES_TIERRA_MEDIA = [
+  ['taberna', 'Posada'], ['exploracion', 'Camino'], ['bosque', 'Bosque'], ['tormenta', 'Tormenta'],
+  ['misterio', 'Ruinas'], ['cueva', 'Minas'], ['mar', 'Puertos'], ['combate', 'Batalla'],
+];
+export const ambientesDe = (sistema) => (sistema === SISTEMA_TIERRA_MEDIA ? AMBIENTES_TIERRA_MEDIA : AMBIENTES);
+export const nombreAmbiente = (clave, sistema) => [...ambientesDe(sistema), ...AMBIENTES].find(([c]) => c === clave)?.[1] || null;
 
 const CLAVE = 'ambiente';
 const FUNDIDO = 1.6;

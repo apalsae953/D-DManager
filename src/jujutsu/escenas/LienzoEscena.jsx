@@ -4,11 +4,20 @@ import { crearCampana } from './campana.js';
 import { crearMilSellos } from './sellos.js';
 import { crearSieteTres, crearTribunal, crearVacio } from './fondosPersonajes.js';
 import { PERSONAJE_POR_CLAVE } from './personajes.js';
+import { Figura } from '../../tierramedia/escenas/Figura.jsx';
+import { useFoto } from '../../tierramedia/escenas/fotosPropias.js';
+import { pavesas } from './utiles.js';
 import { crearDado } from '../../escenasDnd/dado.js';
 import { crearOjo } from '../../escenasDnd/ojo.js';
 import { crearUmbral } from '../../escenasDnd/umbral.js';
 import { menosMovimiento } from '../../servicios/ajustes.js';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
+
+// Solo el polvo de luz, para ponerlo sobre una foto.
+const crearPavesas = (w, h) => (ctx, t) => {
+  ctx.clearRect(0, 0, w, h);
+  pavesas(ctx, w, h, t, 80, '#ffb45c', Math.max(1.5, Math.min(w, h) / 420));
+};
 
 const FABRICAS = {
   gojo: crearVacio,
@@ -20,19 +29,24 @@ const FABRICAS = {
   dado: crearDado,
   ojo: crearOjo,
   umbral: crearUmbral,
+  pavesas: crearPavesas,
 };
 const FOCO_CENTRO = { x: 0.5, y: 0.45 };
 const INSTANTE_FIJO = 8.15; // fotograma de las miniaturas: las tres escenas lucen
 
-// Escena completa: el fondo animado y, si es de un personaje, su figura delante.
+// Escena completa: el fondo animado y, si es de un personaje, su figura delante. Las de la
+// Tierra Media son figuras (`Figura`), que se pueden cambiar por una foto propia.
 // Quien la usa le da el encuadre con una clase (`.entrada-modo`, `.portada-jj`…).
 // `encuadre` es el `object-position` de la imagen propia.
 export function Escena({ escena, imagen, encuadre, foco, ...resto }) {
   const { ilustraciones } = useAjustes().ajustes;
+  const foto = useFoto(escena);
   // Las miniaturas de los selectores se ven siempre.
   if (!ilustraciones && !resto.quieta) return null;
   // La propia tarda un instante en abrirse: hasta entonces se queda el fondo.
   if (escena === 'imagen') return imagen ? <img src={imagen} alt="" className="escena-foto" style={{ objectPosition: encuadre }} /> : null;
+  if (foto) return <Figura key={escena} foto={foto} mini={resto.quieta} />;
+  if (!FABRICAS[escena]) return null;
   const personaje = PERSONAJE_POR_CLAVE[escena];
   return (
     <>

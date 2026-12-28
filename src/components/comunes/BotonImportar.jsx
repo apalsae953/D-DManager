@@ -5,7 +5,7 @@ import { importarFichas } from '../../dominio/copiaFicha.js';
 
 // Recupera una ficha exportada, o todas las de una copia. `comprobar` la pasa por el motor de reglas: si
 // falla, no se guarda nada.
-export function BotonImportar({ sistema, comprobar, onImportar, className }) {
+export function BotonImportar({ sistema, comprobar, onImportar, className, texto = 'Importar' }) {
   const { avisar } = useAvisos();
   const entrada = useRef(null);
 
@@ -36,7 +36,7 @@ export function BotonImportar({ sistema, comprobar, onImportar, className }) {
   return (
     <>
       <button type="button" onClick={() => entrada.current.click()} className={className}>
-        <Upload className="h-4 w-4" /> Importar
+        <Upload className="h-4 w-4" aria-hidden="true" /> {texto}
       </button>
       <input ref={entrada} type="file" accept="application/json,.json" onChange={alElegir} className="hidden" aria-label="Archivo de la ficha" />
     </>

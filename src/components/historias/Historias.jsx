@@ -40,7 +40,7 @@ export function Historias({ campanaId, sistema, mundo, cambiar, fichas }) {
   const ancha = usePantalla('(min-width: 1024px)');
   const [forma, setForma] = useState(() => (window.matchMedia('(min-width: 640px)').matches ? 'arbol' : 'lista'));
 
-  const hayBiblioteca = useHayBiblioteca();
+  const hayBiblioteca = useHayBiblioteca(sistema);
   const [biblioteca, setBiblioteca] = useState(false);
 
   useEffect(() => {

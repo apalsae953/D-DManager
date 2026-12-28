@@ -1,12 +1,16 @@
 import { recalcularPersonaje } from '../motor/index.js';
 import { recalcularHechicero } from '../jujutsu/motor/hechicero.js';
-import { esFichaDe, SISTEMA_JUJUTSU } from './sistemas.js';
+import { normalizarHeroe } from '../tierramedia/motor/crear.js';
+import { recalcularHeroe } from '../tierramedia/motor/heroe.js';
+import { esFichaDe, SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from './sistemas.js';
 import { ponerAlDia } from './ajustesMesa.js';
 
 const esJujutsu = esFichaDe(SISTEMA_JUJUTSU);
+const esTierraMedia = esFichaDe(SISTEMA_TIERRA_MEDIA);
 
 // Máximo de vida de una ficha completa, con el motor de su propio modo.
 export function vidaMaxima(ficha) {
+  if (esTierraMedia(ficha)) return recalcularHeroe(normalizarHeroe(ficha)).puntosVida.maximo;
   return (esJujutsu(ficha) ? recalcularHechicero(ficha) : recalcularPersonaje(ficha)).puntosVida.maximo;
 }
 

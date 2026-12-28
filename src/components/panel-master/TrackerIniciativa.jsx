@@ -1,9 +1,13 @@
-import { Swords, ChevronLeft, ChevronRight, Plus, Trash2, Eye, EyeOff, Skull, User } from 'lucide-react';
+import { useState } from 'react';
+import { Swords, ChevronLeft, ChevronRight, Plus, Trash2, Eye, EyeOff, ScrollText, Skull, User } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { CampoVida, CondicionesRapidas, VidaRapida } from '../combate/FilaIniciativa.jsx';
+import { esDeBichopedia } from '../../dominio/fichadas.js';
+import { FichaDeCombate } from './FichaDeCombate.jsx';
 
 export function TrackerIniciativa({
   participantes,
+  monstruos = [],
   ronda,
   turnoActivoId,
   combateIniciado,
@@ -17,6 +21,8 @@ export function TrackerIniciativa({
   onAbrirModalAgregar,
 }) {
   const { confirmar } = useAvisos();
+  const [consultada, setConsultada] = useState(null); // la criatura cuya ficha se está viendo
+  const tieneFicha = ({ monstruo_id: id }) => Boolean(id) && (esDeBichopedia(id) || monstruos.some((m) => m.id === id));
   // Terminar vacía la lista entera: se pregunta antes.
   const terminar = async () => {
     const seguro = await confirmar({ titulo: '¿Terminar el combate?', mensaje: 'Se vacía la iniciativa con la vida y las condiciones de cada participante.', textoConfirmar: 'Terminar' });
@@ -73,17 +79,19 @@ export function TrackerIniciativa({
             key={p.id}
             participante={p}
             activo={p.id === turnoActivoId}
+            onVerFicha={tieneFicha(p) ? () => setConsultada(p) : undefined}
             onQuitar={() => onQuitar(p.id)}
             onActualizar={(cambios) => onActualizar(p.id, cambios)}
             onAjustarVida={(tipo, cantidad) => onAjustarVida(p.id, tipo, cantidad)}
           />
         ))}
       </div>
+      {consultada && <FichaDeCombate id={consultada.monstruo_id} monstruos={monstruos} onCerrar={() => setConsultada(null)} />}
     </div>
   );
 }
 
-function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjustarVida }) {
+function FilaParticipante({ participante, activo, onVerFicha, onQuitar, onActualizar, onAjustarVida }) {
   const esMonstruo = !participante.personaje_id;
 
   const nombre = participante.nombre_visible;
@@ -127,6 +135,11 @@ function FilaParticipante({ participante, activo, onQuitar, onActualizar, onAjus
         </label>
 
         <div className="ml-auto flex items-center">
+        {onVerFicha && (
+          <button onClick={onVerFicha} title="Ver su ficha" aria-label={`Ver la ficha de ${nombre}`} className="rounded p-1.5 text-amber-300 hover:bg-white/10 transition-colors">
+            <ScrollText className="h-4 w-4" />
+          </button>
+        )}
         <button
           onClick={() => onActualizar({ visible_para_jugadores: !participante.visible_para_jugadores })}
           title={participante.visible_para_jugadores ? 'Visible para jugadores' : 'Oculto para jugadores'}

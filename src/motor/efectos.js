@@ -1,5 +1,5 @@
 // Lo que dura unos turnos: los efectos en marcha y, en Jujutsu, las partidas
-// guardadas. Viven en la ficha (`efectos` y `guardados`) y valen para los dos modos.
+// guardadas. Viven en la ficha (`efectos` y `guardados`) y valen para todos los modos.
 // Con `turnos: null` no se cuenta nada: siguen hasta que se quitan.
 
 export const TURNOS_MAXIMOS = 100;

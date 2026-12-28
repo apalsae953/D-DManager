@@ -68,10 +68,13 @@ export function glifo(ctx, x, y, lado, azar) {
 const ANCHO_SELLO = 72;
 const ALTO_SELLO = 190;
 
-// Seis talismanes de papel distintos, dibujados una vez y reutilizados.
-export function crearSellos() {
+// Seis talismanes de papel distintos, dibujados una vez y reutilizados. `detalle`: cuántas
+// veces más grandes, para verlos de cerca.
+export function crearSellos(detalle = 1) {
   return Array.from({ length: 6 }, (_, i) =>
-    capa(ANCHO_SELLO, ALTO_SELLO, (ctx, w, h) => {
+    capa(ANCHO_SELLO * detalle, ALTO_SELLO * detalle, (ctx) => {
+      const [w, h] = [ANCHO_SELLO, ALTO_SELLO];
+      ctx.scale(detalle, detalle);
       const azar = azarFijo(97 + i * 131);
       ctx.fillStyle = degradado(ctx, 0, 0, w, h, [
         [0, '#f6ead0'],

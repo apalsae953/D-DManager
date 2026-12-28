@@ -5,7 +5,7 @@ import { participantesDe } from '../dominio/participantes.js';
 import { useMundo } from './useMundo.js';
 import { useAvisos } from '../contexto/ContextoAvisos.jsx';
 
-// Lo que hace quien dirige y es igual en los dos modos: su mundo, retirar lo que ya
+// Lo que hace quien dirige y es igual en todos los modos: su mundo, retirar lo que ya
 // han cogido los jugadores y meter criaturas o personajes en la iniciativa.
 export function useDireccion({ campana, mesa, fichas, criaturas, participantes, agregarParticipante, onGuardarBitacora }) {
   const { avisar } = useAvisos();
@@ -17,12 +17,12 @@ export function useDireccion({ campana, mesa, fichas, criaturas, participantes, 
     if (cogidos) quitar(...cogidos.split(' ').map((id) => PREFIJO_REGALO + id));
   }, [cogidos, quitar]);
 
-  // `lista`: [{ id, cantidad }] del bestiario.
+  // `lista`: [{ id, cantidad }] del bestiario, o de las que se pasen en `entre`.
   const llevarCriaturas = useCallback(
-    (lista) => {
+    (lista, entre = criaturas) => {
       const enUso = participantes.map((p) => p.nombre_visible);
       const nuevos = lista.flatMap(({ id, cantidad = 1 }) => {
-        const criatura = criaturas.find((c) => c.id === id);
+        const criatura = entre.find((c) => c.id === id);
         if (!criatura) return [];
         const grupo = participantesDe(criatura, cantidad, enUso);
         enUso.push(...grupo.map((p) => p.nombre_visible));

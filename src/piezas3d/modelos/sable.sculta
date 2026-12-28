@@ -1,0 +1,27 @@
+# Dos empuñaduras inventadas. La hoja sale hacia +z desde z = 1.5. Una unidad son 10 cm.
+# Luz: puño de cuero en espiral y un cristal a la vista en su jaula.
+_eje = revolve([(0, -1.52), (0.10, -1.52), (0.17, -1.47), (0.195, -1.40), (0.195, -1.33), (0.15, -1.29), (0.15, -1.25), (0.21, -1.21), (0.21, -1.10), (0.165, -1.07), (0.155, -1.0), (0.155, 0.16), (0.20, 0.20), (0.215, 0.25), (0.215, 0.36), (0.17, 0.40), (0, 0.40)], segs=40)
+_ran = [box(0.03, 0.12, 0.075) | move(0.20, 0, -1.155) | rot(0, 0, i * 30) for i in range(12)]
+_cue = revolve([(0, 0.86), (0.17, 0.86), (0.215, 0.90), (0.215, 1.00), (0.16, 1.04), (0.16, 1.10), (0.20, 1.14), (0.20, 1.19), (0.175, 1.22), (0.215, 1.44), (0.235, 1.50), (0.19, 1.50), (0.165, 1.42), (0.13, 1.28), (0, 1.28)], segs=40)
+_mue = [box(0.10, 0.085, 0.30) | move(0.20, 0, 1.44) | rot(0, 0, i * 60 + 30) for i in range(6)]
+luz_acero = union([_eje | cut(_ran), _cue | cut(_mue)]) | mat("acero", color=(0.8, 0.82, 0.86), metallic=1.0, roughness=0.22)
+_bar = [extrude2d(fillet2d([(0.145, 0.38, 0), (0.205, 0.38, 0.02), (0.185, 0.63, 0.06), (0.205, 0.88, 0.02), (0.145, 0.88, 0), (0.150, 0.63, 0.06)], segs=5), -0.026, 0.026, plane="xz") | bevel(sharp, 0.007) | rot(0, 0, i * 90 + 45) for i in range(4)]
+_aro = [torus(0.166, 0.020, segs=40, rings=10) | move(0, 0, z) for z in [-1.045, 0.175, 1.07]]
+_bot = union([box(0.085, 0.10, 0.34) | bevel(all, 0.016, segs=2) | move(0, -0.185, 1.04), cyl(0.036, 0.05, segs=20, axis=y) | move(0, -0.235, 1.12), cyl(0.024, 0.05, segs=16, axis=y) | move(0, -0.235, 1.01), cyl(0.024, 0.05, segs=16, axis=y) | move(0, -0.235, 0.94)])
+_col = torus(0.085, 0.017, segs=26, rings=8) | rot(90, 0, 0) | move(0, 0, -1.585)
+luz_laton = union(_bar + _aro + [_bot, _col]) | mat("laton", color=(0.80, 0.60, 0.28), metallic=1.0, roughness=0.3)
+luz_cuero = union([torus(0.152, 0.040, segs=24, rings=6) | rot(15, 0, 0) | move(0, 0, -0.98 + i * 0.076) for i in range(15)]) | mat("cuero", color=(0.16, 0.08, 0.05), metallic=0.0, roughness=0.65)
+cristal = union([cone(0.058, 0.066, 0.24, segs=6) | move(0, 0, 0.63), cone(0.066, 0.004, 0.12, segs=6) | move(0, 0, 0.81), cone(0.006, 0.058, 0.09, segs=6) | move(0, 0, 0.465)]) | mat("cristal", color=(0.7, 0.85, 1.0), metallic=0.0, roughness=0.1)
+# Oscuridad: seis caras, chapas y tres garras alrededor de la hoja.
+def hexa(r, z0, z1) = extrude2d(regpoly2d(6, r), z0, z1)
+_nuc = union([hexa(0.165, -1.46, 1.16), hexa(0.205, -1.30, -1.02), hexa(0.205, 0.30, 0.52), hexa(0.215, 0.98, 1.18)]) | bevel(sharp, 0.012)
+_pom = loft([(-1.62, [(0.03 * cos(i * pi / 3), 0.03 * sin(i * pi / 3)) for i in range(6)]), (-1.44, [(0.18 * cos(i * pi / 3), 0.18 * sin(i * pi / 3)) for i in range(6)]), (-1.36, [(0.18 * cos(i * pi / 3), 0.18 * sin(i * pi / 3)) for i in range(6)])])
+_ven = [box(0.10, 0.045, 0.30) | move(0.165, 0, 0.76) | rot(0, 0, i * 60 + 30) for i in range(6)]
+oscuro_laca = union([_nuc, _pom]) | cut(_ven) | mat("laca", color=(0.03, 0.03, 0.035), metallic=0.3, roughness=0.25)
+_gar = extrude2d(fillet2d([(0.10, 0.92, 0), (0.24, 0.92, 0.03), (0.285, 1.14, 0.05), (0.235, 1.44, 0.10), (0.135, 1.70, 0), (0.165, 1.42, 0.10), (0.175, 1.18, 0.03), (0.10, 1.14, 0)], segs=6), -0.040, 0.040, plane="xz") | bevel(sharp, 0.012)
+_chp = extrude2d(fillet2d([(-0.052, -0.92, 0.012), (0.052, -0.92, 0.012), (0.052, 0.10, 0.012), (0, 0.22, 0.012), (-0.052, 0.10, 0.012)], segs=3), 0.125, 0.178, plane="xz") | bevel(sharp, 0.006)
+_mus = [box(0.14, 0.05, 0.022) | move(0, -0.185, -0.86 + i * 0.085) for i in range(11)]
+_lam = union([_chp | rot(0, 0, 180) | cut(_mus)])
+oscuro_hierro = union([_gar | rot(0, 0, i * 120 + 90) for i in range(3)] + [_lam | rot(0, 0, i * 60 + 0) for i in range(6)] + [cyl(0.016, 0.04, segs=10, axis=y) | move(0, -0.182, z) | rot(0, 0, i * 60) for i in range(6) for z in [-1.24, -1.08, 0.41]]) | mat("hierro", color=(0.35, 0.36, 0.4), metallic=1.0, roughness=0.35)
+brasa = hexa(0.125, 0.56, 0.95) | mat("cristal", color=(1.0, 0.2, 0.15), metallic=0.0, roughness=0.2)
+roca = icosphere(1.0, subdiv=2) | deform("noise", amount=0.34, scale=1.1, octaves=4, seed=5) | scale(1.25, 0.9, 0.8) | mat("piedra", color=(0.4, 0.38, 0.36), metallic=0.0, roughness=0.95)

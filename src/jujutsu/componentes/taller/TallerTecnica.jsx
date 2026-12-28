@@ -28,7 +28,7 @@ export function TallerTecnica({ juego, enJuego = false, soloLectura = false, con
   const tecnica = hechicero.tecnica_innata;
   const propia = Boolean(tecnica?.propia);
   const editable = propia && !soloLectura;
-  const hayBiblioteca = useHayBiblioteca() && !soloLectura;
+  const hayBiblioteca = useHayBiblioteca('jujutsu') && !soloLectura;
   const [biblioteca, setBiblioteca] = useState(false);
 
   const cambiarPor = async (nueva) => {

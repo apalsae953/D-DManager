@@ -74,14 +74,14 @@ test('el árbol de cada clase tiene sus 20 niveles, con texto y con su subclase'
   assert.deepEqual(clasesDe({ clase: 'Cocinero', nivel: 4 }), []);
 });
 
-test('la hoja para imprimir sale entera en los dos modos y sin apartados vacíos', () => {
+test('la hoja para imprimir sale entera en todos los modos y sin apartados vacíos', () => {
   const nombres = { nombreRaza: (r) => r || '', nombreClase: (c) => c || '' };
-  const dnd = hojaDe({ ...crearPersonajePorDefecto(), nombre: 'Lía', clase: 'Mago', nivel: 5, equipo: [{ nombre: 'Daga', tipo: 'Arma', daño: '1d4 Perforante', propiedades: 'Sutil', equipado: true }], hechizos: [{ nombre: 'Escudo', nivel: 1, preparado: true }], monedas: { po: 7 } }, false, nombres);
+  const dnd = hojaDe({ ...crearPersonajePorDefecto(), nombre: 'Lía', clase: 'Mago', nivel: 5, equipo: [{ nombre: 'Daga', tipo: 'Arma', daño: '1d4 Perforante', propiedades: 'Sutil', equipado: true }], hechizos: [{ nombre: 'Escudo', nivel: 1, preparado: true }], monedas: { po: 7 } }, nombres);
   assert.equal(dnd.ataques[0].nombre, 'Daga');
   assert.ok(dnd.cifras.every(([n, v]) => n && !/undefined|NaN|\[object/.test(String(v))), JSON.stringify(dnd.cifras));
   assert.ok(dnd.apartados.some((a) => a.titulo === 'Conjuros de nivel 1') && !dnd.apartados.some((a) => a.titulo === 'Trucos'));
   assert.equal(dnd.apartados.find((a) => a.titulo === 'Monedas').cosas[0].nombre, '7 de oro');
-  const jjk = hojaDe(normalizarHechicero({ ...crearHechiceroPorDefecto(), nombre: 'Rin', nivel: 7, dinero: 1200, votos_vinculantes: [{ nombre: 'Voto', condicion: 'algo' }] }), true, nombres);
+  const jjk = hojaDe(normalizarHechicero({ ...crearHechiceroPorDefecto(), nombre: 'Rin', nivel: 7, dinero: 1200, votos_vinculantes: [{ nombre: 'Voto', condicion: 'algo' }] }), nombres);
   assert.ok(jjk.cifras.every(([n, v]) => n && !/undefined|NaN|\[object/.test(String(v))), JSON.stringify(jjk.cifras));
   assert.ok(!/undefined|NaN|\[object/.test(JSON.stringify(jjk)));
   assert.ok(jjk.apartados.every((a) => a.cosas.length || a.texto));

@@ -1,3 +1,4 @@
+import { leerFichadas } from './fichadas.js';
 import { PREFIJO_IMAGEN, PREFIJO_NORMA, PREFIJO_NOTA } from './mesaCampana.js';
 import { filasPublicas, leerMundo, mundoDe } from './mundo.js';
 import { CONFIGURACION_PARTIDA_POR_DEFECTO, sistemaDeCampana } from './sistemas.js';
@@ -43,7 +44,7 @@ const esObjeto = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v)
 export function leerCampana(datos) {
   if (!esObjeto(datos) || !texto(datos.nombre, 80).trim()) return null;
   const { nivel, jugadores } = datos.configuracion || {};
-  const { sesiones, combates } = datos.bitacora || {};
+  const { sesiones, combates, fichados } = datos.bitacora || {};
   const imagenSana = (f) => !f.clave_regla.startsWith(PREFIJO_IMAGEN) || /^data:image\//i.test(f.valor_regla?.imagen || '');
   return {
     nombre: texto(datos.nombre, 80).trim(),
@@ -54,6 +55,7 @@ export function leerCampana(datos) {
       sesiones: Array.isArray(sesiones) ? sesiones.filter(esObjeto) : [],
       combates: Array.isArray(combates) ? combates.filter(esObjeto) : [],
       ...leerMundo(datos.bitacora),
+      ...(Array.isArray(fichados) && { fichados: leerFichadas(fichados) }),
     },
     filas: (Array.isArray(datos.filas) ? datos.filas : [])
       .filter((f) => viaja(f) && imagenSana(f))

@@ -1,5 +1,5 @@
 /* Dados, paleta de comandos, estado de combate y entrada de cada modo.
-   Las piezas comunes a los dos modos toman sus colores de estas variables. */
+   Las piezas comunes a todos los modos toman sus colores de estas variables. */
 
 [data-sistema='dnd'] {
   --pz-fondo: #121110;

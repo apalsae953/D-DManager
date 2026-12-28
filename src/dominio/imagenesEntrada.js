@@ -9,12 +9,14 @@ const idDe = (clave) => (clave?.startsWith('propia:') ? clave.slice(7) : null);
 
 export const propiasDe = (imagenes, sistema) => imagenes.filter((i) => i.sistema === sistema);
 
-// La elección que de verdad se puede cumplir: una imagen que ya no está vuelve al azar.
-export function eleccionValida(guardada, propias, hayAntigua = false) {
+// La elección que de verdad se puede cumplir: una imagen que ya no está vuelve al azar, y una
+// escena retirada también, si se dan las `escenas` que quedan.
+export function eleccionValida(guardada, propias, hayAntigua = false, escenas = null) {
   if (!guardada) return 'azar';
   if (guardada === 'imagen') return hayAntigua ? guardada : 'azar';
   if (guardada === MIAS) return propias.length ? guardada : 'azar';
   const id = idDe(guardada);
+  if (!id && escenas && !escenas.includes(guardada)) return 'azar';
   return id && !propias.some((p) => p.id === id) ? 'azar' : guardada;
 }
 

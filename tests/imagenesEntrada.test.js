@@ -15,6 +15,9 @@ test('una elección que ya no se puede cumplir vuelve al azar', () => {
   // La única que cabía antes, mientras no se haya pasado al almacén nuevo.
   assert.equal(eleccionValida('imagen', [], true), 'imagen');
   assert.equal(eleccionValida('imagen', [], false), 'azar');
+  // Una escena que ya no existe en ese modo.
+  assert.equal(eleccionValida('camino', propias, false, ['bolson']), 'azar');
+  assert.equal(eleccionValida('bolson', propias, false, ['bolson']), 'bolson');
   assert.equal(propiaElegida('propia:a', propias), propias[0]);
   assert.equal(propiaElegida('umbral', propias), null);
 });

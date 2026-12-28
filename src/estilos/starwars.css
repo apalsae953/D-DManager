@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62,900;125,900&display=swap');
+
+/* Star Wars, próximamente. Primero el salto al hiperespacio, con el nombre alejándose
+   hasta quedarse de fondo; al llegar se enciende el sable y sale «Próximamente». */
+
+.sw {
+  --sw-hoja: #58a6ff;
+  --sw-llega: 2.7s;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: #000;
+  font-family: 'Archivo', 'Arial Black', system-ui, sans-serif;
+  font-stretch: 125%;
+  animation: sw-entra 260ms ease-out;
+}
+.sw.es-oscuro { --sw-hoja: #ff3b30; }
+.sw-estrellas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.sw-prologo { position: absolute; top: 44%; padding: 0 1.5rem; max-width: 34rem; text-align: center; font-family: 'Inter', system-ui, sans-serif; font-stretch: normal; font-size: clamp(1.05rem, 3.4vw, 1.6rem); line-height: 1.4; color: #6fb4e8; opacity: 0; animation: sw-prologo 2.1s ease-in-out both; }
+
+/* Las dos palabras tienen cuatro letras: apiladas llenan la pantalla. */
+.sw-fondo { position: absolute; top: 45%; left: 50%; display: grid; text-align: center; font-size: min(24.5vw, 46dvh); font-weight: 900; line-height: 0.8; text-transform: uppercase; color: rgba(255, 222, 60, 0.05); -webkit-text-stroke: max(1.5px, 0.012em) rgba(255, 222, 60, 0.62); transform: translate(-50%, -50%); animation: sw-aleja 2.5s 0.9s cubic-bezier(0.1, 0.75, 0.2, 1) both; user-select: none; pointer-events: none; }
+
+/* En vertical, letra estrecha y arriba, para que no choque con el texto. */
+@media (orientation: portrait) {
+  .sw-fondo { top: 27%; font-stretch: 62%; font-size: min(43vw, 27dvh); }
+  .sw-centro { margin-top: 24dvh; }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .sw-centro { margin-top: 2.5rem; gap: 0; }
+  .sw .sw-velo { background: radial-gradient(ellipse 58vw 60dvh at 50% 55%, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.5) 55%, transparent); }
+  .sw-centro .sw-titulo { font-size: min(6vw, 5.6rem); }
+}
+
+.sw-planeta { position: absolute; left: 50%; bottom: calc(-190vmax + 17dvh); width: 190vmax; height: 190vmax; border-radius: 50%; background: radial-gradient(circle at 50% 0, #101a2b 0, #05070c 16%, #000 30%); box-shadow: inset 0 3px 2px -1px color-mix(in srgb, var(--sw-hoja) 55%, #fff), inset 0 1.6rem 3.5rem -1.4rem var(--sw-hoja), 0 -0.7rem 4.5rem -0.6rem var(--sw-hoja); transform: translateX(-50%); transition: box-shadow 500ms ease-out; animation: sw-planeta 1.6s var(--sw-llega) cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.sw-centro { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.35rem; width: min(100%, 62rem); padding: 0 1rem; text-align: center; }
+/* Oscurece el nombre de detrás para que el texto se lea; va por debajo del sable. */
+.sw-velo { position: absolute; inset: 0; background: radial-gradient(ellipse 58vw 15rem at 50% 50%, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.5) 55%, transparent); animation: sw-entra 500ms var(--sw-llega) both; }
+@media (orientation: portrait) { .sw-velo { background: radial-gradient(ellipse 90vw 17rem at 50% 62%, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.5) 55%, transparent); } }
+.sw .p3 { pointer-events: none; }
+.sw.en-3d .sw-planeta, .sw.en-3d .sw-sable > span { visibility: hidden; }
+.sw-titulo { font-size: min(7.4vw, 5.6rem); font-weight: 900; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; text-shadow: 0 0 0.5em color-mix(in srgb, var(--sw-hoja) 80%, transparent); transition: text-shadow 400ms; animation: sw-titulo 900ms calc(var(--sw-llega) + 0.25s) cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.sw-sable { display: flex; align-items: center; width: 100%; min-height: 3.25rem; cursor: pointer; }
+.sw-mango { flex: 0 0 clamp(3.6rem, 13vw, 7rem); height: 1rem; border-radius: 0.2rem; background: linear-gradient(90deg, #6d737b 0 8%, #22252a 8% 14%, #a9b0b9 14% 20%, #22252a 20% 26%, #a9b0b9 26% 32%, #22252a 32% 38%, #8e959e 38% 78%, #22252a 78% 82%, #c9ced4 82%); box-shadow: inset 0 0.3rem 0.25rem -0.2rem rgba(255, 255, 255, 0.7), inset 0 -0.35rem 0.3rem -0.15rem rgba(0, 0, 0, 0.75); animation: sw-entra 300ms var(--sw-llega) both; }
+.sw-hoja { flex: 1; height: 0.62rem; border-radius: 0 999px 999px 0; background: linear-gradient(#fff, #fff) 0 50% / 100% 46% no-repeat, color-mix(in srgb, var(--sw-hoja) 60%, #fff); box-shadow: 0 0 0.5rem 0.1rem var(--sw-hoja), 0 0 1.8rem 0.35rem var(--sw-hoja); transform-origin: left; transition: box-shadow 300ms, background-color 300ms; animation: sw-enciende 420ms calc(var(--sw-llega) + 0.1s) cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@media (hover: hover) { .sw-sable:hover .sw-hoja { box-shadow: 0 0 0.6rem 0.15rem var(--sw-hoja), 0 0 2.8rem 0.6rem var(--sw-hoja); } }
+
+.sw-frase, .sw-nota { text-shadow: 0 0 0.5rem #000, 0 1px 0.2rem #000, 0 0 1.4rem #000; font-family: 'Inter', system-ui, sans-serif; font-stretch: normal; animation: sw-entra 700ms calc(var(--sw-llega) + 0.8s) both; }
+.sw-frase { font-size: clamp(1.1rem, 3.4vw, 1.5rem); font-weight: 600; }
+.sw-nota { max-width: 34rem; font-size: 0.95rem; line-height: 1.5; color: #d3dae3; }
+.sw-volver { position: absolute; top: max(0.9rem, env(safe-area-inset-top)); left: max(0.9rem, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1rem 0.4rem 0.75rem; font-family: 'Inter', system-ui, sans-serif; font-stretch: normal; font-weight: 600; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; }
+.sw-volver svg { width: 1.1rem; height: 1.1rem; }
+.sw :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+@keyframes sw-entra { from { opacity: 0; } }
+@keyframes sw-prologo { 25%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sw-aleja { from { opacity: 0; transform: translate(-50%, -50%) scale(9); } 25% { opacity: 1; } }
+@keyframes sw-planeta { from { opacity: 0; transform: translate(-50%, 14dvh); } }
+@keyframes sw-titulo { from { opacity: 0; transform: translateY(0.6em) scale(0.94); } }
+@keyframes sw-enciende { from { transform: scaleX(0); } }
+
+/* Sin movimiento, todo está puesto desde el principio. */
+[data-animaciones='no'] .sw, [data-animaciones='no'] .sw * { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .sw, .sw * { animation: none; transition: none; } }

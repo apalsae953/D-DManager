@@ -1,4 +1,4 @@
-import { BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, MeshPhysicalMaterial, Vector3 } from 'three';
+import { BufferGeometry, CanvasTexture, Color, Data3DTexture, DataUtils, Float32BufferAttribute, HalfFloatType, LinearFilter, MeshPhysicalMaterial, RedFormat, RepeatWrapping, Vector3 } from 'three';
 import { formaDe, punto, unitario } from './formas.js';
 
 // Cómo se ven los dados: canto redondeado, números grabados y una resina con
@@ -19,7 +19,18 @@ export const ESTILOS = {
     brillo: '#c79bff', suelo: '#17141f', sello: '#8b5cf6', borde: '#0b0a11', filo: '#8b5cf6',
     luz: '#e9e0ff', contraluz: '#7c3aed', chispa: '#b98cff',
   },
+  // Verde de capa élfica con el número en oro; las decenas, de hierro al rojo.
+  tierramedia: {
+    letra: '700 100px "Alegreya", serif',
+    oscuro: '#0a1a12', claro: '#24573b', veta: '#c9a24b', numero: '#ffe7a8', energia: 0.14,
+    decenas: { oscuro: '#120806', claro: '#4a1c0c', veta: '#ff7a2a' },
+    brillo: '#ffd98a', suelo: '#1c2019', sello: '#d2aa55', borde: '#2c1c10', filo: '#cda04a',
+    luz: '#fff1d6', contraluz: '#ff9348', chispa: '#ffd27a',
+  },
 };
+
+// Los números se graban con la letra del modo: hay que tenerla antes de dibujarlos.
+export const cargarLetra = (sistema) => Promise.race([document.fonts?.load(ESTILOS[sistema].letra, '0123456789'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
 
 const CANTO = 0.19; // radio del canto, en fracción de la distancia a las caras
 const PASOS = 5;
@@ -172,13 +183,29 @@ export function crearNumeros(caras, { decenas = false, sistema }) {
   return textura;
 }
 
+// Ruido suave a partir de una rejilla ya calculada: si se calcula en la tarjeta gráfica, la
+// primera vez tarda segundos en estar lista.
+const CELDAS = 32;
+let valores = null;
+function crearRejilla() {
+  if (!valores) {
+    const resto = (v) => v - Math.floor(v);
+    const azar = (...p) => {
+      const [x, y, z] = p.map((v) => resto(v * 0.3183099 + 0.1) * 17);
+      return resto(x * y * z * (x + y + z));
+    };
+    valores = Uint16Array.from({ length: CELDAS ** 3 }, (_, i) => DataUtils.toHalfFloat(azar(i % CELDAS, Math.floor(i / CELDAS) % CELDAS, Math.floor(i / CELDAS ** 2))));
+  }
+  const t = new Data3DTexture(valores, CELDAS, CELDAS, CELDAS);
+  Object.assign(t, { format: RedFormat, type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, wrapT: RepeatWrapping, wrapR: RepeatWrapping, unpackAlignment: 2, needsUpdate: true });
+  return t;
+}
+
 const RUIDO = /* glsl */ `
-  float azarP(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  uniform highp sampler3D uRejilla;
   float ruido(vec3 x) {
     vec3 i = floor(x), f = fract(x);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(mix(azarP(i), azarP(i + vec3(1,0,0)), f.x), mix(azarP(i + vec3(0,1,0)), azarP(i + vec3(1,1,0)), f.x), f.y),
-               mix(mix(azarP(i + vec3(0,0,1)), azarP(i + vec3(1,0,1)), f.x), mix(azarP(i + vec3(0,1,1)), azarP(i + vec3(1,1,1)), f.x), f.y), f.z);
+    return textureLod(uRejilla, (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${CELDAS}.0, 0.0).r;
   }
   float nube(vec3 p) { return ruido(p) * 0.55 + ruido(p * 2.03 + 7.0) * 0.3 + ruido(p * 4.1 + 3.0) * 0.15; }
 `;
@@ -196,6 +223,7 @@ export function crearMaterial(caras, { decenas = false, sistema, numeros }) {
     uBrillo: { value: new Color(estilo.brillo) },
     uEnergia: { value: estilo.energia },
     uSemilla: { value: Math.random() * 40 },
+    uRejilla: { value: crearRejilla() },
     uTiempo: { value: 0 },
     uGana: { value: new Vector3(0, 1, 0) },
     uAlcance: { value: formaDe(caras).alcanceCara },
@@ -242,5 +270,6 @@ export function crearMaterial(caras, { decenas = false, sistema, numeros }) {
         totalEmissiveRadiance += uBrillo * uMarca * (0.1 + smoothstep(0.25, 0.85, contorno) * 0.75);`);
   };
   material.userData.propios = propios;
+  material.addEventListener('dispose', () => propios.uRejilla.value.dispose());
   return material;
 }

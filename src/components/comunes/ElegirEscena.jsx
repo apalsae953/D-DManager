@@ -1,5 +1,6 @@
 import { Shuffle } from 'lucide-react';
 import { Escena } from '../../jujutsu/escenas/LienzoEscena.jsx';
+import { miniaturaDe } from '../../piezas3d/entradas.js';
 import { MedidasEntrada } from './MedidasImagen.jsx';
 import { MisImagenes } from './MisImagenes.jsx';
 
@@ -12,10 +13,10 @@ export function ElegirEscena({ preferencia, escenas, alAzar, sistema }) {
       <MisImagenes preferencia={preferencia} />
 
       <h3 className="mis-imagenes-titulo">Escenas de la web</h3>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={`grid gap-3 sm:grid-cols-2 ${escenas.length === 4 ? '' : 'lg:grid-cols-3'}`}>
         {escenas.map((escena) => (
           <button key={escena.clave} type="button" aria-pressed={elegida === escena.clave} onClick={() => preferencia.guardarEscena(escena.clave)} className="selector-escena">
-            <Escena escena={escena.clave} quieta />
+            {miniaturaDe(escena.clave) ? <img src={miniaturaDe(escena.clave)} alt="" width="640" height="360" loading="lazy" className="escena-foto" /> : <Escena escena={escena.clave} quieta />}
             <span>
               <strong>{escena.nombre}</strong>
               {escena.texto}

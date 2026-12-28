@@ -1,0 +1,10 @@
+# Brújula de bolsillo. «aguja» gira sobre z y «tapa» sobre la bisagra (y = 0.56, z = 0.12).
+caja = revolve([(0, 0), (0.42, 0), (0.50, 0.015), (0.55, 0.06), (0.56, 0.12), (0.555, 0.165), (0.535, 0.18), (0.505, 0.18), (0.49, 0.165), (0.485, 0.075), (0, 0.075)], segs=56) | mat("laton", color=(0.72, 0.50, 0.21), metallic=0.95, roughness=0.34)
+bisel = union([torus(0.52, 0.018, segs=56, rings=10) | move(0, 0, 0.182), box(0.16, 0.06, 0.05) | bevel(all, 0.012) | move(0, 0.565, 0.13), box(0.10, 0.07, 0.07) | bevel(all, 0.015) | move(0, -0.575, 0.12), torus(0.075, 0.016, segs=24, rings=10) | rot(0, 90, 0) | move(0, -0.67, 0.12)]) | mat("laton", color=(0.80, 0.58, 0.25), metallic=0.95, roughness=0.26)
+esfera = cyl(0.484, 0.012, segs=56, z0=0.074) | mat("hueso", color=(0.80, 0.72, 0.55), metallic=0.0, roughness=0.75)
+_ra = [box(0.006, 0.05 if i % 4 == 0 else 0.026, 0.008) | move(0, 0.44, 0.088) | rot(0, 0, i * 7.5) for i in range(48)]
+def punta(a, l, m) = extrude2d([(0, l), (m, m), (0, 0.0), (-m, m)], 0.082, 0.092) | rot(0, 0, a)
+rosa = union([punta(a, 0.36, 0.048) for a in [0, 90, 180, 270]] + [punta(a, 0.24, 0.036) for a in [45, 135, 225, 315]] + _ra + [pipe(0.405, 0.398, 0.012, segs=48) | move(0, 0, 0.087), pipe(0.17, 0.164, 0.012, segs=32) | move(0, 0, 0.087)]) | mat("tinta", color=(0.17, 0.10, 0.07), metallic=0.0, roughness=0.7)
+norte = extrude2d([(0, 0.39), (0.033, 0.02), (-0.033, 0.02)], 0.112, 0.122) | bevel(sharp, 0.003) | mat("esmalte", color=(0.55, 0.06, 0.05), metallic=0.3, roughness=0.32)
+sur = extrude2d([(0, -0.39), (0.033, 0.021), (-0.033, 0.021)], 0.112, 0.122) | bevel(sharp, 0.003) | add(cyl(0.036, 0.034, segs=20) | move(0, 0, 0.115)) | mat("acero", color=(0.75, 0.77, 0.80), metallic=0.95, roughness=0.22)
+tapa = revolve([(0, 0.075), (0.36, 0.062), (0.48, 0.035), (0.535, 0.0), (0.555, 0.0), (0.50, 0.05), (0.37, 0.082), (0, 0.095)], segs=56) | rot(180, 0, 0) | mat("laton", color=(0.72, 0.50, 0.21), metallic=0.95, roughness=0.34)

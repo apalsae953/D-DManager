@@ -1,8 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
+import { useSistema } from '../../contexto/ContextoSistema.jsx';
 import { CLAVE_AMBIENTE } from '../../dominio/mesaCampana.js';
 import { AMBIENTE_PROPIO, ambienteDe, sonidoDeMesa } from '../../dominio/sonidos.js';
-import { ajustarAmbiente, AMBIENTES, escucharAmbiente, estadoAmbiente, nombreAmbiente, pedirAmbiente, ponerPropio } from '../../servicios/ambiente.js';
+import { ajustarAmbiente, ambientesDe, escucharAmbiente, estadoAmbiente, nombreAmbiente, pedirAmbiente, ponerPropio } from '../../servicios/ambiente.js';
 import { TusSonidos, useSonidos } from './TusSonidos.jsx';
 import '../../estilos/mundo.css';
 
@@ -17,7 +18,7 @@ export function useAmbienteDeMesa(ambiente, campanaId) {
   useEffect(() => () => pedirAmbiente(null), []);
 }
 
-const nombreDe = (ambiente) => (ambiente?.clave === AMBIENTE_PROPIO ? ambiente.nombre || 'Un audio de quien dirige' : nombreAmbiente(ambiente?.clave));
+const nombreDe = (ambiente, sistema) => (ambiente?.clave === AMBIENTE_PROPIO ? ambiente.nombre || 'Un audio de quien dirige' : nombreAmbiente(ambiente?.clave, sistema));
 
 export function MandosSonido() {
   const { oir, volumen } = useAmbiente();
@@ -39,7 +40,8 @@ export function MandosSonido() {
 export function ElegirAmbiente({ mesa }) {
   const { sonidos, cargados } = useSonidos();
   const { ambiente } = mesa;
-  const suena = nombreDe(ambiente);
+  const { sistema } = useSistema();
+  const suena = nombreDe(ambiente, sistema);
   const mio = sonidoDeMesa(ambiente, sonidos);
   const deOtroAparato = ambiente?.clave === AMBIENTE_PROPIO && cargados && !mio;
   const parar = () => mesa.quitar(CLAVE_AMBIENTE);
@@ -57,7 +59,7 @@ export function ElegirAmbiente({ mesa }) {
     <section className="cp-caja">
       <h2>Ambiente</h2>
       <div className="mu-ambientes" role="group" aria-label="Qué suena en la mesa">
-        {AMBIENTES.map(([clave, etiqueta]) => (
+        {ambientesDe(sistema).map(([clave, etiqueta]) => (
           <button key={clave} type="button" className="mu-pastilla" aria-pressed={clave === ambiente?.clave} onClick={() => (clave === ambiente?.clave ? parar() : poner({ clave }))}>
             {etiqueta}
           </button>
@@ -84,7 +86,8 @@ export function ElegirAmbiente({ mesa }) {
 export function AmbienteJugador({ mesa }) {
   const { propio } = useAmbiente();
   const { sonidos, cargados } = useSonidos();
-  const nombre = nombreDe(mesa.ambiente);
+  const { sistema } = useSistema();
+  const nombre = nombreDe(mesa.ambiente, sistema);
   const mio = sonidos.find((s) => s.id === propio);
   const falta = mesa.ambiente?.clave === AMBIENTE_PROPIO && cargados && !sonidoDeMesa(mesa.ambiente, sonidos);
   return (

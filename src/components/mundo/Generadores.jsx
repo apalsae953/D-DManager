@@ -4,7 +4,9 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { TIPOS_NOMBRE } from '../../datos/generadores.js';
 import { DIFICULTADES, generarNombres, proponerRecompensa } from '../../dominio/generadores.js';
 import { nuevaFaccion, nuevoPnj, poner } from '../../dominio/mundo.js';
-import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+import { leerSistema, SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from '../../dominio/sistemas.js';
+import { Pieza3D } from '../../piezas3d/Pieza3D.jsx';
+import { useRevelar } from '../../piezas3d/useRevelar.js';
 import { ElegirQuien, EntregarAMano, useEntregar } from './Entregar.jsx';
 import '../../estilos/mundo.css';
 
@@ -19,7 +21,7 @@ const DESTINO = {
 
 function Nombres({ sistema, cambiar }) {
   const { avisar } = useAvisos();
-  const clave = sistema === SISTEMA_JUJUTSU ? 'jujutsu' : 'dnd';
+  const clave = leerSistema(sistema);
   const tipos = TIPOS_NOMBRE[clave];
   const [tipo, setTipo] = useState(tipos[0][0]);
   const [nombres, setNombres] = useState(() => generarNombres({ sistema: clave, tipo: tipos[0][0] }));
@@ -88,7 +90,16 @@ function Nombres({ sistema, cambiar }) {
   );
 }
 
+const PALABRA = { [SISTEMA_JUJUTSU]: 'Hechiceros', [SISTEMA_TIERRA_MEDIA]: 'Héroes' };
+const DE_DONDE = {
+  [SISTEMA_JUJUTSU]: 'del compendio de herramientas malditas, según el grado que toca por nivel',
+  [SISTEMA_TIERRA_MEDIA]: 'de las tablas de tesoro mágico, y cuanto más nivel, mejores',
+};
+
 // Botín a la medida del combate, para repartirlo con un toque.
+// Cuánto rebosa el cofre.
+const CUANTO_BRILLA = { facil: 0.25, medio: 0.5, dificil: 0.75, mortal: 1 };
+
 function Recompensas({ sistema, mesa, fichas, cargarObjetos, media }) {
   const entregar = useEntregar(mesa, fichas);
   const jujutsu = sistema === SISTEMA_JUJUTSU;
@@ -97,6 +108,7 @@ function Recompensas({ sistema, mesa, fichas, cargarObjetos, media }) {
   const [nivel, setNivel] = useState(media || 3);
   const [dificultad, setDificultad] = useState('medio');
   const [botin, setBotin] = useState(null);
+  const { orden, abriendo, abrir } = useRevelar(jujutsu ? 1500 : 1000);
   useEffect(() => {
     let vivo = true;
     cargarObjetos().then(
@@ -108,6 +120,11 @@ function Recompensas({ sistema, mesa, fichas, cargarObjetos, media }) {
     };
   }, [cargarObjetos]);
 
+  const generar = () => {
+    const nuevo = proponerRecompensa({ sistema, nivel, jugadores, dificultad, objetos });
+    setBotin(null);
+    abrir({ cuanto: CUANTO_BRILLA[dificultad] }, () => setBotin(nuevo));
+  };
   const numero = (poner, maximo) => (e) => poner(Math.max(1, Math.min(maximo, Math.floor(Number(e.target.value) || 1))));
   const unidad = jujutsu ? '$' : 'po';
   const parte = botin && fichas.length ? Math.floor(botin.cantidad / fichas.length) : 0;
@@ -119,7 +136,7 @@ function Recompensas({ sistema, mesa, fichas, cargarObjetos, media }) {
       <h2>Recompensas</h2>
       <div className="mu-cifras">
         <label className="mu-campo">
-          <span className="mu-rotulo">{jujutsu ? 'Hechiceros' : 'Jugadores'}</span>
+          <span className="mu-rotulo">{PALABRA[sistema] || 'Jugadores'}</span>
           <input className="pz-campo" type="number" min="1" max="12" inputMode="numeric" value={jugadores} onChange={numero(setJugadores, 12)} />
         </label>
         <label className="mu-campo">
@@ -137,9 +154,10 @@ function Recompensas({ sistema, mesa, fichas, cargarObjetos, media }) {
           </select>
         </label>
       </div>
+      <Pieza3D escena={jujutsu ? 'sellada' : 'cofre'} orden={orden} />
       <div className="cp-botones">
-        <button type="button" className="pz-btn es-fuerte" disabled={!objetos} onClick={() => setBotin(proponerRecompensa({ sistema, nivel, jugadores, dificultad, objetos }))}>
-          <Dices aria-hidden="true" /> {botin ? 'Otro botín' : 'Generar botín'}
+        <button type="button" className="pz-btn es-fuerte" disabled={!objetos || abriendo} onClick={generar}>
+          <Dices aria-hidden="true" /> {orden ? 'Otro botín' : 'Generar botín'}
         </button>
       </div>
       {botin && (
@@ -181,7 +199,7 @@ function Recompensas({ sistema, mesa, fichas, cargarObjetos, media }) {
         </ul>
       )}
       <p className="mu-pista">
-        Los objetos salen del {jujutsu ? 'compendio de herramientas malditas, según el grado que toca por nivel' : 'reglamento oficial, según la rareza que toca por nivel'}. La cantidad de dinero es una propuesta de esta web: cámbiala a tu gusto.
+        Los objetos salen {DE_DONDE[sistema] || 'del reglamento oficial, según la rareza que toca por nivel'}. La cantidad de dinero es una propuesta de esta web: cámbiala a tu gusto.
       </p>
     </section>
   );

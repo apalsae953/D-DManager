@@ -1,11 +1,14 @@
-import { SISTEMA_JUJUTSU } from '../dominio/sistemas.js';
+import { PROCEDENCIAS, TRAMOS } from '../dominio/bichopedia.js';
+import { SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from '../dominio/sistemas.js';
+import { GRUPOS_TIERRA_MEDIA } from './guiaTierraMedia.js';
 
 // Guía de uso de la web, para quien juega y para quien dirige.
 //
 // Lo que va entre «comillas» es el nombre de algo que se ve en pantalla: la guía
 // lo pinta en negrita. `toma` es la captura de esa parte (public/guia/…) y `senas`
 // explica sus números, en el mismo orden en el que se hicieron las capturas. El
-// tamaño y el sitio de cada número están en guiaImagenes.json.
+// tamaño y el sitio de cada número están en guiaImagenes.json. `leyenda` dice qué
+// significan los iconos, las siglas y los nombres: { intro, filas: [{ icono, nombre, texto }] }.
 
 const comunes = (jj) => {
   const d = (dnd, jujutsu) => (jj ? jujutsu : dnd);
@@ -19,7 +22,7 @@ const comunes = (jj) => {
   const empezar = {
     clave: 'empezar',
     titulo: 'Primeros pasos',
-    resumen: 'La cuenta, los dos modos, el buscador y cómo tenerla en el móvil.',
+    resumen: 'La cuenta, los tres modos, el buscador y cómo tenerla en el móvil.',
     foto: 'barra',
     ir: { vista: irLista, texto: `Ir a ${lista}` },
     partes: [
@@ -41,11 +44,17 @@ const comunes = (jj) => {
         textos: ['Todo cuelga de la barra de arriba. En el móvil, las secciones están dentro del menú de la esquina.'],
         toma: 'barra',
         senas: [
-          `El logotipo cambia de modo: de ${d('D&D a Jujutsu', 'Jujutsu a D&D')} y al revés. Cada modo tiene sus propias fichas y campañas, y no se mezclan.`,
+          'El logotipo abre los modos de juego.',
           d('Las secciones: tus personajes, las campañas, el bestiario y las normas.', 'Las secciones: hechiceros, campañas, maldiciones, técnicas, herramientas y manuales.'),
           'El buscador, para llegar a cualquier cosa sin ir sección por sección.',
           `Desde aquí empieza cada ${personaje} nuevo.`,
         ],
+      },
+      {
+        titulo: 'Cambia de modo',
+        textos: ['Toca el logotipo y elige. Cada modo tiene sus propias fichas y campañas, y no se mezclan.'],
+        toma: 'modos',
+        senas: ['D&D, Jujutsu y Tierra Media. La marca señala en cuál estás.', 'Star Wars aún está por llegar, pero puedes asomarte. Para salir, pulsa «Volver» o el botón de atrás.'],
       },
       {
         titulo: 'Búscalo todo desde un sitio',
@@ -380,7 +389,7 @@ const comunes = (jj) => {
         senas: [
           `Nombres de ${d('gente, pueblos, tabernas, reinos, objetos y gremios', 'personas, maldiciones, lugares, locales, herramientas y grupos')}. Si no te gustan, pide otros ocho.`,
           'Si te sirve uno, guárdalo como personaje con un toque.',
-          'Recompensas según el nivel del grupo y lo duro que haya sido el combate.',
+          `Recompensas según el nivel del grupo y lo duro que haya sido el combate. ${d('Cuanto más duro, más rebosa el cofre.', 'Rompe los sellos y mira qué había dentro.')}`,
         ],
       },
       {
@@ -404,9 +413,14 @@ const comunes = (jj) => {
       {
         titulo: 'Mete a todo el mundo',
         textos: [
-          `En «Iniciativa», pulsa «Añadir» y toca las criaturas que quieras. Toca otra vez para meter más de la misma. Tus jugadores están en la pestaña «${d('Personajes', 'Hechiceros')}» y cualquier otra cosa se escribe en «A mano».`,
+          `En «Iniciativa», pulsa «Añadir» y toca las criaturas que quieras. Toca otra vez para meter más de la misma. Tus jugadores están en la pestaña «${d('Personajes', 'Hechiceros')}» y cualquier otra cosa se escribe en «A mano».${d(' Las que hayas fichado en la Bichopedia tienen su propio filtro.', '')}`,
         ],
         toma: 'anadir',
+        senas: [
+          `Filtra por fuerza. «ND» es el nivel de desafío: cuanto más alto, más dura es ${d('la criatura', 'la maldición')}.`,
+          'El escudo es la clase de armadura, lo que hay que sacar para darle. El corazón son los puntos de vida.',
+          'Si entran ocultas, tus jugadores no las ven hasta que tú quieras.',
+        ],
       },
       {
         titulo: 'Lleva el combate',
@@ -420,6 +434,18 @@ const comunes = (jj) => {
           'Esconde a quien no deba verse todavía.',
           'Envenenado, derribado, aturdido… Toca una condición para ponerla.',
         ],
+        leyenda: {
+          intro: 'Los iconos de cada fila:',
+          filas: [
+            { icono: 'enemigo', texto: `${d('Un enemigo', 'Una maldición')} o cualquiera que lleves tú.` },
+            { icono: 'jugador', texto: 'Alguien de tu grupo.' },
+            ...d([{ icono: 'ficha', texto: 'Abre la ficha de la criatura sin salir del combate.' }], []),
+            { icono: 'visible', texto: 'Tus jugadores lo ven en su pantalla.' },
+            { icono: 'oculto', texto: 'Solo lo ves tú.' },
+            { icono: 'quitar', texto: 'Lo quita de la lista.' },
+            { icono: 'vida', texto: 'La barra de vida es verde hasta la mitad, naranja por debajo y roja cuando queda una cuarta parte.' },
+          ],
+        },
         ejemplo: d(
           'Hay un asesino en las vigas. Lo añades oculto con el ojo y sigue en tu lista, pero nadie lo ve. Cuando salta, vuelves a tocar el ojo.',
           'Hay una segunda maldición en el techo. La añades oculta con el ojo y sigue en tu lista, pero nadie la ve. Cuando salta, vuelves a tocar el ojo.'
@@ -472,10 +498,22 @@ const comunes = (jj) => {
         textos: ['En el engranaje de la barra de arriba. Lo que cambies es solo para ti y en ese aparato.'],
         toma: 'ajustes',
         lista: [
-          '«Aspecto»: letra más grande o más sencilla, más contraste, el color de la web y la pantalla de entrada.',
+          '«Aspecto»: letra más grande o más sencilla, más contraste, el color de la web y la pantalla de entrada. Si las animaciones te marean o el móvil va lento, ahí se apagan.',
           '«Dados»: dónde está el botón, los dados en 3D y las tiradas en secreto.',
           '«En la partida»: avisos de turno y de mensajes, vibración y que no se apague la pantalla.',
         ],
+      },
+      {
+        titulo: 'Las escenas en 3D',
+        textos: [
+          d(
+            'Al abrir la web te recibe una escena: un dado que cae sobre el mapa, el ojo de un dragón o cuatro héroes ante una puerta. En la partida saltan otras más cortas: al empezar un combate, al sacar un crítico y al terminar un descanso largo.',
+            'Al abrir la web te recibe una escena. Tres son en 3D: el Errante, la Campana y los Mil Sellos. En la partida, la campana suena también al empezar un combate.'
+          ),
+          'Se van solas, y las que tapan la pantalla se quitan con un toque. Si prefieres no verlas, apaga «Animaciones» o «Ilustraciones» en «Aspecto», dentro de los ajustes.',
+        ],
+        toma: 'escenas',
+        pie: `Para elegir la de la entrada: ${d('en «Mis Personajes», abajo del todo, «Cambiar la escena de entrada»', 'en la portada, «Cambiar escena»')}.`,
       },
       {
         titulo: 'Tus imágenes al abrir la web',
@@ -491,7 +529,7 @@ const comunes = (jj) => {
       },
       {
         titulo: 'Guarda una copia',
-        textos: ['En «Tus datos» descargas un archivo con todas tus fichas y campañas, de los dos modos. Al recuperarlo se añade lo que haya dentro, sin borrar lo que ya tienes.'],
+        textos: ['En «Tus datos» descargas un archivo con todas tus fichas y campañas, de los tres modos. Al recuperarlo se añade lo que haya dentro, sin borrar lo que ya tienes.'],
         toma: 'copia',
       },
     ],
@@ -526,10 +564,69 @@ const soloDnd = {
   consultar: {
     clave: 'consultar',
     titulo: 'Bestiario y normas',
-    resumen: 'Los monstruos y el reglamento oficial, en español y con buscador.',
-    foto: 'normas',
-    ir: { vista: 'normas', texto: 'Ir a Normas' },
+    resumen: 'La Bichopedia, con más de 600 criaturas para llevarte a tu campaña, y el reglamento oficial en español.',
+    foto: 'bichopedia',
+    ir: { vista: 'bestiario', texto: 'Ir al Bestiario' },
     partes: [
+      {
+        titulo: 'La Bichopedia',
+        textos: [
+          'Un álbum con todos los bichos juntos: los de D&D de siempre, los de sus colaboraciones (Minecraft, Rick y Morty, Stranger Things, World of Warcraft…) y los que ha hecho famosos la comunidad.',
+        ],
+        toma: 'bichopedia',
+        senas: [
+          'Busca por nombre, en español o en inglés, o por colaboración.',
+          'Ordénalos por colaboración, fuerza, tipo, tamaño o nombre.',
+          'Quédate con una colaboración, una fuerza o un tipo.',
+          'Saca uno al azar de los que estés viendo.',
+        ],
+      },
+      {
+        titulo: 'Cómo se lee un cromo',
+        toma: 'cromo',
+        senas: [
+          '«ND» es el nivel de desafío, o sea, lo fuerte que es. Cuanto más alto, peor para vosotros.',
+          'El dibujo da una idea de lo que te vas a encontrar.',
+          'De dónde sale. Cada colaboración tiene su color y su icono.',
+          'El borde de colores es para los más bestias: ND 20 o más.',
+          'El sello «Fichado» marca los que ya has guardado en esa campaña.',
+        ],
+      },
+      {
+        titulo: 'Qué quiere decir el ND',
+        textos: [
+          'Va de 0 a 30, y los bichos más flojos se quedan en ⅛, ¼ o ½. Como referencia, cuatro héroes de nivel 3 deberían poder con uno de ND 3 sin perder a nadie.',
+        ],
+        leyenda: {
+          intro: 'Al ordenar por fuerza o al pulsar «Afinar», los verás agrupados con estos nombres:',
+          filas: TRAMOS.map((t) => ({ nombre: t.etiqueta, texto: t.texto })),
+        },
+      },
+      {
+        titulo: 'Los números de su ficha',
+        textos: ['Toca un cromo y sale la criatura entera. Debajo de estos números tienes sus rasgos y sus ataques.'],
+        toma: 'cifras',
+        senas: [
+          'La clase de armadura: lo que hay que sacar, como mínimo, para darle.',
+          'Los puntos de vida. Entre paréntesis van los dados, por si prefieres tirarlos.',
+          'Su desafío y los «PX», la experiencia que os lleváis al ganarle.',
+          'Lo que se mueve en un turno. Cada 5 pies son una casilla, un metro y medio.',
+          'Sus características. El número con signo es lo que suma al tirar.',
+        ],
+        leyenda: {
+          intro: 'Al final de la ficha pone de dónde salen esas cifras:',
+          filas: Object.values(PROCEDENCIAS).map((p) => ({ nombre: p.etiqueta, texto: p.texto })),
+        },
+      },
+      {
+        titulo: 'De la Bichopedia a tu campaña',
+        textos: [
+          'Al llevártelo eliges la campaña y cuántos. Puedes meterlos ya en la iniciativa o dejar la criatura fichada: la tendrás a mano en esa campaña. Tus jugadores no ven nada hasta que tú quieras.',
+        ],
+        toma: 'bicho',
+        senas: ['Di cuántos sois y de qué nivel. Cuantas más barras se llenen, más dura será la pelea. Debajo te dice cuántos poner para que sea justa.', 'Mételo en la iniciativa de tu campaña, o fíchalo para luego.'],
+        ejemplo: 'Sois cuatro de nivel 5 y quieres un susto en el bosque. Buscas «oso lechuza»: uno es pan comido. Pones dos, pulsas «Llevar a una campaña» y ya están en la iniciativa.',
+      },
       {
         titulo: 'Las normas',
         textos: ['El reglamento libre de D&D en español, en sus dos versiones. Busca una palabra y te lleva al sitio exacto.'],
@@ -538,9 +635,9 @@ const soloDnd = {
         ejemplo: 'Discutís si se puede agarrar a un ogro. Buscas «agarrado», lo leéis y seguís jugando.',
       },
       {
-        titulo: 'El bestiario',
+        titulo: 'Tu propio bestiario',
         textos: [
-          'Monstruos y animales con todas sus cifras, listos para meterlos en la iniciativa. En los monstruos de las normas tienes «Añadir a mi bestiario» para copiarlos con un toque.',
+          'En «Mi bestiario» están tus criaturas. Créalas desde cero o copia una de la Bichopedia con «Copiar a mi bestiario» y cámbiale lo que quieras: el original no se toca. Las de las normas también se copian, con «Añadir a mi bestiario».',
         ],
         toma: 'criaturas',
         senas: ['Crea los tuyos. Solo los ves tú, hasta que decidas enseñarlos.', 'Busca por nombre o por tipo.'],
@@ -630,6 +727,16 @@ const soloJujutsu = {
         textos: ['Cada una con sus estadísticas, sus acciones y su entrada de archivo, listas para la iniciativa.'],
         toma: 'criaturas',
         senas: ['Cataloga las tuyas.', 'Busca por nombre o filtra por grado y clasificación.'],
+        leyenda: {
+          intro: 'Lo que pone en cada una:',
+          filas: [
+            { nombre: 'Grado', texto: 'Su categoría: del 4, el más bajo, al 1. Por encima solo está el grado especial.' },
+            { nombre: 'ND', texto: 'El nivel de desafío, para comparar fuerzas: cuatro hechiceros de nivel 3 deberían poder con una de ND 3.' },
+            { nombre: 'Riesgo', texto: 'El peligro que tiene según el archivo, de bajo a extremo.' },
+            { nombre: 'PV', texto: 'Sus puntos de vida.' },
+            { nombre: 'CA', texto: 'Su clase de armadura: lo que hay que sacar para darle.' },
+          ],
+        },
       },
       {
         titulo: 'Técnicas y herramientas',
@@ -647,6 +754,7 @@ const soloJujutsu = {
 
 // Los capítulos de un modo, por grupos y en el orden en el que se leen.
 export function gruposDeGuia(sistema) {
+  if (sistema === SISTEMA_TIERRA_MEDIA) return GRUPOS_TIERRA_MEDIA;
   const jj = sistema === SISTEMA_JUJUTSU;
   const c = comunes(jj);
   const propios = jj ? soloJujutsu : soloDnd;

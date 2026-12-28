@@ -29,12 +29,15 @@ export function Bestiario({ bestiario, onAgregarAIniciativa, buscada = '' }) {
 
   const monstruosFiltradosTab = useMemo(() => {
     const termino = normalizar(busqueda);
-    return todos.filter((m) => {
+    const visibles = todos.filter((m) => {
       const esBestia = m.tipo?.toLowerCase() === 'bestia';
       if (filtroTipo !== 'todos' && esBestia !== (filtroTipo === 'bestias')) return false;
       return !termino || normalizar(`${m.nombre} ${m.tipo || ''}`).includes(termino);
     });
-  }, [todos, busqueda, filtroTipo]);
+    // Las de uno, primero y con lo último arriba: es a lo que se viene aquí.
+    const mias = visibles.filter((m) => m.propietario_id === userId);
+    return [...mias.reverse(), ...visibles.filter((m) => m.propietario_id !== userId)];
+  }, [todos, busqueda, filtroTipo, userId]);
 
   const indiceUltimo = paginaActiva * elementosPorPagina;
   const indicePrimero = indiceUltimo - elementosPorPagina;

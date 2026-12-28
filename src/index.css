@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Almendra:ital,wght@0,400;0,700;1,400&family=Uncial+Antiqua&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -496,6 +497,10 @@
 @media (max-width: 640px), (pointer: coarse) {
   :is(input, select, textarea):not([class*='text-lg'], [class*='text-xl'], [class*='text-2xl'], [class*='text-3xl'], [class*='text-4xl']) {
     font-size: 16px !important;
+  }
+  /* El nombre de una ficha ya es más grande: aquí solo lo encogería. */
+  .titulo-editable > textarea {
+    font-size: inherit !important;
   }
 }
 

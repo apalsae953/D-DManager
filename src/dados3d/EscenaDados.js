@@ -539,4 +539,4 @@ export class EscenaDados {
   }
 }
 
-export const cargarLetra = (sistema) => Promise.race([document.fonts?.load(ESTILOS[sistema].letra, '0123456789'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
+

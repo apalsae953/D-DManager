@@ -1,9 +1,11 @@
 import { PLANTILLAS_DND, PLANTILLAS_JUJUTSU } from '../datos/plantillasCampana.js';
+import { PLANTILLAS_TIERRA_MEDIA } from '../datos/tierramedia/plantillas.js';
 import { historiaDeGuion } from './historias.js';
 import { nuevaFaccion, nuevaMision, nuevoPnj } from './mundo.js';
-import { SISTEMA_JUJUTSU } from './sistemas.js';
+import { SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from './sistemas.js';
 
-export const plantillasDe = (sistema) => (sistema === SISTEMA_JUJUTSU ? PLANTILLAS_JUJUTSU : PLANTILLAS_DND);
+const PLANTILLAS = { [SISTEMA_JUJUTSU]: PLANTILLAS_JUJUTSU, [SISTEMA_TIERRA_MEDIA]: PLANTILLAS_TIERRA_MEDIA };
+export const plantillasDe = (sistema) => PLANTILLAS[sistema] || PLANTILLAS_DND;
 
 // El mundo con el que empieza una campaña hecha con una plantilla. La misión principal
 // ya la conocen los jugadores; el resto lo va enseñando quien dirige.

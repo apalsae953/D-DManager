@@ -3,7 +3,7 @@ import { Cloud, CloudOff, CloudUpload, ImagePlus, Shuffle, Trash2 } from 'lucide
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { clavePropia, MIAS, resumenDeAnadidas } from '../../dominio/imagenesEntrada.js';
 import { FOCO_ENTRADA, posicionDe, revisarImagen } from '../../dominio/medidasImagen.js';
-import { anadirImagenes, borrarImagen, estadoImagenes, guardarEnCuenta, guardarFoco, quitarDeCuenta, useImagenPropia } from '../../servicios/imagenesEntrada.js';
+import { anadirImagenes, borrarImagen, cabeEnCuenta, estadoImagenes, guardarEnCuenta, guardarFoco, quitarDeCuenta, useImagenPropia } from '../../servicios/imagenesEntrada.js';
 import { Encuadre } from './Encuadre.jsx';
 
 const LADO_MINIMO = 1000;
@@ -30,7 +30,7 @@ function EncuadreEntrada({ imagen, sistema }) {
   const { width, height } = window.screen;
   const parte = medidas && revisarImagen(medidas, { ancho: width, alto: height }, LADO_MINIMO);
   const vistas = [['Al abrir el modo', '', { aspectRatio: `${width} / ${height}`, width: width > height ? '14rem' : '6.5rem' }]];
-  if (sistema === 'jujutsu') vistas.push(['En la portada', 'es-franja']);
+  if (sistema !== 'dnd') vistas.push(['En la portada', 'es-franja']);
   if (!direcciones) return null;
   return (
     <>
@@ -51,7 +51,7 @@ export function MisImagenes({ preferencia, titulo = 'Tus imágenes' }) {
   const [ocupado, setOcupado] = useState('');
   const archivo = useRef(null);
   const { sistema } = preferencia;
-  const conCuenta = Boolean(cuenta) && hayTabla;
+  const conCuenta = Boolean(cuenta) && hayTabla && cabeEnCuenta(sistema);
   const rotando = elegida === MIAS && propias.length > 1;
   const enCuenta = (imagen) => conCuenta && imagen.cuenta === cuenta;
   const donde = propias.some(enCuenta)

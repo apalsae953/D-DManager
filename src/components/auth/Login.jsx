@@ -3,11 +3,12 @@ import { supabase } from '../../supabaseClient';
 import { Eye, EyeOff } from 'lucide-react';
 import { useSistema } from '../../contexto/ContextoSistema.jsx';
 import { LogoSistema } from '../comunes/LogoSistema.jsx';
-import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+import { SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from '../../dominio/sistemas.js';
 import { Escena } from '../../jujutsu/escenas/LienzoEscena.jsx';
 import { usePreferenciaEscena } from '../../jujutsu/escenas/preferencia.js';
+import { FOTOS } from '../../tierramedia/escenas/fotos.js';
 
-// El acceso es común a los dos sistemas (misma cuenta y misma sesión de
+// El acceso es común a los tres sistemas (misma cuenta y misma sesión de
 // Supabase), así que lo único que cambia entre modos es la presentación.
 const ESTILOS = {
   dnd: {
@@ -42,6 +43,26 @@ const ESTILOS = {
     ojo: 'absolute right-3 top-2.5 text-[color:var(--jj-tinta-tenue)] transition-colors hover:text-white',
     kanji: '呪術',
   },
+  tierramedia: {
+    tarjeta: 'tm-placa !bg-[#111814]/90 border-[color:var(--pz-borde)]',
+    titulo: 'mb-1 text-center text-3xl',
+    subtitulo: 'text-[color:var(--pz-tinta-2)]',
+    etiqueta: 'mb-1 block text-sm font-bold',
+    campo: 'pz-campo w-full',
+    campoConIcono: 'pz-campo w-full !pr-10',
+    boton: 'pz-btn es-fuerte w-full justify-center !py-2.5',
+    botonGoogle: 'pz-btn w-full justify-center !py-2.5',
+    enlace: 'text-sm text-[color:var(--pz-tinta-2)] transition-colors hover:text-[color:var(--pz-tinta)]',
+    separador: 'bg-[#121915] px-2 text-[color:var(--pz-tinta-2)]',
+    ojo: 'absolute right-3 top-2.5 text-[color:var(--pz-tinta-2)] transition-colors hover:text-[color:var(--pz-tinta)]',
+    kanji: null,
+  },
+};
+
+const TEXTOS = {
+  dnd: { alta: 'Crear Nuevo Usuario', entrar: 'Acceder a D&D Manager', ejemplo: 'Ej: Gandalf' },
+  jujutsu: { alta: 'Alta en el archivo', entrar: 'Acceso al Archivo', ejemplo: 'Ej: Gojo' },
+  tierramedia: { alta: 'Una silla más', entrar: 'Pasa y siéntate', ejemplo: 'Ej: Gandalf' },
 };
 
 // La escena elegida para Jujutsu preside también el acceso, muy atenuada para
@@ -58,7 +79,8 @@ function FondoEscena() {
 export function Login({ onModoLocal, onVerGuia, invitado }) {
   const { sistema } = useSistema();
   const esJujutsu = sistema === SISTEMA_JUJUTSU;
-  const estilos = esJujutsu ? ESTILOS.jujutsu : ESTILOS.dnd;
+  const estilos = ESTILOS[sistema];
+  const textos = TEXTOS[sistema];
 
   const [isRegistering, setIsRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -154,7 +176,13 @@ export function Login({ onModoLocal, onVerGuia, invitado }) {
   return (
     <div className="relative flex min-h-[85svh] flex-col items-center justify-center px-4">
       {esJujutsu && <FondoEscena />}
-      <div className="relative mb-6">
+      {sistema === SISTEMA_TIERRA_MEDIA && (
+        <div className="tm-guardianes" aria-hidden="true">
+          <img src={FOTOS.gandalf.imagen} alt="" />
+          <img src={FOTOS.sauron.imagen} alt="" />
+        </div>
+      )}
+      <div className="relative mb-6 logo-centrado">
         <LogoSistema />
       </div>
 
@@ -167,16 +195,10 @@ export function Login({ onModoLocal, onVerGuia, invitado }) {
 
         <div className="relative">
           <h2 className={estilos.titulo}>
-            {isRegistering
-              ? esJujutsu
-                ? 'Alta en el archivo'
-                : 'Crear Nuevo Usuario'
-              : esJujutsu
-                ? 'Acceso al Archivo'
-                : 'Acceder a D&D Manager'}
+            {isRegistering ? textos.alta : textos.entrar}
           </h2>
           <p className={`mb-6 text-center text-xs ${estilos.subtitulo}`}>
-            La misma cuenta sirve para los dos sistemas.
+            La misma cuenta sirve para los tres modos.
           </p>
 
           {invitado && !error && !successMsg && (
@@ -208,7 +230,7 @@ export function Login({ onModoLocal, onVerGuia, invitado }) {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className={estilos.campo}
-                placeholder={esJujutsu ? 'Ej: Gojo' : 'Ej: Gandalf'}
+                placeholder={textos.ejemplo}
                 required
               />
             </div>

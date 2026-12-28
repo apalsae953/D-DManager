@@ -3,10 +3,12 @@ import {
 } from '../datos/generadores.js';
 import { NOMBRES_HEROE } from '../datos/heroes.js';
 import { APELLIDOS_JJK, NOMBRES_JJK } from '../datos/jujutsu/heroes.js';
+import { CULTURAS } from '../datos/tierramedia/culturas.js';
+import { GRUPOS_TM, OBJETOS_TM, PNJ_TIERRA_MEDIA, POSADAS_TM, PUEBLOS_TM, RUINAS_TM } from '../datos/tierramedia/generadores.js';
 import { calcularDificultadEncuentro, umbralesPxGrupo } from '../motor/calculadoraEncuentros.js';
 import { uno, varios } from './heroes.js';
 import { textoDeBloque } from './normas.js';
-import { SISTEMA_JUJUTSU } from './sistemas.js';
+import { leerSistema, SISTEMA_JUJUTSU } from './sistemas.js';
 
 // Lo que quien dirige pide «al azar». Los nombres y personajes son de esta web; los
 // encuentros salen de los umbrales del manual y los objetos, de sus listas.
@@ -20,17 +22,21 @@ const grupo = ({ que, de }, azar) => {
   return `${articulo(genero)} ${nombre} ${uno(de, azar)}`;
 };
 
+const taberna = ({ quien, como }) => (azar) => {
+  const [nombre, genero] = uno(quien, azar);
+  return `${articulo(genero)} ${nombre} ${uno(como, azar)[genero]}`;
+};
+const deNombres = (listas, clave, azar) => {
+  const [nombres, apellidos] = listas[clave] || uno(Object.values(listas), azar);
+  return `${uno(nombres, azar)} ${uno(apellidos, azar)}`;
+};
+const NOMBRES_TM = Object.fromEntries(CULTURAS.map((c) => [c.clave, c.nombres]));
+
 const FABRICAS = {
   dnd: {
-    personaje: (azar, raza) => {
-      const [nombres, apellidos] = NOMBRES_HEROE[raza] || uno(Object.values(NOMBRES_HEROE), azar);
-      return `${uno(nombres, azar)} ${uno(apellidos, azar)}`;
-    },
+    personaje: (azar, raza) => deNombres(NOMBRES_HEROE, raza, azar),
     ciudad,
-    taberna: (azar) => {
-      const [quien, genero] = uno(TABERNAS.quien, azar);
-      return `${articulo(genero)} ${quien} ${uno(TABERNAS.como, azar)[genero]}`;
-    },
+    taberna: taberna(TABERNAS),
     reino: (azar) => `${uno(REINOS, azar)} de ${uno(RAICES_REINO, azar)}`,
     objeto: (azar) => `${uno(OBJETOS_DND.cosa, azar)} ${uno(OBJETOS_DND.de, azar)}`,
     grupo: (azar) => grupo(GRUPOS_DND, azar),
@@ -43,8 +49,16 @@ const FABRICAS = {
     objeto: (azar) => `${uno(OBJETOS_JJK.cosa, azar)} ${uno(OBJETOS_JJK.de, azar)}`,
     grupo: (azar) => grupo(GRUPOS_JJK, azar),
   },
+  tierramedia: {
+    personaje: (azar, cultura) => deNombres(NOMBRES_TM, cultura, azar),
+    ciudad: (azar) => `${uno(PUEBLOS_TM.inicio, azar)} ${uno(PUEBLOS_TM.fin, azar)}`,
+    taberna: taberna(POSADAS_TM),
+    lugar: (azar) => `${uno(RUINAS_TM.que, azar)} ${uno(RUINAS_TM.de, azar)}`,
+    objeto: (azar) => `${uno(OBJETOS_TM.cosa, azar)} ${uno(OBJETOS_TM.de, azar)}`,
+    grupo: (azar) => grupo(GRUPOS_TM, azar),
+  },
 };
-const fabricas = (sistema) => FABRICAS[sistema === SISTEMA_JUJUTSU ? 'jujutsu' : 'dnd'];
+const fabricas = (sistema) => FABRICAS[leerSistema(sistema)];
 
 export function generarNombres({ sistema, tipo, raza, cuantos = 8, azar = Math.random }) {
   const hacer = fabricas(sistema)[tipo];
@@ -53,8 +67,9 @@ export function generarNombres({ sistema, tipo, raza, cuantos = 8, azar = Math.r
   return [...salidos];
 }
 
+const PIEZAS_PNJ = { dnd: PNJ_DND, jujutsu: PNJ_JUJUTSU, tierramedia: PNJ_TIERRA_MEDIA };
 export function pnjAlAzar(sistema, azar = Math.random) {
-  const piezas = sistema === SISTEMA_JUJUTSU ? PNJ_JUJUTSU : PNJ_DND;
+  const piezas = PIEZAS_PNJ[leerSistema(sistema)];
   return { nombre: fabricas(sistema).personaje(azar), ...Object.fromEntries(Object.entries(piezas).map(([campo, lista]) => [campo, uno(lista, azar)])) };
 }
 
@@ -118,17 +133,20 @@ const SUERTE = { facil: 0.25, medio: 0.45, dificil: 0.8, mortal: 1.4 };
 // abiertas no traen tablas de tesoro.
 const TRAMOS_DND = [[4, 25, ['Común', 'Infrecuente']], [10, 200, ['Infrecuente', 'Infrecuente', 'Raro']], [16, 1200, ['Raro', 'Muy raro']], [20, 5000, ['Muy raro', 'Legendario']]];
 const TRAMOS_JJK = [[2, 600, ['grado-4']], [5, 1500, ['grado-4', 'grado-3', 'grado-3']], [9, 4000, ['grado-3', 'grado-2']], [16, 15000, ['grado-2', 'grado-1']], [20, 60000, ['grado-1', 'grado-especial']]];
+// En la Tierra Media se cobra en plata: el oro es cosa de reyes y dragones.
+const TRAMOS_TM = [[3, 4, ['Corriente', 'Corriente', 'Artefacto']], [6, 10, ['Corriente', 'Artefacto', 'Maravilloso']], [20, 25, ['Artefacto', 'Maravilloso', 'Famoso']]];
+const TRAMOS = { dnd: TRAMOS_DND, jujutsu: TRAMOS_JJK, tierramedia: TRAMOS_TM };
 const redondear = (n) => {
   const paso = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1);
   return Math.max(1, Math.round(n / paso) * paso);
 };
 
-// Botín a la medida del encuentro. `objetos` es de dónde escoger: en D&D con `rareza` y en
-// Jujutsu con `grado`. Devuelve { cantidad, objetos }: monedas de oro o dólares para
+// Botín a la medida del encuentro. `objetos` es de dónde escoger: en Jujutsu con `grado` y en
+// los demás con `rareza`. Devuelve { cantidad, objetos }: monedas de oro o dólares para
 // repartir y lo que se encuentra.
 export function proponerRecompensa({ sistema, nivel, jugadores, dificultad, objetos = [], azar = Math.random }) {
   const jujutsu = sistema === SISTEMA_JUJUTSU;
-  const [, base, posibles] = tramoDe(nivel, jujutsu ? TRAMOS_JJK : TRAMOS_DND);
+  const [, base, posibles] = tramoDe(nivel, TRAMOS[leerSistema(sistema)]);
   const cantidad = redondear(base * jugadores * FACTOR[dificultad] * (0.7 + azar() * 0.6));
   const suerte = SUERTE[dificultad] + jugadores * 0.03;
   const cuantos = Math.floor(suerte) + (azar() < suerte % 1 ? 1 : 0);

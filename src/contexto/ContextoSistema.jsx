@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { CLAVE_STORAGE_SISTEMA, SISTEMAS, SISTEMA_DND, SISTEMA_JUJUTSU, sistemaOpuesto } from '../dominio/sistemas.js';
+import { CLAVE_STORAGE_SISTEMA, SISTEMAS, SISTEMA_DND, SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA, leerSistema, otrosSistemas } from '../dominio/sistemas.js';
 import { entradaDnd } from '../escenasDnd/preferencia.js';
 import { entradaJujutsu } from '../jujutsu/escenas/preferencia.js';
 import { leerAjustes, menosMovimiento, sinIlustraciones } from '../servicios/ajustes.js';
 import { guiaDelEnlace } from '../servicios/guia.js';
+import { entradaTierraMedia } from '../tierramedia/escenas/preferencia.js';
 
 const ContextoSistema = createContext(null);
 
@@ -18,18 +19,20 @@ function leerSistemaGuardado() {
   try {
     const { modoInicial } = leerAjustes();
     const guardado = modoInicial !== 'ultimo' ? modoInicial : localStorage.getItem(CLAVE_STORAGE_SISTEMA);
-    return guardado === SISTEMA_JUJUTSU ? SISTEMA_JUJUTSU : SISTEMA_DND;
+    return leerSistema(guardado);
   } catch {
     return SISTEMA_DND;
   }
 }
 
-const conEntrada = (modo) => !menosMovimiento() && !sinIlustraciones() && (modo === SISTEMA_JUJUTSU ? entradaJujutsu : entradaDnd).leer().entrada;
+const ENTRADAS = { [SISTEMA_DND]: entradaDnd, [SISTEMA_JUJUTSU]: entradaJujutsu, [SISTEMA_TIERRA_MEDIA]: entradaTierraMedia };
+const TITULOS = { [SISTEMA_DND]: 'Gestor D&D', [SISTEMA_JUJUTSU]: 'Jujutsu Archive', [SISTEMA_TIERRA_MEDIA]: 'Tierra Media' };
+const conEntrada = (modo) => !menosMovimiento() && !sinIlustraciones() && ENTRADAS[modo].leer().entrada;
 
 export function ProveedorSistema({ children }) {
   const [sistema, setSistema] = useState(leerSistemaGuardado);
   // Entrada de un modo: null o { modo, origen }, con origen 'carga' (al abrir la
-  // página) o 'cambio' (al venir del otro modo).
+  // página) o 'cambio' (al venir de otro modo).
   const [entradaVisible, setEntradaVisible] = useState(() => (conEntrada(sistema) ? { modo: sistema, origen: 'carga' } : null));
   const terminarEntrada = useCallback(() => setEntradaVisible(null), []);
   // 'inactiva' | 'cerrando' | 'abriendo': controla qué fase pinta la transición.
@@ -47,7 +50,7 @@ export function ProveedorSistema({ children }) {
   // El atributo en <html> es el que activa toda la hoja de estilos del sistema.
   useEffect(() => {
     document.documentElement.dataset.sistema = sistema;
-    document.title = sistema === SISTEMA_JUJUTSU ? 'Jujutsu Archive' : 'Gestor D&D';
+    document.title = TITULOS[sistema];
     try {
       localStorage.setItem(CLAVE_STORAGE_SISTEMA, sistema);
     } catch {
@@ -56,9 +59,8 @@ export function ProveedorSistema({ children }) {
   }, [sistema]);
 
   const cambiarSistema = useCallback(
-    (destino) => {
-      const siguiente = destino ?? sistemaOpuesto(sistema);
-      if (siguiente === sistema || faseTransicion !== 'inactiva' || entradaVisible) return;
+    (siguiente) => {
+      if (!SISTEMAS[siguiente] || siguiente === sistema || faseTransicion !== 'inactiva' || entradaVisible) return;
 
       // Sin animación: el cambio es inmediato y accesible.
       if (menosMovimiento()) {
@@ -93,9 +95,10 @@ export function ProveedorSistema({ children }) {
     () => ({
       sistema,
       identidad: SISTEMAS[sistema],
-      identidadOpuesta: SISTEMAS[sistemaOpuesto(sistema)],
+      otros: otrosSistemas(sistema),
       esJujutsu: sistema === SISTEMA_JUJUTSU,
       esDnd: sistema === SISTEMA_DND,
+      esTierraMedia: sistema === SISTEMA_TIERRA_MEDIA,
       cambiarSistema,
       faseTransicion,
       transicionando: faseTransicion !== 'inactiva' || Boolean(entradaVisible),

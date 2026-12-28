@@ -1,0 +1,13 @@
+# Campana de templo. Cuelga del punto (0, 0, 1.22) y se golpea en y = -0.42, z = 0.27.
+def perfil(z) = 0.445 - 0.05 * z - 0.06 * z * z * z
+cuerpo = revolve([(0.36, 0.0), (0.475, 0.0), (0.480, 0.03), (0.462, 0.06), (perfil(0.08), 0.08), (perfil(0.2), 0.2), (perfil(0.35), 0.35), (perfil(0.5), 0.5), (perfil(0.65), 0.65), (perfil(0.8), 0.8), (perfil(0.88), 0.88), (0.30, 0.955), (0.20, 1.0), (0.0, 1.02), (0.0, 0.94), (0.24, 0.90), (0.31, 0.8), (0.34, 0.5), (0.355, 0.2)], segs=56) | mat("bronce", color=(0.24, 0.27, 0.21), metallic=0.85, roughness=0.42)
+_an = [torus(perfil(z) + 0.002, 0.010, segs=56, rings=8) | move(0, 0, z) for z in [0.10, 0.145, 0.415, 0.455, 0.86]]
+_ne = [extrude2d([(perfil(0.1) - 0.02, 0.1)] + [(perfil(0.1 + 0.076 * i) + 0.011, 0.1 + 0.076 * i) for i in range(11)] + [(perfil(0.86) - 0.02, 0.86)], y - 0.007, y + 0.007, plane="xz") | rot(0, 0, 45 + 90 * k) for k in range(4) for y in [-0.028, 0.028]]
+_bo = [cone(0.017, 0.007, 0.034, segs=10) | rot(0, 90, 0) | move(perfil(0.52 + 0.078 * j) + 0.010, 0, 0.52 + 0.078 * j) | rot(0, 0, 90 * k - 25.5 + 17 * i) for k in range(4) for i in range(4) for j in range(4)]
+_lo = [union([cyl(0.052, 0.03, segs=20, axis=y), torus(0.058, 0.007, segs=24, rings=6) | rot(90, 0, 0) | move(0, -0.012, 0)] + [sphere(0.020, segs=10, rings=6) | scale(1, 0.5, 1) | move(0.080 * cos(i * pi / 4), 0.0, 0.080 * sin(i * pi / 4)) for i in range(8)]) | move(0, s * 0.428, 0.27) for s in [-1, 1]]
+_as = [arc_tube(center=(0, 0, 1.0), rx=0.115, rz=0.20, start=0, end=180, r=0.026), torus(0.03, 0.014, segs=14, rings=8) | rot(90, 0, 0) | move(-0.15, 0, 1.04), torus(0.03, 0.014, segs=14, rings=8) | rot(90, 0, 0) | move(0.15, 0, 1.04)]
+relieve = union(_an + _ne + _bo + _lo + _as) | mat("bronce", color=(0.30, 0.31, 0.22), metallic=0.85, roughness=0.36)
+mazo = cyl(0.075, 1.5, segs=24, axis=y) | bevel(outer_rim, 0.012) | mat("madera", color=(0.34, 0.20, 0.11), metallic=0.0, roughness=0.7)
+mazo_cuerda = union([torus(0.080, 0.012, segs=22, rings=8) | rot(90, 0, 0) | move(0, y + 0.020 * i, 0) for y in [-0.42, 0.40] for i in range(3)] + [tube([(0, y + 0.02, 0.07), (0.0, y + 0.02, 1.6)], r=0.013) for y in [-0.42, 0.40]]) | mat("cuerda", color=(0.55, 0.44, 0.27), metallic=0.0, roughness=0.9)
+viga = box(3.4, 0.26, 0.24) | bevel(all, 0.018) | mat("madera", color=(0.20, 0.11, 0.07), metallic=0.0, roughness=0.75)
+poste = cyl(0.15, 3.0, segs=26, z0=0) | mat("madera", color=(0.30, 0.06, 0.04), metallic=0.0, roughness=0.6)

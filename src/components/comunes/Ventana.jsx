@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-// Ventana de los dos modos: cabecera fija, contenido que se desplaza y pie fijo.
+// Ventana de todos los modos: cabecera fija, contenido que se desplaza y pie fijo.
 // Se cierra con Escape o pulsando fuera, y devuelve el foco a donde estaba.
 export function Ventana({ titulo, onCerrar, ancho = '', pie, children, className = '' }) {
   const id = useId();

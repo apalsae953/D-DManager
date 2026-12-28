@@ -1,0 +1,19 @@
+# Mecanismo de sellado: tres anillos que giran cada uno en su eje y una estrella de siete puntas.
+# Todos miran a -y y tienen el centro en el origen.
+def giro(m, a) = m | rot(0, a, 0)
+def aro(r0, r1, g) = revolve([(r0, 0 - g), (r0 + 0.012, 0 - g - 0.010), (r1 - 0.012, 0 - g - 0.010), (r1, 0 - g), (r1, g), (r1 - 0.012, g + 0.010), (r0 + 0.012, g + 0.010), (r0, g), (r0, 0 - g)], segs=96) | rot(90, 0, 0)
+def rayo(r, x, y, z) = box(x, y, z) | move(0, 0, r)
+_diente = [giro(rayo(2.075, 0.16, 0.07, 0.10) | bevel(sharp, 0.012), i * 360 / 28) for i in range(28)]
+_muesca = [giro(rayo(1.90, 0.016, 0.20, 0.13), i * 360 / 84) for i in range(84)]
+fuera = union([aro(1.80, 2.04, 0.045) | cut(_muesca)] + _diente) | mat("oro", color=(0.85, 0.6, 0.25), metallic=1.0, roughness=0.3)
+_placa = extrude2d(fillet2d([(-0.115, -0.15, 0.02), (0.115, -0.15, 0.02), (0.115, 0.10, 0.02), (0, 0.17, 0.01), (-0.115, 0.10, 0.02)], segs=3), -0.045, 0.045, plane="xz")
+medio_oro = union([aro(1.27, 1.34, 0.035), aro(1.66, 1.73, 0.035)] + [giro(cyl(0.022, 0.36, segs=10) | move(0, 0, 1.50), i * 360 / 14 + 180 / 14) for i in range(14)]) | mat("oro", color=(0.85, 0.6, 0.25), metallic=1.0, roughness=0.3)
+medio_laca = union([giro(_placa | move(0, 0, 1.50), i * 360 / 14) for i in range(14)]) | mat("laca", color=(0.08, 0.02, 0.05), metallic=0.0, roughness=0.25)
+def punta(k) = (1.17 * sin(2 * pi * k * 3 / 7), 1.17 * cos(2 * pi * k * 3 / 7))
+_lado = 2 * 1.17 * sin(3 * pi / 7)
+_barra = box(_lado, 0.034, 0.040) | bevel(sharp, 0.008) | move(0, 0, 1.17 * cos(3 * pi / 7))
+estrella = union([giro(_barra, (i + 0.5) * 360 / 7) | move(0, 0.006 * (i % 3 - 1), 0) for i in range(7)] + [aro(1.14, 1.20, 0.040)] + [giro(sphere(0.052, segs=12, rings=8) | move(0, 0, 1.17), i * 360 / 7) for i in range(7)]) | mat("oro", color=(0.85, 0.6, 0.25), metallic=1.0, roughness=0.3)
+dentro = union([aro(0.50, 0.58, 0.045)] + [giro(cone(0.040, 0.004, 0.14, segs=4) | move(0, 0, 0.64), i * 360 / 7) for i in range(7)] + [giro(cone(0.026, 0.003, 0.09, segs=4) | rot(180, 0, 0) | move(0, 0, 0.465), i * 360 / 14) for i in range(14)]) | mat("oro", color=(0.85, 0.6, 0.25), metallic=1.0, roughness=0.3)
+# Eslabón de cadena, tumbado a lo largo de x.
+_es = [(0.075 * cos(a * pi / 8) + (0.055 if a <= 4 or a > 12 else 0 - 0.055), 0.048 * sin(a * pi / 8), 0) for a in range(16)]
+eslabon = sweep(circle2d(0.017, segs=8), _es, closed=true) | mat("hierro", color=(0.3, 0.3, 0.34), metallic=1.0, roughness=0.5)

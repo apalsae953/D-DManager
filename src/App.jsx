@@ -8,7 +8,6 @@ import { ListaPersonajes } from './components/ListaPersonajes.jsx';
 import { PARTIDA_DEMO, PERSONAJES_DEMO } from './datos/datosDemo.js';
 
 import { crearPersonajePorDefecto } from './hooks/useFichaPersonaje.js';
-import { Bestiario } from './components/bestiario/Bestiario.jsx';
 import { useBestiario } from './hooks/useBestiario.js';
 import { useSistema } from './contexto/ContextoSistema.jsx';
 import { NavDnd } from './components/comunes/NavDnd.jsx';
@@ -16,6 +15,7 @@ import { TransicionSistema } from './components/comunes/TransicionSistema.jsx';
 import {
   SISTEMA_DND,
   SISTEMA_JUJUTSU,
+  SISTEMA_TIERRA_MEDIA,
   esFichaDe,
   sistemaDeFicha,
   esCampanaDe,
@@ -26,6 +26,8 @@ import { crearHechiceroPorDefecto, normalizarHechicero, sincronizarEspejo } from
 import { useAvisos } from './contexto/ContextoAvisos.jsx';
 import { useAjustes } from './contexto/ContextoAjustes.jsx';
 import { cargarJujutsu } from './jujutsu/cargar.js';
+import { cargarTierraMedia } from './tierramedia/cargar.js';
+import { crearHeroePorDefecto, normalizarHeroe, sincronizarEspejo as espejoHeroe } from './tierramedia/motor/crear.js';
 import { BandejaDados } from './components/dados/BandejaDados.jsx';
 import { BuscadorDnd } from './components/comunes/BuscadorDnd.jsx';
 import { useAtajoBuscador } from './hooks/useAtajoBuscador.js';
@@ -33,12 +35,14 @@ import { useColaGuardado } from './hooks/useColaGuardado.js';
 import { useVidaEnMesa } from './hooks/useVidaEnMesa.js';
 import { useMesaCampana } from './hooks/useMesaCampana.js';
 import { faltaEnLaBase } from './servicios/errores.js';
-import { resumenPersonaje } from './hooks/usePanelMaster.js';
+import { meterEnCombate, resumenPersonaje } from './hooks/usePanelMaster.js';
 import { useAvisosMesa } from './hooks/useAvisosMesa.js';
 import { useDados } from './contexto/ContextoDados.jsx';
 import { ajustesPendientes } from './dominio/ajustesMesa.js';
 import { conAjustes } from './dominio/vidaFicha.js';
 import { hayMundo } from './dominio/mundo.js';
+import { conFichada, resumenParaCampana } from './dominio/fichadas.js';
+import { criaturasDnd } from './components/panel-master/criaturasDnd.js';
 import { conHistorial } from './dominio/historialFicha.js';
 import { prepararCopia } from './dominio/copiaFicha.js';
 import { copiaDeCampana, filasIniciales } from './dominio/campanaNueva.js';
@@ -61,10 +65,12 @@ const CLAVE_PARTIDAS_LOCALES = 'dnd_partidas_locales';
 // Jujutsu Mode se carga bajo demanda: sus compendios pesan bastante y quien
 // solo usa D&D no debería descargarlos.
 const AppJujutsu = lazy(cargarJujutsu);
+const AppTierraMedia = lazy(cargarTierraMedia);
 const Ajustes = lazy(() => import('./components/ajustes/Ajustes.jsx'));
 const Guia = lazy(() => import('./components/guia/Guia.jsx'));
 const Normas = lazy(() => import('./components/normas/Normas.jsx'));
 const CreadorPersonaje = lazy(() => import('./components/creador-personaje/CreadorPersonaje.jsx').then((m) => ({ default: m.CreadorPersonaje })));
+const ZonaBestiario = lazy(() => import('./components/bichopedia/ZonaBestiario.jsx').then((m) => ({ default: m.ZonaBestiario })));
 const HeroesDnd = lazy(() => import('./components/heroes/HeroesDnd.jsx').then((m) => ({ default: m.HeroesDnd })));
 
 // Última campaña con la que se han compartido tiradas, en cada modo.
@@ -88,7 +94,7 @@ const sinSecretos = (campana) => {
 };
 
 const BITACORA_VACIA = { sesiones: [], combates: [] };
-const tieneEntradas = (bitacora) => Boolean(bitacora?.sesiones?.length || bitacora?.combates?.length || hayMundo(bitacora));
+const tieneEntradas = (bitacora) => Boolean(bitacora?.sesiones?.length || bitacora?.combates?.length || bitacora?.fichados?.length || hayMundo(bitacora));
 function leerBitacoraLocal(id) {
   try {
     return JSON.parse(localStorage.getItem(`dnd_bitacora_${id}`));
@@ -134,6 +140,7 @@ export default function App() {
   // Un solo bestiario para toda la web: la sección, el panel del máster y el buscador.
   const bestiario = useBestiario(session);
   const [criaturaBuscada, setCriaturaBuscada] = useState(''); // con qué nombre se abre el bestiario
+  const [pestanaPanel, setPestanaPanel] = useState(''); // por qué pestaña se abre el panel de la campaña
 
   const [vista, setVista] = useState('listaPersonajes'); // listaPersonajes, creadorPersonaje, ficha, master, bestiario, normas, guia
   const [eligiendoHeroe, setEligiendoHeroe] = useState(false); // ventana de héroes ya hechos y al azar
@@ -159,6 +166,7 @@ export default function App() {
       return parsed.map(p => {
         // Las fichas de Jujutsu tienen su propia normalización.
         if (sistemaDeFicha(p) === SISTEMA_JUJUTSU) return normalizarHechicero(p);
+        if (sistemaDeFicha(p) === SISTEMA_TIERRA_MEDIA) return normalizarHeroe(p);
 
         const def = crearPersonajePorDefecto();
 
@@ -650,10 +658,11 @@ export default function App() {
   // campo `sistema` dentro de `datos_ficha`; las columnas de texto obligatorias
   // se rellenan con los campos espejo de la ficha.
   const manejarCreacionHechicero = useCallback(async (nuevoHechicero) => {
-    const hechiceroCompleto = sincronizarEspejo({
-      ...crearHechiceroPorDefecto(),
-      ...nuevoHechicero,
-    });
+    // Los héroes de Tierra Media se dan de alta igual.
+    const deTierraMedia = sistemaDeFicha(nuevoHechicero) === SISTEMA_TIERRA_MEDIA;
+    const hechiceroCompleto = deTierraMedia
+      ? espejoHeroe({ ...crearHeroePorDefecto(), ...nuevoHechicero })
+      : sincronizarEspejo({ ...crearHechiceroPorDefecto(), ...nuevoHechicero });
 
     if (!session) {
       setPersonajes(prev => [...prev, { ...hechiceroCompleto, id: crypto.randomUUID() }]);
@@ -679,7 +688,7 @@ export default function App() {
       return true;
     }
     console.error("Error al registrar hechicero:", error);
-    avisar.error(error?.message || 'Inténtalo de nuevo.', { titulo: 'No se ha podido registrar el hechicero' });
+    avisar.error(error?.message || 'Inténtalo de nuevo.', { titulo: deTierraMedia ? 'No se ha podido crear el héroe' : 'No se ha podido registrar el hechicero' });
     return false;
   }, [session, avisar, ponerNueva]);
 
@@ -688,7 +697,7 @@ export default function App() {
     (ficha) => {
       const { ficha: copia } = prepararCopia(ficha);
       const nueva = { ...copia, nombre: `${ficha.nombre || 'Sin nombre'} (copia)` };
-      return sistemaDeFicha(ficha) === SISTEMA_JUJUTSU ? manejarCreacionHechicero(nueva) : manejarImportarPersonaje(nueva);
+      return sistemaDeFicha(ficha) !== SISTEMA_DND ? manejarCreacionHechicero(nueva) : manejarImportarPersonaje(nueva);
     },
     [manejarCreacionHechicero, manejarImportarPersonaje]
   );
@@ -899,7 +908,7 @@ export default function App() {
     const partes = [fichas.length && (fichas.length === 1 ? '1 ficha' : `${fichas.length} fichas`), campanas.length && (campanas.length === 1 ? '1 campaña' : `${campanas.length} campañas`)].filter(Boolean).join(' y ');
     if (!(await confirmar({ titulo: '¿Recuperar esta copia?', mensaje: `Se añaden ${partes}, cada cosa en su modo. Lo que ya tienes se queda como está, así que algo puede quedar repetido.`, textoConfirmar: 'Recuperar', peligro: false }))) return;
     for (const ficha of fichas) {
-      const crear = sistemaDeFicha(ficha) === SISTEMA_JUJUTSU ? manejarCreacionHechicero : manejarImportarPersonaje;
+      const crear = sistemaDeFicha(ficha) !== SISTEMA_DND ? manejarCreacionHechicero : manejarImportarPersonaje;
       if ((await crear(ficha)) === false) return;
     }
     for (const campana of campanas) {
@@ -980,9 +989,8 @@ export default function App() {
   // `cambio` recibe la bitácora como está ahora y devuelve la nueva. Dos cambios
   // seguidos, antes de que la pantalla se repinte, se suman en vez de pisarse.
   const ultimaBitacora = useRef({});
-  const manejarGuardarBitacora = useCallback(
-    (cambio) => {
-      const campana = vivos.current.partida;
+  const cambiarBitacora = useCallback(
+    (campana, cambio) => {
       if (!campana) return;
       const { id, bitacora: base } = campana;
       const previa = ultimaBitacora.current;
@@ -996,6 +1004,17 @@ export default function App() {
     },
     [usuarioId, cambiarCampana, subirBitacora]
   );
+  const manejarGuardarBitacora = useCallback((cambio) => cambiarBitacora(vivos.current.partida, cambio), [cambiarBitacora]);
+
+  // Un bicho de la Bichopedia a una campaña que no está abierta. Queda fichado en ella y,
+  // si se pide, entra también en la iniciativa.
+  const llevarBicho = ({ id }, cromo, cuantos, aIniciativa) => {
+    cambiarBitacora(
+      vivos.current.misPartidasMaster.find((c) => c.id === id),
+      (bitacora) => ({ ...bitacora, fichados: conFichada(bitacora.fichados, cromo) })
+    );
+    if (aIniciativa) meterEnCombate(id, criaturasDnd([resumenParaCampana(cromo)])[0], cuantos);
+  };
 
   const manejarUnirsePartida = async (personajeId, codigo) => {
     if (!session) {
@@ -1027,7 +1046,7 @@ export default function App() {
     // Una campaña de Jujutsu no puede jugarse desde D&D ni al revés.
     if (sistemaDeCampana(campana) !== sistema) {
       if (!yaEstaba) await supabase.from('miembros_partida').delete().eq('partida_id', campana.id).eq('usuario_id', session.user.id);
-      const donde = sistemaDeCampana(campana) === SISTEMA_JUJUTSU ? 'Jujutsu Mode' : 'D&D Manager';
+      const donde = { [SISTEMA_JUJUTSU]: 'Jujutsu Mode', [SISTEMA_TIERRA_MEDIA]: 'Tierra Media' }[sistemaDeCampana(campana)] || 'D&D Manager';
       avisar.aviso(`Esa campaña es de ${donde}. Cambia de modo con el logotipo para unirte a ella.`);
       return null;
     }
@@ -1063,7 +1082,7 @@ export default function App() {
   // Campaña con la que se comparten las tiradas: la de la ficha abierta o la que
   // hay en pantalla. Fuera de ellas sigue la última, que se puede cambiar en la
   // bandeja de los dados; si solo hay una, no hace falta elegir.
-  const fichaAbiertaId = esJujutsu ? hechiceroAbiertoId : vista === 'ficha' ? personajeActivo?.id : null;
+  const fichaAbiertaId = sistema !== SISTEMA_DND ? hechiceroAbiertoId : vista === 'ficha' ? personajeActivo?.id : null;
   const fichaAbierta = personajes.find((p) => p.id === fichaAbiertaId);
   const campanasDelSistema = [...campanasDirigidas, ...campanasJugador.filter((c) => !campanasDirigidas.some((d) => d.id === c.id))];
   const mesaFija = campanasDelSistema.find((c) => c.id === fichaAbierta?.partida_id) || partidaDelSistema;
@@ -1114,12 +1133,14 @@ export default function App() {
   // Fichas separadas por sistema: cada modo solo ve las suyas.
   const personajesDnd = personajes.filter(esFichaDe(SISTEMA_DND));
   const hechiceros = personajes.filter(esFichaDe(SISTEMA_JUJUTSU));
+  const heroesTM = personajes.filter(esFichaDe(SISTEMA_TIERRA_MEDIA));
   // Sin sesión no hay más jugadores: la mesa son las fichas propias asignadas.
   const fichasDeLaMesa = session
     ? personajesPartida.filter((p) => !mesaCampana.esAjeno(p.propietario_id))
     : personajes.filter((p) => partida && p.partida_id === partida.id);
   const personajesPartidaDnd = fichasDeLaMesa.filter(esFichaDe(SISTEMA_DND));
   const hechicerosPartida = fichasDeLaMesa.filter(esFichaDe(SISTEMA_JUJUTSU));
+  const heroesPartidaTM = fichasDeLaMesa.filter(esFichaDe(SISTEMA_TIERRA_MEDIA));
 
   // Quien llega con un enlace de invitación: primero el modo de esa campaña y,
   // cuando ya se ve la página, la pregunta.
@@ -1171,6 +1192,7 @@ export default function App() {
 
   const navegarDnd = (clave) => {
     setCriaturaBuscada('');
+    setPestanaPanel('');
     setVista(clave);
     setOrigen('listaPersonajes');
     setPersonajeActivo(null);
@@ -1192,7 +1214,7 @@ export default function App() {
     hacer(dato);
   };
 
-  // Lo que se puede hacer con las campañas en los dos modos. Jujutsu añade cómo
+  // Lo que se puede hacer con las campañas en todos los modos. Jujutsu añade cómo
   // abre y crea sus fichas.
   const accionesCampana = {
     abrir: (campana, { jugando = false } = {}) => {
@@ -1249,6 +1271,45 @@ export default function App() {
         ) : (
           <Login onModoLocal={() => setModoLocal(true)} onVerGuia={() => setGuiaSinCuenta(true)} invitado={Boolean(invitacion)} />
         )}
+      </>
+    );
+  }
+
+  if (sistema === SISTEMA_TIERRA_MEDIA) {
+    return (
+      <>
+        <TransicionSistema />
+        <Suspense fallback={<div className="tm-espera"><span className="tm-anillo" aria-hidden="true" /><p role="status">Ensillando los ponis…</p></div>}>
+          <AppTierraMedia
+            session={session}
+            modoLocal={modoLocal}
+            onSalirModoLocal={() => setModoLocal(false)}
+            usuario={nombreUsuario}
+            heroes={heroesTM}
+            campanas={campanasJugador}
+            campanasDirigidas={campanasDirigidas}
+            campanaActiva={partidaDelSistema}
+            heroesCampana={heroesPartidaTM}
+            mesaCampana={mesaCampana}
+            acciones={accionesCampana}
+            mando={{ onExpulsarJugador: manejarExpulsarJugador, onGuardarDescripcion: manejarGuardarDescripcion, onGuardarNotas: manejarGuardarNotasPartida, onGuardarBitacora: manejarGuardarBitacora }}
+            seccion={seccionJujutsu}
+            onAjustarVida={ajustarVida}
+            onCrear={manejarCreacionHechicero}
+            onGuardar={manejarGuardarPersonaje}
+            onDuplicar={manejarDuplicarFicha}
+            onEliminar={manejarEliminarPersonaje}
+            onVincular={manejarAsignacionPartida}
+            onSacar={manejarSacarDeCampana}
+            onUnirse={manejarUnirsePartida}
+            onSalir={manejarSalirDePartidaJugador}
+            onCerrarSesion={() => supabase.auth.signOut()}
+            onFichaAbierta={setHechiceroAbiertoId}
+            buscador={buscador}
+          />
+        </Suspense>
+        <BandejaDados />
+        {ajustes}
       </>
     );
   }
@@ -1407,6 +1468,7 @@ export default function App() {
               <PanelMaster
                 key={partidaDelSistema.id}
                 partida={partidaDelSistema}
+                empezarEn={pestanaPanel || 'mesa'}
                 bestiario={bestiario}
                 personajes={personajesPartidaDnd}
                 mesaCampana={mesaCampana}
@@ -1441,10 +1503,22 @@ export default function App() {
       )}
 
       {vista === 'bestiario' && (
-        <div className="mx-auto max-w-5xl p-4 sm:p-6">
-          <h2 className="text-3xl font-cinzel text-sangre-100 mb-6">Bestiario Global</h2>
-          <p className="text-stone-400 mb-8">Consulta las criaturas y monstruos del mundo. Crea las tuyas y decide si las ve el resto: el cambio les llega al momento.</p>
-          <Bestiario bestiario={bestiario} buscada={criaturaBuscada} />
+        <div className="mx-auto max-w-7xl p-4 sm:p-6">
+          <Suspense fallback={<p className="p-8 text-center text-stone-400">Abriendo la Bichopedia…</p>}>
+            <ZonaBestiario
+              key={criaturaBuscada}
+              bestiario={bestiario}
+              buscada={criaturaBuscada}
+              campanas={campanasDirigidas}
+              onLlevar={llevarBicho}
+              onAbrirCampana={(campana, pestana) => {
+                navegarDnd('master');
+                setPestanaPanel(pestana);
+                accionesCampana.abrir(misPartidasMaster.find((c) => c.id === campana.id));
+              }}
+              onCrearCampana={() => navegarDnd('master')}
+            />
+          </Suspense>
         </div>
       )}
     </div>

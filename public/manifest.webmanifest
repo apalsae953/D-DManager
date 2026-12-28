@@ -1,7 +1,7 @@
 {
   "name": "Gestor D&D",
   "short_name": "Gestor D&D",
-  "description": "Fichas, campañas y bestiario para D&D 5e, con un segundo modo para Jujutsu Kaisen 5e.",
+  "description": "Fichas, campañas y bestiario para D&D 5e, con otros dos modos: Jujutsu Kaisen 5e y la Tierra Media.",
   "lang": "es",
   "start_url": "/",
   "display": "standalone",

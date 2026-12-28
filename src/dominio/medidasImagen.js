@@ -70,7 +70,7 @@ export function posicionDe(foco, base = FOCO_RETRATO) {
 
 // --- Texto para una IA -------------------------------------------------------
 
-const ESTILOS = { dnd: 'fantasía épica, pintura digital', jujutsu: 'anime oscuro, con energía maldita' };
+const ESTILOS = { dnd: 'fantasía épica, pintura digital', jujutsu: 'anime oscuro, con energía maldita', tierramedia: 'fantasía épica realista, luz natural y paisajes de montaña' };
 const medidasEnPalabras = ({ ancho, alto, proporcion, forma }) => `${forma} en proporción ${proporcion} (${ancho} × ${alto} píxeles)`;
 
 export function textoParaRetrato(sistema, descripcion) {

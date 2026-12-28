@@ -13,7 +13,7 @@ export const AJUSTES_BASE = {
   letraSencilla: false,
   contraste: false,
   acento: 'propio', // propio o una clave de dominio/aspecto
-  modoInicial: 'ultimo', // ultimo | dnd | jujutsu
+  modoInicial: 'ultimo', // ultimo | dnd | jujutsu | tierramedia
   botonDados: 'derecha', // derecha | izquierda | oculto
   dados3D: true,
   resultado: 'normal', // corto | normal | fijo

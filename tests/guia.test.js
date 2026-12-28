@@ -6,9 +6,11 @@ import { gruposDeGuia } from '../src/datos/guia.js';
 const raiz = new URL('../', import.meta.url);
 const IMAGENES = JSON.parse(fs.readFileSync(new URL('src/datos/guiaImagenes.json', raiz), 'utf8'));
 // Secciones a las que se puede ir desde cada modo.
-const VISTAS = { dnd: ['listaPersonajes', 'master', 'bestiario', 'normas'], jujutsu: ['hechiceros', 'misiones', 'maldiciones', 'tecnicas', 'herramientas', 'manuales'] };
+const VISTAS = {
+  tierramedia: ['heroes', 'campanas', 'culturas', 'vocaciones', 'virtudes', 'equipo', 'adversarios', 'reglas'],
+  dnd: ['listaPersonajes', 'master', 'bestiario', 'normas'], jujutsu: ['hechiceros', 'misiones', 'maldiciones', 'tecnicas', 'herramientas', 'manuales'] };
 
-for (const modo of ['dnd', 'jujutsu']) {
+for (const modo of ['dnd', 'jujutsu', 'tierramedia']) {
   const capitulos = gruposDeGuia(modo).flatMap((g) => g.capitulos);
 
   test(`guía de ${modo}: cada capítulo se puede enlazar y lleva a un sitio que existe`, () => {
@@ -17,6 +19,20 @@ for (const modo of ['dnd', 'jujutsu']) {
       assert.match(c.clave, /^[a-z]{1,20}$/);
       assert.ok(c.titulo && c.resumen && c.partes.length, c.clave);
       if (c.ir && !c.ir.ajustes) assert.ok(VISTAS[modo].includes(c.ir.vista), `${c.clave}: ${c.ir.vista}`);
+    }
+  });
+
+  test(`guía de ${modo}: cada fila de las leyendas tiene texto y su icono existe`, () => {
+    const pantalla = fs.readFileSync(new URL('src/components/guia/Guia.jsx', raiz), 'utf8');
+    const iconos = /const ICONOS = \{([^}]*)\}/.exec(pantalla)[1];
+    const leyendas = capitulos.flatMap((c) => c.partes).flatMap((p) => p.leyenda || []);
+    assert.ok(leyendas.length);
+    for (const { intro, filas } of leyendas) {
+      assert.ok(intro && filas.length);
+      for (const f of filas) {
+        assert.ok(f.texto && (f.icono || f.nombre), f.texto);
+        if (f.icono) assert.match(iconos, new RegExp(`\\b${f.icono}:`), f.icono);
+      }
     }
   });
 

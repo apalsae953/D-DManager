@@ -1,0 +1,5 @@
+# Piezas sueltas de una hoguera: el código las reparte. Los leños apoyan en z = 0.
+def aro(z, r, k) = (z, [(r * (1 + 0.10 * sin(i * 2.1 + k)) * cos(2 * pi * i / 14) + 0.012 * sin(z * 9 + k), r * (1 + 0.10 * cos(i * 1.7 + k)) * sin(2 * pi * i / 14)) for i in range(14)])
+leno = loft([aro(0.0, 0.062, 1), aro(0.02, 0.070, 1), aro(0.22, 0.068, 1.4), aro(0.45, 0.062, 1.9), aro(0.68, 0.058, 2.2), aro(0.88, 0.050, 2.6), aro(0.9, 0.042, 2.6)]) | add(cyl(0.016, 0.12, segs=8) | rot(0, 62, 0) | move(0.075, 0, 0.55)) | mat("corteza", color=(0.16, 0.10, 0.07), metallic=0.0, roughness=0.92)
+piedra = icosphere(0.13, subdiv=2) | scale(1.25, 0.95, 0.74) | cut(box(1, 1, 0.4) | rot(18, -14, 0) | move(0, 0, 0.27)) | cut(box(0.4, 1, 1) | rot(0, 12, 25) | move(0.33, 0, 0)) | mat("piedra", color=(0.27, 0.26, 0.24), metallic=0.0, roughness=0.9)
+ascua = icosphere(0.035, subdiv=1) | scale(1.2, 0.9, 0.8) | mat("ascua", color=(0.2, 0.05, 0.02), metallic=0.0, roughness=0.9, emissive=(1.0, 0.25, 0.04))

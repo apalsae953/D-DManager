@@ -134,8 +134,9 @@ test('El trato según la reputación cubre toda la escala', () => {
 
 test('Las plantillas están completas: ni ramas rotas ni callejones ni destinos mal escritos', async () => {
   const { PLANTILLAS_DND, PLANTILLAS_JUJUTSU } = await import('../src/datos/plantillasCampana.js');
+  const { PLANTILLAS_TIERRA_MEDIA } = await import('../src/datos/tierramedia/plantillas.js');
   const { mundoDePlantilla } = await import('../src/dominio/plantillas.js');
-  const todas = [...PLANTILLAS_DND, ...PLANTILLAS_JUJUTSU];
+  const todas = [...PLANTILLAS_DND, ...PLANTILLAS_JUJUTSU, ...PLANTILLAS_TIERRA_MEDIA];
   assert.equal(new Set(todas.map((p) => p.clave)).size, todas.length);
   todas.forEach((p) => {
     const claves = new Set(Object.keys(p.historia.escenas));

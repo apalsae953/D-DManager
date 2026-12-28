@@ -1,4 +1,4 @@
-// Búsqueda por texto sin tildes ni mayúsculas, compartida por los dos modos.
+// Búsqueda por texto sin tildes ni mayúsculas, compartida por todos los modos.
 
 export const normalizar = (texto) =>
   String(texto ?? '')

@@ -160,7 +160,6 @@ export function FichaHechicero({ hechiceroInicial, onGuardar, onVolver, onDuplic
           )}
           <OpcionesFicha
             ficha={hechicero}
-            deJujutsu
             historial={hechiceroInicial?.historial}
             onCambiar={soloLectura ? null : (aspecto) => ficha.actualizarCampo('aspecto', aspecto)}
             onDuplicar={soloLectura ? null : onDuplicar}

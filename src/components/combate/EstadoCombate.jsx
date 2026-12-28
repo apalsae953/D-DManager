@@ -8,13 +8,14 @@ import { CONDICIONES_INFO, NIVELES_AGOTAMIENTO } from '../../datos/condiciones.j
 import {
   aplicarDanio, cdConcentracion, curar, descansoCorto, descansoLargo, ganarTemporales, resolverSalvacionMuerte, SALVACIONES_MUERTE_VACIAS,
 } from '../../motor/estadoCombate.js';
+import { lanzarMomento } from '../../piezas3d/momentos.js';
 import { Turnos } from './Turnos.jsx';
 
 // Todo lo que cambia durante una partida: vida, muerte, condiciones,
-// concentración y descansos. Lo comparten la ficha de D&D y la de Jujutsu, que
+// concentración y descansos. Lo comparten las fichas de los tres modos, que
 // solo aportan lo suyo (`alDescansoLargo`, `alDescansoCorto`, `recursoCorto`,
-// `accesosTurnos` y `formula`, que pone los números de la ficha en unos dados).
-export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, salvacionCon = 0, alDescansoLargo, alDescansoCorto, recursoCorto, accesosTurnos, formula }) {
+// `textoDescansoLargo`, `accesosTurnos` y `formula`, que pone los números de la ficha en unos dados).
+export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, salvacionCon = 0, alDescansoLargo, alDescansoCorto, textoDescansoLargo, recursoCorto, accesosTurnos, formula }) {
   const { avisar, confirmar } = useAvisos();
   const { salvacion, tirarPrueba } = useTiradasFicha(ficha);
   const [cantidad, setCantidad] = useState('');
@@ -94,7 +95,7 @@ export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, sa
   const descansarLargo = async () => {
     const seguir = await confirmar({
       titulo: '¿Descanso largo?',
-      mensaje: `Recuperas toda la vida, la mitad de los dados de golpe, ${alDescansoLargo ? 'la energía maldita, los usos de tus rasgos' : 'los espacios de conjuro'} y un nivel de agotamiento.`,
+      mensaje: textoDescansoLargo || `Recuperas toda la vida, la mitad de los dados de golpe, ${alDescansoLargo ? 'la energía maldita, los usos de tus rasgos' : 'los espacios de conjuro'} y un nivel de agotamiento.`,
       textoConfirmar: 'Descansar',
       peligro: false,
     });
@@ -102,6 +103,7 @@ export function EstadoCombate({ ficha, derivado, actualizarCampo, modCon = 0, sa
     guardar(descansoLargo(ficha));
     alDescansoLargo?.();
     setCdPendiente(null);
+    lanzarMomento('descanso');
     avisar.exito('Descanso largo completado.');
   };
 

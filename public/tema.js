@@ -10,10 +10,11 @@
 try {
   var datos = document.documentElement.dataset;
   var ajustes = JSON.parse(localStorage.getItem('ajustes')) || {};
-  var modo = ajustes.modoInicial === 'dnd' || ajustes.modoInicial === 'jujutsu' ? ajustes.modoInicial : localStorage.getItem('app_sistema_activo');
-  if (modo === 'jujutsu') {
-    datos.sistema = 'jujutsu';
-    document.title = 'Jujutsu Archive';
+  var titulos = { jujutsu: 'Jujutsu Archive', tierramedia: 'Tierra Media' };
+  var modo = ajustes.modoInicial === 'dnd' || titulos[ajustes.modoInicial] ? ajustes.modoInicial : localStorage.getItem('app_sistema_activo');
+  if (modo === 'jujutsu' || modo === 'tierramedia') {
+    datos.sistema = modo;
+    document.title = titulos[modo];
   }
   if (ajustes.ilustraciones === false) datos.ilustraciones = 'no';
   if (ajustes.animaciones === false) datos.animaciones = 'no';

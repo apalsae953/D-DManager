@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Link2, LogIn } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, Heart, LayoutGrid, Link2, LogIn, ScrollText, Skull, Trash2, User } from 'lucide-react';
 import { LogoSistema } from '../comunes/LogoSistema.jsx';
 import { Ventana } from '../comunes/Ventana.jsx';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
@@ -13,6 +13,34 @@ import '../../estilos/guia.css';
 
 // Los nombres de lo que se ve en pantalla van «así» en los datos y en negrita aquí.
 const Texto = ({ children }) => children.split(/«([^»]+)»/).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t));
+
+// Los iconos que explican las leyendas, los mismos que salen en pantalla.
+const ICONOS = { vida: Heart, enemigo: Skull, jugador: User, ficha: ScrollText, visible: Eye, oculto: EyeOff, quitar: Trash2 };
+
+// Qué significa cada icono, sigla o nombre de una pantalla.
+function Leyenda({ intro, filas }) {
+  return (
+    <div className="gu-leyenda">
+      <p>
+        <Texto>{intro}</Texto>
+      </p>
+      <ul className="gu-senas">
+        {filas.map(({ icono, nombre, texto }) => {
+          const Icono = ICONOS[icono];
+          return (
+            <li key={texto} className={Icono ? '' : 'es-sin-icono'}>
+              {Icono && <Icono aria-hidden="true" />}
+              <span>
+                {nombre && <b>{nombre}. </b>}
+                <Texto>{texto}</Texto>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 const rutaDe = (modo, toma, variante) => `/guia/${modo}/${toma}-${variante}.webp`;
 
@@ -91,7 +119,7 @@ function Captura({ modo, toma, titulo, senas = [], pie }) {
 }
 
 function Parte({ modo, parte }) {
-  const { titulo, textos = [], lista, toma, senas, pie, ejemplo } = parte;
+  const { titulo, textos = [], lista, toma, senas, pie, leyenda, ejemplo } = parte;
   return (
     <section>
       <h2>{titulo}</h2>
@@ -110,6 +138,7 @@ function Parte({ modo, parte }) {
         </ul>
       )}
       {toma && <Captura modo={modo} toma={toma} titulo={titulo} senas={senas} pie={pie} />}
+      {leyenda && <Leyenda {...leyenda} />}
       {ejemplo && (
         <aside className="gu-ejemplo">
           <h3>Ejemplo</h3>
@@ -173,7 +202,7 @@ function Portada({ modo, grupos, onAbrir }) {
   ));
 }
 
-// Guía de uso, en los dos modos. Sin cuenta también se puede leer (`onEntrar`): ahí
+// Guía de uso, en todos los modos. Sin cuenta también se puede leer (`onEntrar`): ahí
 // no hay secciones a las que ir, solo la invitación a entrar.
 export default function Guia({ onIr, onEntrar }) {
   const { sistema } = useSistema();

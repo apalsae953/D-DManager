@@ -1,7 +1,7 @@
 import { supabase } from '../supabaseClient.js';
 import { copiaDeCampana, leerCampana } from '../dominio/campanaNueva.js';
 import { descargarJson, FORMATO_TOTAL, leerCopia, prepararCopia } from '../dominio/copiaFicha.js';
-import { SISTEMA_JUJUTSU, sistemaDeFicha } from '../dominio/sistemas.js';
+import { SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA, sistemaDeFicha } from '../dominio/sistemas.js';
 import { recalcularPersonaje } from '../motor/index.js';
 import { reducirImagen, retratoPesado } from './imagenes.js';
 import { guardarLocal } from './almacen.js';
@@ -50,6 +50,9 @@ export async function leerTodo(archivo) {
         if (sistemaDeFicha(ficha) === SISTEMA_JUJUTSU) {
           const [{ recalcularHechicero }, { normalizarHechicero }] = await Promise.all([import('../jujutsu/motor/hechicero.js'), import('../jujutsu/hooks/useFichaHechicero.js')]);
           recalcularHechicero(normalizarHechicero(ficha));
+        } else if (sistemaDeFicha(ficha) === SISTEMA_TIERRA_MEDIA) {
+          const [{ recalcularHeroe }, { normalizarHeroe }] = await Promise.all([import('../tierramedia/motor/heroe.js'), import('../tierramedia/motor/crear.js')]);
+          recalcularHeroe(normalizarHeroe(ficha));
         } else recalcularPersonaje(ficha);
       } catch {
         throw new Error(`A la ficha${ficha.nombre ? ` de ${ficha.nombre}` : ''} le faltan datos y no se puede calcular.`);

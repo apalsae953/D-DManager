@@ -7,9 +7,15 @@ import { ataquesDeArmas } from '../jujutsu/motor/armas.js';
 import { rasgosDeClase } from '../jujutsu/motor/clase.js';
 import { costeDe, dadosConNumeros, rasgoEnNivel, trasfondoDe } from '../jujutsu/motor/propias.js';
 import { datosArma, esArma } from './armaDnd.js';
+import { recalcularHeroe, rasgosDeHeroe, trasfondoDe as trasfondoDeHeroe } from '../tierramedia/motor/heroe.js';
+import { ataquesDe } from '../tierramedia/motor/equipo.js';
+import { HABILIDADES_TM, NOMBRE_CARACTERISTICA_TM } from '../datos/tierramedia/habilidades.js';
+import { ESTADOS_SOMBRA } from '../datos/tierramedia/aventura.js';
+import { nombreHerramienta } from '../datos/tierramedia/culturas.js';
 import { MONEDAS } from './objetos.js';
+import { sistemaDeFicha } from './sistemas.js';
 
-// Una ficha de cualquiera de los dos modos, puesta en orden para una hoja de papel:
+// Una ficha de cualquiera de los tres modos, puesta en orden para una hoja de papel:
 // { nombre, linea, cifras, caracteristicas, habilidades, ataques, apartados }.
 
 const conSigno = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
@@ -97,8 +103,31 @@ function hojaJujutsu(h) {
   };
 }
 
-export function hojaDe(ficha, deJujutsu, nombres) {
-  const hoja = deJujutsu ? hojaJujutsu(ficha) : hojaDnd(ficha, nombres);
+function hojaTierraMedia(h) {
+  const d = recalcularHeroe(h);
+  const { sombra } = d;
+  const total = (n) => n.toLocaleString('es-ES');
+  return {
+    linea: juntar(h.raza, `${h.clase.toLowerCase()} de nivel ${h.nivel}`, d.senda?.etiqueta, trasfondoDeHeroe(h)?.etiqueta, lista(h.distintivos).join(' y ')),
+    cifras: [...comunes(d), ['Velocidad', `${d.velocidad} pies`], ['Sombra', `${sombra.total} / ${sombra.maximo}${sombra.estado === 'entero' ? '' : ` (${ESTADOS_SOMBRA[sombra.estado].etiqueta.toLowerCase()})`}`]],
+    caracteristicas: Object.entries(NOMBRE_CARACTERISTICA_TM).map(([c, nombre]) => ({ nombre, puntos: resolverValorCaracteristica(h.caracteristicas[c]), mod: conSigno(d.modificadores[c]), salvacion: conSigno(d.salvaciones[c].valor), sabe: d.salvaciones[c].competente })),
+    habilidades: HABILIDADES_TM.map(({ clave, etiqueta, nombre }) => ({ nombre: etiqueta || nombre, bono: conSigno(d.habilidades[clave].valor), sabe: d.habilidades[clave].veces > 0 })),
+    ataques: ataquesDe(h).map((a) => ({ nombre: a.nombre, bono: conSigno(a.ataque), danio: juntar(`${a.danio} ${a.tipo}`, a.alcance) })),
+    apartados: [
+      ...rasgosDeHeroe(h).map((g) => ({ titulo: g.etiqueta, cosas: g.rasgos.map((r) => ({ nombre: r.etiqueta, nota: juntar(r.accion), texto: r.texto || r.descripcion || '' })) })),
+      { titulo: 'Oficios', cosas: d.oficios.conocidos.map((o) => ({ nombre: o.etiqueta, nota: o.accion, texto: o.texto })) },
+      { titulo: 'Herramientas e idiomas', enLinea: true, cosas: [...d.competencias.herramientas.map(nombreHerramienta), ...lista(h.idiomas)].map((nombre) => ({ nombre })) },
+      { titulo: 'La Sombra', cosas: sombra.defectos.map((x) => ({ nombre: Array.isArray(x) ? x[0] : x.etiqueta || x, texto: '' })) },
+      { titulo: 'Equipo', enLinea: true, cosas: lista(h.equipo).map(objeto) },
+      { titulo: 'Monedas', cosas: [{ nombre: MONEDAS.filter(([m]) => h.monedas?.[m] > 0).map(([m, nombre]) => `${total(h.monedas[m])} de ${nombre.toLowerCase()}`).join(', ') }] },
+      { titulo: 'Historia y notas', cosas: [{ texto: h.historia }, { texto: h.notas }] },
+    ],
+  };
+}
+
+const HOJAS = { dnd: hojaDnd, jujutsu: hojaJujutsu, tierramedia: hojaTierraMedia };
+export function hojaDe(ficha, nombres) {
+  const hoja = HOJAS[sistemaDeFicha(ficha)](ficha, nombres);
   const apartados = hoja.apartados
     .map((a) => ({ ...a, cosas: a.cosas.filter((c) => c.nombre?.trim() || c.texto?.trim?.()) }))
     .filter((a) => a.cosas.length || a.texto);

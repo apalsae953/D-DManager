@@ -1,0 +1,11 @@
+# Piel de dragón. Cada escama nace en el origen, mira hacia +x y su cara de fuera es +z.
+def ancho(s) = 0.10 + 0.43 * (1 - s ** 2.6) ** 0.75 * (0.66 + 0.34 * sin(min(1, s * 2.6) * pi / 2))
+def alto(s, u) = 0.20 * (1 - u * u) * (1 - 0.75 * s) + 0.085 * exp(0 - (u / 0.22) ** 2) * (1 - 0.9 * s) - 0.10 * s * s
+escama = sheet([[(-0.28 + 1.36 * i / 8, ancho(i / 8) * (j - 4) / 4, alto(i / 8, (j - 4) / 4)) for j in range(9)] for i in range(9)], t=0.03) | mat("escama", color=(0.5, 0.12, 0.08), metallic=0.2, roughness=0.45)
+# Placa vieja: más gruesa, con dos crestas y la punta partida.
+def viejo(s, u) = 0.26 * (1 - u * u) * (1 - 0.75 * s) + 0.075 * (1 - 0.9 * s) * (exp(0 - ((u - 0.4) / 0.2) ** 2) + exp(0 - ((u + 0.4) / 0.2) ** 2)) - 0.08 * s * s
+placa = sheet([[(-0.28 + (1.18 + 0.16 * abs(j - 4) / 4 - 0.12 * exp(0 - (j - 4) * (j - 4))) * i / 8, ancho(i / 8 * 0.93) * 1.04 * (j - 4) / 4, viejo(i / 8, (j - 4) / 4)) for j in range(9)] for i in range(9)], t=0.03) | mat("escama", color=(0.5, 0.12, 0.08), metallic=0.2, roughness=0.45)
+# Grano húmedo del borde del párpado.
+borde = icosphere(0.5, subdiv=1) | scale(1.0, 0.92, 0.72) | mat("borde", color=(0.25, 0.06, 0.05), metallic=0.0, roughness=0.25)
+# Cuerno de la ceja, con anillos de crecimiento.
+cuerno = sweep(ellipse2d(0.21, 0.15, segs=14), bezier([(-0.12, 0, -0.10), (0.18, 0, 0.42), (0.62, 0, 0.62), (1.24, 0, 0.60)], segs=22), scales=[1.18, 1.02, 1.08, 0.93, 1.0, 0.85, 0.91, 0.77, 0.82, 0.68, 0.72, 0.58, 0.61, 0.48, 0.5, 0.38, 0.38, 0.28, 0.27, 0.18, 0.16, 0.08, 0.02], cap="flat") | mat("cuerno", color=(0.2, 0.15, 0.12), metallic=0.0, roughness=0.5)

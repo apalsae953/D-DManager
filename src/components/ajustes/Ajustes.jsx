@@ -6,6 +6,7 @@ import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { useDados } from '../../contexto/ContextoDados.jsx';
 import { entradaDnd, ESCENAS_DND } from '../../escenasDnd/preferencia.js';
 import { entradaJujutsu, ESCENAS } from '../../jujutsu/escenas/preferencia.js';
+import { entradaTierraMedia, ESCENAS as ESCENAS_TM } from '../../tierramedia/escenas/preferencia.js';
 import { MisImagenes } from '../comunes/MisImagenes.jsx';
 import { clavePropia, MIAS } from '../../dominio/imagenesEntrada.js';
 import { medidaDeEstaPantalla, textoMedida } from '../../dominio/medidasImagen.js';
@@ -131,7 +132,7 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
             <div className="aj-fila es-ancha">
               <span>
                 <b>Color de la web</b>
-                <small>En los dos modos. Cada ficha puede tener además el suyo, en sus «Opciones».</small>
+                <small>En todos los modos. Cada ficha puede tener además el suyo, en sus «Opciones».</small>
               </span>
               <ElegirColor valor={ajustes.acento} onCambiar={poner('acento')} propio={['propio', 'El de siempre']} etiqueta="Color de la web" />
             </div>
@@ -140,9 +141,10 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
             <Interruptor titulo="Más contraste" texto="Textos más claros y bordes más marcados." valor={ajustes.contraste} onCambiar={poner('contraste')} />
             <h3>Al abrir la web</h3>
             <p className="im-nota">Si pones una imagen tuya, la ideal para esta pantalla mide {textoMedida(medidaDeEstaPantalla().medida)}. Lo importante, en la mitad de arriba.</p>
-            <Opciones titulo="Modo" valor={ajustes.modoInicial} onCambiar={poner('modoInicial')} opciones={[['ultimo', 'El último que usé'], ['dnd', 'D&D'], ['jujutsu', 'Jujutsu']]} />
+            <Opciones titulo="Modo" valor={ajustes.modoInicial} onCambiar={poner('modoInicial')} opciones={[['ultimo', 'El último que usé'], ['dnd', 'D&D'], ['jujutsu', 'Jujutsu'], ['tierramedia', 'Tierra Media']]} />
             <AjustesEntrada modo="D&D" preferencia={entradaDnd} escenas={ESCENAS_DND} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
             <AjustesEntrada modo="Jujutsu" preferencia={entradaJujutsu} escenas={ESCENAS} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
+            <AjustesEntrada modo="Tierra Media" preferencia={entradaTierraMedia} escenas={ESCENAS_TM} visibles={ajustes.ilustraciones} animadas={ajustes.animaciones} />
           </>
         )}
 
@@ -207,7 +209,7 @@ export default function Ajustes({ onCerrar, session, nombreUsuario, personajes, 
               <span>
                 <b>Copia de seguridad</b>
                 <small>
-                  Un archivo con todo lo tuyo, de los dos modos: {personajes.length === 1 ? '1 ficha' : `${personajes.length} fichas`} y {campanas.length === 1 ? '1 campaña que diriges' : `${campanas.length} campañas que diriges`}, con sus historias y sus notas. Los sonidos que añadas al ambiente no van dentro: guarda sus archivos.
+                  Un archivo con todo lo tuyo, de los tres modos: {personajes.length === 1 ? '1 ficha' : `${personajes.length} fichas`} y {campanas.length === 1 ? '1 campaña que diriges' : `${campanas.length} campañas que diriges`}, con sus historias y sus notas. Los sonidos que añadas al ambiente no van dentro: guarda sus archivos.
                 </small>
               </span>
               <button

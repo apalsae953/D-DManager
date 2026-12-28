@@ -7,8 +7,8 @@ import '../../estilos/ficha.css';
 
 // La ficha en papel. Se monta, abre la ventana de imprimir del navegador (que también
 // guarda en PDF) y al cerrarla avisa para desmontarse. En pantalla no se ve.
-export function HojaImprimible({ ficha, deJujutsu, onAcabar }) {
-  const hoja = useMemo(() => hojaDe(ficha, deJujutsu, { nombreRaza, nombreClase }), [ficha, deJujutsu]);
+export function HojaImprimible({ ficha, onAcabar }) {
+  const hoja = useMemo(() => hojaDe(ficha, { nombreRaza, nombreClase }), [ficha]);
   const caja = useRef(null);
   const acabar = useRef(onAcabar);
   acabar.current = onAcabar;

@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { aplicarDanio, curar, recalcularPersonaje } from '../motor/index.js';
+import { lanzarMomento } from '../piezas3d/momentos.js';
+import { participantesDe } from '../dominio/participantes.js';
 import { guardarLocal } from '../servicios/almacen.js';
 import { nombreClase } from '../components/comunes/EmblemaClase.jsx';
 
@@ -54,6 +56,18 @@ function leerCombate(prefijo, campanaId) {
   return leer(`_${campanaId}`) || leer('') || { participantes: [], ronda: 1, turno: null, iniciado: false, inicio: null };
 }
 
+const nuevoParticipante = (datos) => ({ id: `participante-${Date.now()}-${Math.random()}`, condiciones: [], visible_para_jugadores: true, ...datos });
+
+// Suma criaturas al combate de una campaña que no está abierta: se las encuentra al
+// entrar. Con el panel abierto hay que usar `agregarParticipante`.
+export function meterEnCombate(campanaId, criatura, cuantos, prefijo = 'dnd') {
+  const combate = leerCombate(prefijo, campanaId);
+  const nuevos = participantesDe(criatura, cuantos, combate.participantes.map((p) => p.nombre_visible || '')).map(nuevoParticipante);
+  combate.participantes = [...combate.participantes, ...nuevos];
+  CAMPOS.forEach((campo) => guardarLocal(`${prefijo}_combate_${campo}`, null)); // ya es de esta campaña
+  return CAMPOS.every((campo) => guardarLocal(`${prefijo}_combate_${campo}_${campanaId}`, combate[campo]));
+}
+
 // Iniciativa de una campaña. Al cambiar de campaña hay que montarlo de nuevo.
 export function usePanelMaster(personajes = [], opciones = {}) {
   // `resumir` traduce una ficha al resumen que necesita la mesa del director y
@@ -90,10 +104,7 @@ export function usePanelMaster(personajes = [], opciones = {}) {
   }, [participantes, resumenesPersonajes]);
 
   const agregarParticipante = useCallback((participante) => {
-    setParticipantes((anteriores) => [
-      ...anteriores,
-      { id: `participante-${Date.now()}-${Math.random()}`, condiciones: [], visible_para_jugadores: true, ...participante },
-    ]);
+    setParticipantes((anteriores) => [...anteriores, nuevoParticipante(participante)]);
   }, []);
 
   // Si se quita a quien tiene el turno, pasa al siguiente de la lista; si era el
@@ -144,6 +155,7 @@ export function usePanelMaster(personajes = [], opciones = {}) {
     setTurnoActivoId(ordenados[0].id);
     setCombateIniciado(true);
     setInicio(String(Date.now()));
+    lanzarMomento('combate');
   }, [participantes]);
 
   const siguienteTurno = useCallback(() => {

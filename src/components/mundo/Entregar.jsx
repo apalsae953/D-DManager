@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Gift } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
 import { PREFIJO_REGALO } from '../../dominio/mesaCampana.js';
-import { decirCosas, hayCosas, MONEDAS } from '../../dominio/objetos.js';
-import { SISTEMA_JUJUTSU } from '../../dominio/sistemas.js';
+import { decirCosas, hayCosas, monedasDe } from '../../dominio/objetos.js';
+import { SISTEMA_JUJUTSU, SISTEMA_TIERRA_MEDIA } from '../../dominio/sistemas.js';
 
 // Lo que quien dirige entrega queda esperando en la sala de ese jugador.
 export function useEntregar(mesa, fichas) {
@@ -31,6 +31,13 @@ export function ElegirQuien({ fichas, onElegir, etiqueta = 'Dárselo a…' }) {
 
 const VACIA = { nombre: '', cantidad: 1, descripcion: '', dinero: '', moneda: 'po', nota: '' };
 
+// El objeto suelto, con la forma que tiene en las fichas de cada modo.
+const FORMAS = {
+  [SISTEMA_JUJUTSU]: (nombre, cantidad, notas) => ({ id: 'nuevo', nombre, tipo: 'Objeto', subtipo: '', ca_base: '', cantidad, notas, equipado: false }),
+  [SISTEMA_TIERRA_MEDIA]: (nombre, cantidad, notas) => ({ id: 'nuevo', nombre, tipo: 'Equipo', cantidad, peso: 0, notas, equipado: false }),
+};
+const formaDnd = (nombre, cantidad, descripcion) => ({ id_instancia: 'nuevo', nombre, tipo: 'Otro', subtipo: '', coste: '—', peso: '—', cantidad, descripcion, equipado: false });
+
 // Cualquier cosa escrita a mano: una carta, una llave, unas monedas.
 export function EntregarAMano({ mesa, fichas, sistema }) {
   const entregar = useEntregar(mesa, fichas);
@@ -40,9 +47,7 @@ export function EntregarAMano({ mesa, fichas, sistema }) {
   const suma = Math.max(0, Math.floor(Number(cosa.dinero) || 0));
   const nombre = cosa.nombre.trim();
   const cantidad = Math.max(1, Math.floor(Number(cosa.cantidad) || 1));
-  const objeto = jujutsu
-    ? { id: 'nuevo', nombre, tipo: 'Objeto', subtipo: '', ca_base: '', cantidad, notas: cosa.descripcion.trim(), equipado: false }
-    : { id_instancia: 'nuevo', nombre, tipo: 'Otro', subtipo: '', coste: '—', peso: '—', cantidad, descripcion: cosa.descripcion.trim(), equipado: false };
+  const objeto = (FORMAS[sistema] || formaDnd)(nombre, cantidad, cosa.descripcion.trim());
   const cosas = { objetos: nombre ? [{ lista: 'equipo', objeto }] : [], ...(jujutsu ? { dinero: suma } : { monedas: suma ? { [cosa.moneda]: suma } : {} }) };
   const listo = hayCosas(cosas);
 
@@ -71,7 +76,7 @@ export function EntregarAMano({ mesa, fichas, sistema }) {
                 <label className="mu-campo">
                   <span className="mu-rotulo">De</span>
                   <select className="pz-campo" value={cosa.moneda} onChange={poner('moneda')}>
-                    {MONEDAS.map(([m, etiqueta]) => (
+                    {monedasDe(sistema).map(([m, etiqueta]) => (
                       <option key={m} value={m}>
                         {etiqueta.toLowerCase()}
                       </option>
