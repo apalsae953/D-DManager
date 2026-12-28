@@ -14,12 +14,12 @@ export const SIGLA_CARACTERISTICA = { fue: 'FUE', des: 'DES', con: 'CON', int: '
 
 // [clave, español, original, característica, para qué sirve]
 const LISTA = [
-  ['acertijos', 'Acertijos', 'Riddle', 'int', 'Leer entre líneas, sacar conclusiones de lo poco que se dice y hablar sin decirlo todo.'],
+  ['acertijos', 'Acertijos', 'Riddle', 'int', 'Resolver un acertijo, dicho o escrito, y sacar conclusiones de retazos que no parecen tener relación.'],
   ['acrobacias', 'Acrobacias', 'Acrobatics', 'des', 'Equilibrio, saltos difíciles y caídas con gracia.'],
   ['atletismo', 'Atletismo', 'Athletics', 'fue', 'Trepar, nadar, saltar y forcejear.'],
-  ['cazar', 'Cazar', 'Hunting', 'sab', 'Seguir rastros, poner trampas y conseguir carne en el camino.'],
+  ['cazar', 'Cazar', 'Hunting', 'sab', 'Cazar, seguir rastros y saber de qué son, pescar y preparar trampas.'],
   ['engano', 'Engaño', 'Deception', 'car', 'Mentir con palabras o con hechos.'],
-  ['explorar', 'Explorar', 'Explore', 'sab', 'Orientarse fuera de los caminos y encontrar paso o refugio.'],
+  ['explorar', 'Explorar', 'Explore', 'sab', 'Saber hacia dónde vais y volver a la ruta, aguantar el mal tiempo, abrir caminos y elegir dónde acampar.'],
   ['interpretacion', 'Interpretación', 'Performance', 'car', 'Cantar, contar historias y tocar para otros.'],
   ['intimidacion', 'Intimidación', 'Intimidation', 'car', 'Imponerse con la voz, la presencia o la amenaza.'],
   ['investigacion', 'Investigación', 'Investigation', 'int', 'Buscar a fondo y atar cabos.'],
@@ -29,10 +29,10 @@ const LISTA = [
   ['percepcion', 'Percepción', 'Perception', 'sab', 'Ver, oír y oler lo que se esconde.'],
   ['perspicacia', 'Perspicacia', 'Insight', 'sab', 'Saber qué siente o qué calla alguien.'],
   ['persuasion', 'Persuasión', 'Persuasion', 'car', 'Convencer de buena fe.'],
-  ['saber_antiguo', 'Saber antiguo', 'Old Lore', 'int', 'Reinos perdidos, linajes, lenguas y canciones de otras edades.'],
+  ['saber_antiguo', 'Saber antiguo', 'Old Lore', 'int', 'Recordar relatos de los Días Antiguos, anales de reyes, genealogías y hechos y lugares olvidados.'],
   ['sigilo', 'Sigilo', 'Stealth', 'des', 'Pasar sin ser visto ni oído.'],
   ['trato_con_animales', 'Trato con animales', 'Animal Handling', 'sab', 'Calmar, guiar y entender a las bestias.'],
-  ['viajar', 'Viajar', 'Travel', 'sab', 'Elegir ruta, medir jornadas y entenderse con gentes del camino.'],
+  ['viajar', 'Viajar', 'Travel', 'sab', 'Calcular cuánto durará un viaje, leer un mapa y juzgar si conviene acercarse a unos extraños del camino.'],
 ];
 
 export const HABILIDADES_TM = LISTA.map(([clave, etiqueta, nombre, caracteristica, texto]) => ({ clave, etiqueta, nombre, caracteristica, texto }));

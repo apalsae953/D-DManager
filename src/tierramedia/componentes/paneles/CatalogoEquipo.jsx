@@ -33,7 +33,7 @@ export function CatalogoEquipo({ onAnadir, onCerrar }) {
       cosas: OBJETOS.map((o) => ({ ...o, linea: '', detalle: o.texto || '', crear: () => objetoDeCatalogo(o.clave || o.etiqueta) })),
       utiles: [
         ...PRECIO_HERRAMIENTAS.map(([clave, precio, peso]) => ({ clave, etiqueta: nombreHerramienta(clave), precio, peso, linea: '', detalle: '', crear: () => herramientaEnMochila(clave) })),
-        ...INSTRUMENTOS.map(([etiqueta, precio]) => ({ clave: etiqueta, etiqueta, precio: [precio, 'pp'], peso: 2, linea: '', detalle: 'Instrumento', crear: () => ({ ...herramientaEnMochila('instrumento'), nombre: etiqueta }) })),
+        ...INSTRUMENTOS.map(([etiqueta, nombre, precio, peso]) => ({ clave: etiqueta, etiqueta, nombre, precio, peso, linea: '', detalle: 'Instrumento', crear: () => ({ ...herramientaEnMochila('instrumento'), nombre: etiqueta, peso }) })),
       ],
     }[seccion] || [];
     return termino ? todas.filter((f) => `${f.etiqueta} ${f.nombre || ''} ${f.detalle}`.toLowerCase().includes(termino)) : todas;

@@ -3,7 +3,7 @@ import { modificadorCaracteristica } from '../../../motor/caracteristicas.js';
 import { pxDe, rasgosDeCriatura } from '../../motor/criaturas.js';
 import { conSigno, Original } from '../ui.jsx';
 
-const DEFENSAS = [['salvaciones', 'Salva mejor'], ['habilidades', 'Se le da bien'], ['vulnerabilidades', 'Vulnerable a'], ['resistencias', 'Resiste'], ['inmunidades', 'Inmune a']];
+const DEFENSAS = [['salvaciones', 'Salva mejor'], ['habilidades', 'Se le da bien'], ['vulnerabilidades', 'Vulnerable a'], ['resistencias', 'Resiste'], ['inmunidades', 'Inmune al daño'], ['estados', 'No puede quedar']];
 
 // Todo lo que hace falta para llevar a un adversario en la mesa.
 export function BloqueAdversario({ de: c }) {
@@ -17,7 +17,7 @@ export function BloqueAdversario({ de: c }) {
         ))}
       </dl>
       <p className="tm-nota">
-        {[c.tipo, c.tamano, c.velocidad && `velocidad ${c.velocidad}`, c.dados && `${c.dados} de vida`, `${pxDe(c).toLocaleString('es-ES')} PX`, c.sentidos, c.estados && `inmune a ${c.estados}`].filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).join('. ')}.
+        {[c.familia, c.tipo, c.tamano, c.armadura, c.velocidad && `velocidad ${c.velocidad}`, c.dados && `${c.dados} de vida`, `${pxDe(c).toLocaleString('es-ES')} PX`, c.bono && `competencia +${c.bono}`, c.sentidos, c.percepcionNota && `percepción pasiva ${c.percepcionNota}`, c.idiomas && c.idiomas !== '—' && `habla ${c.idiomas}`, c.pagina && `manual, p. ${c.pagina}`].filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1)).join('. ')}.
       </p>
       <div className="tm-criatura-car">
         {Object.values(SIGLA_CARACTERISTICA).map((sigla, i) => (
@@ -32,7 +32,7 @@ export function BloqueAdversario({ de: c }) {
       {c.ataques?.length > 0 && (
         <div>
           <h3>Ataques</h3>
-          {c.golpes > 1 && <p className="tm-nota">Hace {c.golpes} ataques en su turno.</p>}
+          {(c.multi || c.golpes > 1) && <p className="tm-nota">{c.multi || `Hace ${c.golpes} ataques en su turno.`}</p>}
           <ul className="mt-1 grid gap-1.5">
             {c.ataques.map(([nombre, bono, danio, tipo, alcance, texto], i) => (
               <li key={i}><b>{nombre}.</b> {conSigno(Number(bono) || 0)} para dar, {danio} {tipo && `de daño ${tipo}`}{alcance && `, ${alcance}`}{texto && `; ${texto}`}.</li>
@@ -49,7 +49,14 @@ export function BloqueAdversario({ de: c }) {
       {c.acciones?.length > 0 && (
         <div>
           <h3>Acciones</h3>
-          <ul className="mt-1 grid gap-1.5">{c.acciones.map(([nombre, texto], i) => <li key={i}><b>{nombre}.</b> {texto}</li>)}</ul>
+          <ul className="mt-1 grid gap-1.5">{c.acciones.map(([nombre, texto, original], i) => <li key={i}><b>{nombre}.</b> {texto} {original && <Original>{original}</Original>}</li>)}</ul>
+        </div>
+      )}
+      {(c.rumor || c.memoria) && (
+        <div>
+          <h3>Lo que se cuenta</h3>
+          {c.rumor && <p className="tm-texto">{c.rumor}</p>}
+          {c.memoria && <p className="tm-texto mt-2">{c.memoria}</p>}
         </div>
       )}
     </div>

@@ -176,7 +176,7 @@ function deTierraMedia(a, rasgosDeCriatura) {
   const esReaccion = (x) => x.descripcion.startsWith('Reacción');
   const monstruo = {
     nombre: a.etiqueta, tipo, subtipo: '', tamano: a.tamano, alineamiento: a.grupo === 'nombrados' ? 'Cualquier alineamiento' : 'Malvado',
-    clase_armadura: { valor: a.ca, notas: '' },
+    clase_armadura: { valor: a.ca, notas: a.armadura || '' },
     puntos_vida: { promedio: a.vida, formula: a.dados },
     velocidad: enVelocidad(a.velocidad),
     caracteristicas: enCar(a.car),
@@ -186,12 +186,12 @@ function deTierraMedia(a, rasgosDeCriatura) {
     resistencias_dano: a.resistencias ? a.resistencias.split('; ') : [],
     inmunidades_dano: enLista(a.inmunidades),
     inmunidades_condicion: enLista(a.estados),
-    sentidos: [a.sentidos, `percepción pasiva ${a.percepcion}`].filter(Boolean).join(', '),
-    idiomas: ['lobos', 'no-muertos'].includes(a.grupo) ? '—' : 'los de su pueblo',
+    sentidos: [a.sentidos, `percepción pasiva ${a.percepcion}${a.percepcionNota ? ` (${a.percepcionNota})` : ''}`].filter(Boolean).join(', '),
+    idiomas: a.idiomas,
     nivel_desafio: nd,
     px: a.px,
     habilidades_especiales: rasgosDeCriatura(a).map((r) => ({ nombre: r.etiqueta, descripcion: r.texto })),
-    acciones: [...(a.golpes > 1 ? [{ nombre: 'Ataque múltiple', descripcion: `Hace ${a.golpes === 2 ? 'dos' : 'tres'} ataques.` }] : []), ...ataques, ...extras.filter((x) => !esReaccion(x))],
+    acciones: [...(a.multi ? [{ nombre: 'Ataque múltiple', descripcion: a.multi }] : []), ...ataques, ...extras.filter((x) => !esReaccion(x))],
     reacciones: extras.filter(esReaccion),
     acciones_legendarias: [],
   };

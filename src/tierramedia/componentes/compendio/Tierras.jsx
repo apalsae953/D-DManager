@@ -91,6 +91,7 @@ function ParaQuienDirige({ tierra: t }) {
               {gente.map((g) => (
                 <div key={g.clave}>
                   <h3 className="text-xl">{g.etiqueta}</h3>
+                  {g.nombre !== g.etiqueta && <Original>{g.nombre}</Original>}
                   <p className="tm-fila mt-1"><Chip tono="oro">{g.oficio}</Chip>{g.rasgos.map((r) => <Chip key={r}>{r}</Chip>)}</p>
                   <p className="mt-1">{g.texto}</p>
                   {g.habilidades && <p className="tm-nota">{g.habilidades}. Manual, p. {g.pagina}.</p>}

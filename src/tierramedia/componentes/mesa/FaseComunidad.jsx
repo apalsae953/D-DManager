@@ -14,6 +14,7 @@ export function DetallePatrono({ patrono }) {
     <div className="mt-2 grid gap-2">
       <p className="tm-fila"><Chip>{de.oficio}</Chip>{de.rasgos.map((r) => <Chip key={r}>{r}</Chip>)}</p>
       <p><b>Dónde está.</b> {de.donde}</p>
+      <p><b>Qué busca.</b> {patrono.busca}</p>
       <p><b>Qué pide.</b> {de.pide}</p>
       <p><b>Qué da.</b> {patrono.ventaja} <Original>{de.ventajaNombre}, p. {de.pagina}</Original></p>
     </div>
@@ -78,7 +79,7 @@ export function FaseComunidad({ compania, heroes, cambiar }) {
       </div>
 
       <Placa titulo="Qué hacer en el refugio" acciones={<Chip tono={yule ? 'luna' : ''} Icono={yule ? Snowflake : undefined}>Fase {compania.fase || 1}{yule && ', toca Yule'}</Chip>}>
-        <p className="tm-nota">{yule ? 'En Yule, cada héroe elige una cosa.' : 'Entre todos elegís una sola cosa.'} Además, una más de las que os salgan gratis. Lo de Yule, solo en la fase de invierno, que es una de cada tres.</p>
+        <p className="tm-nota">{yule ? 'En Yule, cada jugador elige una tarea.' : 'La compañía elige una sola tarea entre todos.'} Además, una más de las que os salgan gratis. Las marcadas como Yule, solo en la fase del final del año.</p>
         <div className="mt-2">
           {TAREAS_COMUNIDAD.map((t) => {
             const gratis = gratisPara(t.clave, heroes).map((h) => h.nombre);
@@ -92,7 +93,7 @@ export function FaseComunidad({ compania, heroes, cambiar }) {
           })}
         </div>
         <h3 className="mt-5 text-xl">Sombra que se va al descansar</h3>
-        <ul className="tm-nota mt-1 grid gap-1">{RECUPERACION_FASE.map(([n, texto]) => <li key={n}><b>{n}</b>: {texto.toLowerCase()}</li>)}</ul>
+        <ul className="tm-nota mt-1 grid gap-1">{RECUPERACION_FASE.map(([n, texto]) => <li key={n}><b>{n}</b>: {texto}</li>)}</ul>
         {heroes.length > 0 && (
           <>
             <h3 className="mt-5 text-xl">En Yule, quien no cure cicatrices</h3>

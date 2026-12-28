@@ -67,13 +67,13 @@ const personaje = {
       textos: ['En «Héroes», pulsa «Crear héroe». No hace falta saberse las reglas: puedes quedarte con uno ya montado y cambiarlo después.'],
       toma: 'heroes',
       senas: [
-        'Doce héroes completos, con su historia, su equipo y sus números.',
+        'Doce héroes completos. El manual no trae héroes hechos: estos son de la web, con sus reglas y sus listas de nombres.',
         'Uno distinto cada vez. Puedes dejarlo todo a la suerte o fijar su cultura y su vocación.',
         'Toca uno para ver qué trae antes de elegirlo.',
         'Te lo quedas y ya está en tu lista, listo para jugar.',
         'O créalo tú desde cero, decidiéndolo todo.',
       ],
-      ejemplo: 'Tu primo se apunta a última hora. Le das el móvil, elige a Bruni Rompelajas, que tiene un martillo y poca paciencia, y en un minuto está sentado a la mesa.',
+      ejemplo: 'Tu primo se apunta a última hora. Le das el móvil, elige a Bruni, que tiene un azadón de guerra y poca paciencia, y en un minuto está sentado a la mesa.',
     },
     {
       titulo: 'Paso a paso',
@@ -241,10 +241,10 @@ const dirigir = {
       titulo: 'Créala en cuatro pasos',
       textos: [
         'En «Campañas», pulsa «Crear paso a paso, con plantillas». Eliges un mundo, le pones nombre, dices cuántos sois y marcas las reglas de vuestra casa.',
-        'Cada plantilla trae una historia completa que puedes cambiar entera. Si ya tienes la tuya, elige «Empezar de cero».',
+        'La primera plantilla es la aventura de muestra del manual, escena a escena. Las otras tres las hemos inventado para la web, y lo pone debajo de cada una. Todas se pueden cambiar enteras y, si ya tienes la tuya, elige «Empezar de cero».',
       ],
       toma: 'asistente',
-      ejemplo: 'Es viernes, no has preparado nada y vienen a las ocho. Eliges «Las ruinas del norte» y tienes «El último farol de Fornost»: trece escenas, tres finales, misiones y personajes con sus secretos.',
+      ejemplo: 'Es viernes, no has preparado nada y vienen a las ocho. Eliges «La estrella de la niebla» y lo tienes todo: veinticuatro escenas, cuatro finales, misiones y personajes con sus secretos.',
     },
     {
       titulo: 'La mesa',
@@ -270,14 +270,14 @@ const compania = {
   partes: [
     {
       titulo: 'Salir de viaje',
-      textos: ['En «La compañía», «Viaje». Apuntas el destino, la estación, los hexágonos del mapa y quién es guía, explorador, vigía y cazador. A partir de ahí, la web te va diciendo quién tira, contra qué y qué ocurre. La aguja de la brújula salta cuando pasa algo.', 'Si cruzáis un pantano, un paso de montaña o algo peor, pulsa «Entrar» en «Zona peligrosa»: hay que resolver varios sucesos antes de salir.'],
+      textos: ['En «La compañía», «Viaje». Apuntas el destino, la estación, los hexágonos del mapa y quién es guía, explorador, vigía y cazador. A partir de ahí, la web te va diciendo quién tira, contra qué y qué ocurre. La aguja de la brújula salta cuando pasa algo. Con «Marcha forzada» vais el doble de rápido, pero cada día así pide una salvación.', 'Si cruzáis un pantano, un paso de montaña o algo peor, pulsa «Entrar» en «Zona peligrosa»: hay que resolver varios sucesos antes de salir.'],
       toma: 'viaje',
       senas: ['Otoño e invierno castigan más.', 'Cuánto hay de aquí a allí. Cuéntalos en tu mapa.', 'Un papel por persona, si puede ser.'],
       ejemplo: 'De Bree a Fornost, seis hexágonos en primavera. El guía falla por poco: avanzáis dos, el cazador tropieza con un rastro y alguien llega más cansado de la cuenta. Al llegar, cada uno apunta su agotamiento y su parte de los puntos de experiencia, que se reparten entre todos.',
     },
     {
       titulo: 'Pedir audiencia',
-      textos: ['En «Concilio» eliges a quién os dirigís, cuánto pedís y cómo os recibe. La web cuenta los éxitos y te dice cuándo se acaba la paciencia al otro lado de la mesa.'],
+      textos: ['En «Concilio» eliges a quién os dirigís, cuánto pedís y cómo os recibe. La web cuenta los éxitos. Un solo fallo lo decide todo, salvo que una buena presentación os deje repetir la tirada: os vais con las manos vacías, lo conseguís pagando un precio o acaba en desastre.'],
       toma: 'concilio',
       senas: ['Cuanto más pedís, más éxitos hacen falta.', 'Y cuanto peor os recibe, más cuesta cada uno.'],
     },
@@ -313,13 +313,13 @@ const historias = {
       titulo: 'La historia es un árbol',
       textos: ['En «Historia», cada cuadro es una escena y cada línea una decisión. Las ramas se pueden separar, volver a juntar y acabar en finales distintos. Toca un cuadro para cambiarlo. En el móvil sale como una lista, aunque puedes cambiar al árbol.'],
       toma: 'arbol',
-      pie: '«El último farol de Fornost», una de las plantillas: trece escenas y tres finales.',
+      pie: '«La estrella de la niebla», la aventura de muestra del manual: veinticuatro escenas y cuatro finales.',
     },
     {
       titulo: 'Dirígela',
       textos: ['Pulsa «Dirigir» y ve escena a escena. Tus jugadores pueden leerla en su pantalla y votar, pero la última palabra es tuya.'],
       toma: 'contar',
-      ejemplo: 'Ha vuelto un poni solo, con la crin blanca. Deciden preguntar en la cuadra, así que tocas «Hablar con la moza de cuadra» y te sale su escena, con lo que sabe Jacinta.',
+      ejemplo: 'Les llega el rumor de la torre y la luz azul. Alguien quiere saber qué fue aquel sitio y saca un 17 en Saber antiguo, así que tocas «Averiguar qué fue esa torre» y te sale lo que recuerda.',
     },
   ],
 };
@@ -339,7 +339,7 @@ const mundo = {
     },
     {
       titulo: 'Nombres y botín al momento',
-      textos: ['En «Generadores», para cuando te preguntan cómo se llama la posadera. Los nombres suenan a cada pueblo.', 'Arriba, «Qué os sale al paso» tiene seis tablas para tirar en el camino, según por dónde vayáis. Si sale algo con ganas de pelea, lo llevas a la iniciativa con un botón.'],
+      textos: ['En «Generadores», para cuando te preguntan cómo se llama la posadera. Los nombres de persona salen de las listas del manual; los de pueblos, posadas y ruinas los inventa la web.', 'Arriba, «Qué os sale al paso» tiene seis tablas para tirar en el camino, según por dónde vayáis. Si sale algo con ganas de pelea, lo llevas a la iniciativa con un botón.'],
       toma: 'generadores',
       senas: ['Personas, pueblos, posadas, ruinas, reliquias y compañías. Si no te gustan, pide otros ocho.', 'Si te sirve uno, guárdalo como personaje con un toque.', 'Recompensas según el nivel del grupo y lo duro que haya sido el combate.'],
     },

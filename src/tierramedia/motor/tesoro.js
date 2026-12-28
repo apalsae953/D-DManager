@@ -1,5 +1,6 @@
 import { ARTESANIAS, AZOTES, BENDICIONES, CUALIDADES, FORMAS, MALDICIONES, MATERIALES, NOMBRES_FAMOSOS, TESOROS } from '../../datos/tierramedia/tesoro.js';
 import { ARMAS, ARMADURAS } from '../../datos/tierramedia/equipo.js';
+import { obtenerCultura } from '../../datos/tierramedia/culturas.js';
 import { nombreHabilidad } from '../../datos/tierramedia/habilidades.js';
 import { uno, varios } from '../../dominio/heroes.js';
 import { d } from './aventura.js';
@@ -12,6 +13,8 @@ export function tirarNotacion(notacion, azar = Math.random) {
   return Array.from({ length: Number(n) }, () => d(Number(caras), azar)).reduce((a, b) => a + b, 0);
 }
 const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+// Una piedra al azar, con las caras repetidas de la tabla.
+const material = (azar) => uno(uno(MATERIALES, azar), azar);
 const sinArticulo = (t) => t.replace(/^(una|un|unas|unos)\s/, '');
 
 function bendicion(azar) {
@@ -27,7 +30,7 @@ export function objetoBendito(maravilloso, azar = Math.random, nuevoId = () => c
   const segunda = maravilloso ? bendicion(azar) : null;
   const habilidades = [...new Set([primera.habilidad, segunda?.habilidad].filter(Boolean))];
   const [hecho, artesania] = uno(ARTESANIAS, azar);
-  const nombre = `${mayuscula(sinArticulo(primera.objeto))} con ${uno(MATERIALES, azar)}`;
+  const nombre = `${mayuscula(sinArticulo(primera.objeto))} con ${material(azar)}`;
   return {
     id: nuevoId(),
     nombre,
@@ -50,10 +53,12 @@ export function objetoFamoso(azar = Math.random, nuevoId = () => crypto.randomUU
   const cuantas = Math.min(hay.length, d(3, azar));
   // Una armadura de Oesternesse no tiene cualidades propias: se queda en obra de enanos.
   if (!hay.length) return objetoFamoso(azar, nuevoId);
+  // Al menos una es encantada: todas las de esta lista lo son. No se repite descriptor.
   const cualidades = varios(hay, cuantas, azar);
   const azotes = AZOTES[artesania] ? varios(AZOTES[artesania].de, AZOTES[artesania].n, azar) : [];
   const pieza = objetoDeCatalogo(base.clave, { nuevoId });
-  const nombre = uno(NOMBRES_FAMOSOS[artesania], azar);
+  const enanos = obtenerCultura('enanos').nombres;
+  const nombre = artesania === 'enana' ? `${base.etiqueta} de ${uno([...enanos.mujeres, ...enanos.hombres], azar)}` : uno(NOMBRES_FAMOSOS, azar)[0];
   return { ...pieza, nombre, equipado: false, famosa: { nombre, base: base.etiqueta, artesania, azotes, cualidades: cualidades.map((c) => c.clave) }, notas: `${base.etiqueta} famosa.` };
 }
 
@@ -74,7 +79,7 @@ export function tirarTesoro(clave, azar = Math.random, nuevoId = () => crypto.ra
     clave,
     oro: tirarNotacion(tesoro.oro, azar),
     codicia: tesoro.codicia,
-    preciosos: Array.from({ length: tesoro.tiradas }, () => `${mayuscula(uno(FORMAS, azar))} con ${uno(MATERIALES, azar)}, obra ${uno(ARTESANIAS, azar)[0]}`),
+    preciosos: Array.from({ length: tesoro.tiradas }, () => `${mayuscula(uno(FORMAS, azar))} con ${material(azar)}, obra ${uno(ARTESANIAS, azar)[0]}`),
     hallazgos,
     sombra: hallazgos.reduce((t, x) => t + x.sombra, 0),
   };

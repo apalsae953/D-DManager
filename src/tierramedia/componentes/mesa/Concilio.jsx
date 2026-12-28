@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import { Crown, HandHeart, Scale, Skull } from 'lucide-react';
-import { ACTITUDES, HABILIDADES_CONCILIO, PETICIONES } from '../../../datos/tierramedia/aventura.js';
+import { ACTITUDES, HABILIDADES_CONCILIO, PETICIONES, USOS_CONCILIO, USOS_PRESENTACION } from '../../../datos/tierramedia/aventura.js';
 import { HABILIDAD_POR_CLAVE } from '../../../datos/tierramedia/habilidades.js';
-import { CONCILIO_NUEVO, estadoConcilio, hablar, porCabeza, presentarse } from '../../motor/aventura.js';
+import { cerrarConcilio, CONCILIO_NUEVO, estadoConcilio, hablar, porCabeza, presentarse, repetirTirada } from '../../motor/aventura.js';
 import { Aviso, Campo, Chip, Marcas, Opcion, Original, Placa } from '../ui.jsx';
 import { ElegirHeroe, Tirada } from './Tirada.jsx';
 
 const ENTRADA = {
-  'gran-exito': 'Os han escuchado con ganas: podéis repetir dos tiradas.',
-  exito: 'Buena entrada: podéis repetir una tirada.',
-  fallo: 'Os dejan hablar, que ya es algo.',
-  desastre: 'Mal empiezo: todo lo que digáis va con desventaja.',
+  'gran-exito': 'Buena presentación: podéis repetir dos tiradas falladas.',
+  exito: 'Buena presentación: podéis repetir una tirada fallada.',
+  fallo: 'La presentación no cambia nada.',
+  desastre: 'Mala presentación: todo lo que digáis va con desventaja.',
 };
 const FINALES = {
-  exito: ['Lo habéis conseguido', 'Os dan lo que pedíais.'],
-  coste: ['Sí, pero', 'Os lo dan a medias o con una condición. Decididla en la mesa.'],
-  nada: ['Os vais como vinisteis', 'Esta vez no ha podido ser.'],
-  desastre: ['La puerta se cierra', 'Se acabó la audiencia, y os recordarán.'],
+  exito: ['Éxito', 'Success', 'Conseguís lo que os propusisteis al empezar.'],
+  coste: ['Éxito con pesar', 'Success with woe', 'Lo conseguís, pero a un precio más alto: mucho menos de lo que pedíais, o uno o más enemigos entre quienes os escuchaban. No hace falta que se note enseguida.'],
+  nada: ['Fracaso', 'Failure', 'Os niegan lo que pedíais.'],
+  desastre: ['Desastre', 'Disaster', 'Os ven como una amenaza: podéis acabar presos, o atacados.'],
 };
 
 // Pedir algo a alguien importante. Solo lo ve quien dirige.
@@ -42,6 +42,7 @@ function Preparar({ alEmpezar }) {
       </div>
       <h3 className="mt-5 text-xl">Cómo os recibe</h3>
       <div className="mt-2"><Marcas etiqueta="Actitud" maximo={1} opciones={ACTITUDES.map((a) => [a.clave, `${a.etiqueta} (CD ${a.cd})`])} elegidas={[c.actitud]} onCambiar={([a]) => a && poner('actitud', a)} /></div>
+      <p className="tm-nota mt-2">{ACTITUDES.find((a) => a.clave === c.actitud)?.texto}</p>
       <p className="tm-nota mt-4">{hacen === 1 ? 'Hace falta 1 éxito' : `Hacen falta ${hacen} éxitos`} contra CD {cd}. Si sale bien, {px} PX a repartir entre todos.</p>
       <div className="tm-acciones mt-4"><button type="button" className="pz-btn es-fuerte" onClick={() => alEmpezar({ ...c, con: c.con.trim() || 'Alguien importante' })}><Crown aria-hidden="true" /> Entrar en la sala</button></div>
     </Placa>
@@ -49,9 +50,12 @@ function Preparar({ alEmpezar }) {
 }
 
 function Audiencia({ concilio: c, gente, onCambiar, onCerrar }) {
-  const { hacen, cd, fin, faltan, gana } = estadoConcilio(c);
+  const { hacen, cd, fin, faltan, gana, enVilo } = estadoConcilio(c);
   const [quienId, setQuienId] = useState(gente[0]?.heroe.id || null);
   const [habilidad, setHabilidad] = useState('persuasion');
+  const [entrada, setEntrada] = useState('persuasion');
+  const [discurso, setDiscurso] = useState([]);
+  const ultimo = c.diario.at(-1);
   const quien = gente.find((g) => g.heroe.id === quienId);
   const h = HABILIDAD_POR_CLAVE[habilidad];
 
@@ -61,7 +65,6 @@ function Audiencia({ concilio: c, gente, onCambiar, onCerrar }) {
         {c.quiere && <p className="tm-texto">Pedís: {c.quiere}</p>}
         <div className="tm-fila mt-3">
           <Chip tono="oro">{c.exitos} de {hacen} {hacen === 1 ? 'éxito' : 'éxitos'}</Chip>
-          <Chip tono={c.fallos ? 'sombra' : ''}>{c.fallos} {c.fallos === 1 ? 'fallo' : 'fallos'}</Chip>
           <Chip>CD {cd}</Chip>
           {c.repeticiones > 0 && <Chip tono="musgo">Repetir: {c.repeticiones}</Chip>}
         </div>
@@ -69,40 +72,55 @@ function Audiencia({ concilio: c, gente, onCambiar, onCerrar }) {
         {fin ? (
           <div className="mt-4"><Aviso Icono={fin === 'desastre' ? Skull : HandHeart} tono={fin === 'desastre' ? 'sombra' : ''}>
             <h3 className="text-xl">{FINALES[fin][0]}</h3>
-            <p>{FINALES[fin][1]} {gana > 0 && `Son ${gana} PX entre todos: ${porCabeza(gana, gente.length)} para cada héroe.`}</p>
+            <Original>{FINALES[fin][1]}</Original>
+            <p>{FINALES[fin][2]} {gana > 0 && `Son ${gana} PX entre todos: ${porCabeza(gana, gente.length)} para cada héroe.`}</p>
           </Aviso></div>
         ) : !c.presentacion ? (
           <div className="tm-pila mt-4">
-            <p className="tm-nota">Alguien os presenta: prueba de Carisma, CD 15. Vale cualquier habilidad que pegue.</p>
-            <ElegirHeroe gente={gente} valor={quienId} onCambiar={setQuienId} etiqueta="Quién os presenta" vacio="Alguien" />
-            <Tirada titulo="Presentarse" quien={quien} caracteristica="car" modificador={quien?.derivado.habilidades.persuasion.valor || 0} onResultado={(total) => onCambiar(presentarse(c, total))} />
+            <p className="tm-nota">Una persona presenta a la compañía: prueba de Carisma, CD 15.</p>
+            <div className="tm-campos">
+              <Campo etiqueta="Os presenta"><ElegirHeroe gente={gente} valor={quienId} onCambiar={setQuienId} etiqueta="Quién os presenta" vacio="Alguien" /></Campo>
+              <Campo etiqueta="Con" ayuda={USOS_PRESENTACION[entrada]}>
+                <select className="pz-campo" value={entrada} onChange={(e) => setEntrada(e.target.value)}>
+                  {Object.keys(USOS_PRESENTACION).map((x) => <option key={x} value={x}>{HABILIDAD_POR_CLAVE[x].etiqueta}</option>)}
+                </select>
+              </Campo>
+            </div>
+            <Tirada titulo="Presentarse" quien={quien} caracteristica="car" modificador={quien?.derivado.habilidades[entrada].valor || 0} onResultado={(total) => onCambiar(presentarse(c, total))} />
+          </div>
+        ) : enVilo ? (
+          <div className="tm-pila mt-4">
+            <Aviso Icono={Scale} tono="brasa"><b>{ultimo.quien} no convence.</b> Un fallo decide el concilio. {ultimo.desastre ? 'Este es un desastre, salvo que repitáis la tirada.' : 'Podéis quedaros sin nada o, si quien dirige lo acepta, conseguirlo a un precio más alto.'}</Aviso>
+            <div className="tm-acciones">
+              {c.repeticiones > 0 && <button type="button" className="pz-btn es-fuerte" onClick={() => onCambiar(repetirTirada(c))}>Repetir la tirada ({c.repeticiones})</button>}
+              {ultimo.desastre ? <button type="button" className="pz-btn" onClick={() => onCambiar(cerrarConcilio(c))}><Skull aria-hidden="true" /> Asumir el desastre</button> : (
+                <>
+                  <button type="button" className="pz-btn" onClick={() => onCambiar(cerrarConcilio(c, 'coste'))}><Scale aria-hidden="true" /> Éxito con pesar</button>
+                  <button type="button" className="pz-btn" onClick={() => onCambiar(cerrarConcilio(c, 'nada'))}>Aceptar el fracaso</button>
+                </>
+              )}
+            </div>
           </div>
         ) : (
           <div className="tm-pila mt-4">
-            <p className="tm-nota">{ENTRADA[c.presentacion]} {faltan === 1 ? 'Falta un éxito.' : `Faltan ${faltan} éxitos.`} Que hable quien no haya hablado todavía.</p>
+            <p className="tm-nota">{ENTRADA[c.presentacion]} {faltan === 1 ? 'Falta un éxito.' : `Faltan ${faltan} éxitos.`}</p>
             <div className="tm-campos">
               <Campo etiqueta="Habla"><ElegirHeroe gente={gente} valor={quienId} onCambiar={setQuienId} etiqueta="Quién habla" vacio="Alguien" /></Campo>
-              <Campo etiqueta="Con">
+              <Campo etiqueta="Con" ayuda={USOS_CONCILIO[habilidad]}>
                 <select className="pz-campo" value={habilidad} onChange={(e) => setHabilidad(e.target.value)}>
                   {HABILIDADES_CONCILIO.map((x) => <option key={x} value={x}>{HABILIDAD_POR_CLAVE[x].etiqueta}</option>)}
                 </select>
               </Campo>
             </div>
+            <Marcas etiqueta="Ayudas" opciones={[['discurso', 'El discurso toca lo que les importa: ventaja']]} elegidas={discurso} onCambiar={setDiscurso} />
             <Tirada
               titulo={h.etiqueta}
               quien={quien}
               caracteristica={h.caracteristica}
               modificador={quien?.derivado.habilidades[habilidad].valor || 0}
-              extras={c.presentacion === 'desastre' ? [{ modo: 'desventaja', motivo: 'Mala entrada' }] : []}
-              onResultado={(resultado) => onCambiar(hablar(c, { resultado, habilidad, quien: quien?.heroe.nombre || 'Alguien' }))}
+              extras={[c.presentacion === 'desastre' && { modo: 'desventaja', motivo: 'Mala presentación' }, discurso.length > 0 && { modo: 'ventaja', motivo: 'Buen discurso' }]}
+              onResultado={(resultado) => { onCambiar(hablar(c, { resultado, habilidad, quien: quien?.heroe.nombre || 'Alguien' })); setDiscurso([]); }}
             />
-            <div className="tm-acciones">
-              {c.repeticiones > 0 && c.fallos > 0 && c.diario.at(-1)?.superado === false && (
-                <button type="button" className="pz-btn" onClick={() => onCambiar({ ...c, fallos: c.fallos - 1, repeticiones: c.repeticiones - 1, diario: c.diario.slice(0, -1) })}>Borrar el último fallo y repetir</button>
-              )}
-              <button type="button" className="pz-btn" onClick={() => onCambiar({ ...c, cerrado: 'coste' })}><Scale aria-hidden="true" /> Aceptar lo que ofrezcan</button>
-              <button type="button" className="pz-btn" onClick={() => onCambiar({ ...c, cerrado: 'nada' })}>Irse sin nada</button>
-            </div>
           </div>
         )}
         <div className="tm-acciones mt-4"><button type="button" className={`pz-btn ${fin ? 'es-fuerte' : ''}`} onClick={onCerrar}>{fin ? 'Cerrar la audiencia' : 'Dejarlo'}</button></div>
@@ -114,8 +132,8 @@ function Audiencia({ concilio: c, gente, onCambiar, onCerrar }) {
               ? <li key={i} className={d.resultado >= 15 ? 'es-bueno' : 'es-malo'}>Os presentáis con un {d.resultado}. {ENTRADA[d.presentacion]}</li>
               : <li key={i} className={d.superado ? 'es-bueno' : 'es-malo'}><b>{d.quien}</b>, {HABILIDAD_POR_CLAVE[d.habilidad]?.etiqueta}: {d.resultado}. {d.superado ? 'Convence.' : 'No convence.'}</li>)}
           </ol>
-        ) : <p className="tm-nota">Todavía nadie ha abierto la boca.</p>}
-        <p className="tm-nota mt-4">Fallar por 10 o más acaba con la audiencia; si pedís algo desmesurado, basta con 5. <Original>Council</Original></p>
+        ) : <p className="tm-nota">Todavía no ha hablado nadie.</p>}
+        <p className="tm-nota mt-4">Un fallo que no se repita acaba el concilio: fracaso, o éxito con pesar si quien dirige lo acepta. Fallar por 10 o más, o por 5 si la petición es escandalosa, es un desastre. <Original>Council</Original></p>
       </Placa>
     </div>
   );

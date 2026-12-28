@@ -13,7 +13,7 @@ const CONSULTAS = [
   ['culturas', 'Los seis pueblos', 'De dónde puede venir un héroe, con sus rasgos y sus trasfondos.'],
   ['vocaciones', 'Las seis vocaciones', 'Qué sabe hacer cada una y qué gana en cada nivel.'],
   ['virtudes', 'Virtudes y oficios', 'Lo que se aprende con los años y con las manos.'],
-  ['adversarios', 'Lo que hay ahí fuera', 'Orcos, trols, lobos, no muertos y los Sin Nombre.'],
+  ['adversarios', 'Lo que hay ahí fuera', 'Orcos, trols, lobos, no muertos y las Cosas sin Nombre.'],
   ['equipo', 'Equipo y tesoros', 'Precios, armas, cualidades y objetos que se ganan un nombre.'],
   ['reglas', 'Reglas del camino', 'Viajes, concilios, Comunidad, Sombra y la mirada del Enemigo.'],
 ];

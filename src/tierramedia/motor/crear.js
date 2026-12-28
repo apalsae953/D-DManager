@@ -85,7 +85,7 @@ export function crearHeroePorDefecto() {
 export function sincronizarEspejo(h) {
   const cultura = culturaDe(h);
   const subcultura = subculturaDe(h);
-  return { ...h, raza: subcultura ? `${cultura.etiqueta} (${subcultura.etiqueta.toLowerCase()})` : cultura?.etiqueta || 'Sin cultura', clase: vocacionDe(h)?.etiqueta || 'Sin vocación' };
+  return { ...h, raza: subcultura ? `${cultura.etiqueta} (${subcultura.etiqueta[0].toLowerCase()}${subcultura.etiqueta.slice(1)})` : cultura?.etiqueta || 'Sin cultura', clase: vocacionDe(h)?.etiqueta || 'Sin vocación' };
 }
 
 const lista = (x) => (Array.isArray(x) ? x : []);
@@ -108,7 +108,7 @@ export function normalizarHeroe(ficha) {
 export const herramientaEnMochila = (clave, nuevoId = () => crypto.randomUUID()) => {
   const [, precio, peso] = PRECIO_HERRAMIENTAS.find(([c]) => c === clave) || [];
   if (clave.startsWith('vehiculos')) return null;
-  return { id: nuevoId(), clave: `util-${clave}`, nombre: clave === 'instrumento' ? 'Flauta' : nombreHerramienta(clave), tipo: 'Herramienta', cantidad: 1, peso: peso ?? 1, equipado: false, notas: '', ...(precio ? {} : {}) };
+  return { id: nuevoId(), clave: `util-${clave}`, nombre: nombreHerramienta(clave), tipo: 'Herramienta', cantidad: 1, peso: peso ?? 1, equipado: false, notas: '', ...(precio ? {} : {}) };
 };
 
 const ARMA_SENCILLA = { fue: 'lanza', des: 'daga' };
@@ -150,8 +150,8 @@ export function montarHeroe(plan, nuevoId = () => crypto.randomUUID()) {
     plan.herramientaTrasfondo || trasfondo.herramientas[0],
   ].filter(Boolean);
   const competente = [...new Set([...(cultura.habilidades || []), ...(subcultura?.habilidades || []), ...(plan.habilidadesCultura || []), ...trasfondo.habilidades, ...(plan.habilidades || [])])];
-  // Solo se entra con el útil del trasfondo; los demás se compran.
-  const utiles = [plan.herramientaTrasfondo || trasfondo.herramientas[0], ...(vocacion.eligeHerramienta ? plan.herramientas || [] : [])];
+  // Se entra con el útil del trasfondo y, en Mensajeros y Eruditos, con los de su vocación.
+  const utiles = [plan.herramientaTrasfondo || trasfondo.herramientas[0], ...(vocacion.utiles ? (plan.herramientas || []).slice(-vocacion.utiles) : [])];
   const equipo = [
     ...equipoDeVocacion(plan.vocacion, plan.equipo, plan.armas, mejor, nuevoId),
     ...[...new Set(utiles.filter(Boolean))].map((c) => herramientaEnMochila(c, nuevoId)),
@@ -193,7 +193,7 @@ export function repartir(vocacion, valores = ARREGLO_ESTANDAR) {
 
 export const nombreAlAzar = (cultura, azar = Math.random) => {
   const { nombres } = obtenerCultura(cultura) || uno(CULTURAS, azar);
-  return nombres.map((l) => uno(l, azar)).join(' ');
+  return [uno([...nombres.mujeres, ...nombres.hombres], azar), nombres.apellidos && uno(nombres.apellidos, azar)].filter(Boolean).join(' ');
 };
 
 export function planAlAzar({ raza, clase, tirarDados = false, azar = Math.random } = {}) {

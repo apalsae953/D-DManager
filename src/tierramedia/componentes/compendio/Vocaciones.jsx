@@ -51,7 +51,7 @@ export function Vocaciones() {
             <h3 className="text-xl">{camino.etiqueta}</h3>
             <Original>{camino.nombre}</Original>
             <p className="tm-texto mt-2">{camino.texto}</p>
-            <ol className="tm-fila mt-3">{camino.defectos.map(([d]) => <li key={d}><Chip tono="sombra">{d}</Chip></li>)}</ol>
+            <ol className="mt-3 grid gap-2">{camino.defectos.map(([d, original, que]) => <li key={original}><b>{d}.</b> {que} <Original>{original}</Original></li>)}</ol>
           </Placa>
         </div>
         <TituloConSenda>Lo que aprende</TituloConSenda>

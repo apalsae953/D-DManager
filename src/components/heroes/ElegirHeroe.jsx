@@ -11,7 +11,8 @@ import { Pestanas } from '../comunes/Pestanas.jsx';
 //   resumir(plan) → { nombre, linea, datos: [[nombre, valor]], detalle: [texto] }
 //   emblema(plan) → dibujo de su clase
 //   onElegir(plan) → promesa
-export function ElegirHeroe({ titulo, palabra, listos, razas, clases, alAzar, resumir, emblema, onElegir, onPasoAPaso, onCerrar, etiquetas = ['Raza', 'Clase'] }) {
+//   nota: de dónde salen los ya hechos, si hace falta decirlo
+export function ElegirHeroe({ titulo, palabra, listos, razas, clases, alAzar, resumir, emblema, onElegir, onPasoAPaso, onCerrar, etiquetas = ['Raza', 'Clase'], nota }) {
   const [pestana, setPestana] = useState('listos');
   const [elegido, setElegido] = useState(null);
   const [filtros, setFiltros] = useState({ raza: '', clase: '', tirarDados: false });
@@ -62,7 +63,7 @@ export function ElegirHeroe({ titulo, palabra, listos, razas, clases, alAzar, re
 
       {pestana === 'listos' && (
         <>
-          <p className="hr-nota">Todos empiezan a nivel 1, completos. Después puedes cambiar lo que quieras en su ficha.</p>
+          <p className="hr-nota">Todos empiezan a nivel 1, completos. Después puedes cambiar lo que quieras en su ficha. {nota}</p>
           <div className="hr-lista">
             {listos.map((h) => (
               <button key={h.clave} type="button" className="hr-heroe" aria-pressed={elegido === h.plan} onClick={() => setElegido(elegido === h.plan ? null : h.plan)}>

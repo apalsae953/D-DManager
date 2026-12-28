@@ -48,29 +48,28 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y l
 - La CSP solo permite scripts propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
 - Pantallas: de 320 a 2560 px sin desplazamiento lateral ni textos recortados (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`; también con letra «Muy grande».
 - Guía: se enlaza con `/?guia=capitulo&modo=jujutsu`; capturas sin ilustraciones ajenas. Si cambia una pantalla, cambian su texto y sus dos capturas; los números no tapan.
-- Tierra Media: cifras del manual de Free League (comercial) con redacción propia; cada ficha dice su página. Imágenes: solo las cuatro que dio el usuario, recortadas. La compañía: fila `mesa:compania`.
+- Tierra Media: **todo exactamente como en el manual** (Free League, comercial): nombres, cifras, reglas y tablas, con redacción propia. Se coteja con el libro, no de memoria. Lo que no es suyo (héroes hechos, tres campañas, generadores, frases) se rotula en pantalla. Imágenes: solo las cuatro que dio el usuario. La compañía: fila `mesa:compania`. Filas de `TABLAS`: `[hasta, título, original, qué pasa, adversarios?]`.
 - Bichopedia: no es un modo. Cada criatura dice su colaboración y el origen de sus cifras (`PROCEDENCIAS`). Textos propios, sin prosa ni arte ajenos; medidas en pies. Siluetas de game-icons.net (CC BY 3.0) y propias (`…-propio`); OGL en `public/licencias/`.
 - «Fichar» una criatura guarda su resumen en `partidas.bitacora.fichados`, privado.
-- Star Wars no entra en `SISTEMAS` hasta tener contenido.
+- Star Wars no entra en `SISTEMAS` sin contenido.
 - Animaciones 3D: diseño propio, nunca copias de películas o anime. Respetan los ajustes; si fallan o tardan más de 2,6 s, queda el 2D. El título tapa el tercio de abajo. Si cambia una entrada, rehacer su miniatura.
 - Música (`components/mundo/Ambiente`): `propio` suena solo en ese aparato y `pide`, en toda la mesa; `desde` (segundo y hora) los sincroniza. Un archivo propio solo lo oye quien lo tenga añadido.
 - Barras: con letra grande pasan antes al cajón (`nav-plena`, `nav-cajon`).
 - Una clase que no esté en un JSX no va en `index.css`: Tailwind la quita. Hay archivos en CRLF.
 
 ## 4. Estado actual
-- **Todo publicado el 2026-12-28:** Bichopedia (608 criaturas), Tierra Media, animaciones 3D, anuncio de Star Wars y música por aparato o para la mesa, con minuto y «Tu música». Pasan tests y compilación.
+- Todo publicado (2026-12-29). Pasan pruebas y compilación.
 - Sin probar: un móvil real, dos cuentas reales con música, fichar desde la Bichopedia con cuenta y el crítico de D&D desde la ficha.
 - `biblioteca` e `imagenes_entrada` solo admiten `dnd` y `jujutsu`: en Tierra Media las imágenes de entrada se quedan en el navegador (`cabeEnCuenta`).
 - A una campaña solo se entra con `unirse_a_partida_por_codigo`.
 
 ## 5. Próximos pasos
 - Tierra Media está en la web por decisión del usuario; manual, marca e imágenes son ajenos: en Android, fuera, como Jujutsu.
-- Migración para que `biblioteca` e `imagenes_entrada` admitan `tierramedia`.
-- Probar una partida con cuentas y móviles reales. Web Analytics.
+- Migración para que esas dos tablas admitan `tierramedia`.
+- Probar una partida con cuentas y móviles reales.
 
 ## 6. Historial
-- 2026-12-28: música por aparato, minuto y «Tu música» desde cualquier pantalla; interruptores.
-- 2026-12-28: todo publicado. Una campaña hecha fuera entra por Ajustes, «Recuperar una copia» (`dnd-manager-copia`): añade, no actualiza.
-- 2026-12-28: animaciones y entradas en 3D, con los héroes de «El umbral» a contraluz; Bichopedia y su Guía; Star Wars, anunciado; Tierra Media con el manual.
-- 2026-12-27: tercer modo, Tierra Media.
-- 2026-12-25: imágenes en la entrada, guía y dirección nueva.
+- 2026-12-29: Tierra Media cotejada con el manual, dato a dato, y publicada. Entra su aventura de muestra como campaña; capturas de la guía, rehechas.
+- 2026-12-28: publicada la música por aparato, el minuto y «Tu música». Una pestaña abierta no se actualiza hasta recargarla.
+- 2026-12-28: una campaña hecha fuera entra por Ajustes, «Recuperar una copia» (`dnd-manager-copia`): añade, no actualiza; la vieja se borra a mano.
+- 2026-12-27 y 28: Tierra Media, animaciones en 3D y Bichopedia.

@@ -1,11 +1,11 @@
-import { ADVERSARIOS, ARMAS_SIN_NOMBRE, PISTAS_SIN_NOMBRE, RASGOS_CRIATURA, RASGOS_SIN_NOMBRE, TAMANOS_SIN_NOMBRE } from '../../datos/tierramedia/adversarios.js';
+import { ADVERSARIOS, ARMAS_SIN_NOMBRE, RASGOS_CRIATURA, RASGOS_SIN_NOMBRE, TABLAS_SIN_NOMBRE, TAMANOS_SIN_NOMBRE } from '../../datos/tierramedia/adversarios.js';
 import { FUENTE_TIERRA_MEDIA } from '../../dominio/bestiario.js';
 import { uno, varios } from '../../dominio/heroes.js';
 import { modificadorCaracteristica } from '../../motor/caracteristicas.js';
 import { PX_POR_NIVEL_DESAFIO } from '../../motor/datos/tablasEncuentro.js';
 import { d } from './aventura.js';
 
-// Adversarios listos para la mesa: los del manual, los Sin Nombre y los propios.
+// Adversarios listos para la mesa: los del manual, las Cosas sin Nombre y los propios.
 
 export const rasgosDeCriatura = (c) =>
   (c.rasgos || []).map((r) => {
@@ -22,7 +22,7 @@ export function desafioNumerico(desafio) {
 export const pxDe = (c) => Number(c.px) || PX_POR_NIVEL_DESAFIO[desafioNumerico(c.desafio)] || 0;
 export const iniciativaDe = (c) => modificadorCaracteristica(Number(c.car?.[1]) || 10);
 
-// --- Los Sin Nombre ----------------------------------------------------------------
+// --- Las Cosas sin Nombre ------------------------------------------------------------
 
 const PX = { 6: 2300, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 14: 11500, 16: 15000, 18: 20000, 19: 22000, 20: 25000 };
 
@@ -41,14 +41,24 @@ export function sinNombre({ rasgos: cuantos = 2, azar = Math.random, nuevoId = (
     const texto = { 'agarra y apresa': `agarra y apresa a Grandes o menores (CD ${datos.cdf})`, agarra: `agarra a Grandes o menores (CD ${datos.cdf})`, 'Fuerza o derribado': `Fuerza CD ${datos.cdf} o derribado` }[arma.texto];
     return [uno(arma.nombres, azar), bono + mFue, `${n + extra}d${caras}+${mFue}`, arma.tipo, arma.alcance[i], texto];
   });
+  const t = TABLAS_SIN_NOMBRE;
+  // Las segundas columnas del libro agrupan de dos en dos los resultados del d12.
+  const enPares = (columna) => columna[Math.ceil(d(12, azar) / 2) - 1];
+  const quien = uno(t.quien, azar);
+  const donde = enPares(t.donde);
+  const segun = enPares(t.segun);
+  const mDes = modificadorCaracteristica(des);
   return {
     id: nuevoId(),
     clave: null,
-    etiqueta: uno(PISTAS_SIN_NOMBRE.nombre, azar),
-    nombre: 'Nameless Thing',
+    etiqueta: `${quien[0]} ${donde[0]}`,
+    nombre: `${quien[1]} ${donde[1]}`,
     grupo: 'propios',
     tamano,
-    tipo: 'Sin Nombre',
+    tipo: 'Monstruosidad (Cosa sin Nombre)',
+    idiomas: '—',
+    pagina: 165,
+    habilidades: `Sigilo ${bono + mDes < 0 ? '−' : '+'}${Math.abs(bono + mDes)}`,
     velocidad: '20 pies, excavar 10, trepar 20, nadar 20',
     ca, vida, dados, bono,
     car: [fue, des, con, 1, 7, 3],
@@ -58,9 +68,11 @@ export function sinNombre({ rasgos: cuantos = 2, azar = Math.random, nuevoId = (
     sentidos: 'vista ciega 120 pies',
     estados: 'agotado, asustado, envenenado, hechizado, paralizado, petrificado',
     golpes: 2 + (elegidos.some(([, , , x]) => x?.golpes) ? 1 : 0),
-    rasgos: ['sol', ...elegidos.map(([etiqueta, nombre, texto]) => ({ etiqueta, nombre, texto: texto(datos) }))],
+    rasgos: ['anfibio', 'sol', ...elegidos.map(([etiqueta, nombre, texto]) => ({ etiqueta, nombre, texto: texto(datos) }))],
     ataques,
-    texto: `${uno(PISTAS_SIN_NOMBRE.aspecto, azar)} ${uno(PISTAS_SIN_NOMBRE.rastro, azar)}`,
+    texto: `${segun} Se parece a ${uno(t.parecida, azar)}, ${enPares(t.con)}. Antes de verla, ${uno(t.antes, azar)}. Lo primero que se ve: ${uno(t.primero, azar)}.`,
+    rumor: uno(t.rumor, azar),
+    memoria: uno(t.memoria, azar),
     propio: true,
   };
 }

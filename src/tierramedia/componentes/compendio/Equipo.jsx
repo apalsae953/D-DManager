@@ -31,6 +31,7 @@ function Tabla({ de, columnas }) {
   );
 }
 const conNombre = (x) => <><b>{x.etiqueta}</b><br /><Original>{x.nombre}</Original></>;
+const deLista = ([etiqueta, nombre]) => conNombre({ etiqueta, nombre });
 const libras = (n) => (n ? `${String(n).replace('.', ',')} lb` : '—');
 
 export function Equipo() {
@@ -54,15 +55,15 @@ export function Equipo() {
             <Placa><Tabla de={PRECIO_HERRAMIENTAS} columnas={[['Útiles', ([c]) => <b>{nombreHerramienta(c)}</b>], ['Peso', ([, , n]) => libras(n)], ['Precio', ([, p]) => decirPrecio(p)]]} /></Placa>
             <TituloConSenda>Música y juegos</TituloConSenda>
             <div className="tm-dos">
-              <Placa titulo="Instrumentos"><Tabla de={INSTRUMENTOS} columnas={[['Instrumento', ([n]) => <b>{n}</b>], ['Precio', ([, p]) => decirPrecio(Array.isArray(p) ? p : [p, 'pp'])]]} /></Placa>
-              <Placa titulo="Juegos"><Tabla de={JUEGOS} columnas={[['Juego', ([n]) => <b>{n}</b>], ['Precio', ([, p]) => decirPrecio(p)]]} /></Placa>
+              <Placa titulo="Instrumentos"><Tabla de={INSTRUMENTOS} columnas={[['Instrumento', deLista], ['Peso', (x) => libras(x[3])], ['Precio', (x) => decirPrecio(x[2])]]} /></Placa>
+              <Placa titulo="Juegos"><Tabla de={JUEGOS} columnas={[['Juego', deLista], ['Peso', (x) => libras(x[3])], ['Precio', (x) => decirPrecio(x[2])]]} /></Placa>
             </div>
           </>
         )}
         {parte === 'camino' && (
           <div className="tm-dos">
-            <Placa titulo="Monturas"><Tabla de={MONTURAS} columnas={[['Montura', conNombre], ['Velocidad', (m) => `${m.velocidad} pies`], ['Carga', (m) => libras(m.carga)], ['Precio', (m) => decirPrecio(m.precio)]]} /></Placa>
-            <Placa titulo="En la posada"><Tabla de={GASTOS} columnas={[['Qué', ([n]) => <b>{n}</b>], ['Precio', ([, p]) => decirPrecio(p)]]} /></Placa>
+            <Placa titulo="Monturas"><Tabla de={MONTURAS} columnas={[['Montura', conNombre], ['Velocidad', (m) => `${m.velocidad} pies`], ['Carga', (m) => libras(m.carga)], ['Constitución', (m) => `${m.constitucion} (+1)`], ['Precio', (m) => decirPrecio(m.precio)]]} /></Placa>
+            <Placa titulo="En la posada"><Tabla de={GASTOS} columnas={[['Qué', deLista], ['Precio', (x) => decirPrecio(x[2])]]} /></Placa>
           </div>
         )}
         {parte === 'tesoros' && (

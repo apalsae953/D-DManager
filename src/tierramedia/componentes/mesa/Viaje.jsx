@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Flag, Footprints, Map, Mountain, Route, Tent, TriangleAlert } from 'lucide-react';
 import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
 import { useDados } from '../../../contexto/ContextoDados.jsx';
-import { ESTACIONES, IDEAS_SUCESO, PAPELES_VIAJE, SUCESOS_VIAJE, TERRENOS, TIERRAS_VIAJE } from '../../../datos/tierramedia/aventura.js';
+import { ESTACIONES, ideasDeSuceso, PAPELES_VIAJE, SUCESOS_VIAJE, TERRENOS, TIERRAS_VIAJE } from '../../../datos/tierramedia/aventura.js';
 import { uno } from '../../../dominio/heroes.js';
+import { combinarModos } from '../../../motor/dados.js';
 import { agotamientoAlLlegar, avanzar, CD_RUTA, cdDeFatiga, entrarEnZona, frioDeViaje, porCabeza, quedanHexagonos, resolverSuceso, VIAJE_NUEVO } from '../../motor/aventura.js';
 import { tieneVirtud } from '../../motor/heroe.js';
 import { Pieza3D } from '../../../piezas3d/Pieza3D.jsx';
@@ -90,7 +91,7 @@ function Papeles({ viaje, gente, onCambiar }) {
           <ElegirHeroe gente={gente} valor={viaje.papeles?.[p.clave]} etiqueta={p.etiqueta} onCambiar={(id) => onCambiar({ ...viaje.papeles, [p.clave]: id })} />
         </Campo>
       ))}
-      <p className="tm-nota">Quien lleva dos papeles tira con −5 en los dos.</p>
+      <p className="tm-nota">La guía es una sola; los demás papeles puede llevarlos más de una persona. Quien lleva varios tira con −5, también en su Percepción pasiva.</p>
     </div>
   );
 }
@@ -122,7 +123,7 @@ function Preparar({ gente, alSalir }) {
         <Campo etiqueta="¿A dónde vais?">
           <input className="pz-campo" value={viaje.destino} onChange={(e) => poner('destino', e.target.value)} maxLength={80} placeholder="La última casa habitada" />
         </Campo>
-        <Campo etiqueta="Estación" ayuda="En otoño y en invierno, los sucesos del camino se tiran con desventaja.">
+        <Campo etiqueta="Estación" ayuda="En otoño y en invierno, los sucesos del camino y sus salvaciones van con desventaja.">
           <select className="pz-campo" value={viaje.estacion} onChange={(e) => poner('estacion', e.target.value)}>
             {ESTACIONES.map(([clave, etiqueta]) => <option key={clave} value={clave}>{etiqueta}</option>)}
           </select>
@@ -132,7 +133,7 @@ function Preparar({ gente, alSalir }) {
           <Contador etiqueta="Hexágonos de camino" valor={viaje.total} minimo={1} maximo={20} onCambiar={(n) => poner('total', n)} />
           <small>Más de 20 es más de un viaje: parte el camino en etapas.</small>
         </div>
-        <Campo etiqueta="Velocidad, en pies" ayuda="A caballo, 60 o la de la montura más lenta.">
+        <Campo etiqueta="Velocidad, en pies" ayuda="La de quien vaya más lento. Con 50 o más se cruzan dos hexágonos al día y con 70 o más, tres. Por terreno difícil no se puede ir a caballo.">
           <input className="pz-campo" type="number" inputMode="numeric" min={5} max={120} step={5} value={viaje.velocidad} onChange={(e) => poner('velocidad', Math.max(5, Number(e.target.value) || 30))} />
         </Campo>
       </div>
@@ -182,7 +183,7 @@ function Diario({ viaje }) {
   return (
     <ol className="tm-diario mt-4">
       {[...viaje.diario].reverse().map((d, i) => {
-        if (d.tipo === 'ruta') return <li key={i}>La guía saca {d.resultado}: {cuantos(d.avanza, 'hexágono', 'hexágonos')} más.</li>;
+        if (d.tipo === 'ruta') return <li key={i}>La guía saca {d.resultado}: {cuantos(d.avanza, 'hexágono', 'hexágonos')} más. {d.forzados > 0 && `Vais a marcha forzada ${cuantos(d.forzados, 'día', 'días')}: cada héroe salva Constitución, CD 15, al acabar cada uno, o gana un nivel de agotamiento.`}</li>;
         if (d.tipo === 'zona') return <li key={i}>Entráis en una zona peligrosa de grado {d.grado}.</li>;
         const s = sucesoPorClave(d.suceso);
         return (
@@ -214,6 +215,8 @@ function Ruta({ viaje, gente, onCambiar }) {
     <Placa titulo="Marcar la ruta">
       <p className="tm-nota">{guia ? guia.heroe.nombre : 'Quien haga de guía'} tira Viajar contra CD {CD_RUTA}. Cuanto mejor, más lejos llegáis antes de que pase algo. Quedan {quedanHexagonos(viaje)}.</p>
       <div className="mt-3"><Marcas etiqueta="Ayudas" opciones={[['mapas', 'Estudiasteis mapas: ventaja']]} elegidas={mapas} onCambiar={setMapas} /></div>
+      <div className="mt-2"><Marcas etiqueta="Ritmo" opciones={[['forzada', 'Marcha forzada: el doble de velocidad']]} elegidas={viaje.forzada ? ['forzada'] : []} onCambiar={(x) => onCambiar({ ...viaje, forzada: x.length > 0 })} /></div>
+      {viaje.forzada && <p className="tm-nota mt-2">Al acabar cada día, cada héroe salva Constitución, CD 15, o gana un nivel de agotamiento.</p>}
       {utiles.length > 0 && <div className="mt-2"><Marcas etiqueta="En vez de Viajar" opciones={utiles} elegidas={util ? [util] : []} onCambiar={(x) => setUtil(x.at(-1) || '')} /></div>}
       <div className="mt-3">
         <Tirada
@@ -234,8 +237,8 @@ function Suceso({ viaje, gente, onCambiar }) {
   const suceso = sucesoPorClave(pendiente.suceso);
   const quienHace = papel(pendiente.papel);
   const quien = gente.find((g) => g.heroe.id === viaje.papeles?.[pendiente.papel]);
-  const tono = pendiente.d20 <= 6 ? 'malo' : pendiente.d20 <= 14 ? 'normal' : 'bueno';
-  const [idea, setIdea] = useState(() => uno(IDEAS_SUCESO[pendiente.papel][tono]));
+  const ideas = ideasDeSuceso(pendiente.suceso, pendiente.papel);
+  const [idea, setIdea] = useState(() => uno(ideas));
   const [ayuda, setAyuda] = useState([]);
   return (
     <div className="tm-suceso">
@@ -244,7 +247,7 @@ function Suceso({ viaje, gente, onCambiar }) {
         <Original>{suceso.nombre}</Original>
       </div>
       <p className="tm-texto">{idea}</p>
-      <button type="button" className="tm-enlace justify-self-start !px-0" onClick={() => setIdea(uno(IDEAS_SUCESO[pendiente.papel][tono].filter((x) => x !== idea)))}>Otra idea</button>
+      {ideas.length > 1 && <button type="button" className="tm-enlace justify-self-start !px-0" onClick={() => setIdea(uno(ideas.filter((x) => x !== idea)))}>Otra idea del manual</button>}
       <p>
         Le toca a {quien ? <b>{quien.heroe.nombre}</b> : 'quien vaya'}, de {quienHace.etiqueta.toLowerCase()}: CD {pendiente.cd}.
       </p>
@@ -261,6 +264,7 @@ function Suceso({ viaje, gente, onCambiar }) {
         <div><dt className="inline font-bold">Si lo supera: </dt><dd className="inline">{suceso.supera}</dd></div>
         <div><dt className="inline font-bold">Si falla: </dt><dd className="inline">{suceso.falla}</dd></div>
         {suceso.fatiga > 0 && <div>La fatiga sube {suceso.fatiga}.</div>}
+        <div>Si pide una salvación, su CD también es {pendiente.cd}{frioDeViaje(viaje) && ', con desventaja por la estación'}. Lo que le pase a quien tira le pasa también a quien ayudó.</div>
       </dl>
     </div>
   );
@@ -270,21 +274,31 @@ function Suceso({ viaje, gente, onCambiar }) {
 function Llegada({ viaje, gente, onTerminar }) {
   const { tirarPrueba } = useDados();
   const [salidas, setSalidas] = useState({});
+  const [monturas, setMonturas] = useState({});
+  const [cancion, setCancion] = useState([]);
   const cd = cdDeFatiga(viaje);
   const salvar = ({ heroe, derivado }) => {
     const pesa = derivado.carga.nivel > 0;
-    const { total } = tirarPrueba({ titulo: `Fatiga del viaje, ${heroe.nombre}`, modificador: derivado.salvaciones.con.valor, modo: pesa ? 'desventaja' : 'normal', motivo: pesa ? 'Va cargado' : undefined });
+    const modos = [pesa && ['desventaja', 'Va cargado'], cancion.length > 0 && ['ventaja', 'Canción de camino']].filter(Boolean);
+    const { total } = tirarPrueba({ titulo: `Fatiga del viaje, ${heroe.nombre}`, modificador: derivado.salvaciones.con.valor + (Number(monturas[heroe.id]) || 0), modo: combinarModos(...modos.map(([m]) => m)), motivo: modos.map(([, x]) => x).join(', ') || undefined });
     setSalidas((s) => ({ ...s, [heroe.id]: total }));
   };
   return (
     <Placa titulo="Habéis llegado">
       <p className="tm-texto">{cuantos(viaje.dias, 'día', 'días')} de camino. {viaje.fatiga ? `El viaje se cobra lo suyo: salvación de Constitución, CD ${cd}.` : 'Nadie trae fatiga que salvar.'}</p>
+      {viaje.fatiga > 0 && gente.length > 0 && (
+        <div className="tm-pila my-3">
+          <Marcas etiqueta="Ayudas" opciones={[['cancion', 'Canción de camino: ventaja']]} elegidas={cancion} onCambiar={setCancion} />
+          <p className="tm-nota">Quien haya ido montado al menos la mitad de los días suma el modificador de Constitución de su montura.</p>
+        </div>
+      )}
       {viaje.fatiga > 0 && gente.map((g) => {
         const total = salidas[g.heroe.id];
         const niveles = total === undefined ? null : agotamientoAlLlegar(total, cd);
         return (
           <div key={g.heroe.id} className="tm-objeto">
             <span><b>{g.heroe.nombre}</b><br />{niveles === null ? <span className="tm-nota">Aún no ha tirado</span> : niveles ? <Chip tono="sombra">{cuantos(niveles, 'nivel', 'niveles')} de agotamiento</Chip> : <Chip tono="musgo">Llega entero</Chip>}</span>
+            <Contador etiqueta={`Montura de ${g.heroe.nombre}`} valor={Number(monturas[g.heroe.id]) || 0} texto={`Montura +${Number(monturas[g.heroe.id]) || 0}`} minimo={0} maximo={5} onCambiar={(n) => setMonturas((m) => ({ ...m, [g.heroe.id]: n }))} />
             <button type="button" className="pz-btn" onClick={() => salvar(g)}>{total === undefined ? 'Salvar' : `Repetir (${total})`}</button>
           </div>
         );

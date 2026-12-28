@@ -53,6 +53,7 @@ export function ListaAdversarios({ registro, onEditar, onLlevar }) {
           <section key={g.clave}>
             <TituloConSenda>{g.etiqueta}</TituloConSenda>
             <p className="tm-texto mb-3">{g.texto}</p>
+            {g.regla && <p className="tm-nota mb-3"><b>{g.regla[0]}.</b> {g.regla[2]} <Original>{g.regla[1]}</Original></p>}
             <div className="tm-rejilla">
               {suyos.map((a) => (
                 <button key={a.id || a.clave} type="button" className="tm-tarjeta" onClick={() => setViendo(a.id || a.clave)}>
@@ -90,16 +91,16 @@ export function ListaAdversarios({ registro, onEditar, onLlevar }) {
   );
 }
 
-// Lo que roe el mundo por debajo, distinto cada vez.
+// Las Cosas sin Nombre, con las ocho tablas del manual.
 function SinNombre({ onGuardar }) {
   const { avisar } = useAvisos();
   const [cuantos, setCuantos] = useState(2);
   const [bicho, setBicho] = useState(null);
   return (
     <section>
-      <TituloConSenda>Los Sin Nombre</TituloConSenda>
+      <TituloConSenda>Las Cosas sin Nombre</TituloConSenda>
       <Placa>
-        <p className="tm-texto">Hay cosas bajo las montañas que no conoce ni Sauron. Nunca hay dos iguales: saca la tuya. Cada rasgo de más la hace un punto más peligrosa.</p>
+        <p className="tm-texto">Seres más viejos que Sauron, que ni él conoce, en lo más hondo de la tierra y de los lagos. No hay dos iguales: se sacan tirando en las ocho tablas del manual. Cada rasgo sube 1 su desafío. <Original>Nameless Things, p. 164</Original></p>
         <div className="tm-fila mt-3">
           <span className="tm-nota">Rasgos</span><Contador etiqueta="Rasgos" valor={cuantos} minimo={1} maximo={4} onCambiar={setCuantos} />
           <button type="button" className="pz-btn es-fuerte" onClick={() => setBicho(sinNombre({ rasgos: cuantos }))}><Dices aria-hidden="true" /> Despertar algo</button>

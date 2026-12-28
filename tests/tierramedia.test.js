@@ -13,7 +13,7 @@ import { RECOMPENSAS, VIRTUDES_COMUNES, VIRTUDES_CULTURALES, VIRTUD_POR_CLAVE } 
 import { OFICIOS } from '../src/datos/tierramedia/oficios.js';
 import { BENDICIONES, CUALIDADES } from '../src/datos/tierramedia/tesoro.js';
 import { crearHeroePorDefecto, montarHeroe, normalizarHeroe, planAlAzar } from '../src/tierramedia/motor/crear.js';
-import { alDescansar, cambiarNivel, cuposDe, gastarUso, ponerVirtud, quitarVirtud, rasgosDeHeroe, recalcularHeroe, repasoDe, usosDe } from '../src/tierramedia/motor/heroe.js';
+import { alDescansar, cambiarNivel, competenciasDe, cuposDe, gastarUso, ponerVirtud, quitarVirtud, rasgosDeHeroe, recalcularHeroe, repasoDe, usosDe } from '../src/tierramedia/motor/heroe.js';
 import { ataquesDe, claseDeArmadura, conMasDados, datosDeArma, estorboDe, objetoDeCatalogo } from '../src/tierramedia/motor/equipo.js';
 import { arrebato, caminoDe, estadoSombra, ganarSombra, sombraTrasSalvar, templarVoluntad } from '../src/tierramedia/motor/sombra.js';
 import * as av from '../src/tierramedia/motor/aventura.js';
@@ -348,10 +348,43 @@ test('las tierras, su gente y sus tablas encajan', () => {
   for (const tabla of TABLAS) {
     assert.equal(tabla.filas.at(-1)[0], 12, tabla.clave);
     tabla.filas.reduce((antes, [hasta]) => (assert.ok(hasta > antes, tabla.clave), hasta), 0);
-    tabla.filas.forEach(([, titulo, , quienes]) => (quienes || []).forEach((c) => assert.ok(ADVERSARIO_POR_CLAVE[c], `${titulo}: ${c}`)));
+    tabla.filas.forEach(([, titulo, original, texto, quienes]) => {
+      assert.ok(titulo && original && texto, tabla.clave);
+      (quienes || []).forEach((c) => assert.ok(ADVERSARIO_POR_CLAVE[c], `${titulo}: ${c}`));
+    });
   }
   assert.equal(filaDeTabla(TABLA_POR_CLAVE.chet, 2)[0], 3);
   assert.equal(filaDeTabla(TABLA_POR_CLAVE.chet, 12)[1], 'Fitch Talltree');
+});
+
+// Muestras del manual que en algún momento estuvieron mal copiadas.
+test('las cifras y los nombres son los del manual', () => {
+  const de = (clave) => ADVERSARIO_POR_CLAVE[clave];
+  assert.equal(ADVERSARIOS.length, 26);
+  assert.deepEqual(['morador-marjal', 'jefe-matones', 'sabueso-sauron', 'trol-rastrero'].map((c) => de(c).nombre), ['Marsh-dweller', 'Ruffian Leader', 'Hound of Sauron', 'Cave-troll Slinker']);
+  assert.deepEqual([de('sabueso-sauron').ca, de('sabueso-sauron').vida, de('dama-elwen').ca, de('dama-elwen').vida], [15, 52, 13, 26]);
+  assert.deepEqual(TABLA_POR_CLAVE.chet.filas.at(-1).slice(1, 3), ['Fitch Talltree', 'Fitch Talltree']);
+  // Los héroes ya hechos y los del azar se llaman como dicen sus listas.
+  for (const plan of HEROES_TM) {
+    const { mujeres, hombres, apellidos = [] } = CULTURAS.find((c) => c.clave === plan.cultura).nombres;
+    const [nombre, apellido] = plan.nombre.split(/, | /);
+    assert.ok([...mujeres, ...hombres].includes(nombre), plan.nombre);
+    if (apellidos.length) assert.ok(apellidos.includes(apellido), plan.nombre);
+  }
+  // Las mejoras tras el nivel 10: un d12 y luego d6.
+  const alto = heroe({ nivel: 10 });
+  const vida = (n) => recalcularHeroe({ ...alto, mejoras: Array.from({ length: n }, (_, i) => ({ id: String(i), tipo: 'dado' })) }).puntosVida.maximo;
+  assert.equal(vida(1) - vida(0) - (vida(2) - vida(1)), 3);
+  // Maestría: algo nuevo y una competencia que se duplica, sea habilidad o herramienta.
+  const maestro = competenciasDe(ponerVirtud(heroe({ herramientas: ['ladron'] }), 'maestria', { aumento: ['des'], arma: 'arco-grande', periciaHerramienta: 'ladron' }));
+  assert.ok(maestro.armas.includes('arco-grande'));
+  assert.deepEqual(maestro.herramientasDobles, ['ladron']);
+  // La marcha forzada dobla el paso.
+  assert.equal(av.velocidadDe({ ...av.VIAJE_NUEVO, forzada: true }), 60);
+  // Las campañas de muestra dicen de dónde salen.
+  const [primera, ...otras] = plantillasDe('tierramedia');
+  assert.equal(primera.clave, 'estrella');
+  assert.ok(/manual/.test(primera.origen) && otras.every((p) => /Inventada/.test(p.origen)));
 });
 
 test('un concilio se gana, se pierde o acaba en desastre', () => {
@@ -362,6 +395,12 @@ test('un concilio se gana, se pierde o acaba en desastre', () => {
   c = av.hablar(c, { resultado: 15, habilidad: 'persuasion' });
   c = av.hablar(c, { resultado: 6, habilidad: 'persuasion' });
   assert.equal(av.estadoConcilio(c).fin, null);
+  // Un solo fallo lo decide todo, salvo que quede una repetición.
+  assert.equal(av.estadoConcilio(c).enVilo, true);
+  assert.equal(av.estadoConcilio(av.cerrarConcilio(c, 'coste')).gana, 25);
+  assert.equal(av.estadoConcilio(av.cerrarConcilio(c, 'nada')).gana, 0);
+  c = av.repetirTirada({ ...c, repeticiones: 1 });
+  assert.deepEqual([c.repeticiones, c.fallos, av.estadoConcilio(c).enVilo], [0, 0, false]);
   assert.equal(av.estadoConcilio(av.hablar(c, { resultado: 17, habilidad: 'acertijos' })).gana, 200);
   assert.equal(av.estadoConcilio(av.hablar(c, { resultado: 5, habilidad: 'engano' })).fin, 'desastre');
   assert.equal(av.estadoConcilio(av.hablar({ ...c, peticion: 'desmesurada' }, { resultado: 10, habilidad: 'engano' })).fin, 'desastre');
@@ -390,7 +429,7 @@ test('los tesoros salen de sus tablas y se pueden entregar', () => {
   assert.ok(famosos > 10);
 });
 
-test('los adversarios traen ficha entera y los Sin Nombre también', () => {
+test('los adversarios traen ficha entera y las Cosas sin Nombre también', () => {
   for (const c of [...ADVERSARIOS, ...Array.from({ length: 80 }, (_, n) => sinNombre({ rasgos: n % 4, azar: semilla(n * 17 + 5), nuevoId: id }))]) {
     const m = paraCombate(c);
     assert.ok(m.vida > 0 && m.armadura > 9 && m.px > 0, c.etiqueta);

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Eye } from 'lucide-react';
 import { OJO, TIERRAS_VIAJE } from '../../../datos/tierramedia/aventura.js';
 import { d, ojoInicial, umbralDelOjo } from '../../motor/aventura.js';
-import { Aviso, Contador, Marcas, Placa } from '../ui.jsx';
+import { Aviso, Contador, Desplegable, Marcas, Original, Placa } from '../ui.jsx';
 
 // La atención del Enemigo. Es una regla opcional y solo la ve quien dirige.
 export function Ojo({ ojo, heroes, cambiar }) {
@@ -33,7 +33,7 @@ export function Ojo({ ojo, heroes, cambiar }) {
             <div className="tm-acciones mt-2"><button type="button" className="pz-btn es-fuerte" onClick={() => { setEpisodio(OJO.episodios[d(OJO.episodios.length) - 1]); poner({ valor: base }); }}>Que pase algo</button></div>
           </Aviso>
         )}
-        {episodio && <p className="tm-texto mt-4" aria-live="polite">{episodio}</p>}
+        {episodio && <div className="tm-suceso mt-4" aria-live="polite"><div><h3 className="text-xl">{episodio[0]}</h3><Original>{episodio[1]}</Original></div><p className="tm-texto">{episodio[2]}</p></div>}
       </Placa>
       <Placa titulo="Dónde estáis">
         <Marcas etiqueta="Tierra" maximo={1} opciones={TIERRAS_VIAJE.map((t) => [t.clave, `${t.etiqueta}, ${OJO.umbrales[t.clave]}`])} elegidas={[tierra]} onCambiar={([t]) => t && poner({ tierra: t })} />
@@ -41,6 +41,7 @@ export function Ojo({ ojo, heroes, cambiar }) {
         <div className="mt-2"><Marcas etiqueta="Qué lo cambia" opciones={OJO.modificadores.map(([clave, texto, n]) => [clave, `${texto} (${n > 0 ? '+' : '−'}${Math.abs(n)})`])} elegidas={marcas} onCambiar={(m) => poner({ marcas: m })} /></div>
         <h3 className="mt-5 text-xl">Qué lo hace subir</h3>
         <ul className="tm-nota mt-1 grid gap-1">{OJO.subidas.map(([que, cuanto]) => <li key={que}>{que}: <b>{cuanto}</b></li>)}</ul>
+        <div className="mt-4"><Desplegable titulo="Ejemplos del manual" original="Revelation Episodes"><dl className="grid gap-2">{OJO.episodios.map(([t, , x]) => <div key={t}><dt className="tm-rotulo">{t}</dt><dd>{x}</dd></div>)}</dl></Desplegable></div>
         <p className="tm-nota mt-3">Empieza en {base} por la cultura que más llama la atención, los veteranos y las armas famosas. Es una regla opcional: si no la usáis, olvidad esta pestaña.</p>
       </Placa>
     </div>

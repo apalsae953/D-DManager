@@ -7,7 +7,8 @@ import { cuposDe, mejorasPosibles, vocacionDe } from '../../motor/heroe.js';
 import { tiradaPromedioDadoGolpe } from '../../../motor/puntosDeVida.js';
 import { Campo, Chip, Contador, Desplegable, Marcas, Placa } from '../ui.jsx';
 
-const MEJORAS = [['oficio', 'Un oficio'], ['estilo', 'Un estilo de combate'], ['dado', 'Un dado de golpe'], ['recompensa', 'Una recompensa'], ['furtivo', '1d6 de ataque furtivo'], ['virtud', 'Una virtud']];
+// Página 68: cada mejora se elige una sola vez, menos el dado de golpe y la recompensa.
+const MEJORAS = [['oficio', 'Un oficio'], ['estilo', 'Un estilo de combate'], ['dado', 'Un dado de golpe', true], ['recompensa', 'Una recompensa', true], ['furtivo', '1d6 de ataque furtivo'], ['virtud', 'Una virtud']];
 const num = (n) => n.toLocaleString('es-ES');
 
 // Lo que trae un nivel: rasgos nuevos y cosas que se eligen.
@@ -96,8 +97,8 @@ export function PanelProgreso({ ficha, soloLectura }) {
 
         {heroe.nivel >= NIVEL_MAXIMO && (
           <Placa titulo="Más allá del nivel 10">
-            <p className="tm-nota mb-3">Cada 10.000 puntos por encima de 64.000 dan una mejora. Te {posibles === 1 ? 'toca 1' : `tocan ${posibles}`}.</p>
-            {MEJORAS.map(([tipo, texto]) => {
+            <p className="tm-nota mb-3">Cada 10.000 puntos por encima de 64.000 dan una mejora. Te {posibles === 1 ? 'toca 1' : `tocan ${posibles}`}. Solo el dado de golpe y la recompensa se pueden repetir: el primer dado de más es un d12 y los siguientes, d6.</p>
+            {MEJORAS.map(([tipo, texto, repetir]) => {
               const veces = heroe.mejoras.filter((m) => m.tipo === tipo).length;
               return (
                 <div key={tipo} className="tm-fila es-ancha py-1">
@@ -105,6 +106,7 @@ export function PanelProgreso({ ficha, soloLectura }) {
                   <Contador
                     etiqueta={texto}
                     valor={veces}
+                    maximo={repetir ? Infinity : 1}
                     soloLectura={soloLectura}
                     onCambiar={(n) => {
                       const otras = heroe.mejoras.filter((m) => m.tipo !== tipo);

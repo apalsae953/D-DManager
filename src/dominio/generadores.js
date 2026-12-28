@@ -31,6 +31,11 @@ const deNombres = (listas, clave, azar) => {
   return `${uno(nombres, azar)} ${uno(apellidos, azar)}`;
 };
 const NOMBRES_TM = Object.fromEntries(CULTURAS.map((c) => [c.clave, c.nombres]));
+// Los del manual: un nombre y, en los pueblos que lo usan, un apellido.
+const nombreTM = (cultura, azar) => {
+  const n = NOMBRES_TM[cultura] || uno(Object.values(NOMBRES_TM), azar);
+  return [uno([...n.mujeres, ...n.hombres], azar), n.apellidos && uno(n.apellidos, azar)].filter(Boolean).join(' ');
+};
 
 const FABRICAS = {
   dnd: {
@@ -50,7 +55,7 @@ const FABRICAS = {
     grupo: (azar) => grupo(GRUPOS_JJK, azar),
   },
   tierramedia: {
-    personaje: (azar, cultura) => deNombres(NOMBRES_TM, cultura, azar),
+    personaje: (azar, cultura) => nombreTM(cultura, azar),
     ciudad: (azar) => `${uno(PUEBLOS_TM.inicio, azar)} ${uno(PUEBLOS_TM.fin, azar)}`,
     taberna: taberna(POSADAS_TM),
     lugar: (azar) => `${uno(RUINAS_TM.que, azar)} ${uno(RUINAS_TM.de, azar)}`,

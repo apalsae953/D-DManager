@@ -34,7 +34,7 @@ export function Tesoro({ mesa, fichas = [] }) {
   return (
     <Placa titulo="Abrir un tesoro">
       <div className="tm-rejilla es-menuda" role="radiogroup" aria-label="Tamaño del tesoro">
-        {TESOROS.map((t) => <Opcion key={t.clave} activa={clave === t.clave} titulo={t.etiqueta} original={t.nombre} texto={`${t.oro} de oro y ${t.tiradas} ${t.tiradas === 1 ? 'hallazgo' : 'hallazgos'}`} onClick={() => setClave(t.clave)} />)}
+        {TESOROS.map((t) => <Opcion key={t.clave} activa={clave === t.clave} titulo={t.etiqueta} original={t.nombre} texto={`${t.oro} de oro y ${t.tiradas} ${t.tiradas === 1 ? 'hallazgo' : 'hallazgos'}. ${t.ejemplos}`} onClick={() => setClave(t.clave)} />)}
       </div>
       <p className="tm-nota mt-3">Por fase de aventuras, como mucho uno menor y uno mayor, o uno solo de los maravillosos.</p>
       <Pieza3D escena="cofre" orden={orden} className="mt-4" />
@@ -50,7 +50,7 @@ export function Tesoro({ mesa, fichas = [] }) {
             <div key={i} className="tm-objeto">
               {objeto ? (
                 <>
-                  <span><b className="text-xl">{objeto.nombre}</b><DetalleTesoro objeto={objeto} /></span>
+                  <span><b className="text-xl">{objeto.nombre}</b><DetalleTesoro objeto={objeto} />{objeto.famosa && <span className="tm-nota block">Ese nombre es una sugerencia con los ejemplos del manual: ponedle el que queráis.</span>}</span>
                   {mesa && (dados.includes(i) ? <Chip tono="musgo">Entregado</Chip> : <ElegirQuien fichas={fichas} onElegir={(para) => dar(i, para, { objetos: [{ lista: 'equipo', objeto }] })} />)}
                 </>
               ) : <span className="tm-nota">Sale un {d20} en el d20: es bonito, pero no es mágico.</span>}

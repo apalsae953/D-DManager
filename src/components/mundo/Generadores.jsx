@@ -86,6 +86,7 @@ function Nombres({ sistema, cambiar }) {
           </li>
         ))}
       </ul>
+      {clave === SISTEMA_TIERRA_MEDIA && <p className="mu-pista">Los nombres de persona salen de las listas del manual. Los de pueblos, posadas, ruinas, reliquias y compañías los inventa esta web.</p>}
     </section>
   );
 }

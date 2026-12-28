@@ -64,6 +64,9 @@ export function diasDeMarcha(hexagonos, terreno, velocidad = 30) {
   return Math.ceil(hexagonos / porDia) + (velocidad <= 15 ? hexagonos : 0);
 }
 
+// A marcha forzada se dobla la velocidad. Cada día así se salva Constitución, CD 15.
+export const velocidadDe = (viaje) => (Number(viaje.velocidad) || 30) * (viaje.forzada ? 2 : 1);
+
 export const VIAJE_NUEVO = { destino: '', total: 6, hechos: 0, tierra: 'salvaje', terreno: 'abierto', estacion: 'primavera', velocidad: 30, papeles: {}, dias: 0, fatiga: 0, px: 0, diario: [], estado: 'camino', pendiente: null };
 export const cdDeFatiga = (viaje) => 10 + entero(viaje.fatiga);
 export const quedanHexagonos = (viaje) => Math.max(0, entero(viaje.total) - entero(viaje.hechos));
@@ -76,11 +79,12 @@ export function avanzar(viaje, resultado, azar = Math.random) {
   const hechos = entero(viaje.hechos) + avanza;
   const llega = hechos >= entero(viaje.total);
   const px = entero(viaje.px) + avanza * PX_VIAJE[viaje.terreno][viaje.tierra];
-  const siguiente = { ...viaje, hechos, dias: entero(viaje.dias) + diasDeMarcha(avanza, viaje.terreno, viaje.velocidad), px, estado: llega ? 'llegada' : 'camino' };
+  const dias = diasDeMarcha(avanza, viaje.terreno, velocidadDe(viaje));
+  const siguiente = { ...viaje, hechos, dias: entero(viaje.dias) + dias, px, estado: llega ? 'llegada' : 'camino' };
   return {
     ...siguiente,
     pendiente: llega ? null : sucesoPendiente(viaje, azar),
-    diario: [...(viaje.diario || []), { tipo: 'ruta', resultado, avanza, hechos }],
+    diario: [...(viaje.diario || []), { tipo: 'ruta', resultado, avanza, hechos, ...(viaje.forzada ? { forzados: dias } : {}) }],
   };
 }
 
@@ -91,7 +95,7 @@ export function entrarEnZona(viaje, grado, azar = Math.random) {
   return {
     ...viaje,
     hechos: Math.min(entero(viaje.total), entero(viaje.hechos) + pasa),
-    dias: entero(viaje.dias) + diasDeMarcha(pasa, viaje.terreno, viaje.velocidad),
+    dias: entero(viaje.dias) + diasDeMarcha(pasa, viaje.terreno, velocidadDe(viaje)),
     px: entero(viaje.px) + pasa * PX_VIAJE[viaje.terreno][viaje.tierra],
     zona: { grado: pasa, quedan: pasa - 1 },
     pendiente: sucesoPendiente(viaje, azar),
@@ -132,20 +136,26 @@ export function estadoConcilio(c) {
   const cd = ACTITUDES.find((a) => a.clave === c.actitud)?.cd || 15;
   const [px, pxPeor] = PX_CONCILIO[c.actitud][c.peticion];
   const fin = c.desastre ? 'desastre' : c.exitos >= hacen ? 'exito' : c.cerrado || null;
-  return { hacen, cd, px, pxPeor, fin, faltan: Math.max(0, hacen - c.exitos), gana: fin === 'exito' ? px : fin === 'coste' ? pxPeor : 0 };
+  // Un solo fallo acaba el concilio, salvo que se repita la tirada.
+  const enVilo = !fin && c.diario.at(-1)?.superado === false;
+  return { hacen, cd, px, pxPeor, fin, enVilo, faltan: Math.max(0, hacen - c.exitos), gana: fin === 'exito' ? px : fin === 'coste' ? pxPeor : 0 };
 }
 // CD 15 de Carisma. Superarla deja repetir una tirada; por 5 o más, dos.
 export function presentarse(c, resultado) {
   const presentacion = resultado >= 20 ? 'gran-exito' : resultado >= 15 ? 'exito' : resultado <= 10 ? 'desastre' : 'fallo';
   return { ...c, presentacion, repeticiones: { 'gran-exito': 2, exito: 1 }[presentacion] || 0, diario: [...c.diario, { tipo: 'presentacion', resultado, presentacion }] };
 }
-// Fallar por 10 o más (por 5, si se pide algo desmesurado) acaba con todo.
+// Fallar por 10 o más (por 5, si la petición es escandalosa) es un desastre, si no queda
+// ninguna repetición.
 export function hablar(c, { resultado, habilidad, quien }) {
   const { cd } = estadoConcilio(c);
   const superado = resultado >= cd;
   const desastre = !superado && cd - resultado >= (c.peticion === 'desmesurada' ? 5 : 10);
-  return { ...c, exitos: c.exitos + (superado ? 1 : 0), fallos: c.fallos + (superado ? 0 : 1), desastre: c.desastre || desastre, diario: [...c.diario, { tipo: 'habla', resultado, habilidad, quien, superado }] };
+  return { ...c, exitos: c.exitos + (superado ? 1 : 0), fallos: c.fallos + (superado ? 0 : 1), desastre: c.desastre || (desastre && !c.repeticiones), diario: [...c.diario, { tipo: 'habla', resultado, habilidad, quien, superado, ...(desastre ? { desastre } : {}) }] };
 }
+export const repetirTirada = (c) => ({ ...c, fallos: Math.max(0, c.fallos - 1), repeticiones: c.repeticiones - 1, diario: c.diario.slice(0, -1) });
+// Sin repetir: un desastre no se puede cambiar por un éxito con pesar.
+export const cerrarConcilio = (c, como) => (c.diario.at(-1)?.desastre ? { ...c, desastre: true } : { ...c, cerrado: como });
 
 // --- El Ojo ----------------------------------------------------------------------------
 

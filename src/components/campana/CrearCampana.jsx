@@ -86,6 +86,7 @@ export function CrearCampana({ sistema, palabra, onCrear, onCerrar }) {
               <button key={p.clave} type="button" role="radio" aria-checked={p.clave === clave} onClick={() => elegir(p)}>
                 <b>{p.nombre}</b>
                 <small>{p.lema}.</small>
+                {p.origen && <small>{p.origen}.</small>}
               </button>
             ))}
           </div>

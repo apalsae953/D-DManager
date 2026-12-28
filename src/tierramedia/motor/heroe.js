@@ -91,7 +91,7 @@ export function competenciasDe(h) {
   const maestria = virtudesDe(h).flatMap((v) => (v.eleccion?.arma ? [v.eleccion.arma] : []));
   const senda = sendaDe(h);
   const herramientas = [...new Set([...(h.herramientas || []), ...virtudesDe(h).flatMap((v) => (v.eleccion?.herramienta ? [v.eleccion.herramienta] : [])), ...(senda?.herramienta ? [senda.herramienta] : [])])];
-  const doble = [...new Set([...(h.herramientas_doble || []), ...(senda?.herramienta && (h.herramientas || []).includes(senda.herramienta) ? [senda.herramienta] : []), ...(tieneVirtud(h, 'arte-fumar') ? ['pipa'] : [])])];
+  const doble = [...new Set([...(h.herramientas_doble || []), ...virtudesDe(h).flatMap((v) => (v.eleccion?.periciaHerramienta ? [v.eleccion.periciaHerramienta] : [])), ...(senda?.herramienta && (h.herramientas || []).includes(senda.herramienta) ? [senda.herramienta] : []), ...(tieneVirtud(h, 'arte-fumar') ? ['pipa'] : [])])];
   return { armas: [...de('armas'), ...oficio, ...maestria], armaduras: de('armaduras'), herramientas, herramientasDobles: doble.filter((x) => herramientas.includes(x)) };
 }
 
@@ -158,7 +158,8 @@ function vidaDe(h) {
   const matador = sendaDe(h)?.clave === 'matador' ? 1 : 0;
   const porNivel = (culturaDe(h)?.vidaPorNivel || 0) + suma(virtudesDe(h).map((v) => v.vidaPorNivel)) + matador + (Number(h.puntos_vida?.extra_por_nivel) || 0);
   const { valor, anulado } = calcularPuntosVidaMaximos({ ...h, puntos_vida: { ...h.puntos_vida, extra_por_nivel: porNivel } }, dado);
-  const extra = mejorasDe(h, 'dado') * Math.max(1, tiradaPromedioDadoGolpe(dado) + modificador(h, 'con'));
+  // Pasado el nivel 10: el primer dado de más es un d12 y los siguientes, d6.
+  const extra = suma(Array.from({ length: mejorasDe(h, 'dado') }, (_, i) => Math.max(1, tiradaPromedioDadoGolpe(i ? 6 : 12) + modificador(h, 'con'))));
   const maximo = anulado ? valor : valor + extra;
   return {
     maximo,

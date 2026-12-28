@@ -36,6 +36,7 @@ export function HeroesTierraMedia({ campanaId, alGuardar, onPasoAPaso, onCerrar 
       titulo="Un héroe nuevo"
       palabra="héroe"
       listos={listos}
+      nota="El manual no trae héroes hechos: estos son de esta web, con sus reglas y sus nombres."
       etiquetas={['Cultura', 'Vocación']}
       razas={CULTURAS.map((c) => ({ clave: c.clave, nombre: c.etiqueta }))}
       clases={VOCACIONES.map((v) => ({ clave: v.clave, nombre: v.etiqueta }))}

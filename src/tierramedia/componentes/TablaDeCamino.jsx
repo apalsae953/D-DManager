@@ -21,11 +21,11 @@ export function TablaDeCamino({ tabla, onLlevar }) {
       <div aria-live="polite">
         {fila && (
           <div key={`${salio}-${fila[1]}`} className="tm-suceso tm-sale mt-3">
-            <h3 className="text-xl"><span className="tm-dado">{salio}</span> {fila[1]}</h3>
-            <p>{fila[2]}</p>
-            {onLlevar && fila[3] && (
+            <div><h3 className="text-xl"><span className="tm-dado">{salio}</span> {fila[1]}</h3><Original>{fila[2]}</Original></div>
+            <p>{fila[3]}</p>
+            {onLlevar && fila[4] && (
               <div className="tm-acciones">
-                {fila[3].map((c) => <button key={c} type="button" className="pz-btn" onClick={() => onLlevar(c)}><Swords aria-hidden="true" /> {ADVERSARIO_POR_CLAVE[c].etiqueta} a la iniciativa</button>)}
+                {fila[4].map((c) => <button key={c} type="button" className="pz-btn" onClick={() => onLlevar(c)}><Swords aria-hidden="true" /> {ADVERSARIO_POR_CLAVE[c].etiqueta} a la iniciativa</button>)}
               </div>
             )}
           </div>
@@ -35,9 +35,9 @@ export function TablaDeCamino({ tabla, onLlevar }) {
         {tabla.filas.map((f, i) => {
           const desde = (tabla.filas[i - 1]?.[0] || 0) + 1;
           return (
-            <li key={f[1]} className={fila === f ? 'es-la-que-sale' : ''}>
+            <li key={f[2]} className={fila === f ? 'es-la-que-sale' : ''}>
               <span>{desde === f[0] ? f[0] : `${desde} a ${f[0]}`}</span>
-              <p><b>{f[1]}.</b> {f[2]} {f[3] && <small>{f[3].map((c) => ADVERSARIO_POR_CLAVE[c].etiqueta).join(', ')}</small>}</p>
+              <p><b>{f[1]}.</b> <Original>{f[2]}</Original><br />{f[3]} {f[4] && <small>{f[4].map((c) => ADVERSARIO_POR_CLAVE[c].etiqueta).join(', ')}</small>}</p>
             </li>
           );
         })}

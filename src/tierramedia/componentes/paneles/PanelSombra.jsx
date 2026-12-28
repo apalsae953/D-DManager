@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Flame, HeartCrack, Moon, ShieldAlert, Skull } from 'lucide-react';
 import { useAvisos } from '../../../contexto/ContextoAvisos.jsx';
+import { useDados } from '../../../contexto/ContextoDados.jsx';
 import { CAMINOS_SOMBRA, ESTADOS_SOMBRA, ORIGENES_SOMBRA, REGLAS_SOMBRA } from '../../../datos/tierramedia/aventura.js';
 import { NOMBRE_CARACTERISTICA_TM } from '../../../datos/tierramedia/habilidades.js';
 import { useTiradasHeroe } from '../../hooks/useTiradasHeroe.js';
 import { arrebato, caminoDe, curarCicatriz, ganarSombra, perderSombra, sombraTrasSalvar, templarVoluntad } from '../../motor/sombra.js';
-import { Aviso, Campo, Chip, Contador, Desplegable, Luna, Original, Placa, Velas } from '../ui.jsx';
+import { Aviso, Campo, Chip, Contador, Desplegable, Luna, Marcas, Original, Placa, Velas } from '../ui.jsx';
 
 // La Sombra que le pesa y la Comunidad que lo sostiene.
 export function PanelSombra({ ficha, comunidad, soloLectura }) {
@@ -38,7 +39,7 @@ export function PanelSombra({ ficha, comunidad, soloLectura }) {
             </div>
           </div>
 
-          {sombra.perdido && <Aviso Icono={Skull} tono="sombra">Ya tiene los cuatro defectos y está angustiado: cuando acabe la fase, este héroe se pierde en la Sombra. Habladlo en la mesa.</Aviso>}
+          {sombra.perdido && <Aviso Icono={Skull} tono="sombra">Ya tenía los cuatro defectos y su Sombra ha vuelto a igualar su Sabiduría: sucumbe y sale del juego. Los detalles se deciden entre quien lo lleva y quien dirige.</Aviso>}
 
           {!soloLectura && (
             <>
@@ -53,7 +54,7 @@ export function PanelSombra({ ficha, comunidad, soloLectura }) {
                   disabled={sombra.estado !== 'angustiado' || sombra.paso >= 4}
                   onClick={async () => {
                     const [siguiente] = camino.defectos[sombra.paso] || [];
-                    if (await confirmar({ titulo: '¿Arrebato de locura?', mensaje: `Cuéntalo en la mesa: haces algo de lo que te vas a arrepentir. Pierdes la Sombra acumulada y te vuelves ${siguiente.toLowerCase()} para siempre.`, textoConfirmar: 'Que pase' })) cambiar(arrebato);
+                    if (await confirmar({ titulo: '¿Arrebato de locura?', mensaje: `Cuentas cómo pierdes el control y haces algo que lamentarás: traición, miedo, ansia o rabia. Después borras tus puntos de Sombra y ganas un defecto para siempre: ${siguiente}.`, textoConfirmar: 'Que pase' })) cambiar(arrebato);
                   }}
                 >
                   <HeartCrack aria-hidden="true" /> Arrebato de locura
@@ -100,6 +101,9 @@ export function PanelSombra({ ficha, comunidad, soloLectura }) {
               <span key={defecto} className={`tm-paso ${i < sombra.paso ? 'es-ganado' : ''}`} title={original}>{defecto}</span>
             ))}
           </div>
+          <dl className="mt-3 grid gap-2">
+            {camino?.defectos.map(([defecto, original, que]) => <div key={original}><dt className="tm-rotulo">{defecto} <Original>{original}</Original></dt><dd>{que}</dd></div>)}
+          </dl>
           {!soloLectura && (
             <details className="tm-rasgo mt-3">
               <summary><span className="tm-rasgo-nombre tm-nota">Corregir a mano</span></summary>
@@ -125,48 +129,66 @@ export function PanelSombra({ ficha, comunidad, soloLectura }) {
   );
 }
 
-// Ganar Sombra con su salvación. La CD la pone quien dirige; 15 es lo normal.
+// Ganar Sombra con su salvación. La CD la pone quien dirige; 15 es lo normal. Los puntos
+// de cada causa pueden ser fijos o una tirada, y alguna fechoría deja además una cicatriz.
 function Resistir({ ficha, avisar }) {
   const { cambiar } = ficha;
+  const { tirarDados } = useDados();
   const tiradas = useTiradasHeroe(ficha);
   const [origen, setOrigen] = useState(ORIGENES_SOMBRA[0]);
-  const [puntos, setPuntos] = useState(1);
+  const [cual, setCual] = useState(0);
+  const [libre, setLibre] = useState(1);
   const [cd, setCd] = useState(15);
+  const [sinSaberlo, setSinSaberlo] = useState([]);
+  const [cuantos, , cicatrices = 0] = origen.libre ? [libre] : origen.puntos[cual];
+  // Una fechoría hecha sin saberlo, si se intenta reparar, sí se puede resistir.
+  const salva = origen.salvacion || (sinSaberlo.length ? 'sab' : null);
 
-  const aplicar = (cuanta, detalle) => {
-    cambiar((h) => ganarSombra(h, cuanta));
-    if (cuanta) avisar.aviso(detalle, { titulo: `Ganas ${cuanta} de Sombra` });
+  const aplicar = (cuanta, detalle, conCicatriz = 0) => {
+    cambiar((h) => {
+      const nuevo = ganarSombra(h, cuanta);
+      return conCicatriz ? { ...nuevo, sombra: { ...nuevo.sombra, cicatrices: (Number(nuevo.sombra?.cicatrices) || 0) + conCicatriz } } : nuevo;
+    });
+    const gana = [cuanta && `${cuanta} de Sombra`, conCicatriz && '1 cicatriz'].filter(Boolean).join(' y ');
+    if (gana) avisar.aviso(detalle, { titulo: `Ganas ${gana}` });
     else avisar.exito(detalle, { titulo: 'La Sombra no te alcanza' });
   };
   const resistir = () => {
-    if (!origen.salvacion) return aplicar(puntos, 'Una fechoría no se resiste.');
-    const { total } = tiradas.salvacion(NOMBRE_CARACTERISTICA_TM[origen.salvacion], origen.salvacion);
-    return aplicar(sombraTrasSalvar(puntos, total, cd), `Sacas ${total} contra CD ${cd}.`);
+    const puntos = typeof cuantos === 'string' ? tirarDados({ titulo: origen.etiqueta, notacion: cuantos }).total : cuantos;
+    if (!salva) return aplicar(puntos, 'Una fechoría no se resiste.', cicatrices);
+    const { total } = tiradas.salvacion(NOMBRE_CARACTERISTICA_TM[salva], salva);
+    return aplicar(sombraTrasSalvar(puntos, total, cd), `Eran ${puntos}. Sacas ${total} contra CD ${cd}.`, cicatrices);
   };
 
   return (
     <Placa titulo="Algo os pone a prueba">
       <div className="tm-marcas" role="radiogroup" aria-label="Qué la causa">
         {ORIGENES_SOMBRA.map((o) => (
-          <button key={o.clave} type="button" role="radio" aria-checked={origen.clave === o.clave} className="tm-marca-opcion" onClick={() => { setOrigen(o); setPuntos(1); }}>{o.etiqueta}</button>
+          <button key={o.clave} type="button" role="radio" aria-checked={origen.clave === o.clave} className="tm-marca-opcion" onClick={() => { setOrigen(o); setCual(0); setSinSaberlo([]); }}>{o.etiqueta}</button>
         ))}
       </div>
-      <div className="mt-3 grid gap-1" role="radiogroup" aria-label="Cuánta Sombra">
-        {origen.puntos.map(([n, texto]) => (
-          <button key={n} type="button" role="radio" aria-checked={puntos === n} className="tm-marca-opcion !rounded-lg !justify-start" onClick={() => setPuntos(n)}>
-            <b className="w-5 shrink-0 text-center">{n}</b> {texto}
-          </button>
-        ))}
-      </div>
+      {origen.nota && <p className="tm-nota mt-2">{origen.nota}</p>}
+      {origen.libre ? (
+        <div className="tm-fila mt-3">Puntos <Contador etiqueta="puntos de Sombra" valor={libre} minimo={1} maximo={20} onCambiar={setLibre} /></div>
+      ) : (
+        <div className="mt-3 grid gap-1" role="radiogroup" aria-label="Cuánta Sombra">
+          {origen.puntos.map(([n, texto], i) => (
+            <button key={texto} type="button" role="radio" aria-checked={cual === i} className="tm-marca-opcion !rounded-lg !justify-start" onClick={() => setCual(i)}>
+              <b className="min-w-5 shrink-0 text-center">{n}</b> {texto}
+            </button>
+          ))}
+        </div>
+      )}
+      {!origen.salvacion && <div className="mt-2"><Marcas etiqueta="Excepción" opciones={[['sin-saberlo', 'La hizo sin saberlo y quiere repararla']]} elegidas={sinSaberlo} onCambiar={setSinSaberlo} /></div>}
       <div className="tm-fila mt-3">
-        {origen.salvacion && (
+        {salva && (
           <label className="tm-fila">CD <input className="pz-campo !w-20" type="number" min="5" max="30" value={cd} onChange={(e) => setCd(Number(e.target.value) || 0)} /></label>
         )}
         <button type="button" className="pz-btn es-fuerte" onClick={resistir}>
-          <Moon aria-hidden="true" /> {origen.salvacion ? `Salvar con ${NOMBRE_CARACTERISTICA_TM[origen.salvacion]}` : `Ganar ${puntos} de Sombra`}
+          <Moon aria-hidden="true" /> {salva ? `Salvar con ${NOMBRE_CARACTERISTICA_TM[salva]}` : `Ganar ${cuantos} de Sombra${cicatrices ? ' y 1 cicatriz' : ''}`}
         </button>
       </div>
-      <p className="tm-nota mt-2">{origen.salvacion ? 'Superarla quita 1 punto; por 5 o más, 2.' : 'Las fechorías no se resisten: la Sombra entra entera.'}</p>
+      <p className="tm-nota mt-2">{salva ? 'Superarla quita 1 punto; por 5 o más, 2.' : 'Las fechorías no se resisten: la Sombra entra entera.'}</p>
     </Placa>
   );
 }
