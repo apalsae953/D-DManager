@@ -97,14 +97,20 @@ export async function anadirSonidos(archivos) {
   return { nuevos, repetidos, fallos };
 }
 
-export async function renombrarSonido(id, escrito) {
-  const nombre = escrito.trim().slice(0, LARGO_NOMBRE);
+async function cambiarSonido(id, cambios) {
   const sonido = estado.sonidos.find((s) => s.id === id);
-  if (!nombre || !sonido) return;
-  const nuevo = { ...sonido, nombre };
+  if (!sonido) return;
+  const nuevo = { ...sonido, ...cambios };
   await hacer('readwrite', (cajon) => cajon.put(nuevo));
   publicar({ sonidos: estado.sonidos.map((s) => (s.id === id ? nuevo : s)) });
 }
+
+export async function renombrarSonido(id, escrito) {
+  const nombre = escrito.trim().slice(0, LARGO_NOMBRE);
+  if (nombre) await cambiarSonido(id, { nombre });
+}
+// En qué segundo empieza siempre que se pone. Con 0, desde el principio.
+export const empezarEn = (id, inicio) => cambiarSonido(id, { inicio });
 
 export async function borrarSonido(id) {
   await hacer('readwrite', (cajon) => cajon.delete(id));

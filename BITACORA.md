@@ -16,11 +16,11 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y l
 - `src/motor/`: reglas puras de 5e; `efectos` (turnos) sirve a todos los modos.
 - `src/dominio/`: lógica sin pantalla: `historias`, `mundo`, `generadores`, `objetos` (bolsa y entregas), `hoja` (imprimir), `mesaCampana` (lo que ven los jugadores), `participantes` (iniciativa)…
 - `src/servicios/`: `canalMesa` (directo), `ambiente`, `sonidosPropios` e `imagenesEntrada` (en IndexedDB, con `cajonLocal`), `copiaTotal`, `biblioteca`…
-- `src/hooks/`: `usePanelMaster` (iniciativa), `useDireccion` y `useMundo` (lo de quien dirige), `useMesaCampana`, `useColaGuardado`…
+- `src/hooks/`: `usePanelMaster` (iniciativa), `useDireccion`, `useMundo`, `useMesaCampana`…
 - `src/components/`: D&D y lo común, una carpeta por zona. En `comunes/`: `Ventana`, `Pestanas`, `CampoVivo`, `Biblioteca`; `FotoRetrato` y `Encuadre` para toda imagen.
 - Bichopedia (en «Bestiario»): datos en `src/datos/bichopedia/`, lógica en `dominio/`, pantalla en `components/bichopedia/` (`ZonaBestiario` la junta con «Mi bestiario») y siluetas en `public/bichopedia/`.
 - `components/comunes/StarWarsProximamente`: su anuncio, desde el menú de modos; «atrás» lo cierra.
-- `src/dados3d/`: dados con física. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas en 2D, de reserva.
+- `src/dados3d/`: dados. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas en 2D, de reserva.
 - `src/piezas3d/`: animaciones 3D, bajo demanda: `modelos/`, `escenas/` (`cielo` y `decorado`, compartidos), `contraluz` (telas, filo de luz y bruma), `Pieza3D` (en una pantalla), `Momentos` (a pantalla completa, con `lanzarMomento`) y `entradas.js` (qué entradas van en 3D y sus `miniaturas/`).
 - `src/jujutsu/`: modo Jujutsu, bajo demanda: `motor/` (`propias`, `clase`, `enJuego`), `componentes/` (`taller/`, `mesa/`), `personajes/`.
 - `src/tierramedia/`: modo Tierra Media, bajo demanda: `motor/`, `componentes/` (`paneles/` de la ficha, `mesa/`, `compendio/`), `hooks/`, `escenas/`, `fotos/`.
@@ -32,45 +32,45 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y l
 ## 3. Decisiones y convenciones
 - Todo en español de España; el inglés, solo de subtítulo.
 - Los modos no se mezclan: las campañas se distinguen por `configuracion.sistema`.
-- No se inventan mecánicas: mandan los documentos. Lo que crea cada jugador es libre: el «repaso con el manual» solo avisa.
+- No se inventan mecánicas: mandan los documentos. Lo que crea cada jugador es libre.
 - Técnica compartida: en la ficha (`tecnica_compartida`); la respuesta, en `mesa:tecnica:…`.
 - El mundo de quien dirige vive en `partidas.bitacora`, que no reciben los jugadores; lo público, en filas `mesa:…`.
-- Imágenes de la entrada: en la cuenta, una por modo; las demás, en el navegador.
-- Un jugador solo escribe en su ficha: ahí van su voto, lo ofrecido y lo recogido.
+- Un jugador solo escribe en su ficha (voto, ofertas y recogidas incluidos).
 - Lo que llega de un archivo o de la biblioteca pasa por `leerHistoria`, `leerMundo` o `leerTecnica`.
-- Por decisión del usuario no hay mapas interactivos, modo claro/oscuro ni asistente de IA.
+- El usuario no quiere mapas interactivos, modo claro/oscuro ni asistente de IA.
 - Maldiciones y adversarios propios son filas de `monstruos` con `fuente` `jujutsu` o `tierramedia`; el bestiario de D&D los aparta.
-- Normas de D&D: SRD 5.2.1 y 5.1 (CC BY 4.0), en `public/normas/`. En los perfiles, públicos, no va el nombre real.
+- Normas de D&D: SRD 5.2.1 y 5.1 (CC BY 4.0), en `public/normas/`. Los perfiles son públicos: sin nombre real.
 - Lo nuevo de una ficha va en `personajes.datos_ficha` (jsonb), sin migraciones. Lo que comparte quien dirige son filas de `reglas_personalizadas` con clave `mesa:…`.
 - A qué campaña pertenece una ficha lo dice solo la columna `partida_id`; guardar la ficha nunca la toca.
-- Nada escribe en la cuenta sin comprobar el error; fichas, notas y bitácora pasan por `useColaGuardado`; las campañas, por `cambiarCampana`.
-- Los canales en directo solo avisan (tipo e id); cada cliente lee con sus permisos.
-- Los jugadores no reciben cifras de las criaturas ni las ocultas (`combateParaJugadores`).
-- La vida de un personaje vive en su ficha; quien dirige añade un ajuste a `datos_ficha.ajustes_mesa` y cada copia aplica los que le falten.
+- Nada escribe en la cuenta sin comprobar el error: `useColaGuardado` y, las campañas, `cambiarCampana`.
+- Los canales en directo solo avisan; cada cliente lee con sus permisos. Los jugadores no reciben cifras de las criaturas ni las ocultas (`combateParaJugadores`).
+- La vida de un personaje vive en su ficha; quien dirige la cambia con `datos_ficha.ajustes_mesa`.
 - La CSP solo permite scripts propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
-- Pantallas: sin desplazamiento lateral de 320 a 2560 px, textos sin recortar (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`; también con letra «Muy grande».
-- Guía: se enlaza con `/?guia=capitulo&modo=jujutsu`; capturas sin ilustraciones ajenas. Si cambia una pantalla, cambian su texto y sus dos capturas; los números no tapan lo que señalan.
+- Pantallas: de 320 a 2560 px sin desplazamiento lateral ni textos recortados (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`; también con letra «Muy grande».
+- Guía: se enlaza con `/?guia=capitulo&modo=jujutsu`; capturas sin ilustraciones ajenas. Si cambia una pantalla, cambian su texto y sus dos capturas; los números no tapan.
 - Tierra Media: cifras del manual de Free League (comercial) con redacción propia; cada ficha dice su página. Imágenes: solo las cuatro que dio el usuario, recortadas. La compañía: fila `mesa:compania`.
 - Bichopedia: no es un modo. Cada criatura dice su colaboración y el origen de sus cifras (`PROCEDENCIAS`). Textos propios, sin prosa ni arte ajenos; medidas en pies. Siluetas de game-icons.net (CC BY 3.0) y propias (`…-propio`); OGL en `public/licencias/`.
 - «Fichar» una criatura guarda su resumen en `partidas.bitacora.fichados`, privado.
-- Star Wars no entra en `SISTEMAS` hasta tener contenido (libros anunciados para 2027).
-- Animaciones 3D: diseño propio, nunca copias de películas o anime. Respetan los ajustes; si fallan o tardan más de 2,6 s, queda el 2D. `Motor` espera a `compileAsync` para no parar la página. El título tapa el tercio de abajo. Si cambia una entrada, rehacer su miniatura.
+- Star Wars no entra en `SISTEMAS` hasta tener contenido.
+- Animaciones 3D: diseño propio, nunca copias de películas o anime. Respetan los ajustes; si fallan o tardan más de 2,6 s, queda el 2D. El título tapa el tercio de abajo. Si cambia una entrada, rehacer su miniatura.
+- Música (`components/mundo/Ambiente`): `propio` suena solo en ese aparato y `pide`, en toda la mesa; `desde` (segundo y hora) los sincroniza. Un archivo propio solo lo oye quien lo tenga añadido.
+- Barras: con letra grande pasan antes al cajón (`nav-plena`, `nav-cajon`).
 - Una clase que no esté en un JSX no va en `index.css`: Tailwind la quita. Hay archivos en CRLF.
 
 ## 4. Estado actual
-- **Bichopedia (608 criaturas), su Guía, anuncio de Star Wars, Tierra Media y animaciones 3D: publicados el 2026-12-28.** Pasan los tests y compilan. Sin probar: un móvil real (ni «El umbral»), la Bichopedia con cuenta y el crítico de D&D desde la ficha. La portada de Jujutsu sigue en 2D.
+- **Todo publicado el 2026-12-28:** Bichopedia (608 criaturas), Tierra Media, animaciones 3D, anuncio de Star Wars y música por aparato o para la mesa, con minuto y «Tu música». Pasan tests y compilación.
+- Sin probar: un móvil real, dos cuentas reales con música, fichar desde la Bichopedia con cuenta y el crítico de D&D desde la ficha.
 - `biblioteca` e `imagenes_entrada` solo admiten `dnd` y `jujutsu`: en Tierra Media las imágenes de entrada se quedan en el navegador (`cabeEnCuenta`).
 - A una campaña solo se entra con `unirse_a_partida_por_codigo`.
 
 ## 5. Próximos pasos
-- Tierra Media está en la web por decisión del usuario; manual, marca e imágenes son ajenos: en Android, fuera, como Jujutsu. El PDF de Minecraft es de uso personal, no comercial.
+- Tierra Media está en la web por decisión del usuario; manual, marca e imágenes son ajenos: en Android, fuera, como Jujutsu.
 - Migración para que `biblioteca` e `imagenes_entrada` admitan `tierramedia`.
 - Probar una partida con cuentas y móviles reales. Web Analytics.
 
 ## 6. Historial
-- 2026-12-28: héroes de «El umbral» esculpidos de nuevo, a contraluz y con sombras; el 3D monta antes.
-- 2026-12-28: la Guía explica cifras, cromos e iconos.
-- 2026-12-28: animaciones y entradas en 3D; Bichopedia; Star Wars, anunciado; Tierra Media con el manual.
+- 2026-12-28: música por aparato, minuto y «Tu música» desde cualquier pantalla; interruptores.
+- 2026-12-28: todo publicado. Una campaña hecha fuera entra por Ajustes, «Recuperar una copia» (`dnd-manager-copia`): añade, no actualiza.
+- 2026-12-28: animaciones y entradas en 3D, con los héroes de «El umbral» a contraluz; Bichopedia y su Guía; Star Wars, anunciado; Tierra Media con el manual.
 - 2026-12-27: tercer modo, Tierra Media.
-- 2026-12-25: imágenes propias en la entrada; guía de uso y dirección nueva.
-- 2026-12-24: historias, mundo y biblioteca.
+- 2026-12-25: imágenes en la entrada, guía y dirección nueva.

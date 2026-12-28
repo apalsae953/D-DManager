@@ -29,6 +29,7 @@ const empezar = {
         'El anillo abre los modos de juego.',
         'Las secciones: tus héroes, las campañas y todo lo que se puede consultar.',
         'El buscador, para llegar a cualquier cosa sin ir sección por sección.',
+        'Tu música y los ambientes, para ponerlos desde cualquier pantalla.',
       ],
     },
     {
@@ -410,15 +411,25 @@ const ambiente = {
   ir: campanas,
   partes: [
     {
-      titulo: 'Para toda la mesa',
-      textos: ['En el «Escritorio» de tu campaña, elige qué suena y lo oirán también tus jugadores. Cada uno puede cambiar su volumen o silenciarlo.'],
+      titulo: 'Mientras diriges',
+      textos: ['En el «Escritorio» de tu campaña, elige qué suena. Si jugáis todos en la misma habitación, déjalo solo en tu aparato; si jugáis a distancia, ponlo en toda la mesa.'],
       toma: 'ambiente',
-      senas: ['Ocho ambientes hechos: posada, camino, bosque, minas, batalla…', 'Tu propia música o tus efectos, desde un archivo.'],
+      senas: [
+        'Dónde suena: solo aquí o también en el aparato de cada jugador. Puedes cambiarlo sin cortar lo que suena.',
+        'Ocho ambientes hechos: posada, camino, bosque, minas, batalla…',
+        'El minuto por el que va tu música. Arrástralo o escríbelo, por ejemplo 1:30. Con «Empezar siempre aquí», la próxima vez sale desde ese punto.',
+        'Añade tu propia música o tus efectos, desde un archivo.',
+      ],
+    },
+    {
+      titulo: 'Tu música, sin entrar en una campaña',
+      textos: ['La nota musical de la barra de arriba (en el móvil, dentro del menú) abre tu música desde cualquier pantalla. Suena solo en ese aparato y sigue sonando aunque cambies de sección.'],
+      toma: 'musica',
     },
     {
       titulo: 'Lo que conviene saber de los tuyos',
       lista: [
-        'Se guardan en ese aparato y no gastan espacio en tu cuenta.',
+        'Se guardan en ese aparato, te valen para todas tus campañas y no gastan espacio en tu cuenta.',
         'Si quieres que un audio tuyo le suene a otra persona, tiene que añadir el mismo archivo en su aparato.',
         'Si juegas, puedes ponerte tus sonidos cuando quieras: solo los oyes tú.',
       ],

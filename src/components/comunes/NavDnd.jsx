@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BookOpen, CircleHelp, Users, Settings, Shield, Skull, LogOut, LogIn, Menu, X } from 'lucide-react';
 import { LogoSistema } from './LogoSistema.jsx';
 import { BotonBuscar } from './Buscador.jsx';
+import { BotonMusica } from '../mundo/Ambiente.jsx';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 
 export const SECCIONES_DND = [
@@ -40,7 +41,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-dndoscuro-900/85 shadow-xl backdrop-blur-md">
+      <header className="nav-dnd sticky top-0 z-50 border-b border-white/10 bg-dndoscuro-900/85 shadow-xl backdrop-blur-md">
         <div className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
           <LogoSistema />
 
@@ -68,6 +69,7 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
 
           <div className={`ml-auto flex items-center gap-2 md:gap-1 lg:gap-2 ${sinMargen}`}>
             <BotonBuscar onClick={onBuscar} />
+            <BotonMusica className={`hidden rounded-lg p-2 text-stone-400 transition-colors hover:bg-white/10 hover:text-white [&>svg]:h-5 [&>svg]:w-5 ${barra}`} />
             <button
               type="button"
               onClick={() => navegar('guia')}
@@ -166,11 +168,17 @@ export function NavDnd({ vista, onNavegar, onBuscar, modoLocal, nombreUsuario, o
                   {etiqueta}
                 </button>
               ))}
+              <BotonMusica
+                antes={() => setMenuAbierto(false)}
+                className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3.5 text-left font-cinzel text-base font-semibold text-stone-300 transition-all hover:bg-white/[0.06] [&>svg]:h-5 [&>svg]:w-5"
+              >
+                Tu música
+              </BotonMusica>
               <button
                 type="button"
                 onClick={() => navegar('guia')}
                 aria-current={vista === 'guia' ? 'page' : undefined}
-                className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3.5 text-left font-cinzel text-base font-semibold text-stone-300 transition-all hover:bg-white/[0.06]"
+                className="mt-2 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3.5 text-left font-cinzel text-base font-semibold text-stone-300 transition-all hover:bg-white/[0.06]"
               >
                 <CircleHelp className="h-5 w-5 shrink-0" /> Guía
               </button>

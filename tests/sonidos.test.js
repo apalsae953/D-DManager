@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ambienteDe, esAudio, nombreDeSonido, pesoLegible, sonidoDeMesa } from '../src/dominio/sonidos.js';
+import { ambienteDe, aReloj, deReloj, esAudio, nombreDeSonido, pesoLegible, salidaDe, segundoDe, sonidoDeMesa } from '../src/dominio/sonidos.js';
 
 const lluvia = { id: 'aa', nombre: 'Lluvia fina' };
 const arpa = { id: 'bb', nombre: 'Canción del arpa' };
@@ -37,4 +37,32 @@ test('el peso se lee de un vistazo', () => {
   assert.equal(pesoLegible(300), '1 kB');
   assert.equal(pesoLegible(3.44 * 1048576), '3,4 MB');
   assert.equal(pesoLegible(57.2 * 1048576), '57 MB');
+});
+
+test('en todos los aparatos va por el mismo segundo', () => {
+  const desde = salidaDe(30, 0, 1000);
+  assert.equal(segundoDe(desde, 200, 1000), 30);
+  assert.equal(segundoDe(desde, 200, 61000), 90);
+  assert.equal(segundoDe(desde, 200, 201000), 30, 'al acabar da la vuelta');
+  assert.equal(segundoDe(desde, 200, 0), 30, 'un reloj atrasado no lo manda atrás');
+  assert.equal(segundoDe(null, 200), 0);
+  assert.equal(segundoDe(desde, NaN, 11000), 40, 'sin saber aún cuánto dura');
+});
+
+test('si empieza en otro minuto, cada vuelta empieza ahí', () => {
+  const desde = salidaDe(80, 80, 0);
+  assert.equal(segundoDe(desde, 100, 10000), 90);
+  assert.equal(segundoDe(desde, 100, 25000), 85);
+  assert.equal(segundoDe(salidaDe(10, 500, 0), 100, 95000), 5, 'un comienzo más allá del final no cuenta');
+});
+
+test('el minuto se escribe como salga', () => {
+  assert.equal(aReloj(65.9), '1:05');
+  assert.equal(aReloj(3725), '1:02:05');
+  assert.equal(aReloj(NaN), '0:00');
+  assert.equal(deReloj('1:30'), 90);
+  assert.equal(deReloj(' 1.30 '), 90);
+  assert.equal(deReloj('2'), 120);
+  assert.equal(deReloj('1:02:05'), 3725);
+  for (const raro of ['', 'hola', '1:75', '-3', '1:2:3:4']) assert.equal(deReloj(raro), null, raro);
 });

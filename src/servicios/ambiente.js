@@ -1,12 +1,12 @@
 import { SISTEMA_TIERRA_MEDIA } from '../dominio/sistemas.js';
-import { AMBIENTE_PROPIO, sonidoDeMesa } from '../dominio/sonidos.js';
+import { AMBIENTE_PROPIO, segundoDe, sonidoDeMesa } from '../dominio/sonidos.js';
 import { guardarLocal } from './almacen.js';
 import { cargarSonidos, escucharSonidos, estadoSonidos } from './sonidosPropios.js';
 
 // Sonido de fondo hecho aquí mismo con ruido y osciladores: no hay archivos que
 // descargar ni música de nadie. También suenan los audios que cada persona añada en su
-// aparato. Lo elige quien dirige; cada jugador decide si lo oye, a qué volumen, o si se
-// pone otra cosa solo para él. El navegador no deja sonar nada hasta que se toca
+// aparato. Quien dirige elige si suena solo en el suyo o en toda la mesa; cada jugador
+// decide si lo oye, a qué volumen, o si se pone otra cosa solo para él. El navegador no deja sonar nada hasta que se toca
 // la página, así que si hace falta se espera al primer toque.
 
 const AMBIENTES = [
@@ -26,14 +26,15 @@ const FUNDIDO = 1.6;
 
 function leerPreferencia() {
   try {
-    const { oir, volumen } = JSON.parse(localStorage.getItem(CLAVE)) || {};
-    return { oir: oir === true, volumen: volumen >= 0 && volumen <= 1 ? volumen : 0.5 };
+    const { oir, volumen, donde } = JSON.parse(localStorage.getItem(CLAVE)) || {};
+    return { oir: oir === true, volumen: volumen >= 0 && volumen <= 1 ? volumen : 0.5, donde: donde === 'mesa' ? 'mesa' : 'aqui' };
   } catch {
-    return { oir: false, volumen: 0.5 };
+    return { oir: false, volumen: 0.5, donde: 'aqui' };
   }
 }
 
-// `pide` es lo que suena en la mesa; `propio`, el audio que alguien se pone solo para sí.
+// `pide` es lo que suena en la mesa; `propio`, lo que alguien se pone solo en este aparato.
+// Los dos tienen la misma forma. `donde` es adónde manda quien dirige lo que elige.
 let estado = { ...leerPreferencia(), pide: null, propio: null, espera: false };
 const oyentes = new Set();
 const publicar = (cambios) => {
@@ -48,7 +49,8 @@ export const escucharAmbiente = (f) => {
 
 let ctx = null;
 let salida = null;
-let sonando = null; // { clave, ganancia, parar, tocar?, callado? }
+let sonando = null; // { clave, ganancia, desde, parar, tocar?, callado?, segundo?, dura?, ir?, alinear? }
+let pausado = null; // { clave, segundo, dura }: por dónde iba lo propio al pausarlo
 let ruidos = {};
 
 // --- Piezas -----------------------------------------------------------------------
@@ -279,24 +281,40 @@ const RECETAS = {
 
 // --- Los audios de cada uno ---------------------------------------------------------
 
-function deArchivo(sonido, destino) {
+function deArchivo(sonido, destino, desde, segundo) {
   const url = URL.createObjectURL(sonido.blob);
   const audio = new Audio(url);
-  audio.loop = true;
   // Una canción suena mucho más fuerte que los ambientes hechos aquí.
   const nivel = ctx.createGain();
   nivel.gain.value = 0.6;
   nivel.connect(destino);
   ctx.createMediaElementSource(audio).connect(nivel);
   let vivo = true;
+  const inicio = () => (pieza.desde ? pieza.desde.inicio : estadoSonidos().sonidos.find((s) => s.id === sonido.id)?.inicio) || 0;
   const pieza = {
     callado: false,
+    desde,
+    segundo: () => audio.currentTime,
+    dura: () => audio.duration,
+    ir(a) {
+      audio.currentTime = a;
+    },
+    // Si el navegador lo ha tenido esperando, se pone por donde vaya la mesa.
+    alinear() {
+      const toca = pieza.desde && audio.duration > 0 ? segundoDe(pieza.desde, audio.duration) : audio.currentTime;
+      if (Math.abs(toca - audio.currentTime) > 0.25) pieza.ir(toca);
+    },
+    // Si no empieza por el principio, tampoco vuelve ahí al acabar.
+    repasar() {
+      audio.loop = !inicio();
+    },
     tocar() {
       audio.play().then(
         () => {
           pieza.callado = false;
+          pieza.alinear();
           // Si se para desde los mandos del móvil, aquí consta como silenciado.
-          audio.onpause = () => vivo && ajustarAmbiente({ oir: false });
+          audio.onpause = () => vivo && !audio.ended && ajustarAmbiente({ oir: false });
           vigilar();
         },
         (error) => {
@@ -312,6 +330,12 @@ function deArchivo(sonido, destino) {
       URL.revokeObjectURL(url);
     },
   };
+  audio.onloadedmetadata = () => pieza.ir(pieza.desde ? segundoDe(pieza.desde, audio.duration) : (segundo ?? inicio()));
+  audio.onended = () => {
+    pieza.ir(inicio());
+    pieza.tocar();
+  };
+  pieza.repasar();
   return pieza;
 }
 
@@ -319,7 +343,8 @@ function deArchivo(sonido, destino) {
 
 function apagar() {
   if (!sonando) return;
-  const { ganancia, parar } = sonando;
+  const { clave, desde, segundo, dura, ganancia, parar } = sonando;
+  if (segundo && !desde) pausado = { clave, segundo: segundo(), dura: dura() };
   sonando = null;
   const t = ctx.currentTime;
   ganancia.gain.cancelScheduledValues(t);
@@ -332,12 +357,13 @@ function apagar() {
   }, FUNDIDO * 1000 + 100);
 }
 
-function encender({ clave, sonido }) {
+function encender({ clave, sonido, desde }) {
   const ganancia = ctx.createGain();
   ganancia.gain.setValueAtTime(0, ctx.currentTime);
   ganancia.gain.linearRampToValueAtTime(1, ctx.currentTime + FUNDIDO);
   ganancia.connect(salida);
-  const piezas = sonido ? deArchivo(sonido, ganancia) : taller(ganancia);
+  const piezas = sonido ? deArchivo(sonido, ganancia, desde, pausado?.clave === clave ? pausado.segundo : null) : taller(ganancia);
+  pausado = null;
   if (!sonido) RECETAS[clave](piezas);
   sonando = Object.assign(piezas, { clave, ganancia });
   piezas.tocar?.();
@@ -356,20 +382,17 @@ function vigilar() {
   if (espera !== estado.espera) publicar({ espera });
 }
 
-function queToca() {
-  const { oir, propio, pide } = estado;
-  if (!oir) return null;
-  if (propio || pide?.clave === AMBIENTE_PROPIO) {
+function piezaPara(ambiente) {
+  if (ambiente?.clave === AMBIENTE_PROPIO) {
     cargarSonidos();
-    const { sonidos } = estadoSonidos();
-    const sonido = sonidos.find((s) => s.id === propio) || sonidoDeMesa(pide, sonidos);
-    if (sonido) return { clave: sonido.id, sonido };
+    const sonido = sonidoDeMesa(ambiente, estadoSonidos().sonidos);
+    return sonido && { clave: sonido.id, sonido, desde: ambiente.desde };
   }
-  return Object.hasOwn(RECETAS, pide?.clave) ? { clave: pide.clave } : null;
+  return Object.hasOwn(RECETAS, ambiente?.clave) ? { clave: ambiente.clave } : null;
 }
 
 function ponerAlDia() {
-  const quiere = queToca();
+  const quiere = estado.oir ? piezaPara(estado.propio) || piezaPara(estado.pide) : null;
   if (!quiere) {
     apagar();
     return;
@@ -383,12 +406,20 @@ function ponerAlDia() {
     const freno = ctx.createDynamicsCompressor();
     salida.connect(freno);
     freno.connect(ctx.destination);
-    ctx.onstatechange = vigilar;
+    ctx.onstatechange = () => {
+      vigilar();
+      if (ctx.state === 'running') sonando?.alinear?.();
+    };
   }
   salida.gain.setTargetAtTime(estado.volumen * 1.4, ctx.currentTime, 0.1);
   if (sonando?.clave !== quiere.clave) {
     apagar();
     encender(quiere);
+  } else if (sonando.ir) {
+    const { desde } = quiere;
+    if (desde && desde.en !== sonando.desde?.en) sonando.ir(segundoDe(desde, sonando.dura()));
+    sonando.desde = desde;
+    sonando.repasar();
   }
   ctx.resume();
   // Sin un toque previo, `resume` no hace nada: se queda esperando a que lo haya.
@@ -398,24 +429,36 @@ function ponerAlDia() {
 // Al cargar, añadir o borrar un audio puede cambiar lo que toca.
 escucharSonidos(() => {
   const { sonidos, cargados } = estadoSonidos();
-  if (estado.propio && cargados && !sonidos.some((s) => s.id === estado.propio)) publicar({ propio: null });
+  if (estado.propio?.clave === AMBIENTE_PROPIO && cargados && !sonidoDeMesa(estado.propio, sonidos)) publicar({ propio: null });
   ponerAlDia();
 });
 
-// Lo que suena en la mesa, o null: { clave } y, si es un audio, su huella y su nombre.
+// Lo que suena en la mesa, o null: { clave } y, si es un audio, su huella, su nombre y
+// `desde`, que dice por dónde va.
 export function pedirAmbiente(pide) {
   publicar({ pide });
   ponerAlDia();
 }
-// Un audio solo para este aparato, por encima de lo que suene en la mesa. Con null se quita.
-export function ponerPropio(id) {
-  if (id === estado.propio) return;
-  publicar({ propio: id });
-  if (id) ajustarAmbiente({ oir: true });
+// Algo solo para este aparato, por encima de lo que suene en la mesa. Con null se quita.
+export function ponerPropio(ambiente) {
+  if (!ambiente && !estado.propio) return;
+  publicar({ propio: ambiente });
+  if (ambiente) ajustarAmbiente({ oir: true });
   else ponerAlDia();
+  // Lo que se quita o se cambia vuelve a empezar cuando se ponga otra vez.
+  pausado = null;
+}
+// Por dónde va el audio de este aparato: { segundo, dura }, o null si no hay ninguno.
+export function posicionAmbiente() {
+  if (sonando) return sonando.segundo && sonando.dura() > 0 ? { segundo: sonando.segundo(), dura: sonando.dura() } : null;
+  return estado.propio && pausado?.dura > 0 ? pausado : null;
+}
+export function irAlSegundo(segundo) {
+  if (sonando) sonando.ir?.(segundo);
+  else if (pausado) pausado = { ...pausado, segundo };
 }
 export function ajustarAmbiente(cambios) {
   publicar(cambios);
-  guardarLocal(CLAVE, { oir: estado.oir, volumen: estado.volumen });
+  guardarLocal(CLAVE, { oir: estado.oir, volumen: estado.volumen, donde: estado.donde });
   ponerAlDia();
 }

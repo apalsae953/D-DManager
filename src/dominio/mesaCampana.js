@@ -6,7 +6,7 @@ import { PREFIJO_FACCION, PREFIJO_HISTORIA, PREFIJO_MISION, PREFIJO_PNJ, PREFIJO
 
 export const CLAVE_COMBATE = 'mesa:combate';
 export const CLAVE_SESION = 'mesa:sesion';
-// Qué suena en la mesa: { clave } o, si es un audio de quien dirige, { clave: 'propio', huella, nombre }.
+// Qué suena en la mesa: { clave } o, si es un audio de quien dirige, { clave: 'propio', huella, nombre, desde }.
 export const CLAVE_AMBIENTE = 'mesa:ambiente';
 // La compañía de Tierra Media: fase, patrono, refugio y el viaje en curso.
 export const CLAVE_COMPANIA = 'mesa:compania';

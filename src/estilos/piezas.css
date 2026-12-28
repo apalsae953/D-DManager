@@ -269,7 +269,7 @@ label.aj-fila:not(.esta-apagada) { cursor: pointer; }
 .aj-opciones button[aria-checked='true'] { color: var(--pz-fondo); background: var(--pz-acento-2); }
 input.aj-interruptor[type='checkbox'] { appearance: none; position: relative; flex-shrink: 0; width: 3rem; height: 1.75rem; cursor: pointer; background: rgba(255, 255, 255, 0.16); border-radius: 999px; transition: background-color 160ms ease-out; }
 .aj-interruptor::after { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.35rem; height: 1.35rem; background: #fff; border-radius: 999px; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
-.aj-interruptor:checked { background: var(--pz-acento); }
+input.aj-interruptor[type='checkbox']:checked { background: var(--pz-acento); }
 .aj-interruptor:checked::after { transform: translateX(1.25rem); }
 .aj-interruptor:disabled { cursor: not-allowed; }
 
@@ -483,8 +483,16 @@ button.hr-heroe:active { transform: scale(0.99); }
   :is([data-letra='grande'], [data-letra='enorme']) .nav-corta { display: inline; }
 }
 @media (min-width: 768px) and (max-width: 1365.98px) { :is([data-letra='grande'], [data-letra='enorme']) .nav-marca { display: none; } }
+/* En una tableta, la barra de D&D necesita el sitio del nombre de la web. */
+@media (min-width: 768px) and (max-width: 899.98px), (min-width: 1024px) and (max-width: 1099.98px) { .nav-dnd .nav-marca { display: none; } }
+/* Jujutsu y Tierra Media tienen muchas secciones: con la letra grande, en el cajón. */
+[data-letra='enorme'] .nav-plena { display: none !important; }
+[data-letra='enorme'] .nav-cajon { display: block !important; }
+@media (max-width: 1919.98px) { [data-letra='grande'] .nav-plena { display: none !important; } [data-letra='grande'] .nav-cajon { display: block !important; } }
 /* En un móvil muy estrecho no cabe: sigue estando dentro del menú. */
-@media (max-width: 359.98px) { [data-letra='enorme'] .nav-entrar.jj-btn { display: none; } }
+@media (max-width: 399.98px) { [data-letra='enorme'] .nav-entrar { display: none; } }
+@media (max-width: 359.98px) { [data-letra='grande'] .nav-entrar { display: none; } }
+@media (max-width: 767.98px) { [data-letra='enorme'] header .jj-chip { display: none; } }
 [data-letra-sencilla] { --pz-titular: 'Inter', system-ui, sans-serif; }
 [data-letra-sencilla] :is(h1, h2, h3, h4, .font-cinzel, .font-serif, .font-mincho) { font-family: 'Inter', system-ui, sans-serif !important; letter-spacing: normal !important; }
 

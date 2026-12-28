@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Home, Users, Skull, Sparkles, Swords, ScrollText, BookOpen, CircleHelp, Library, Flag, LogOut, LogIn, Menu, Settings, X } from 'lucide-react';
 import { LogoSistema } from '../../components/comunes/LogoSistema.jsx';
 import { BotonBuscar } from '../../components/comunes/Buscador.jsx';
+import { BotonMusica } from '../../components/mundo/Ambiente.jsx';
 import { useAjustes } from '../../contexto/ContextoAjustes.jsx';
 
 export const VISTAS_JUJUTSU = [
@@ -56,7 +57,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
         <div className="flex items-center gap-3 px-4 py-2.5">
           <LogoSistema />
 
-          <nav className="hidden min-w-0 flex-1 items-center gap-0.5 xl:flex" aria-label="Navegación principal">
+          <nav className="nav-plena hidden min-w-0 flex-1 items-center gap-0.5 xl:flex" aria-label="Navegación principal">
             {VISTAS_JUJUTSU.map(({ clave, etiqueta, Icono }) => (
               <button
                 key={clave}
@@ -75,15 +76,16 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <BotonBuscar onClick={onBuscar} />
+            <BotonMusica className="nav-plena hidden rounded-md p-2 text-[color:var(--jj-tinta-tenue)] transition-colors hover:bg-white/5 hover:text-white xl:block [&>svg]:h-4 [&>svg]:w-4" />
             <button
               type="button"
               onClick={() => navegar('guia')}
               aria-label="Guía"
               aria-current={vista === 'guia' ? 'page' : undefined}
               title="Guía: todo lo que puedes hacer"
-              className={`hidden rounded-md p-2 transition-colors hover:bg-white/5 hover:text-white xl:block ${vista === 'guia' ? 'bg-white/5 text-white' : 'text-[color:var(--jj-tinta-tenue)]'}`}
+              className={`nav-plena hidden rounded-md p-2 transition-colors hover:bg-white/5 hover:text-white xl:block ${vista === 'guia' ? 'bg-white/5 text-white' : 'text-[color:var(--jj-tinta-tenue)]'}`}
             >
               <CircleHelp className="h-4 w-4" />
             </button>
@@ -92,7 +94,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
               onClick={abrirAjustes}
               aria-label="Ajustes"
               title="Ajustes"
-              className="hidden rounded-md p-2 text-[color:var(--jj-tinta-tenue)] transition-colors hover:bg-white/5 hover:text-white xl:block"
+              className="nav-plena hidden rounded-md p-2 text-[color:var(--jj-tinta-tenue)] transition-colors hover:bg-white/5 hover:text-white xl:block"
             >
               <Settings className="h-4 w-4" />
             </button>
@@ -133,7 +135,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
               onClick={() => setMenuAbierto(true)}
               aria-label="Abrir menú"
               aria-expanded={menuAbierto}
-              className="rounded-md border border-white/[0.08] p-2.5 text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-white xl:hidden"
+              className="nav-cajon rounded-md border border-white/[0.08] p-2.5 text-[color:var(--jj-tinta-media)] transition-colors hover:border-maldito-500/40 hover:text-white xl:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -143,7 +145,7 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
 
       {/* --- Cajón móvil -------------------------------------------------------- */}
       {menuAbierto && (
-        <div className="fixed inset-0 z-[100] xl:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+        <div className="nav-cajon fixed inset-0 z-[100] xl:hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
           <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMenuAbierto(false)} />
           <div className="animate-jj-aparecer absolute inset-y-0 right-0 flex w-[82%] max-w-xs flex-col border-l border-white/[0.07] bg-vacio-500 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
@@ -178,7 +180,10 @@ export function NavJujutsu({ vista, onNavegar, onBuscar, usuario, modoLocal, onC
                   </span>
                 </button>
               ))}
-              <button type="button" onClick={() => navegar('guia')} aria-current={vista === 'guia' ? 'page' : undefined} className="jj-btn mt-3 w-full">
+              <BotonMusica antes={() => setMenuAbierto(false)} className="jj-btn mt-3 w-full [&>svg]:h-4 [&>svg]:w-4">
+                Tu música
+              </BotonMusica>
+              <button type="button" onClick={() => navegar('guia')} aria-current={vista === 'guia' ? 'page' : undefined} className="jj-btn mt-2 w-full">
                 <CircleHelp className="h-4 w-4" /> Guía
               </button>
               <button

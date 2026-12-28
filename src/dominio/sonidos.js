@@ -34,3 +34,38 @@ export const pesoLegible = (bytes) => {
   const megas = bytes / 1048576;
   return megas < 0.1 ? `${Math.max(1, Math.round(bytes / 1024))} kB` : `${megas.toLocaleString('es-ES', { maximumFractionDigits: megas < 10 ? 1 : 0 })} MB`;
 };
+
+// --- Por qué minuto va -------------------------------------------------------------
+
+const segundos = (valor) => (Number.isFinite(valor) && valor > 0 ? valor : 0);
+
+// Lo que viaja por la mesa para que un audio vaya por el mismo sitio en todos los
+// aparatos: en qué segundo estaba, a qué hora, y dónde empieza cada vuelta.
+export const salidaDe = (segundo, inicio, ahora = Date.now()) => ({ segundo: segundos(segundo), en: ahora, inicio: segundos(inicio) });
+
+// Por dónde va ahora algo que salió con `salidaDe`. Al acabar vuelve a su comienzo.
+export function segundoDe(desde, dura, ahora = Date.now()) {
+  const inicio = segundos(desde?.inicio);
+  const va = segundos(desde?.segundo) + segundos((ahora - (desde?.en ?? ahora)) / 1000);
+  if (!(dura > 0) || !Number.isFinite(dura) || va < dura) return va;
+  return inicio < dura ? inicio + ((va - dura) % (dura - inicio)) : va % dura;
+}
+
+// «1:05» o, si dura horas, «1:02:05».
+export function aReloj(valor) {
+  const total = Math.floor(segundos(valor));
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
+  const dos = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${dos(m)}:${dos(s)}` : `${m}:${dos(s)}`;
+}
+
+// Lo contrario, de lo que escriba alguien: «1:30», «1.30» o solo los minutos, «2».
+// Devuelve null si no se entiende.
+export function deReloj(escrito) {
+  const partes = String(escrito).trim().split(/\s*[:.,'\s]\s*/);
+  if (partes.length > 3 || partes.some((p) => !/^\d{1,3}$/.test(p))) return null;
+  const n = partes.map(Number);
+  if (n.length === 1) return n[0] * 60;
+  if (n.slice(1).some((x) => x > 59)) return null;
+  return n.reduce((suma, x) => suma * 60 + x, 0);
+}

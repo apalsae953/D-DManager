@@ -351,7 +351,8 @@ body:has(> .mesa3d) .ajenas { bottom: calc(15.5rem + env(safe-area-inset-bottom)
 .boton-buscar:hover { color: var(--pz-tinta); border-color: var(--pz-acento); }
 .boton-buscar kbd { padding: 0.05rem 0.35rem; font: inherit; font-size: 0.7rem; border-radius: 0.25rem; background: var(--pz-fondo-2); }
 .boton-buscar span, .boton-buscar kbd { display: none; }
-@media (min-width: 1280px) { .boton-buscar span, .boton-buscar kbd { display: inline; } }
+/* Solo la lupa mientras las secciones necesiten el sitio. */
+@media (min-width: 1800px) { :root:not([data-letra='grande'], [data-letra='enorme']) .boton-buscar :is(span, kbd) { display: inline; } }
 
 .buscador-velo { position: fixed; inset: 0; z-index: 9000; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 1rem 1rem; background: rgba(0, 0, 0, 0.72); }
 .buscador { display: flex; flex-direction: column; width: 100%; max-width: 38rem; max-height: 72vh; overflow: hidden; color: var(--pz-tinta); background: var(--pz-fondo); border: 1px solid var(--pz-borde); border-radius: var(--pz-radio); box-shadow: 0 32px 80px -20px #000; animation: pz-abrir 150ms cubic-bezier(0.16, 1, 0.3, 1); }

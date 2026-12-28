@@ -47,7 +47,7 @@ import { conHistorial } from './dominio/historialFicha.js';
 import { prepararCopia } from './dominio/copiaFicha.js';
 import { copiaDeCampana, filasIniciales } from './dominio/campanaNueva.js';
 import { descargarTodo, guardarFilasLocales, leerFilas, leerTodo } from './servicios/copiaTotal.js';
-import { useAmbienteDeMesa } from './components/mundo/Ambiente.jsx';
+import { useAmbienteDeMesa, VentanaMusica } from './components/mundo/Ambiente.jsx';
 import { avisarCuenta, avisarMesa, escucharCuenta, identificarse } from './servicios/canalMesa.js';
 import { rehidratarFicha } from './dominio/rehidratar.js';
 import { marcarDeFuera } from './dominio/vidaFicha.js';
@@ -1128,7 +1128,7 @@ export default function App() {
   });
   refMesa.current = mesaCampana;
   useAvisosMesa(mesaCampana, personajes, contarTurno, personajesPartida);
-  useAmbienteDeMesa(mesaCampana.ambiente, campanaDeMesa?.id);
+  useAmbienteDeMesa(mesaCampana.ambiente, Boolean(session) || modoLocal);
 
   // Fichas separadas por sistema: cada modo solo ve las suyas.
   const personajesDnd = personajes.filter(esFichaDe(SISTEMA_DND));
@@ -1309,6 +1309,7 @@ export default function App() {
           />
         </Suspense>
         <BandejaDados />
+        <VentanaMusica />
         {ajustes}
       </>
     );
@@ -1351,6 +1352,7 @@ export default function App() {
         />
         </Suspense>
         <BandejaDados />
+        <VentanaMusica />
         {ajustes}
       </>
     );
@@ -1370,6 +1372,7 @@ export default function App() {
         onBuscar={buscador.abrir}
       />
       <BandejaDados />
+      <VentanaMusica />
       {ajustes}
       <BuscadorDnd
         abierto={buscador.abierto}

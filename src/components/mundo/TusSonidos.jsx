@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useAvisos } from '../../contexto/ContextoAvisos.jsx';
-import { LARGO_NOMBRE, pesoLegible } from '../../dominio/sonidos.js';
+import { aReloj, LARGO_NOMBRE, pesoLegible } from '../../dominio/sonidos.js';
 import { anadirSonidos, borrarSonido, cargarSonidos, escucharSonidos, estadoSonidos, renombrarSonido } from '../../servicios/sonidosPropios.js';
 import { CampoVivo } from '../comunes/CampoVivo.jsx';
 
@@ -62,7 +62,7 @@ export function TusSonidos({ elegido, onElegir, onBorrado, pista }) {
           {sonidos.map((s) => (
             <li key={s.id}>
               <CampoVivo etiqueta={`Nombre de «${s.nombre}»`} oculta valor={s.nombre} maxLength={LARGO_NOMBRE} onCambiar={(nombre) => renombrarSonido(s.id, nombre).catch(() => avisar.error(NO_SE_PUDO))} />
-              <small>{pesoLegible(s.peso)}</small>
+              <small>{pesoLegible(s.peso)}{s.inicio > 0 && `, desde ${aReloj(s.inicio)}`}</small>
               <button type="button" className="pz-icono" aria-label={`Borrar «${s.nombre}»`} onClick={() => borrar(s)}>
                 <Trash2 aria-hidden="true" />
               </button>
