@@ -10,6 +10,7 @@ import { ProveedorDados } from './contexto/ContextoDados.jsx';
 import { ProteccionFallos } from './components/comunes/ProteccionFallos.jsx';
 import { EntradaSistema } from './components/comunes/EntradaSistema.jsx';
 import { Momentos } from './piezas3d/Momentos.jsx';
+import './estilos/letras.css';
 import './estilos/acentos.css';
 import './index.css';
 import './estilos/mejoras.css';

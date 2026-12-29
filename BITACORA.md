@@ -7,7 +7,8 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y l
 - Arrancar: `npm run dev` (`dnd-jujutsu-dev`, puerto 5178)
 - Probar: `npm test`
 - Compilar: `npm run build`
-- Rehacer los modelos 3D: `node scripts/modelos.mjs` (necesita `sculta`). Los héroes del umbral, con Blender: `blender -b --factory-startup -P scripts/heroes.py -- maga paladin enano exploradora`
+- Rehacer los modelos 3D: `node scripts/modelos.mjs` (con `sculta`). Los héroes, con Blender: `blender -b --factory-startup -P scripts/heroes.py -- maga paladin enano exploradora`
+- Letras propias (`src/letras/`): `node scripts/letras.mjs`, si hay letra o kanji nuevos
 - Rehacer los datos y siluetas de la Bichopedia: `node scripts/bichopedia.mjs`
 
 ## 2. Mapa
@@ -19,7 +20,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y l
 - `src/hooks/`: `usePanelMaster` (iniciativa), `useDireccion`, `useMundo`, `useMesaCampana`…
 - `src/components/`: D&D y lo común, una carpeta por zona. En `comunes/`: `Ventana`, `Pestanas`, `CampoVivo`, `Biblioteca`; `FotoRetrato` y `Encuadre` para toda imagen.
 - Bichopedia (en «Bestiario»): datos en `src/datos/bichopedia/`, lógica en `dominio/`, pantalla en `components/bichopedia/` (`ZonaBestiario` la junta con «Mi bestiario») y siluetas en `public/bichopedia/`.
-- `components/comunes/StarWarsProximamente`: su anuncio, desde el menú de modos; «atrás» lo cierra.
+- `components/comunes/StarWarsProximamente`: su anuncio, desde el menú de modos.
 - `src/dados3d/`: dados. `src/escenasDnd/` y `src/jujutsu/escenas/`: entradas en 2D, de reserva.
 - `src/piezas3d/`: animaciones 3D, bajo demanda: `modelos/`, `escenas/` (`cielo` y `decorado`, compartidos), `contraluz` (telas, filo de luz y bruma), `Pieza3D` (en una pantalla), `Momentos` (a pantalla completa, con `lanzarMomento`) y `entradas.js` (qué entradas van en 3D y sus `miniaturas/`).
 - `src/jujutsu/`: modo Jujutsu, bajo demanda: `motor/` (`propias`, `clase`, `enJuego`), `componentes/` (`taller/`, `mesa/`), `personajes/`.
@@ -45,7 +46,7 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y l
 - Nada escribe en la cuenta sin comprobar el error: `useColaGuardado` y, las campañas, `cambiarCampana`.
 - Los canales en directo solo avisan; cada cliente lee con sus permisos. Los jugadores no reciben cifras de las criaturas ni las ocultas (`combateParaJugadores`).
 - La vida de un personaje vive en su ficha; quien dirige la cambia con `datos_ficha.ajustes_mesa`.
-- La CSP solo permite scripts propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
+- La CSP solo permite scripts y letras propios. Nada de `alert`/`confirm`: `useAvisos()`. En el navegador se escribe solo con `guardarLocal`.
 - Pantallas: de 320 a 2560 px sin desplazamiento lateral ni textos recortados (`texto-entero`), campos de 16 px en táctil, alturas en `dvh`; también con letra «Muy grande».
 - Guía: se enlaza con `/?guia=capitulo&modo=jujutsu`; capturas sin ilustraciones ajenas. Si cambia una pantalla, cambian su texto y sus dos capturas; los números no tapan.
 - Tierra Media: **todo exactamente como en el manual** (Free League, comercial): nombres, cifras, reglas y tablas, con redacción propia. Se coteja con el libro, no de memoria. Lo que no es suyo (héroes hechos, tres campañas, generadores, frases) se rotula en pantalla. Imágenes: solo las cinco que dio el usuario (`escenas/fotos.js`). La compañía: fila `mesa:compania`. Filas de `TABLAS`: `[hasta, título, original, qué pasa, adversarios?]`.
@@ -59,18 +60,19 @@ React 18, Vite 6, Tailwind 3 y Supabase; three.js y cannon-es para los dados y l
 
 ## 4. Estado actual
 - Todo publicado (2026-12-29). Las campañas ya creadas conservan sus textos.
-- Sin probar: un móvil real, dos cuentas reales con música, fichar desde la Bichopedia con cuenta y el crítico de D&D desde la ficha.
+- Sin probar: dos cuentas con música, fichar desde la Bichopedia con cuenta y el crítico de D&D desde la ficha.
 - `biblioteca` e `imagenes_entrada` solo admiten `dnd` y `jujutsu`: en Tierra Media las imágenes de entrada se quedan en el navegador (`cabeEnCuenta`).
 - A una campaña solo se entra con `unirse_a_partida_por_codigo`.
 
 ## 5. Próximos pasos
-- Tierra Media está en la web por decisión del usuario; manual, marca e imágenes son ajenos: en Android, fuera, como Jujutsu.
+- Tierra Media está en la web porque lo decidió el usuario; es material ajeno: en Android, fuera, como Jujutsu.
 - Migración para que esas dos tablas admitan `tierramedia`.
 - Probar una partida con cuentas y móviles reales.
 
 ## 6. Historial
-- 2026-12-29: Smaug preside «Equipo» y es la quinta entrada de Tierra Media.
-- 2026-12-29: Tierra Media cotejada con el manual, dato a dato, y publicada. Entra su aventura de muestra como campaña.
+- 2026-12-29: letras propias: si Google fallaba, la web no abría.
+- 2026-12-29: Smaug en «Equipo» y quinta entrada de Tierra Media.
+- 2026-12-29: Tierra Media cotejada con el manual, con su aventura de muestra.
 - 2026-12-28: música por aparato, minuto y «Tu música».
-- 2026-12-28: una campaña hecha fuera entra por Ajustes, «Recuperar una copia» (`dnd-manager-copia`): añade, no actualiza; la vieja se borra a mano.
+- 2026-12-28: una campaña hecha fuera entra por Ajustes, «Recuperar una copia» (`dnd-manager-copia`): añade, no actualiza.
 - 2026-12-27 y 28: Tierra Media, 3D y Bichopedia.
