@@ -472,7 +472,7 @@ const ajustes = {
     {
       titulo: 'Pon tus fotogramas',
       textos: [
-        'En «Inicio», pulsa «Cambiar escena». Ahí eliges qué te recibe al abrir la web y, más abajo, cambias a Gandalf, a Sauron, al orco o el Anillo por la imagen que tú quieras, por ejemplo tu plano favorito de la película. Sale en la entrada y en todas las secciones donde estaba.',
+        'En «Inicio», pulsa «Cambiar escena». Ahí eliges qué te recibe al abrir la web y, más abajo, cambias a Gandalf, a Sauron, al orco, a Smaug o el Anillo por la imagen que tú quieras, por ejemplo tu plano favorito de la película. Sale en la entrada y en todas las secciones donde estaba.',
         'Se guarda solo en ese navegador, no la ve nadie más y puedes volver a la de la web cuando quieras.',
       ],
       toma: 'escena',

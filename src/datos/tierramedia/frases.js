@@ -7,7 +7,7 @@ export const FRASES = {
   culturas: 'Seis pueblos, y seis maneras de encender el fuego cuando cae la noche.',
   vocaciones: 'No se elige por lo que uno sabe, sino por lo que no puede dejar de hacer.',
   virtudes: 'El valor llega tarde, casi siempre con miedo y nunca con prisa.',
-  equipo: 'Una espada se hereda. Una buena capa se agradece cada noche.',
+  equipo: 'Todo tesoro tiene dueño. Alguno, además, tiene alas.',
   adversarios: 'Duermen bajo la montaña, y tienen el sueño ligero.',
   tierras: 'Cada piedra del camino fue antes el umbral de alguien.',
   reglas: 'El camino no perdona, pero avisa.',

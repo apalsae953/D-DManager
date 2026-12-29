@@ -22,7 +22,7 @@ function TusFotos() {
   return (
     <section aria-labelledby="tus-fotos">
       <h3 id="tus-fotos" className="mis-imagenes-titulo">Pon tus fotogramas</h3>
-      <p className="im-nota">Cambia cualquiera de las cuatro por la que quieras, por ejemplo tu plano favorito de la película: saldrá en la entrada y en todas las secciones donde estaba. Se guarda solo en este navegador y nadie más la ve.</p>
+      <p className="im-nota">Cambia cualquiera de las cinco por la que quieras, por ejemplo tu plano favorito de la película: saldrá en la entrada y en todas las secciones donde estaba. Se guarda solo en este navegador y nadie más la ve.</p>
       <ul className="tm-fotos">
         {TODAS.map(({ clave }) => (
           <li key={clave}>

@@ -117,6 +117,7 @@
 .tm-figura.es-sauron { --luz: rgba(226, 84, 26, 0.58); --aire: rgba(104, 32, 12, 0.42); --alto: min(90%, 150vw); --arriba: 8%; }
 .tm-figura.es-orco { --luz: rgba(222, 142, 60, 0.42); --aire: rgba(88, 58, 26, 0.42); --alto: min(136%, 200vw); --arriba: 5%; }
 .tm-figura.es-anillo { --luz: rgba(240, 172, 60, 0.5); --aire: rgba(92, 64, 22, 0.42); --alto: min(48%, 76vw); --arriba: 16%; }
+.tm-figura.es-smaug { --luz: rgba(238, 118, 28, 0.5); --aire: rgba(112, 52, 14, 0.46); --alto: min(62%, 78vw); --arriba: 17%; }
 .tm-figura-cuerpo { position: absolute; top: var(--arriba); left: 50%; width: max-content; height: var(--alto); translate: -50% 0; }
 .tm-figura-cuerpo::before { content: ''; position: absolute; inset: -14% -42% 6%; background: radial-gradient(closest-side, var(--luz), transparent); animation: tm-luz 5.5s ease-in-out infinite alternate; }
 .tm-figura-cuerpo > img { position: relative; display: block; width: auto; max-width: none; height: 100%; -webkit-user-drag: none; user-select: none; -webkit-mask-image: linear-gradient(#000 74%, transparent 98%); mask-image: linear-gradient(#000 74%, transparent 98%); transform-origin: 50% 30%; animation: tm-sale-de-la-sombra 1.5s ease-out both; }
@@ -126,6 +127,13 @@
 .es-anillo .tm-figura-cuerpo { animation: tm-flota 6s ease-in-out infinite alternate; }
 .es-anillo .tm-figura-cuerpo > img { -webkit-mask-image: none; mask-image: none; }
 .es-anillo .tm-figura-cuerpo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 42%, rgba(255, 244, 206, 0.85) 50%, transparent 58%) 130% 0 / 300% 100% no-repeat; -webkit-mask: var(--forma) center / 100% 100% no-repeat; mask: var(--forma) center / 100% 100% no-repeat; mix-blend-mode: screen; animation: tm-brillo 7s 1.6s ease-in-out infinite; }
+/* Smaug planea, y a veces le sube el fuego del pecho a la boca, como antes de soltarlo. */
+.es-smaug .tm-figura-cuerpo { translate: -40% 0; animation: tm-planea 7s ease-in-out infinite alternate; }
+.es-smaug .tm-figura-cuerpo::before { inset: -34% -8% -14%; }
+.es-smaug .tm-figura-cuerpo > img { -webkit-mask-image: linear-gradient(#000 86%, transparent 100%); mask-image: linear-gradient(#000 86%, transparent 100%); }
+.es-smaug .tm-figura-cuerpo::after { content: ''; position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(228, 166, 78, 0.96), rgba(208, 122, 40, 0.62) 45%, transparent) 21% 86% / 30% 42% no-repeat; -webkit-mask: var(--forma) center / 100% 100% no-repeat; mask: var(--forma) center / 100% 100% no-repeat; mix-blend-mode: color-dodge; opacity: 0; animation: tm-ascua 9s 2.4s ease-in-out infinite; }
+@keyframes tm-planea { from { transform: translateY(1.4%) rotate(-0.8deg); } to { transform: translateY(-2.6%) rotate(1.1deg); } }
+@keyframes tm-ascua { 0%, 38% { opacity: 0; background-position: 21% 86%; } 52% { opacity: 0.85; background-position: 21% 86%; } 66% { opacity: 1; background-position: 31% 42%; } 78% { opacity: 0.9; background-position: 16% 6%; } 92%, 100% { opacity: 0; background-position: 14% 4%; } }
 @keyframes tm-flota { from { transform: translateY(1.6%) rotate(-1.2deg); } to { transform: translateY(-2.4%) rotate(1.6deg); } }
 @keyframes tm-brillo { 0%, 55% { background-position: 130% 0; } 85%, 100% { background-position: -30% 0; } }
 
@@ -135,6 +143,7 @@
 .entrada-modo .es-sauron { --alto: min(84%, 145vw); --arriba: 11%; }
 .entrada-modo .es-orco { --alto: min(128%, 195vw); --arriba: 11%; }
 .entrada-modo .es-anillo { --arriba: 17%; }
+.entrada-modo .es-smaug { --arriba: 16%; }
 .entrada-modo .tm-figura-cuerpo > img { animation: tm-llega 3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes tm-llega { 0% { opacity: 0; transform: scale(1.14); filter: brightness(0); } 26% { opacity: 1; filter: brightness(0); } 62% { filter: brightness(1.18); } 100% { opacity: 1; transform: scale(1); filter: brightness(1); } }
 .tm-pavesas { mix-blend-mode: screen; pointer-events: none; }
@@ -160,6 +169,7 @@
   .portada-jj > .es-sauron { --alto: 100%; --arriba: 7%; --dentro: 0rem; }
   .portada-jj > .es-orco { --alto: 158%; --arriba: 6%; }
   .portada-jj > .es-anillo { --alto: min(56%, 24rem); --arriba: 20%; --dentro: 6rem; }
+  .portada-jj > .es-smaug { --alto: min(80%, 36vw, 32rem); --arriba: 9%; --dentro: -5rem; }
 }
 @media (max-width: 760px) {
   /* La figura se queda arriba y el texto va debajo: así no tapa ninguna cara. */
@@ -171,6 +181,7 @@
   .portada-jj > .es-sauron { --alto: 112%; --arriba: 5%; }
   .portada-jj > .es-orco { --alto: 190%; }
   .portada-jj > .es-anillo { --alto: 58%; --arriba: 14%; }
+  .portada-jj > .es-smaug { --alto: min(66%, 80vw); --arriba: 13%; }
 }
 
 /* --- Piezas ------------------------------------------------------------------ */
@@ -196,6 +207,7 @@
   .tm-cabecera > .es-sauron { --alto: 128%; --arriba: 6%; --dentro: 1rem; }
   .tm-cabecera > .es-orco { --alto: 215%; --arriba: 7%; }
   .tm-cabecera > .es-anillo { --alto: 66%; --arriba: 16%; --dentro: 5rem; }
+  .tm-cabecera > .es-smaug { --alto: min(88%, 36vw); --arriba: 8%; --dentro: -5rem; }
 }
 .tm-cabecera::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(6, 8, 7, 0.86), rgba(6, 8, 7, 0.5) 34%, rgba(6, 8, 7, 0) 64%), linear-gradient(0deg, #0d1310, rgba(13, 19, 16, 0.5) 18%, rgba(13, 19, 16, 0) 44%); }
 .tm-cabecera-texto { width: 100%; min-width: 0; max-width: calc(72rem + 2 * var(--tm-margen)); margin-inline: auto; padding: 5rem var(--tm-margen) 3.2rem; }
@@ -213,6 +225,7 @@
   .tm-cabecera > .es-sauron { --alto: 134%; --arriba: 5%; }
   .tm-cabecera > .es-orco { --alto: 240%; --arriba: 6%; }
   .tm-cabecera > .es-anillo { --alto: 72%; --arriba: 12%; }
+  .tm-cabecera > .es-smaug { --alto: min(92%, 78vw); --arriba: 8%; }
 }
 /* Sin ilustraciones no se guarda sitio para la figura. */
 [data-ilustraciones='no'] .tm-cabecera, [data-sistema='tierramedia'][data-ilustraciones='no'] .portada-jj:not(:has(> .escena-foto)) { min-height: 0; }
@@ -443,7 +456,8 @@ button.tm-cifra { cursor: pointer; transition: border-color 140ms, background-co
 .tm-enlace:hover { color: var(--tm-oro-claro); }
 
 .tm-fotos { display: grid; gap: 0.9rem 0.7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.6rem), 1fr)); margin-top: 0.8rem; }
-@media (min-width: 640px) { .tm-fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .tm-fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .tm-fotos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .tm-fotos li { display: grid; align-content: start; gap: 0.45rem; min-width: 0; }
 .tm-fotos-hueco { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #060807; border-radius: var(--pz-radio); }
 .tm-fotos-hueco > .escena-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -451,6 +465,7 @@ button.tm-cifra { cursor: pointer; transition: border-color 140ms, background-co
 :is(.tm-fotos-hueco, .selector-escena) .es-sauron { --alto: 118%; --arriba: 6%; }
 :is(.tm-fotos-hueco, .selector-escena) .es-orco { --alto: 250%; --arriba: 6%; }
 :is(.tm-fotos-hueco, .selector-escena) .es-anillo { --alto: 66%; --arriba: 10%; }
+:is(.tm-fotos-hueco, .selector-escena) .es-smaug { --alto: 74%; --arriba: 8%; }
 :is(.tm-fotos-hueco, .selector-escena) .tm-figura-cuerpo, :is(.tm-fotos-hueco, .selector-escena) .tm-figura-cuerpo :is(img), :is(.tm-fotos-hueco, .selector-escena) .tm-figura-cuerpo::before { animation: none; }
 :is(.tm-fotos-hueco, .selector-escena) .tm-figura-cuerpo::after { content: none; }
 
